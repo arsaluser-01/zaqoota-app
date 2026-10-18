@@ -245,3 +245,7 @@ $$;
    - Requires an authenticated owner session in a live browser to upload actual multi-megabyte GLB and USDZ files to the `models` bucket and verify Storage RLS write policies.
 2. **Physical Phone AR Projection**:
    - Requires testing with WebXR/Quick Look on physical iOS and Android smartphones.
+
+
+## Stage 5 — Restaurant Essentials (Planned)
+- Add a restaurant-owner Delete Dish action with explicit confirmation  and dependency-aware cleanup for that dish’s own photos and 3D model assets. Preserve shared assets and unrelated records. This requirement is planned and not implemented.

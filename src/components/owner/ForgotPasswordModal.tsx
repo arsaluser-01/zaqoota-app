@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
 import { X, Mail, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 
@@ -18,6 +18,14 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   const [success, setSuccess] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (isOpen) {
+      setEmail(initialEmail);
+      setSuccess(false);
+      setErrorMsg(null);
+    }
+  }, [isOpen, initialEmail]);
+
   if (!isOpen) return null;
 
   const handleReset = async (e: React.FormEvent) => {
@@ -36,7 +44,7 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     setErrorMsg(null);
 
     try {
-      const redirectUrl = `${window.location.origin}/login`;
+      const redirectUrl = `${window.location.origin}/reset-password`;
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
         redirectTo: redirectUrl,
       });

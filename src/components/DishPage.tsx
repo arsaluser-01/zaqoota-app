@@ -40,6 +40,7 @@ export const DishPage: React.FC<DishPageProps> = ({
   const [isModelReady, setIsModelReady] = useState(false);
   const [isModelDownloading, setIsModelDownloading] = useState(false);
   const [modelError, setModelError] = useState(false);
+  const [modelRetryKey, setModelRetryKey] = useState(0);
   const [arUnsupported, setArUnsupported] = useState(false);
   const [isArLaunching, setIsArLaunching] = useState(false);
 
@@ -55,6 +56,7 @@ export const DishPage: React.FC<DishPageProps> = ({
   const hasLoggedArStartRef = useRef<boolean>(false);
   const arLaunchTimeoutRef = useRef<any>(null);
   const arSessionActiveRef = useRef<boolean>(false);
+  const arFailureLoggedRef = useRef<boolean>(false);
 
   // Performance telemetry refs
   const modelLoadStartTimeRef = useRef<number>(0);
@@ -346,6 +348,27 @@ export const DishPage: React.FC<DishPageProps> = ({
     logEvent(code, 'item_view', tableId, item.id);
   }, [code, tableId, item.id]);
 
+  const failArLaunch = useCallback((reason: string, error?: unknown) => {
+    if (arLaunchTimeoutRef.current) {
+      clearTimeout(arLaunchTimeoutRef.current);
+      arLaunchTimeoutRef.current = null;
+    }
+    setIsArLaunching(false);
+    arLaunchPendingRef.current = false;
+    arSessionActiveRef.current = false;
+    if (!arFailureLoggedRef.current) {
+      arFailureLoggedRef.current = true;
+      logEvent(code, 'ar_failed', tableId, item.id);
+    }
+    const errorText = error === undefined ? '' : String(error);
+    logDiagnostic(reason, { error: errorText || undefined });
+    setDiagnosticInfo((prev) => ({
+      ...prev,
+      isArLaunching: false,
+      lastEvent: errorText ? `${reason}: ${errorText}` : reason,
+    }));
+  }, [code, tableId, item.id, logDiagnostic]);
+
   // Activate AR directly using supported Google model-viewer API
   const activateArDirectly = useCallback(() => {
     const viewer = modelViewerRef.current;
@@ -377,17 +400,14 @@ export const DishPage: React.FC<DishPageProps> = ({
           lastEvent: `activateAR() requested (${tapToRequestMs.toFixed(1)}ms)`,
         }));
 
-        viewer.activateAR();
+        const activationResult = (viewer as any).activateAR();
+        if (activationResult && typeof activationResult.then === 'function') {
+          Promise.resolve(activationResult).catch((err) => {
+            failArLaunch('ACTIVATE_AR_REJECTED', err);
+          });
+        }
       } catch (err) {
-        logDiagnostic('ACTIVATE_AR_EXCEPTION', { error: String(err) });
-        logEvent(code, 'ar_failed', tableId, item.id);
-        setIsArLaunching(false);
-        arLaunchPendingRef.current = false;
-        setDiagnosticInfo((prev) => ({
-          ...prev,
-          isArLaunching: false,
-          lastEvent: `activateAR error: ${String(err)}`,
-        }));
+        failArLaunch('ACTIVATE_AR_EXCEPTION', err);
       }
     } else {
       logDiagnostic('ACTIVATE_AR_UNSUPPORTED', { error: 'viewer.activateAR is not a function' });
@@ -400,7 +420,7 @@ export const DishPage: React.FC<DishPageProps> = ({
         lastEvent: 'viewer.activateAR is not a function',
       }));
     }
-  }, [code, tableId, item.id, logDiagnostic]);
+  }, [failArLaunch, logDiagnostic]);
 
   // Event handlers permanently attached to the stable <model-viewer>
   useEffect(() => {
@@ -437,6 +457,7 @@ export const DishPage: React.FC<DishPageProps> = ({
       }));
 
       if (status === 'session-started') {
+        if (arLaunchTimeoutRef.current) { clearTimeout(arLaunchTimeoutRef.current); arLaunchTimeoutRef.current = null; }
         setIsArLaunching(false);
         arLaunchPendingRef.current = false;
         arSessionActiveRef.current = true;
@@ -456,6 +477,7 @@ export const DishPage: React.FC<DishPageProps> = ({
           );
         }
       } else if (status === 'not-presenting') {
+        if (arLaunchTimeoutRef.current) { clearTimeout(arLaunchTimeoutRef.current); arLaunchTimeoutRef.current = null; }
         setIsArLaunching(false);
         arLaunchPendingRef.current = false;
         arSessionActiveRef.current = false;
@@ -467,14 +489,10 @@ export const DishPage: React.FC<DishPageProps> = ({
         }
         logDiagnostic('AR_SESSION_ENDED', { message: 'Returned from AR, controls ready' });
       } else if (status === 'failed') {
-        setIsArLaunching(false);
-        arLaunchPendingRef.current = false;
-        arSessionActiveRef.current = false;
-        logEvent(code, 'ar_failed', tableId, item.id);
         if (!el.canActivateAR) {
           setArUnsupported(true);
         }
-        logDiagnostic('AR_FAILED', { message: 'AR launch reported failed status' });
+        failArLaunch('AR_FAILED', event?.detail);
       }
     };
 
@@ -570,7 +588,7 @@ export const DishPage: React.FC<DishPageProps> = ({
       el.removeEventListener('error', handleModelError);
       el.removeEventListener('load', handleModelLoad);
     };
-  }, [has3D, code, tableId, item.id, activateArDirectly, logDiagnostic]);
+  }, [has3D, code, tableId, item.id, modelRetryKey, activateArDirectly, failArLaunch, logDiagnostic]);
 
   // Action A: "View on your table" launches camera AR
   // Fully decoupled from inline 3D display state
@@ -598,7 +616,16 @@ export const DishPage: React.FC<DishPageProps> = ({
       isConnected,
     });
 
+    if (isLoaded && !canActivate) {
+      setArUnsupported(true);
+      logDiagnostic('AR_UNSUPPORTED', { loaded: isLoaded, isConnected });
+      setIsArLaunching(false);
+      arLaunchPendingRef.current = false;
+      return;
+    }
+
     arLaunchStartTimeRef.current = performance.now();
+    arFailureLoggedRef.current = false;
     setIsArLaunching(true);
 
     setDiagnosticInfo((prev) => ({
@@ -612,6 +639,7 @@ export const DishPage: React.FC<DishPageProps> = ({
       clearTimeout(arLaunchTimeoutRef.current);
     }
     arLaunchTimeoutRef.current = setTimeout(() => {
+      arLaunchTimeoutRef.current = null;
       logDiagnostic('AR_TIMEOUT_FALLBACK', { message: 'Restoring launch state after timeout' });
       setIsArLaunching(false);
       arLaunchPendingRef.current = false;
@@ -638,6 +666,18 @@ export const DishPage: React.FC<DishPageProps> = ({
     setViewMode('3d');
     setDiagnosticInfo((prev) => ({ ...prev, lastEvent: 'switch_to_3d' }));
   }, [has3D, modelError, viewMode, logDiagnostic]);
+
+  // Retry only the failed 3D viewer instance; keep the dish, gallery, and AR setup intact.
+  const handleRetryModel = useCallback(() => {
+    if (!has3D) return;
+    logDiagnostic('MODEL_RETRY', { attempt: modelRetryKey + 1 });
+    modelLoadStartTimeRef.current = performance.now();
+    downloadFinishedTimeRef.current = 0;
+    setModelError(false);
+    setIsModelReady(false);
+    setIsModelDownloading(true);
+    setModelRetryKey((current) => current + 1);
+  }, [has3D, modelRetryKey, logDiagnostic]);
 
   // Action C: "Back to photos" switches back to photo gallery
   const handleBackToPhotos = useCallback(() => {
@@ -751,6 +791,15 @@ export const DishPage: React.FC<DishPageProps> = ({
               }}
               aria-hidden={viewMode !== '3d'}
             >
+              {viewMode === '3d' && modelError && (
+                <div role="alert" className="absolute inset-0 z-30 bg-white flex flex-col items-center justify-center text-center p-6">
+                  <p className="text-sm font-semibold text-[#1C2526]">We couldn’t load this 3D model.</p>
+                  <p className="text-xs text-[#6B7678] mt-2">Check your connection and try again.</p>
+                  <button type="button" onClick={handleRetryModel} className="mt-4 min-h-[44px] px-5 rounded-xl bg-[#C8372D] text-white font-semibold">Try again</button>
+                  <button type="button" onClick={handleBackToPhotos} className="mt-2 min-h-[44px] px-5 rounded-xl text-[#1C2526] font-semibold">Back to photos</button>
+                </div>
+              )}
+
               {/* Spinner: ONLY while user is viewing 3D AND model is downloading AND no error */}
               {viewMode === '3d' && isModelDownloading && !isModelReady && !modelError && (
                 <div className="absolute inset-0 bg-[#FFFFFF]/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
@@ -760,6 +809,7 @@ export const DishPage: React.FC<DishPageProps> = ({
               )}
 
               <model-viewer
+                key={modelRetryKey}
                 ref={(el: any) => {
                   modelViewerRef.current = el;
                 }}
@@ -910,17 +960,17 @@ export const DishPage: React.FC<DishPageProps> = ({
             )}
 
             {/* Requirement 3: "View in 3D" is visible and clickable in photos mode */}
-            {has3D && !modelError && viewMode === 'photos' && (
+            {has3D && viewMode === 'photos' && (
               <button
                 type="button"
-                onClick={handleStart3D}
+                onClick={modelError ? handleRetryModel : handleStart3D}
                 className={`absolute ${
                   allPhotos.length > 1 ? 'bottom-10' : 'bottom-4'
                 } left-1/2 -translate-x-1/2 bg-[#1C2526] hover:bg-[#1C2526]/90 text-[#FFFFFF] font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-transform active:scale-95 z-30`}
-                aria-label="View in 3D"
+                aria-label={modelError ? 'Retry 3D model' : 'View in 3D'}
               >
                 <Rotate3d className="w-3.5 h-3.5 text-[#C8372D]" />
-                <span>View in 3D</span>
+                <span>{modelError ? 'Retry 3D model' : 'View in 3D'}</span>
               </button>
             )}
           </div>
@@ -950,7 +1000,7 @@ export const DishPage: React.FC<DishPageProps> = ({
           {has3D && (
             <div className="mt-4 pt-4 border-t border-[#E3E6E3] flex items-center gap-2 text-xs text-[#6B7678]">
               <Sparkles className="w-4 h-4 text-[#C8372D] shrink-0" />
-              <span>Full scale 3D dimensions available for this dish.</span>
+              <span>{code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/Avocado/') ? 'Demo / placeholder 3D model: avocado sample. It does not represent this dish or its serving size.' : code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/WaterBottle/') ? 'Demo / placeholder 3D model: water bottle sample. It does not represent this drink.' : '3D model preview only. Appearance and scale may differ from the dish served.'}</span>
             </div>
           )}
         </section>
@@ -960,7 +1010,7 @@ export const DishPage: React.FC<DishPageProps> = ({
           <div className="mb-4 bg-[#FFFFFF] border border-[#E3E6E3] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#6B7678]">
             <AlertCircle className="w-4 h-4 text-[#C8372D] shrink-0 mt-0.5" />
             <p>
-              Augmented Reality is not supported on this device or browser. You can still view, pinch, and rotate the full 3D dish above.
+              Augmented Reality is not supported on this device or browser. You can still view, pinch, and rotate the 3D model preview above.
             </p>
           </div>
         )}
@@ -972,7 +1022,7 @@ export const DishPage: React.FC<DishPageProps> = ({
             <button
               type="button"
               onClick={handleLaunchAr}
-              disabled={isArLaunching}
+              disabled={isArLaunching || modelError}
               className={`w-full min-h-[52px] bg-[#C8372D] hover:bg-[#B22E25] active:scale-[0.99] text-[#FFFFFF] font-bold text-base rounded-2xl shadow-[0_4px_14px_rgba(200,55,45,0.35)] flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
                 isArLaunching ? 'opacity-85 cursor-wait' : ''
               }`}
@@ -990,7 +1040,7 @@ export const DishPage: React.FC<DishPageProps> = ({
               )}
             </button>
             <p className="text-center text-xs text-[#6B7678] mt-2">
-              Places full-size dish on your table using phone camera
+              Preview this 3D model on your table using your phone camera
             </p>
           </div>
         ) : (

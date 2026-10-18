@@ -3,9 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { PublicMenuResponse, MenuErrorType } from './types/menu';
-import { fetchPublicMenu, logEvent, supabase } from './lib/supabase';
+import { fetchPublicMenu, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { Header } from './components/Header';
 import { CategoryBar } from './components/CategoryBar';
 import { MenuItemCard } from './components/MenuItemCard';
@@ -15,10 +15,11 @@ import { HomeScanner } from './components/HomeScanner';
 import { OwnerLogin } from './components/owner/OwnerLogin';
 import { OwnerSignup } from './components/owner/OwnerSignup';
 import { OwnerDashboard } from './components/owner/OwnerDashboard';
+import { ResetPassword } from './components/owner/ResetPassword';
 import { Utensils } from 'lucide-react';
 
 interface RouteInfo {
-  type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner';
+  type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -28,6 +29,10 @@ function parseCurrentRoute(): RouteInfo {
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
   const tableId = searchParams.get('t') || searchParams.get('table');
+
+  if (pathname === '/reset-password') {
+    return { type: 'reset', code: '', tableId: null };
+  }
 
   if (pathname === '/login') {
     return {
@@ -82,36 +87,59 @@ function parseCurrentRoute(): RouteInfo {
 }
 
 export default function App() {
-  const [route, setRoute] = useState<RouteInfo>(parseCurrentRoute);
+  const [route, setRoute] = useState<RouteInfo>(() =>
+    initialRecoveryRedirect.requested || initialRecoveryRedirect.error
+      ? { type: 'reset', code: '', tableId: null }
+      : parseCurrentRoute()
+  );
   const [session, setSession] = useState<any>(null);
   const [authChecking, setAuthChecking] = useState<boolean>(true);
+  const [recoveryError, setRecoveryError] = useState<string | null>(initialRecoveryRedirect.error);
 
   // Customer menu states
   const [menuData, setMenuData] = useState<PublicMenuResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
+  const menuRequestId = useRef(0);
+  const [menuDataCode, setMenuDataCode] = useState('');
+  const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
 
-  // Listen to Supabase Auth state changes
+  // Listen to Supabase Auth state changes and prioritize recovery callbacks over login routing.
   useEffect(() => {
     if (!supabase) {
       setAuthChecking(false);
       return;
     }
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    let active = true;
+    let authEventSeen = false;
+    void supabase.auth.getSession().then(({ data: { session } }) => {
+      if (!active || authEventSeen) return;
       setSession(session);
       setAuthChecking(false);
+    }).catch(() => {
+      if (active && !authEventSeen) setAuthChecking(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      authEventSeen = true;
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryError(null);
+        window.history.replaceState({}, '', '/reset-password');
+        setRoute({ type: 'reset', code: '', tableId: null });
+      }
       setSession(session);
       setAuthChecking(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   // Listen to browser forward/back buttons
@@ -141,8 +169,10 @@ export default function App() {
 
   // Load customer menu when restaurant code changes
   const loadMenu = useCallback(() => {
+    const requestId = ++menuRequestId.current;
     if (!route.code) {
       setMenuData(null);
+      setMenuDataCode('');
       setErrorType(null);
       return;
     }
@@ -151,6 +181,7 @@ export default function App() {
     setErrorType(null);
 
     fetchPublicMenu(route.code).then(({ data, errorType }) => {
+      if (requestId !== menuRequestId.current) return;
       setLoading(false);
 
       if (errorType || !data) {
@@ -158,6 +189,7 @@ export default function App() {
         setMenuData(null);
       } else {
         setMenuData(data);
+        setMenuDataCode(route.code);
         setErrorType(null);
         if (data.categories && data.categories.length > 0) {
           setActiveCategoryId(data.categories[0].id);
@@ -170,10 +202,11 @@ export default function App() {
 
   // Trigger customer menu fetch only on customer menu routes
   useEffect(() => {
-    if (route.type === 'menu' || route.type === 'dish') {
+    if (isCustomerRoute && menuDataCode !== route.code) {
       loadMenu();
     }
-  }, [route.type, route.code, loadMenu]);
+    return () => { menuRequestId.current += 1; };
+  }, [isCustomerRoute, route.code, loadMenu, menuDataCode]);
 
   // Group items by category (customer menu)
   const categorizedItems = useMemo(() => {
@@ -205,6 +238,21 @@ export default function App() {
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
+
+  // Password recovery routes directly to a dedicated update form.
+  if (route.type === 'reset') {
+    return (
+      <ResetPassword
+        checking={authChecking}
+        hasSession={Boolean(session)}
+        callbackError={recoveryError}
+        onFinish={() => {
+          setRecoveryError(null);
+          navigate('/login');
+        }}
+      />
+    );
+  }
 
   // 1. Owner Login Route (/login)
   if (route.type === 'login') {
@@ -274,7 +322,7 @@ export default function App() {
   }
 
   // 4. Loading state for customer menu
-  if (loading) {
+  if (loading || (menuData && menuDataCode !== route.code)) {
     return (
       <div className="min-h-screen bg-[#F6F7F5] flex flex-col items-center justify-center p-4">
         <div className="w-10 h-10 border-3 border-[#C8372D] border-t-transparent rounded-full animate-spin mb-3" />
@@ -313,6 +361,7 @@ export default function App() {
 
     return (
       <DishPage
+        key={`${route.code}:${selectedItem.id}`}
         item={selectedItem}
         code={route.code}
         tableId={route.tableId}

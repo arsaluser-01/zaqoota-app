@@ -36,10 +36,18 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
     setErrorMsg(null);
 
     try {
-      const { error } = await supabase.auth.signInWithPassword({
+      const { error: initialError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
-        password: password.trim(),
+        password,
       });
+
+      let error = initialError;
+      // Older signup versions stripped surrounding spaces before saving passwords.
+      // Try the exact password first so newly reset passwords retain every character.
+      if (error?.code === 'invalid_credentials' && password !== password.trim() && password.trim()) {
+        const legacyAttempt = await supabase.auth.signInWithPassword({ email: email.trim(), password: password.trim() });
+        error = legacyAttempt.error;
+      }
 
       if (error) {
         setErrorMsg(error.message || 'Invalid email or password.');

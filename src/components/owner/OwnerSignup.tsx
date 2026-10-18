@@ -49,7 +49,7 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
     try {
       const { data, error } = await supabase.auth.signUp({
         email: email.trim(),
-        password: password.trim(),
+        password,
         options: {
           emailRedirectTo: `${window.location.origin}/owner`,
         },

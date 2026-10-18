@@ -25,8 +25,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       // High-poly interactive 3D model with AR support
       glb_path:
         'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb',
-      usdz_path:
-        'https://modelviewer.dev/shared-assets/models/Astronaut.usdz',
+      usdz_path: null,
       photos: [
         {
           id: 'demo-photo-1-1',
@@ -110,8 +109,7 @@ export const DEMO_MENU: PublicMenuResponse = {
         'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
       glb_path:
         'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb',
-      usdz_path:
-        'https://modelviewer.dev/shared-assets/models/Astronaut.usdz',
+      usdz_path: null,
     },
     {
       id: 'dish-6',
