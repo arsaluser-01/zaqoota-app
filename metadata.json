@@ -1,0 +1,6 @@
+{
+  "name": "Zaqoota",
+  "description": "Mobile web menu for restaurants with 3D dish previews and WebAR table placement.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
