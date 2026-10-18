@@ -245,3 +245,4 @@ $$;
    - Requires an authenticated owner session in a live browser to upload actual multi-megabyte GLB and USDZ files to the `models` bucket and verify Storage RLS write policies.
 2. **Physical Phone AR Projection**:
    - Requires testing with WebXR/Quick Look on physical iOS and Android smartphones.
+<!-- AI Studio GitHub sync test: test-ai-studio-sync (documentation only). -->
