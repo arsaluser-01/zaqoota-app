@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { QrCode, ArrowRight, Utensils, Box } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 interface HomeScannerProps {
   onNavigateToCode: (code: string, table?: string) => void;
@@ -20,56 +21,61 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F7F5] flex flex-col justify-between p-4 max-w-md mx-auto">
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col justify-between p-4 max-w-md mx-auto transition-colors relative">
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+
       <header className="pt-8 text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#C8372D] text-[#FFFFFF] shadow-[0_4px_14px_rgba(200,55,45,0.3)] mb-4">
-          <Utensils className="w-7 h-7" />
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 shadow-xs mb-4">
+          <Utensils className="w-7 h-7 text-[#C5A059]" />
         </div>
-        <h1 className="text-3xl font-extrabold text-[#1C2526] font-heading tracking-tight">
+        <h1 className="text-3xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
           Zaqoota
         </h1>
-        <p className="text-sm text-[#6B7678] font-medium mt-1">
-          Instant 3D & Augmented Reality Table Menu
+        <p className="text-sm text-[#636D64] dark:text-[#9BA69C] font-medium mt-1">
+          Instant 3D &amp; Augmented Reality Table Menu
         </p>
       </header>
 
       <div className="my-auto py-6 space-y-4">
         {/* Quick Demo Preview Action */}
-        <div className="bg-[#FFFFFF] rounded-3xl border border-[#E3E6E3] p-5 shadow-xs">
+        <div className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 shadow-xs transition-colors">
           <div className="flex items-center gap-2 mb-2">
-            <span className="bg-[#1C2526] text-[#FFFFFF] text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
-              <Box className="w-2.5 h-2.5 text-[#C8372D]" />
+            <span className="bg-[#283618] dark:bg-[#242D26] text-[#FAF8F5] dark:text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider flex items-center gap-1">
+              <Box className="w-2.5 h-2.5 text-[#C5A059]" />
               Interactive Demo
             </span>
           </div>
-          <h2 className="text-lg font-bold text-[#1C2526] font-heading mb-1">
+          <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading mb-1">
             Experience the Table Menu
           </h2>
-          <p className="text-xs text-[#6B7678] leading-relaxed mb-4">
+          <p className="text-xs text-[#636D64] dark:text-[#9BA69C] leading-relaxed mb-4">
             Test realistic 3D dish previews, sticky category navigation, and AR table projection simulated for Table 4.
           </p>
 
           <button
+            type="button"
             onClick={() => onNavigateToCode('demo', '4')}
-            className="w-full min-h-[48px] bg-[#C8372D] hover:bg-[#B22E25] text-[#FFFFFF] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+            className="w-full min-h-[48px] bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs active:scale-95"
           >
             <span>Open Demo Menu (Table 4)</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
           </button>
         </div>
 
         {/* Enter Code form */}
         <form
           onSubmit={handleSubmit}
-          className="bg-[#FFFFFF] rounded-3xl border border-[#E3E6E3] p-5 shadow-xs"
+          className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 shadow-xs transition-colors"
         >
-          <div className="flex items-center gap-2 mb-2 text-[#1C2526]">
-            <QrCode className="w-5 h-5 text-[#6B7678]" />
+          <div className="flex items-center gap-2 mb-2 text-[#1C2520] dark:text-[#F5F2EB]">
+            <QrCode className="w-5 h-5 text-[#C5A059]" />
             <h2 className="text-base font-bold font-heading">
               Have a restaurant QR or code?
             </h2>
           </div>
-          <p className="text-xs text-[#6B7678] mb-3">
+          <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-3">
             Normally customers open menus by scanning the QR on their table. You can also enter the code below:
           </p>
 
@@ -77,7 +83,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
             <div>
               <label
                 htmlFor="restaurant-code-input"
-                className="block text-xs font-semibold text-[#1C2526] mb-1"
+                className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
               >
                 Restaurant Code
               </label>
@@ -87,14 +93,14 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
                 placeholder="e.g. bistro-paris, demo"
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="table-id-input"
-                className="block text-xs font-semibold text-[#1C2526] mb-1"
+                className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
               >
                 Table Number (optional)
               </label>
@@ -104,28 +110,29 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
                 placeholder="e.g. 5"
                 value={tableInput}
                 onChange={(e) => setTableInput(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
               />
             </div>
 
             <button
               type="submit"
               disabled={!codeInput.trim()}
-              className="w-full min-h-[44px] bg-[#1C2526] disabled:opacity-50 hover:bg-[#1C2526]/90 text-[#FFFFFF] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors"
+              className="w-full min-h-[44px] bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] disabled:opacity-50 text-[#FAF8F5] dark:text-[#131714] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors active:scale-95"
             >
               <span>View Menu</span>
-              <ArrowRight className="w-4 h-4" />
+              <ArrowRight className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
             </button>
           </div>
         </form>
       </div>
 
-      <footer className="text-center pb-4 text-xs text-[#6B7678] flex flex-col items-center gap-1.5">
+      <footer className="text-center pb-4 text-xs text-[#636D64] dark:text-[#9BA69C] flex flex-col items-center gap-1.5">
         <span>No login required • Mobile-first WebAR</span>
         {onNavigateToOwner && (
           <button
+            type="button"
             onClick={onNavigateToOwner}
-            className="text-[11px] font-semibold text-[#1C2526] hover:underline cursor-pointer"
+            className="text-[11px] font-semibold text-[#283618] dark:text-[#C5A059] hover:underline cursor-pointer"
           >
             Restaurant Owner Portal →
           </button>

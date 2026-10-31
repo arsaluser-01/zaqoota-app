@@ -7,16 +7,22 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { PublicMenuResponse, MenuErrorType } from './types/menu';
 import { fetchPublicMenu, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { Header } from './components/Header';
+import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
 import { MenuItemCard } from './components/MenuItemCard';
+import { MenuItemGridCard } from './components/MenuItemGridCard';
 import { DishPage } from './components/DishPage';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
+import { CartDrawer } from './components/CartDrawer';
+import { CartFloatingBar } from './components/CartFloatingBar';
 import { OwnerLogin } from './components/owner/OwnerLogin';
 import { OwnerSignup } from './components/owner/OwnerSignup';
 import { OwnerDashboard } from './components/owner/OwnerDashboard';
 import { ResetPassword } from './components/owner/ResetPassword';
-import { Utensils } from 'lucide-react';
+import { CartItem } from './types/cart';
+import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals } from './lib/cart';
+import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 interface RouteInfo {
   type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset';
@@ -101,9 +107,93 @@ export default function App() {
   const [loading, setLoading] = useState<boolean>(false);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
+  const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
+  const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
+  const [cartItems, setCartItems] = useState<CartItem[]>(() =>
+    route.code ? getLocalCart(route.code) : []
+  );
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const menuRequestId = useRef(0);
   const [menuDataCode, setMenuDataCode] = useState('');
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
+
+  // Sync local cart when restaurant code changes
+  useEffect(() => {
+    if (route.code) {
+      setCartItems(getLocalCart(route.code));
+    }
+  }, [route.code]);
+
+  // Purely local-only Add to Cart handler (no backend writes)
+  const handleAddToCart = useCallback(
+    (item: any, qty: number = 1) => {
+      if (!route.code || !menuData) return;
+      const currency = menuData.restaurant.currency || '$';
+      setCartItems((prev) => {
+        const existingIdx = prev.findIndex((i) => String(i.id) === String(item.id));
+        let updated: CartItem[];
+        if (existingIdx >= 0) {
+          updated = prev.map((ci, idx) =>
+            idx === existingIdx ? { ...ci, quantity: ci.quantity + qty } : ci
+          );
+        } else {
+          updated = [
+            ...prev,
+            {
+              id: item.id,
+              name: item.name,
+              price: typeof item.price === 'number' ? item.price : 0,
+              currency,
+              poster_path: item.poster_path,
+              quantity: qty,
+            },
+          ];
+        }
+        saveLocalCart(route.code, updated);
+        return updated;
+      });
+    },
+    [route.code, menuData]
+  );
+
+  // Purely local-only quantity update handler (no backend writes)
+  const handleUpdateCartQuantity = useCallback(
+    (id: string | number, newQuantity: number) => {
+      if (!route.code) return;
+      setCartItems((prev) => {
+        let updated: CartItem[];
+        if (newQuantity <= 0) {
+          updated = prev.filter((i) => String(i.id) !== String(id));
+        } else {
+          updated = prev.map((i) =>
+            String(i.id) === String(id) ? { ...i, quantity: newQuantity } : i
+          );
+        }
+        saveLocalCart(route.code, updated);
+        return updated;
+      });
+    },
+    [route.code]
+  );
+
+  // Clear local cart
+  const handleClearCart = useCallback(() => {
+    if (!route.code) return;
+    clearLocalCart(route.code);
+    setCartItems([]);
+  }, [route.code]);
+
+  // Compute cart totals (local only)
+  const cartTotals = useMemo(() => calculateCartTotals(cartItems), [cartItems]);
+
+  // Map of dish item ID to quantity in local cart
+  const cartQuantities = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const ci of cartItems) {
+      map[String(ci.id)] = ci.quantity;
+    }
+    return map;
+  }, [cartItems]);
 
   // Listen to Supabase Auth state changes and prioritize recovery callbacks over login routing.
   useEffect(() => {
@@ -208,16 +298,25 @@ export default function App() {
     return () => { menuRequestId.current += 1; };
   }, [isCustomerRoute, route.code, loadMenu, menuDataCode]);
 
-  // Group items by category (customer menu)
+  // Group items by category (customer menu) with search filtering
   const categorizedItems = useMemo(() => {
     if (!menuData) return [];
-    return menuData.categories.map((category) => ({
-      category,
-      items: menuData.items.filter(
-        (item) => String(item.category_id) === String(category.id)
-      ),
-    }));
-  }, [menuData]);
+    const query = customerSearchQuery.trim().toLowerCase();
+    return menuData.categories
+      .map((category) => ({
+        category,
+        items: menuData.items.filter((item) => {
+          const matchesCategory = String(item.category_id) === String(category.id);
+          if (!matchesCategory) return false;
+          if (!query) return true;
+          return (
+            item.name.toLowerCase().includes(query) ||
+            (item.description && item.description.toLowerCase().includes(query))
+          );
+        }),
+      }))
+      .filter((group) => !query || group.items.length > 0);
+  }, [menuData, customerSearchQuery]);
 
   // Selected item for customer dish page
   const selectedItem = useMemo(() => {
@@ -288,9 +387,9 @@ export default function App() {
   if (route.type === 'owner') {
     if (authChecking) {
       return (
-        <div className="min-h-screen bg-[#F6F7F5] flex flex-col items-center justify-center p-4">
-          <div className="w-10 h-10 border-3 border-[#C8372D] border-t-transparent rounded-full animate-spin mb-3" />
-          <p className="text-sm font-semibold text-[#1C2526]">Checking session...</p>
+        <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
+          <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
+          <p className="text-sm font-semibold tracking-wide">Checking session...</p>
         </div>
       );
     }
@@ -324,9 +423,9 @@ export default function App() {
   // 4. Loading state for customer menu
   if (loading || (menuData && menuDataCode !== route.code)) {
     return (
-      <div className="min-h-screen bg-[#F6F7F5] flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-3 border-[#C8372D] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-semibold text-[#1C2526]">Loading menu...</p>
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
+        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-sm font-semibold tracking-wide">Loading menu...</p>
       </div>
     );
   }
@@ -360,83 +459,209 @@ export default function App() {
     }`;
 
     return (
-      <DishPage
-        key={`${route.code}:${selectedItem.id}`}
-        item={selectedItem}
-        code={route.code}
-        tableId={route.tableId}
-        currency={menuData.restaurant.currency || '$'}
-        onBack={() => navigate(backUrl)}
-      />
+      <>
+        <DishPage
+          key={`${route.code}:${selectedItem.id}`}
+          item={selectedItem}
+          code={route.code}
+          tableId={route.tableId}
+          currency={menuData.restaurant.currency || '$'}
+          onBack={() => navigate(backUrl)}
+          cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
+          onAddToCart={handleAddToCart}
+          onUpdateCartQuantity={handleUpdateCartQuantity}
+        />
+
+        {/* Floating Cart Indicator on Dish Detail */}
+        <CartFloatingBar
+          totalCount={cartTotals.totalCount}
+          totalAmount={cartTotals.totalAmount}
+          currency={menuData.restaurant.currency || '$'}
+          onOpenCart={() => setIsCartOpen(true)}
+        />
+
+        {/* Cart Drawer */}
+        <CartDrawer
+          isOpen={isCartOpen}
+          onClose={() => setIsCartOpen(false)}
+          items={cartItems}
+          currency={menuData.restaurant.currency || '$'}
+          tableId={route.tableId}
+          onUpdateQuantity={handleUpdateCartQuantity}
+          onClearCart={handleClearCart}
+        />
+      </>
     );
   }
 
   // 7. Main Customer Menu View (/m/:code)
   return (
-    <div className="min-h-screen bg-[#F6F7F5] pb-16">
-      {/* Sticky Branding Header */}
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
+      {/* Sticky Branding Header with Overlaid Identity & Top-Right Theme Toggle */}
       <Header
         restaurant={menuData.restaurant}
         tableId={route.tableId}
       />
 
-      {/* Sticky Category Bar */}
+      {/* Customer Promotions Banner (Special offers & campaigns) */}
+      <PromotionsBanner promotions={menuData.promotions} />
+
+      {/* Sticky Category Bar with Customer Search and Category Chips */}
       <CategoryBar
         categories={menuData.categories}
         activeCategoryId={activeCategoryId}
         onSelectCategory={handleSelectCategory}
+        searchQuery={customerSearchQuery}
+        onSearchChange={setCustomerSearchQuery}
       />
 
       {/* Menu Categories and Dishes */}
-      <main className="max-w-md mx-auto px-4 pt-4 space-y-8">
-        {categorizedItems.map(({ category, items }) => (
-          <section
-            key={category.id}
-            id={`category-${category.id}`}
-            className="scroll-mt-32"
+      <main className="max-w-md mx-auto px-4 pt-4 space-y-6">
+        {/* Responsive Customer Grid / List Switch (Requirement 2) */}
+        <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
+          <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
+            {customerSearchQuery ? `Search Results` : `Menu Selection`}
+          </span>
+
+          <div
+            role="group"
+            aria-label="Menu layout switch"
+            className="flex items-center p-0.5 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl"
           >
-            <div className="flex items-center gap-2 mb-3">
-              <h2 className="text-lg font-bold text-[#1C2526] font-heading tracking-tight">
-                {category.name}
-              </h2>
-              <span className="text-xs font-semibold text-[#6B7678] bg-[#FFFFFF] border border-[#E3E6E3] px-2 py-0.5 rounded-full">
-                {items.length}
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={() => setLayoutMode('list')}
+              aria-label="Switch to list view"
+              className={`p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                layoutMode === 'list'
+                  ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                  : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+              }`}
+              title="List view"
+            >
+              <List className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setLayoutMode('grid')}
+              aria-label="Switch to grid view"
+              className={`p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+                layoutMode === 'grid'
+                  ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                  : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+              }`}
+              title="Grid view"
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
 
-            {items.length === 0 ? (
-              <p className="text-xs text-[#6B7678] italic py-2">
-                No items in this section.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {items.map((item) => (
-                  <MenuItemCard
-                    key={item.id}
-                    item={item}
-                    currency={menuData.restaurant.currency || '$'}
-                    onClick={() => {
-                      const itemUrl = `/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(item.id)}${
-                        route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
-                      }`;
-                      navigate(itemUrl);
-                    }}
-                  />
-                ))}
+        {customerSearchQuery && categorizedItems.length === 0 ? (
+          <div className="text-center py-12 px-4 bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs">
+            <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">No dishes found</p>
+            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5 max-w-xs mx-auto leading-relaxed">
+              No menu items match &ldquo;{customerSearchQuery}&rdquo;. Try another term or clear your search.
+            </p>
+            <button
+              type="button"
+              onClick={() => setCustomerSearchQuery('')}
+              className="mt-4 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all shadow-xs"
+            >
+              Clear Search
+            </button>
+          </div>
+        ) : (
+          categorizedItems.map(({ category, items }) => (
+            <section
+              key={category.id}
+              id={`category-${category.id}`}
+              className="scroll-mt-36"
+            >
+              <div className="flex items-center gap-2 mb-3">
+                <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight capitalize">
+                  {category.name}
+                </h2>
+                <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
+                  {items.length}
+                </span>
               </div>
-            )}
-          </section>
-        ))}
 
-        {/* Quiet footer */}
-        <footer className="pt-8 text-center text-xs text-[#6B7678] space-y-1">
+              {items.length === 0 ? (
+                <p className="text-xs text-[#636D64] dark:text-[#9BA69C] italic py-2">
+                  No items in this section.
+                </p>
+              ) : layoutMode === 'list' ? (
+                <div className="space-y-3">
+                  {items.map((item) => (
+                    <MenuItemCard
+                      key={item.id}
+                      item={item}
+                      currency={menuData.restaurant.currency || '$'}
+                      quantity={cartQuantities[String(item.id)] || 0}
+                      onAddToCart={handleAddToCart}
+                      onUpdateQuantity={handleUpdateCartQuantity}
+                      onClick={() => {
+                        const itemUrl = `/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(item.id)}${
+                          route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
+                        }`;
+                        navigate(itemUrl);
+                      }}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                  {items.map((item) => (
+                    <MenuItemGridCard
+                      key={item.id}
+                      item={item}
+                      currency={menuData.restaurant.currency || '$'}
+                      quantity={cartQuantities[String(item.id)] || 0}
+                      onAddToCart={handleAddToCart}
+                      onUpdateQuantity={handleUpdateCartQuantity}
+                      onClick={() => {
+                        const itemUrl = `/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(item.id)}${
+                          route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
+                        }`;
+                        navigate(itemUrl);
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
+            </section>
+          ))
+        )}
+
+        {/* Quiet heritage footer */}
+        <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">
           <div className="flex items-center justify-center gap-1.5 font-medium">
-            <Utensils className="w-3.5 h-3.5 text-[#C8372D]" />
-            <span>{menuData.restaurant.name}</span>
+            <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
         </footer>
       </main>
+
+      {/* Floating Order Selection Indicator */}
+      <CartFloatingBar
+        totalCount={cartTotals.totalCount}
+        totalAmount={cartTotals.totalAmount}
+        currency={menuData.restaurant.currency || '$'}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
+
+      {/* Local Order Selection Modal / Drawer */}
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cartItems}
+        currency={menuData.restaurant.currency || '$'}
+        tableId={route.tableId}
+        onUpdateQuantity={handleUpdateCartQuantity}
+        onClearCart={handleClearCart}
+      />
     </div>
   );
 }

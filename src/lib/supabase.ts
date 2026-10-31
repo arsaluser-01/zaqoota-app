@@ -43,6 +43,59 @@ export function getLogoUrl(logoPath: string | null | undefined): string | null {
 }
 
 /**
+ * Builds the restaurant hero banner/cover image URL from the 'branding' bucket
+ * or respects an already-specified bucket path / absolute URL.
+ */
+export function getCoverUrl(coverPath: string | null | undefined): string | null {
+  if (!coverPath || coverPath.trim() === '') return null;
+  if (
+    coverPath.startsWith('http://') ||
+    coverPath.startsWith('https://') ||
+    coverPath.startsWith('blob:') ||
+    coverPath.startsWith('data:')
+  ) {
+    return coverPath;
+  }
+  const base = supabaseUrl?.replace(/\/+$/, '') || '';
+  if (!base) return null;
+  const cleanPath = coverPath.replace(/^\/+/, '');
+  if (
+    cleanPath.startsWith('branding/') ||
+    cleanPath.startsWith('posters/') ||
+    cleanPath.startsWith('menu-assets/')
+  ) {
+    return `${base}/storage/v1/object/public/${cleanPath}`;
+  }
+  return `${base}/storage/v1/object/public/branding/${cleanPath}`;
+}
+
+/**
+ * Builds the promotion banner/card image URL.
+ */
+export function getPromotionImageUrl(imagePath: string | null | undefined): string | null {
+  if (!imagePath || imagePath.trim() === '') return null;
+  if (
+    imagePath.startsWith('http://') ||
+    imagePath.startsWith('https://') ||
+    imagePath.startsWith('blob:') ||
+    imagePath.startsWith('data:')
+  ) {
+    return imagePath;
+  }
+  const base = supabaseUrl?.replace(/\/+$/, '') || '';
+  if (!base) return null;
+  const cleanPath = imagePath.replace(/^\/+/, '');
+  if (
+    cleanPath.startsWith('branding/') ||
+    cleanPath.startsWith('posters/') ||
+    cleanPath.startsWith('menu-assets/')
+  ) {
+    return `${base}/storage/v1/object/public/${cleanPath}`;
+  }
+  return `${base}/storage/v1/object/public/branding/${cleanPath}`;
+}
+
+/**
  * Builds the cover/poster photo URL strictly from the public 'posters' bucket.
  * Cover photos must always live in the public 'posters' bucket.
  * Returns as-is if already a full URL or blob URL.

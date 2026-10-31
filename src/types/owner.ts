@@ -5,6 +5,9 @@ export interface OwnerRestaurant {
   currency: string;
   logo_path: string | null;
   is_published?: boolean;
+  slogan?: string | null;
+  cover_path?: string | null;
+  branding_mode?: 'restaurant_first' | 'zaqoota_first' | string | null;
 }
 
 export interface RestaurantMembership {
@@ -56,6 +59,35 @@ export interface OwnerMenuItem {
   active_model_id: string | null;
   photos?: OwnerItemPhoto[];
   model?: OwnerDishModel | null;
+  ingredients?: string[] | string | null;
+  portion_size?: string | null;
+  preparation_time_minutes?: number | null;
+  is_archived?: boolean;
+}
+
+export type OwnerBrandingMode = 'restaurant_first' | 'zaqoota_first' | 'promotion_first' | 'combined' | string;
+
+export interface OwnerPromotion {
+  id: string;
+  restaurant_id: string;
+  title: string;
+  subtitle: string | null;
+  image_path: string | null;
+  is_active: boolean;
+  sort_order: number;
+  menu_item_id?: string | number | null;
+  created_at?: string;
+  updated_at?: string;
+}
+
+export interface PromotionFormData {
+  title: string;
+  subtitle?: string | null;
+  image_path?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
+  menu_item_id?: string | number | null;
+  imageFile?: File | null;
 }
 
 export interface DishFormData {
@@ -63,7 +95,12 @@ export interface DishFormData {
   description: string;
   price: number;
   category_id: string | number;
+  ingredients?: string[];
+  portion_size?: string;
+  preparation_time_minutes?: number | null;
+  is_archived?: boolean;
   photoFile?: File | null;
   removePhoto?: boolean;
 }
 
+export type OwnerDishFormData = DishFormData;

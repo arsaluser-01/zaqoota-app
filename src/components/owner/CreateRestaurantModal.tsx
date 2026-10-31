@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { createRestaurant, generateSlug } from '../../lib/ownerApi';
-import { X, Store, ArrowRight, AlertCircle, Sparkles, Globe } from 'lucide-react';
+import { X, Store, ArrowRight, AlertCircle, Globe } from 'lucide-react';
 
 interface CreateRestaurantModalProps {
   isOpen: boolean;
@@ -36,7 +36,7 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading) return; // Prevent double submission
+    if (loading) return;
 
     const cleanName = name.trim();
     const cleanSlug = slug.trim().toLowerCase();
@@ -73,19 +73,19 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1C2526]/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#FFFFFF] w-full max-w-md rounded-3xl border border-[#E3E6E3] shadow-xl overflow-hidden my-8">
+    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden my-8 transition-colors">
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#E3E6E3] flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#1C2526] text-[#FFFFFF] flex items-center justify-center">
-              <Store className="w-4 h-4 text-[#C8372D]" />
+            <div className="w-8 h-8 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] flex items-center justify-center">
+              <Store className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#1C2526] font-heading">
+              <h2 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
                 Add Another Restaurant
               </h2>
-              <p className="text-[11px] text-[#6B7678]">
+              <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C]">
                 Create an additional restaurant profile
               </p>
             </div>
@@ -93,7 +93,7 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
           <button
             onClick={onClose}
             disabled={loading}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7678] hover:bg-[#F6F7F5] cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26] cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -103,7 +103,7 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
         {/* Modal Form */}
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {errorMessage && (
-            <div className="bg-[#C8372D]/10 border border-[#C8372D]/30 rounded-2xl p-3 flex items-start gap-2.5 text-xs text-[#C8372D]">
+            <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-400">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>
@@ -112,7 +112,7 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
           <div>
             <label
               htmlFor="modal-restaurant-name"
-              className="block text-xs font-semibold text-[#1C2526] mb-1"
+              className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
             >
               Restaurant Name *
             </label>
@@ -124,19 +124,19 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
               value={name}
               onChange={handleNameChange}
               disabled={loading}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526]"
+              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
             />
           </div>
 
           <div>
             <label
               htmlFor="modal-restaurant-slug"
-              className="block text-xs font-semibold text-[#1C2526] mb-1"
+              className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
             >
               Restaurant Slug *
             </label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#6B7678]">
+              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#636D64] dark:text-[#9BA69C]">
                 <Globe className="w-3.5 h-3.5" />
               </div>
               <input
@@ -147,15 +147,15 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
                 value={slug}
                 onChange={handleSlugChange}
                 disabled={loading}
-                className="w-full min-h-[44px] pl-9 pr-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm font-mono text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526]"
+                className="w-full min-h-[44px] pl-9 pr-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm font-mono text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
               />
             </div>
-            <p className="text-[11px] text-[#6B7678] mt-1">
+            <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-1">
               Used for your restaurant handle: letters, numbers, and dashes.
             </p>
           </div>
 
-          <div className="bg-[#F6F7F5] border border-[#E3E6E3] rounded-2xl p-3 text-[11px] text-[#6B7678]">
+          <div className="bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 text-[11px] text-[#636D64] dark:text-[#9BA69C]">
             <p>
               Your menu remains unpublished initially so you can add categories, dishes, and 3D models before sharing your table QR codes with guests.
             </p>
@@ -167,17 +167,17 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#6B7678] hover:bg-[#F6F7F5] cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26] cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading || !name.trim() || !slug.trim()}
-              className="min-h-[44px] px-5 bg-[#C8372D] hover:bg-[#B22E25] text-[#FFFFFF] text-xs font-bold rounded-xl flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
+              className="min-h-[44px] px-5 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
             >
               {loading ? (
-                <div className="w-4 h-4 border-2 border-[#FFFFFF] border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
                   <span>Create Restaurant</span>

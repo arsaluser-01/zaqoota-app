@@ -5,7 +5,28 @@ export const DEMO_MENU: PublicMenuResponse = {
     name: 'Zaqoota Grill & Kitchen',
     logo_path: null,
     currency: '$',
+    slogan: 'Artisanal Hearth, Flame & Flavor',
+    cover_path: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
+    branding_mode: 'restaurant_first',
   },
+  promotions: [
+    {
+      id: 'promo-1',
+      title: "Chef's Special Tasting Menu",
+      subtitle: 'Complimentary pairing beverage with every Signature entrée',
+      image_path: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80',
+      is_active: true,
+      sort_order: 1,
+    },
+    {
+      id: 'promo-2',
+      title: 'Artisan Happy Hour',
+      subtitle: '25% off all craft mocktails and iced coolers between 4–7 PM',
+      image_path: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=800&q=80',
+      is_active: true,
+      sort_order: 2,
+    },
+  ],
   categories: [
     { id: 'cat-1', name: 'Signature Dishes' },
     { id: 'cat-2', name: 'Appetizers' },
@@ -22,10 +43,13 @@ export const DEMO_MENU: PublicMenuResponse = {
       price: 18.5,
       poster_path:
         'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
-      // High-poly interactive 3D model with AR support
       glb_path:
         'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb',
       usdz_path: null,
+      ingredients: 'Prime Angus Beef, Aged Gruyère, Truffle Aioli, Baby Arugula, Artisanal Brioche Bun',
+      portion_size: 'Single 220g Patty',
+      preparation_time_minutes: 15,
+      is_archived: false,
       photos: [
         {
           id: 'demo-photo-1-1',
@@ -59,6 +83,10 @@ export const DEMO_MENU: PublicMenuResponse = {
       glb_path:
         'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb',
       usdz_path: null,
+      ingredients: 'San Marzano Tomatoes, Buffalo Mozzarella, Fresh Basil, EVOO, 48hr Fermented Sourdough',
+      portion_size: '12-inch (6 Slices)',
+      preparation_time_minutes: 12,
+      is_archived: false,
       photos: [
         {
           id: 'demo-photo-2-1',
@@ -68,73 +96,97 @@ export const DEMO_MENU: PublicMenuResponse = {
         },
         {
           id: 'demo-photo-2-2',
-          storage_path: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
-          url: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=800&q=80',
+          storage_path: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
+          url: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=800&q=80',
           sort_order: 2,
         },
       ],
     },
     {
       id: 'dish-3',
-      category_id: 'cat-1',
-      name: 'Seared Atlantic Salmon',
-      description:
-        'Crisp-skin salmon fillet with lemon herb butter, grilled asparagus spears, and parsnip purée.',
-      price: 24.0,
-      poster_path:
-        'https://images.unsplash.com/photo-1467003909585-2f8a72700288?auto=format&fit=crop&w=800&q=80',
-      glb_path: null, // 2D photo only fallback
-      usdz_path: null,
-    },
-    {
-      id: 'dish-4',
       category_id: 'cat-2',
       name: 'Crispy Calamari Fritti',
       description:
-        'Tender flash-fried squid rings with smoked paprika sea salt, charred lemon wedge, and spicy roasted garlic dip.',
-      price: 12.5,
+        'Lightly dusted tender squid tubes and tentacles, roasted garlic aioli, charred lemon wedge, smoked sea salt.',
+      price: 13.5,
       poster_path:
         'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=800&q=80',
       glb_path: null,
       usdz_path: null,
+      ingredients: 'Wild-caught Squid, Semolina Crust, Garlic Aioli, Fresh Parsley, Charred Lemon',
+      portion_size: 'Appetizer Platter (200g)',
+      preparation_time_minutes: 10,
+      is_archived: false,
+      photos: [],
+    },
+    {
+      id: 'dish-4',
+      category_id: 'cat-2',
+      name: 'Charred Burrata & Peach Salad',
+      description:
+        'Creamy Pugliese burrata, grilled seasonal peaches, wild rocket, 12-year balsamic glaze, toasted pine nuts.',
+      price: 14.0,
+      poster_path:
+        'https://images.unsplash.com/photo-1592417817098-8f3d69109853?auto=format&fit=crop&w=800&q=80',
+      glb_path: null,
+      usdz_path: null,
+      ingredients: 'Pugliese Burrata, White Peaches, Wild Arugula, Balsamic Reduction, Pine Nuts',
+      portion_size: 'Sharable (Serves 2)',
+      preparation_time_minutes: 8,
+      is_archived: false,
+      photos: [],
     },
     {
       id: 'dish-5',
-      category_id: 'cat-2',
-      name: 'Charred Herb Avocado',
-      description:
-        'Flame-kissed Haas avocado half filled with lime-cured tomato salsa, cilantro blossom, and artisan pita crackers.',
-      price: 11.0,
-      poster_path:
-        'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
-      glb_path:
-        'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/Avocado/glTF-Binary/Avocado.glb',
-      usdz_path: null,
-    },
-    {
-      id: 'dish-6',
       category_id: 'cat-3',
-      name: 'Truffle & Parmesan Fries',
+      name: 'Truffle Parmesan Hand-Cut Fries',
       description:
-        'Hand-cut golden Idaho potatoes tossed in white truffle essence, freshly grated Reggiano, and rosemary salt.',
+        'Double-cooked Russet potatoes, white truffle essence, 24-month Parmigiano-Reggiano, fresh chives.',
       price: 8.5,
       poster_path:
         'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
       glb_path: null,
       usdz_path: null,
+      ingredients: 'Russet Potatoes, White Truffle Oil, Parmigiano-Reggiano, Fresh Chives, Sea Salt',
+      portion_size: 'Bowl (300g)',
+      preparation_time_minutes: 8,
+      is_archived: false,
+      photos: [],
     },
     {
-      id: 'dish-7',
+      id: 'dish-6',
       category_id: 'cat-4',
-      name: 'Yuzu Botanical Spritz',
+      name: 'Iced Blood Orange Botanical Cooler',
       description:
-        'Japanese yuzu citrus, sparkling mountain spring water, fresh mint leaves, and elderflower syrup.',
+        'Cold-pressed blood orange juice, sparkling mineral water, crushed mint sprigs, rosemary syrup.',
       price: 6.5,
       poster_path:
         'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
       glb_path:
         'https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/WaterBottle/glTF-Binary/WaterBottle.glb',
       usdz_path: null,
+      ingredients: 'Blood Orange, Rosemary Botanical Syrup, Sparkling Soda, Fresh Mint',
+      portion_size: '16 oz Glass',
+      preparation_time_minutes: 4,
+      is_archived: false,
+      photos: [],
+    },
+    {
+      id: 'dish-7',
+      category_id: 'cat-4',
+      name: 'Cold Brew Reserve Coffee',
+      description:
+        'Slow-steeped Ethiopian Yirgacheffe single-origin beans, velvety dark chocolate notes, poured over ice sphere.',
+      price: 5.5,
+      poster_path:
+        'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80',
+      glb_path: null,
+      usdz_path: null,
+      ingredients: '100% Ethiopian Arabica Coffee, Filtered Spring Water',
+      portion_size: '12 oz Glass',
+      preparation_time_minutes: 3,
+      is_archived: false,
+      photos: [],
     },
   ],
 };

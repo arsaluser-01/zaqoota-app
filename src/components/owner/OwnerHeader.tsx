@@ -1,4 +1,6 @@
+import React from 'react';
 import { OwnerRestaurant, RestaurantMembership } from '../../types/owner';
+import { ThemeToggle } from '../ThemeToggle';
 import { Utensils, LogOut, ExternalLink, ChevronDown, Store, Plus } from 'lucide-react';
 
 interface OwnerHeaderProps {
@@ -24,25 +26,25 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   const currentRestaurant = currentMembership?.restaurant;
 
   return (
-    <header className="bg-[#FFFFFF] border-b border-[#E3E6E3] sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+    <header className="bg-[#FAF8F5] dark:bg-[#131714] border-b border-[#E6E2D8] dark:border-[#2F3B32] sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 shadow-xs transition-colors">
       <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Left: Branding & Multi-restaurant Selector */}
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#1C2526] text-[#FFFFFF] flex items-center justify-center shrink-0">
-              <Utensils className="w-5 h-5 text-[#C8372D]" />
+            <div className="w-9 h-9 rounded-xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 flex items-center justify-center shrink-0 shadow-xs">
+              <Utensils className="w-5 h-5 text-[#C5A059]" />
             </div>
             <div className="min-w-0 max-w-[180px] sm:max-w-xs">
               <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C8372D] leading-none">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E7B35] dark:text-[#C5A059] leading-none">
                   Owner Portal
                 </span>
                 {currentRestaurant && (
                   <span
                     className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider ${
                       currentRestaurant.is_published
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-amber-50 text-amber-700 border border-amber-200'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
+                        : 'bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700'
                     }`}
                   >
                     <span
@@ -54,7 +56,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                   </span>
                 )}
               </div>
-              <h1 className="text-base font-extrabold text-[#1C2526] font-heading leading-tight truncate">
+              <h1 className="text-base font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight truncate capitalize">
                 {currentRestaurant?.name || 'Zaqoota'}
               </h1>
             </div>
@@ -68,12 +70,12 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                   Switch Restaurant
                 </label>
                 <div className="relative flex items-center">
-                  <Store className="w-3.5 h-3.5 absolute left-3 text-[#6B7678] pointer-events-none" />
+                  <Store className="w-3.5 h-3.5 absolute left-3 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
                   <select
                     id="restaurant-select"
                     value={selectedRestaurantId}
                     onChange={(e) => onSelectRestaurant(e.target.value)}
-                    className="appearance-none pl-9 pr-8 min-h-[44px] text-xs font-semibold bg-[#F6F7F5] border border-[#E3E6E3] rounded-xl text-[#1C2526] focus:outline-none focus:border-[#1C2526] cursor-pointer max-w-[150px] sm:max-w-none truncate"
+                    className="appearance-none pl-9 pr-8 min-h-[44px] text-xs font-semibold bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059] cursor-pointer max-w-[150px] sm:max-w-none truncate shadow-2xs"
                   >
                     {memberships.map(({ restaurant, membership }) => (
                       <option key={restaurant.id} value={restaurant.id}>
@@ -81,7 +83,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 text-[#6B7678] pointer-events-none" />
+                  <ChevronDown className="w-3.5 h-3.5 absolute right-2.5 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
                 </div>
               </div>
             )}
@@ -89,11 +91,12 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
             {/* Clearly labeled Add Another Restaurant button */}
             {onCreateRestaurant && (
               <button
+                type="button"
                 onClick={onCreateRestaurant}
-                className="min-h-[44px] px-3 bg-[#F6F7F5] hover:bg-[#EBECE8] text-[#1C2526] rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-[#E3E6E3] transition-colors cursor-pointer"
+                className="min-h-[44px] px-3 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold flex items-center gap-1.5 border border-[#E6E2D8] dark:border-[#2F3B32] hover:border-[#C5A059] transition-colors cursor-pointer shadow-2xs"
                 title="Add another restaurant"
               >
-                <Plus className="w-3.5 h-3.5 text-[#C8372D]" />
+                <Plus className="w-3.5 h-3.5 text-[#C5A059]" />
                 <span className="hidden sm:inline">Add Another Restaurant</span>
                 <span className="sm:hidden">+ Add Restaurant</span>
               </button>
@@ -101,35 +104,39 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
           </div>
         </div>
 
-        {/* Right: Public Menu Link, User Info & Logout */}
-        <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#E3E6E3]">
+        {/* Right: Public Menu Link, User Info, Theme Toggle & Logout */}
+        <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#E6E2D8] dark:border-[#2F3B32]">
           {currentRestaurant?.public_code && (
             <a
               href={`/m/${encodeURIComponent(currentRestaurant.public_code)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors ${
+              className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors shadow-2xs ${
                 currentRestaurant.is_published
-                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-200'
-                  : 'bg-[#F6F7F5] hover:bg-[#EBECE8] text-[#1C2526] border-[#E3E6E3]'
+                  ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-700'
+                  : 'bg-[#FFFFFF] hover:bg-[#F3EFEA] text-[#1C2520] border-[#E6E2D8] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:border-[#2F3B32]'
               }`}
               title="Open public customer menu"
             >
               <span>View Live Menu</span>
-              <ExternalLink className={`w-3.5 h-3.5 ${currentRestaurant.is_published ? 'text-emerald-600' : 'text-[#6B7678]'}`} />
+              <ExternalLink className={`w-3.5 h-3.5 ${currentRestaurant.is_published ? 'text-emerald-600 dark:text-emerald-400' : 'text-[#636D64]'}`} />
             </a>
           )}
 
           <div className="flex items-center gap-2">
             {userEmail && (
-              <span className="hidden lg:inline-block text-xs text-[#6B7678] max-w-[150px] truncate px-1">
+              <span className="hidden lg:inline-block text-xs text-[#636D64] dark:text-[#9BA69C] max-w-[150px] truncate px-1">
                 {userEmail}
               </span>
             )}
 
+            {/* Theme Toggle Button on Top Right */}
+            <ThemeToggle />
+
             <button
+              type="button"
               onClick={onLogout}
-              className="min-h-[44px] px-3 text-[#C8372D] hover:bg-[#C8372D]/10 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-transparent"
+              className="min-h-[44px] px-3 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-transparent"
               title="Sign out"
             >
               <LogOut className="w-3.5 h-3.5" />

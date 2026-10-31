@@ -42,6 +42,8 @@ import {
   fetchDishActiveModel,
   uploadAndPublishDishModel,
   ModelUploadDiagnostic,
+  normalizeIngredients,
+  formatIngredientsForInput,
 } from '../../lib/ownerApi';
 import {
   getPosterUrl,
@@ -109,6 +111,10 @@ export const DishModal: React.FC<DishModalProps> = ({
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
   const [categoryId, setCategoryId] = useState<string | number>('');
+  const [ingredients, setIngredients] = useState('');
+  const [portionSize, setPortionSize] = useState('');
+  const [prepTime, setPrepTime] = useState('');
+  const [isArchived, setIsArchived] = useState(false);
 
   // Photos management state
   const [photos, setPhotos] = useState<ModalPhotoItem[]>([]);
@@ -157,6 +163,14 @@ export const DishModal: React.FC<DishModalProps> = ({
         setDescription(initialItem.description || '');
         setPrice(initialItem.price !== undefined ? String(initialItem.price) : '');
         setCategoryId(initialItem.category_id || (categories[0]?.id ?? ''));
+        setIngredients(formatIngredientsForInput(initialItem.ingredients));
+        setPortionSize(initialItem.portion_size || '');
+        setPrepTime(
+          typeof initialItem.preparation_time_minutes === 'number' && initialItem.preparation_time_minutes > 0
+            ? String(initialItem.preparation_time_minutes)
+            : ''
+        );
+        setIsArchived(Boolean(initialItem.is_archived));
         setSavedItemId(initialItem.id);
 
         // Build initial photos list
@@ -238,6 +252,10 @@ export const DishModal: React.FC<DishModalProps> = ({
         setDescription('');
         setPrice('');
         setCategoryId(defaultCategoryId || (categories[0]?.id ?? ''));
+        setIngredients('');
+        setPortionSize('');
+        setPrepTime('');
+        setIsArchived(false);
         setSavedItemId(null);
         setPhotos([]);
         setActiveModel(null);
@@ -541,6 +559,12 @@ export const DishModal: React.FC<DishModalProps> = ({
       let dishRecord: OwnerMenuItem | null = initialItem;
       const preciseErrors: string[] = [];
 
+      const parsedPrepTime = prepTime.trim() ? parseInt(prepTime, 10) : null;
+      const validPrepTime =
+        parsedPrepTime && !isNaN(parsedPrepTime) && parsedPrepTime > 0 ? parsedPrepTime : null;
+
+      const ingredientsArray = normalizeIngredients(ingredients);
+
       // STEP 1: Save dish details first internally (Requirement 9)
       if (currentItemId && initialItem) {
         setSavingStep('Updating dish details...');
@@ -549,6 +573,10 @@ export const DishModal: React.FC<DishModalProps> = ({
           description: description.trim(),
           price: numPrice,
           category_id: categoryId,
+          ingredients: ingredientsArray,
+          portion_size: portionSize.trim() || undefined,
+          preparation_time_minutes: validPrepTime,
+          is_archived: isArchived,
         });
 
         if (error) {
@@ -567,6 +595,10 @@ export const DishModal: React.FC<DishModalProps> = ({
             description: description.trim(),
             price: numPrice,
             category_id: categoryId,
+            ingredients: ingredientsArray,
+            portion_size: portionSize.trim() || undefined,
+            preparation_time_minutes: validPrepTime,
+            is_archived: isArchived,
           },
           1
         );
@@ -1285,15 +1317,15 @@ export const DishModal: React.FC<DishModalProps> = ({
   const failedUploadCount = photos.filter((p) => p.uploadStatus === 'failed').length;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1C2526]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#FFFFFF] w-full max-w-2xl rounded-3xl border border-[#E3E6E3] shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-2xl rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col transition-colors">
         {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E3E6E3] flex items-center justify-between shrink-0">
+        <div className="px-5 sm:px-6 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-[#1C2526] font-heading">
+            <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
               {initialItem ? 'Edit Dish & Media' : 'Add New Dish'}
             </h2>
-            <p className="text-xs text-[#6B7678]">
+            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
               {initialItem
                 ? 'Manage dish details, photography gallery, and 3D specifications'
                 : 'Configure dish details, multiple food photos, and 3D preview'}
@@ -1303,7 +1335,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#6B7678] hover:bg-[#F6F7F5] cursor-pointer disabled:opacity-40"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26] cursor-pointer disabled:opacity-40"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -1427,6 +1459,87 @@ export const DishModal: React.FC<DishModalProps> = ({
                 onChange={(e) => setDescription(e.target.value)}
                 className="w-full p-3 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526] resize-none disabled:opacity-60"
               />
+            </div>
+
+            {/* Stage 3 Dish Details: Portion Size & Prep Time */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="dish-portion-size"
+                  className="block text-xs font-semibold text-[#1C2526] mb-1"
+                >
+                  Portion Size (optional)
+                </label>
+                <input
+                  id="dish-portion-size"
+                  type="text"
+                  disabled={isSaving}
+                  placeholder="e.g. Single 220g, Serves 2, 12 oz"
+                  value={portionSize}
+                  onChange={(e) => setPortionSize(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526] disabled:opacity-60"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="dish-prep-time"
+                  className="block text-xs font-semibold text-[#1C2526] mb-1"
+                >
+                  Estimated Prep Time (mins, optional)
+                </label>
+                <input
+                  id="dish-prep-time"
+                  type="number"
+                  min="0"
+                  step="1"
+                  disabled={isSaving}
+                  placeholder="e.g. 15"
+                  value={prepTime}
+                  onChange={(e) => setPrepTime(e.target.value)}
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526] disabled:opacity-60"
+                />
+              </div>
+            </div>
+
+            {/* Ingredients */}
+            <div>
+              <label
+                htmlFor="dish-ingredients"
+                className="block text-xs font-semibold text-[#1C2526] mb-1"
+              >
+                Key Ingredients (optional)
+              </label>
+              <textarea
+                id="dish-ingredients"
+                rows={2}
+                disabled={isSaving}
+                placeholder="e.g. Prime Angus beef, aged gruyère, black truffle aioli, baby arugula"
+                value={ingredients}
+                onChange={(e) => setIngredients(e.target.value)}
+                className="w-full p-3 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] text-sm text-[#1C2526] placeholder-[#6B7678] focus:outline-none focus:border-[#1C2526] resize-none disabled:opacity-60"
+              />
+            </div>
+
+            {/* Archive / Restore Switch */}
+            <div className="pt-1">
+              <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[#E3E6E3] bg-[#F6F7F5] cursor-pointer hover:bg-[#EFF1EE] transition-colors">
+                <input
+                  type="checkbox"
+                  checked={isArchived}
+                  onChange={(e) => setIsArchived(e.target.checked)}
+                  disabled={isSaving}
+                  className="mt-0.5 rounded text-[#283618] focus:ring-[#C5A059]"
+                />
+                <div>
+                  <span className="text-xs font-bold text-[#1C2526] block">
+                    Archive this dish
+                  </span>
+                  <span className="text-[11px] text-[#6B7678] leading-tight block mt-0.5">
+                    Hides this dish from customer menus while preserving all photos, 3D models, and historical data.
+                  </span>
+                </div>
+              </label>
             </div>
           </div>
 
@@ -2035,16 +2148,16 @@ export const DishModal: React.FC<DishModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="min-h-[44px] px-6 bg-[#1C2526] hover:bg-[#1C2526]/90 text-[#FFFFFF] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-sm"
+                className="min-h-[44px] px-6 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
               >
                 {isSaving ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-[#FFFFFF] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
                     <span>{savingStep || 'Saving...'}</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#C8372D]" />
+                    <Sparkles className="w-3.5 h-3.5 text-[#C5A059] dark:text-[#131714]" />
                     <span>{initialItem ? 'Save Changes' : 'Create Dish'}</span>
                   </>
                 )}

@@ -15,6 +15,7 @@ import {
   updateCategory,
   deleteCategory,
   toggleDishAvailability,
+  toggleDishArchived,
   createMenuItem,
   updateMenuItem,
   updateRestaurantPublication,
@@ -28,6 +29,10 @@ import { DeleteCategoryModal } from './DeleteCategoryModal';
 import { OwnerOnboarding } from './OwnerOnboarding';
 import { CreateRestaurantModal } from './CreateRestaurantModal';
 import { PublishStatusModal } from './PublishStatusModal';
+import { OwnerOverview } from './OwnerOverview';
+import { OwnerQrSection } from './OwnerQrSection';
+import { OwnerBrandingSection } from './OwnerBrandingSection';
+import { OwnerPromotionsSection } from './OwnerPromotionsSection';
 import {
   Plus,
   Box,
@@ -46,6 +51,18 @@ import {
   XCircle,
   ExternalLink,
   Camera,
+  Search,
+  Filter,
+  X,
+  ChevronDown,
+  LayoutDashboard,
+  UtensilsCrossed,
+  QrCode,
+  Palette,
+  Tag,
+  Archive,
+  ArchiveRestore,
+  Utensils,
 } from 'lucide-react';
 
 interface OwnerDashboardProps {
@@ -53,6 +70,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
+  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'menu' | 'branding' | 'promotions' | 'qr'>('overview');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -61,6 +79,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const [categories, setCategories] = useState<OwnerCategory[]>([]);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
   const [brokenPosterIds, setBrokenPosterIds] = useState<Set<string | number>>(new Set());
+  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
+  const [dishStatusFilter, setDishStatusFilter] = useState<'active' | 'archived' | 'all'>('active');
+  const [dishSearchQuery, setDishSearchQuery] = useState<string>('');
 
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [loadingMenu, setLoadingMenu] = useState(false);
@@ -72,6 +93,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const [editingItem, setEditingItem] = useState<OwnerMenuItem | null>(null);
   const [defaultDishCategoryId, setDefaultDishCategoryId] = useState<string | number | null>(null);
   const [togglingId, setTogglingId] = useState<string | number | null>(null);
+  const [archivingId, setArchivingId] = useState<string | number | null>(null);
 
   // Category Modal States
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
@@ -173,18 +195,60 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     return memberships.find((m) => m.restaurant.id === selectedRestaurantId)?.restaurant;
   }, [memberships, selectedRestaurantId]);
 
-  // Group items by category
-  const categorizedItems = useMemo(() => {
-    return categories.map((cat) => ({
-      category: cat,
-      items: menuItems.filter((i) => String(i.category_id) === String(cat.id)),
-    }));
-  }, [categories, menuItems]);
-
-  // Publication readiness helpers
-  const availableDishesCount = useMemo(() => {
-    return menuItems.filter((i) => Boolean(i.is_available)).length;
+  // Active dishes vs Archived dishes
+  const activeDishes = useMemo(() => {
+    return menuItems.filter((i) => !i.is_archived);
   }, [menuItems]);
+
+  const archivedDishes = useMemo(() => {
+    return menuItems.filter((i) => Boolean(i.is_archived));
+  }, [menuItems]);
+
+  // Group items by category, synchronized with category dropdown, dish search, and archive status filter
+  const categorizedItems = useMemo(() => {
+    const query = dishSearchQuery.trim().toLowerCase();
+    const filteredCategories = categories.filter((cat) => {
+      if (selectedCategoryFilter === 'all') return true;
+      return String(cat.id) === String(selectedCategoryFilter);
+    });
+
+    return filteredCategories
+      .map((cat) => {
+        const items = menuItems.filter((i) => {
+          const matchesCategory = String(i.category_id) === String(cat.id);
+          if (!matchesCategory) return false;
+
+          // Status filter: active (default, !is_archived), archived (is_archived), or all
+          if (dishStatusFilter === 'active' && i.is_archived) return false;
+          if (dishStatusFilter === 'archived' && !i.is_archived) return false;
+
+          if (!query) return true;
+          return (
+            i.name.toLowerCase().includes(query) ||
+            (i.description && i.description.toLowerCase().includes(query)) ||
+            (i.ingredients && (
+              Array.isArray(i.ingredients)
+                ? i.ingredients.some((ing) => typeof ing === 'string' && ing.toLowerCase().includes(query))
+                : typeof i.ingredients === 'string' && i.ingredients.toLowerCase().includes(query)
+            ))
+          );
+        });
+        return {
+          category: cat,
+          items,
+        };
+      })
+      .filter((group) => {
+        // When searching, show categories with matching dishes
+        if (query) return group.items.length > 0;
+        return true;
+      });
+  }, [categories, menuItems, selectedCategoryFilter, dishSearchQuery, dishStatusFilter]);
+
+  // Publication readiness helpers (archived dishes do not count toward available active dishes)
+  const availableDishesCount = useMemo(() => {
+    return activeDishes.filter((i) => Boolean(i.is_available)).length;
+  }, [activeDishes]);
 
   const canPublish = categories.length > 0 && availableDishesCount > 0;
   const isRestaurantPublished = Boolean(activeRestaurant?.is_published);
@@ -267,6 +331,53 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
       );
       setTimeout(() => setActionNotice(null), 4000);
     }
+  };
+
+  // Toggle archived status action (Archive or Restore)
+  const handleToggleArchived = async (item: OwnerMenuItem) => {
+    setArchivingId(item.id);
+    const newArchivedStatus = !item.is_archived;
+
+    const { error } = await toggleDishArchived(
+      item.id,
+      newArchivedStatus,
+      selectedRestaurantId
+    );
+
+    setArchivingId(null);
+
+    if (error) {
+      setErrorMsg(`Could not update archive status: ${error}`);
+    } else {
+      setMenuItems((prev) =>
+        prev.map((i) => (i.id === item.id ? { ...i, is_archived: newArchivedStatus } : i))
+      );
+      setActionNotice(
+        newArchivedStatus
+          ? `"${item.name}" has been archived and hidden from customers.`
+          : `"${item.name}" has been restored to your active menu.`
+      );
+      setTimeout(() => setActionNotice(null), 4000);
+    }
+  };
+
+  // Callback when restaurant branding is updated
+  const handleRestaurantUpdated = (updated: OwnerRestaurant) => {
+    setMemberships((prev) =>
+      prev.map((m) =>
+        m.restaurant.id === updated.id
+          ? {
+              ...m,
+              restaurant: {
+                ...m.restaurant,
+                ...updated,
+              },
+            }
+          : m
+      )
+    );
+    setActionNotice('Restaurant branding updated successfully!');
+    setTimeout(() => setActionNotice(null), 4000);
   };
 
   // Save Category (Create or Rename)
@@ -470,9 +581,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   // 1. Initial Account Loading State
   if (loadingInitial) {
     return (
-      <div className="min-h-screen bg-[#F6F7F5] flex flex-col items-center justify-center p-4">
-        <div className="w-10 h-10 border-3 border-[#C8372D] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-semibold text-[#1C2526]">Loading owner dashboard...</p>
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
+        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-sm font-semibold tracking-wide">Loading owner dashboard...</p>
       </div>
     );
   }
@@ -490,7 +601,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F7F5] pb-20">
+    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-20 transition-colors">
       {/* Dashboard Top Header */}
       <OwnerHeader
         userEmail={userEmail}
@@ -501,14 +612,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         onLogout={onLogout}
       />
 
-      <main className="max-w-5xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
         {/* Notice Banners */}
         {actionNotice && (
-          <div className="bg-[#1C2526] text-[#FFFFFF] text-xs font-medium px-4 py-3 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-fade-in">
+          <div className="bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 text-xs font-medium px-4 py-3 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-fade-in">
             <span>{actionNotice}</span>
             <button
               onClick={() => setActionNotice(null)}
-              className="text-[#6B7678] hover:text-[#FFFFFF] cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
+              className="text-[#EADCB9] hover:text-[#FAF8F5] cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
             >
               ✕
             </button>
@@ -516,7 +627,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         )}
 
         {errorMsg && (
-          <div className="bg-[#C8372D]/10 border border-[#C8372D]/30 rounded-2xl p-4 flex items-start gap-3 text-xs text-[#C8372D]">
+          <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-4 flex items-start gap-3 text-xs text-rose-700 dark:text-rose-400">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="flex-1">
               <p className="font-semibold">Notice</p>
@@ -524,20 +635,175 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </div>
             <button
               onClick={() => setErrorMsg(null)}
-              className="text-[#C8372D] hover:opacity-75 cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
+              className="text-rose-700 dark:text-rose-400 hover:opacity-75 cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
             >
               ✕
             </button>
           </div>
         )}
 
-        {/* Prominent Restaurant Publication Status Banner */}
-        {activeRestaurant && (
-          <div
+        {/* Responsive Owner Layout with Sidebar Navigation */}
+        <div className="flex flex-col lg:grid lg:grid-cols-[220px_1fr] gap-6 items-start">
+          {/* Responsive Sidebar Navigation */}
+          <aside className="w-full lg:sticky lg:top-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-3 sm:p-4 rounded-3xl shadow-xs space-y-4">
+            <div className="px-2 pt-1 pb-2 border-b border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 hidden lg:block">
+              <p className="text-[#636D64] dark:text-[#9BA69C] uppercase font-bold tracking-wider text-[10px]">
+                Active Restaurant
+              </p>
+              <p className="text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB] truncate font-heading mt-0.5">
+                {activeRestaurant?.name}
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
+                  isRestaurantPublished
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300'
+                }`}
+              >
+                {isRestaurantPublished ? '● Published' : '● Draft'}
+              </span>
+            </div>
+
+            <nav aria-label="Owner dashboard navigation" className="flex overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('overview')}
+                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeOwnerTab === 'overview'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <LayoutDashboard className="w-4 h-4 shrink-0" />
+                <span>Overview</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('menu')}
+                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeOwnerTab === 'menu'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <UtensilsCrossed className="w-4 h-4 shrink-0" />
+                <span>Menu</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('branding')}
+                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeOwnerTab === 'branding'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <Palette className="w-4 h-4 shrink-0" />
+                <span>Branding</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('promotions')}
+                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeOwnerTab === 'promotions'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <Tag className="w-4 h-4 shrink-0" />
+                <span>Promotions</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('qr')}
+                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                  activeOwnerTab === 'qr'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <QrCode className="w-4 h-4 shrink-0" />
+                <span>QR Codes</span>
+              </button>
+            </nav>
+
+            {/* Quick summary stats in sidebar */}
+            <div className="hidden lg:block pt-3 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1.5 px-2">
+              <div className="flex justify-between">
+                <span>Categories:</span>
+                <span className="font-bold text-[#1C2520] dark:text-[#F5F2EB]">{categories.length}</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Dishes:</span>
+                <span className="font-bold text-[#1C2520] dark:text-[#F5F2EB]">{activeDishes.length}</span>
+              </div>
+              {archivedDishes.length > 0 && (
+                <div className="flex justify-between text-amber-700 dark:text-amber-400">
+                  <span>Archived:</span>
+                  <span className="font-bold">{archivedDishes.length}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>3D Models:</span>
+                <span className="font-bold text-[#283618] dark:text-[#C5A059]">
+                  {menuItems.filter((i) => Boolean(i.active_model_id || i.model?.glb_path)).length}
+                </span>
+              </div>
+            </div>
+          </aside>
+
+          {/* Main Content Area */}
+          <div className="flex-1 w-full min-w-0 space-y-6">
+            {activeOwnerTab === 'overview' && activeRestaurant && (
+              <OwnerOverview
+                restaurant={activeRestaurant}
+                categories={categories}
+                menuItems={menuItems}
+                onNavigateTab={setActiveOwnerTab}
+                onOpenAddDish={() => {
+                  setEditingItem(null);
+                  setDefaultDishCategoryId(null);
+                  setIsModalOpen(true);
+                }}
+                onOpenAddCategory={() => {
+                  setEditingCategory(null);
+                  setIsCategoryModalOpen(true);
+                }}
+                onOpenPublishModal={() => {
+                  setTargetPublishStatus(!isRestaurantPublished);
+                  setIsPublishModalOpen(true);
+                }}
+              />
+            )}
+
+            {activeOwnerTab === 'branding' && activeRestaurant && (
+              <OwnerBrandingSection
+                restaurant={activeRestaurant}
+                onRestaurantUpdated={handleRestaurantUpdated}
+              />
+            )}
+
+            {activeOwnerTab === 'promotions' && activeRestaurant && (
+              <OwnerPromotionsSection restaurant={activeRestaurant} />
+            )}
+
+            {activeOwnerTab === 'qr' && activeRestaurant && (
+              <OwnerQrSection restaurant={activeRestaurant} />
+            )}
+
+            {activeOwnerTab === 'menu' && (
+              <div className="space-y-4 sm:space-y-6">
+                {/* Prominent Restaurant Publication Status Banner */}
+                {activeRestaurant && (
+                  <div
             className={`border rounded-3xl p-4 sm:p-5 shadow-xs transition-all ${
               isRestaurantPublished
-                ? 'bg-gradient-to-r from-emerald-50/90 via-emerald-50/40 to-[#FFFFFF] border-emerald-200'
-                : 'bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-[#FFFFFF] border-amber-200'
+                ? 'bg-gradient-to-r from-emerald-50/90 via-emerald-50/40 to-[#FFFFFF] dark:from-emerald-950/40 dark:via-emerald-950/20 dark:to-[#1A201B] border-emerald-200 dark:border-emerald-800/60'
+                : 'bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-[#FFFFFF] dark:from-amber-950/40 dark:via-amber-950/20 dark:to-[#1A201B] border-amber-200 dark:border-amber-800/60'
             }`}
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -547,8 +813,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   <span
                     className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
                       isRestaurantPublished
-                        ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                        : 'bg-amber-100 text-amber-900 border border-amber-300'
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-700'
+                        : 'bg-amber-100 text-amber-900 dark:bg-amber-900/60 dark:text-amber-200 border border-amber-300 dark:border-amber-700'
                     }`}
                   >
                     <span
@@ -560,7 +826,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   </span>
 
                   {isRestaurantPublished && (
-                    <span className="text-[11px] font-medium text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                    <span className="text-[11px] font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-2.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
                       Live at /m/{activeRestaurant.public_code}
                     </span>
                   )}
@@ -568,12 +834,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
                 {/* Status Title & Explanation */}
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#1C2526] font-heading">
+                  <h3 className="text-base sm:text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
                     {isRestaurantPublished
                       ? 'Your Restaurant Menu is Live'
                       : 'Restaurant Menu is in Draft Mode'}
                   </h3>
-                  <p className="text-xs text-[#525E60] mt-0.5 max-w-2xl leading-relaxed">
+                  <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-0.5 max-w-2xl leading-relaxed">
                     {isRestaurantPublished
                       ? 'Diners scanning table QR codes or visiting your public link can view your active categories and available dishes.'
                       : 'Your menu is currently hidden from diners. Once your menu is ready, publish it to make it visible to customers.'}
@@ -583,8 +849,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 {/* If Published: Customer Menu URL with Copy and View */}
                 {isRestaurantPublished && (
                   <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <div className="flex items-center gap-1.5 bg-[#FFFFFF] border border-emerald-200 rounded-xl px-3 py-2 text-xs font-mono text-[#1C2526] shadow-2xs">
-                      <Globe className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <div className="flex items-center gap-1.5 bg-[#FFFFFF] dark:bg-[#1A201B] border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-3 py-2 text-xs font-mono text-[#1C2520] dark:text-[#F5F2EB] shadow-2xs">
+                      <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <span className="truncate max-w-[240px] sm:max-w-md">
                         {`${typeof window !== 'undefined' ? window.location.origin : ''}/m/${activeRestaurant.public_code}`}
                       </span>
@@ -593,17 +859,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleCopyCustomerUrl}
-                        className="min-h-[40px] px-3 bg-[#FFFFFF] hover:bg-[#F6F7F5] text-[#1C2526] text-xs font-semibold rounded-xl border border-emerald-200 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="min-h-[40px] px-3 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                         title="Copy customer menu URL"
                       >
                         {copiedLink ? (
                           <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span className="text-emerald-700">Copied!</span>
+                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            <span className="text-emerald-700 dark:text-emerald-300">Copied!</span>
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5 text-[#6B7678]" />
+                            <Copy className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
                             <span>Copy Link</span>
                           </>
                         )}
@@ -626,22 +892,22 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 {/* If Draft: Readiness Checklist */}
                 {!isRestaurantPublished && (
                   <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                    <span className="text-[#6B7678] font-medium text-[11px]">Publishing prerequisites:</span>
+                    <span className="text-[#636D64] dark:text-[#9BA69C] font-medium text-[11px]">Publishing prerequisites:</span>
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-[11px] ${
                         categories.length > 0
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-[#C8372D]/10 text-[#C8372D] border border-[#C8372D]/20'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
                       }`}
                     >
                       {categories.length > 0 ? (
                         <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           <span>{categories.length} {categories.length === 1 ? 'category' : 'categories'} ready</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="w-3 h-3 text-[#C8372D]" />
+                          <XCircle className="w-3 h-3 text-rose-500" />
                           <span>At least 1 category required</span>
                         </>
                       )}
@@ -650,18 +916,18 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-[11px] ${
                         availableDishesCount > 0
-                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                          : 'bg-[#C8372D]/10 text-[#C8372D] border border-[#C8372D]/20'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800'
+                          : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20'
                       }`}
                     >
                       {availableDishesCount > 0 ? (
                         <>
-                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                           <span>{availableDishesCount} {availableDishesCount === 1 ? 'available dish' : 'available dishes'} ready</span>
                         </>
                       ) : (
                         <>
-                          <XCircle className="w-3 h-3 text-[#C8372D]" />
+                          <XCircle className="w-3 h-3 text-rose-500" />
                           <span>At least 1 available dish required</span>
                         </>
                       )}
@@ -671,14 +937,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </div>
 
               {/* Publication Action Buttons */}
-              <div className="shrink-0 flex items-stretch sm:items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-amber-200/60 lg:border-transparent">
+              <div className="shrink-0 flex items-stretch sm:items-center gap-2 pt-2 lg:pt-0 border-t lg:border-t-0 border-amber-200/60 dark:border-amber-800/40 lg:border-transparent">
                 {isRestaurantPublished ? (
                   <button
                     onClick={() => {
                       setTargetPublishStatus(false);
                       setIsPublishModalOpen(true);
                     }}
-                    className="min-h-[44px] px-4 bg-[#FFFFFF] hover:bg-[#F6F7F5] text-amber-900 border border-amber-300 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs w-full sm:w-auto"
+                    className="min-h-[44px] px-4 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs w-full sm:w-auto"
                     title="Temporarily hide menu from customers"
                   >
                     <span>Unpublish Menu</span>
@@ -703,7 +969,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                       <span>Publish Menu</span>
                     </button>
                     {!canPublish && (
-                      <span className="text-[10px] text-[#C8372D] font-medium text-center sm:text-right">
+                      <span className="text-[10px] text-rose-600 dark:text-rose-400 font-medium text-center sm:text-right">
                         Add 1 category & 1 available dish to publish
                       </span>
                     )}
@@ -715,17 +981,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         )}
 
         {/* Dashboard Title & Actions Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FFFFFF] border border-[#E3E6E3] p-4 sm:p-5 rounded-3xl shadow-xs">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-4 sm:p-5 rounded-3xl shadow-xs transition-colors">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-extrabold text-[#1C2526] font-heading">
+              <h2 className="text-xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
                 Menu Management
               </h2>
-              <span className="text-xs bg-[#F6F7F5] border border-[#E3E6E3] px-2.5 py-0.5 rounded-full font-semibold text-[#6B7678]">
+              <span className="text-xs bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2.5 py-0.5 rounded-full font-semibold text-[#636D64] dark:text-[#9BA69C]">
                 {categories.length} {categories.length === 1 ? 'category' : 'categories'} • {menuItems.length} dishes
               </span>
             </div>
-            <p className="text-xs text-[#6B7678] mt-1">
+            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1">
               Organize categories, add dishes, and toggle visibility. Changes appear immediately on customer menus.
             </p>
           </div>
@@ -736,7 +1002,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 onClick={() => loadRestaurantMenu(selectedRestaurantId)}
                 disabled={loadingMenu}
-                className="min-h-[44px] px-3.5 bg-[#F6F7F5] hover:bg-[#EBECE8] text-[#1C2526] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#E3E6E3] cursor-pointer transition-colors"
+                className="min-h-[44px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#E6E2D8] dark:border-[#2F3B32] cursor-pointer transition-colors"
                 title="Refresh menu"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loadingMenu ? 'animate-spin' : ''}`} />
@@ -749,9 +1015,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   setEditingCategory(null);
                   setIsCategoryModalOpen(true);
                 }}
-                className="min-h-[44px] px-4 bg-[#1C2526] hover:bg-[#1C2526]/90 text-[#FFFFFF] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs"
+                className="min-h-[44px] px-4 bg-[#F3EFEA] hover:bg-[#EAE5DC] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
               >
-                <Plus className="w-4 h-4 text-[#C8372D]" />
+                <Plus className="w-4 h-4 text-[#C5A059]" />
                 <span>Add Category</span>
               </button>
             </div>
@@ -764,7 +1030,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 setIsModalOpen(true);
               }}
               disabled={categories.length === 0}
-              className="min-h-[44px] px-4 bg-[#C8372D] hover:bg-[#B22E25] text-[#FFFFFF] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
+              className="min-h-[44px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] border border-[#C5A059]/40 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
               title={categories.length === 0 ? 'Create a category before adding dishes' : 'Add dish'}
             >
               <Plus className="w-4 h-4" />
@@ -773,23 +1039,109 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           </div>
         </div>
 
+        {/* Category Dropdown, Dish Status Filter and Search Controls (Synchronized with visible dishes list) */}
+        {categories.length > 0 && (
+          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 transition-colors">
+            {/* Dish Search Input */}
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3.5 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+              <input
+                type="text"
+                value={dishSearchQuery}
+                onChange={(e) => setDishSearchQuery(e.target.value)}
+                placeholder="Search dishes by name, description, ingredients..."
+                aria-label="Search dishes"
+                className="w-full min-h-[42px] pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] transition-colors"
+              />
+              {dishSearchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setDishSearchQuery('')}
+                  className="absolute right-2.5 p-1 text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                  aria-label="Clear dish search"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+              {/* Dish Status Filter: Active, Archived, All */}
+              <div className="flex items-center gap-1 bg-[#FAF8F5] dark:bg-[#242D26] p-1 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setDishStatusFilter('active')}
+                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                    dishStatusFilter === 'active'
+                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
+                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                  }`}
+                >
+                  Active ({activeDishes.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDishStatusFilter('archived')}
+                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                    dishStatusFilter === 'archived'
+                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
+                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                  }`}
+                >
+                  Archived ({archivedDishes.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDishStatusFilter('all')}
+                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                    dishStatusFilter === 'all'
+                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
+                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                  }`}
+                >
+                  All ({menuItems.length})
+                </button>
+              </div>
+
+              {/* Category Dropdown (All categories + existing categories) */}
+              <div className="relative min-w-[180px] sm:max-w-xs flex items-center">
+                <Filter className="w-4 h-4 absolute left-3 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+                <select
+                  value={selectedCategoryFilter}
+                  onChange={(e) => setSelectedCategoryFilter(e.target.value)}
+                  aria-label="Filter by category"
+                  className="w-full min-h-[42px] pl-9 pr-8 text-xs sm:text-sm font-semibold rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059] appearance-none cursor-pointer truncate"
+                >
+                  <option value="all">All categories ({categories.length})</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="w-4 h-4 absolute right-2.5 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Categories & Dish Sections */}
         {loadingMenu ? (
-          <div className="bg-[#FFFFFF] border border-[#E3E6E3] rounded-3xl p-12 text-center shadow-xs">
-            <div className="w-8 h-8 border-3 border-[#C8372D] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-semibold text-[#1C2526]">Loading categories & dishes...</p>
+          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-12 text-center shadow-xs">
+            <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+            <p className="text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB]">Loading categories &amp; dishes...</p>
           </div>
         ) : categories.length === 0 ? (
           /* Zero categories empty state with prominent Add Category button */
-          <div className="bg-[#FFFFFF] border border-[#E3E6E3] rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#C8372D]/10 text-[#C8372D] flex items-center justify-center mx-auto shadow-xs">
+          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-[#283618]/10 dark:bg-[#C5A059]/10 text-[#283618] dark:text-[#C5A059] flex items-center justify-center mx-auto shadow-xs">
               <Layers className="w-7 h-7" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#1C2526] font-heading">
+              <h3 className="text-xl font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
                 Create Your First Menu Category
               </h3>
-              <p className="text-xs text-[#6B7678] max-w-md mx-auto mt-1 leading-relaxed">
+              <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-md mx-auto mt-1 leading-relaxed">
                 Before adding dishes, organize your menu into categories (e.g. Starters, Main Courses, Sides, Desserts, Beverages). Once you add a category, the Add Dish button activates immediately.
               </p>
             </div>
@@ -800,27 +1152,44 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   setEditingCategory(null);
                   setIsCategoryModalOpen(true);
                 }}
-                className="min-h-[48px] px-6 bg-[#C8372D] hover:bg-[#B22E25] active:scale-[0.99] text-[#FFFFFF] font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
+                className="min-h-[48px] px-6 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] active:scale-[0.99] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Your First Category</span>
               </button>
             </div>
           </div>
+        ) : categorizedItems.length === 0 ? (
+          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-8 text-center shadow-xs space-y-2">
+            <p className="text-sm font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">No matching dishes</p>
+            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-md mx-auto">
+              No dishes match your selected filter {selectedCategoryFilter !== 'all' ? `(${categories.find(c => String(c.id) === String(selectedCategoryFilter))?.name})` : ''} {dishSearchQuery ? `or search term "${dishSearchQuery}"` : ''}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCategoryFilter('all');
+                setDishSearchQuery('');
+              }}
+              className="mt-3 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all"
+            >
+              Reset Filters
+            </button>
+          </div>
         ) : (
           <div className="space-y-4 sm:space-y-6">
             {categorizedItems.map(({ category, items }) => (
               <section
                 key={category.id}
-                className="bg-[#FFFFFF] border border-[#E3E6E3] rounded-3xl p-4 sm:p-5 shadow-xs"
+                className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-4 sm:p-5 shadow-xs transition-colors"
               >
                 {/* Category Header with Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-4 border-b border-[#E3E6E3] gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-bold text-[#1C2526] font-heading">
+                    <h3 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading capitalize">
                       {category.name}
                     </h3>
-                    <span className="text-[11px] font-semibold text-[#6B7678] bg-[#F6F7F5] border border-[#E3E6E3] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -832,7 +1201,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setDefaultDishCategoryId(category.id);
                         setIsModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#C8372D] hover:bg-[#C8372D]/10 bg-[#C8372D]/5 sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#283618] dark:text-[#C5A059] hover:bg-[#283618]/10 dark:hover:bg-[#C5A059]/10 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       title="Add dish to this category"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -844,7 +1213,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setEditingCategory(category);
                         setIsCategoryModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#6B7678] hover:bg-[#F6F7F5] hover:text-[#1C2526] bg-[#F6F7F5] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] hover:text-[#1C2520] dark:hover:text-[#F5F2EB] bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       title="Rename category"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -856,7 +1225,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setDeletingCategory(category);
                         setIsDeleteCategoryModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#6B7678] hover:bg-[#C8372D]/10 hover:text-[#C8372D] bg-[#F6F7F5] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       title="Delete category"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -866,8 +1235,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 </div>
 
                 {items.length === 0 ? (
-                  <div className="py-4 text-center bg-[#F6F7F5] rounded-2xl border border-dashed border-[#E3E6E3] p-4">
-                    <p className="text-xs text-[#6B7678] mb-2">
+                  <div className="py-4 text-center bg-[#FAF8F5] dark:bg-[#131714] rounded-2xl border border-dashed border-[#E6E2D8] dark:border-[#2F3B32] p-4">
+                    <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-2">
                       No dishes in &ldquo;{category.name}&rdquo; yet.
                     </p>
                     <button
@@ -876,14 +1245,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setDefaultDishCategoryId(category.id);
                         setIsModalOpen(true);
                       }}
-                      className="min-h-[44px] px-4 bg-[#FFFFFF] border border-[#E3E6E3] hover:bg-[#F6F7F5] text-[#1C2526] rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#C8372D]" />
+                      <Plus className="w-3.5 h-3.5 text-[#C5A059]" />
                       <span>Add Dish to {category.name}</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E3E6E3]">
+                  <div className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
                     {items.map((item) => {
                       const currencySymbol = activeRestaurant?.currency || '$';
                       const formattedPrice = `${currencySymbol}${Number(item.price).toFixed(2)}`;
@@ -903,7 +1272,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 setDefaultDishCategoryId(item.category_id);
                                 setIsModalOpen(true);
                               }}
-                              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#F6F7F5] border border-[#E3E6E3] shrink-0 cursor-pointer group hover:border-[#1C2526]/40 transition-colors shadow-xs"
+                              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0 cursor-pointer group hover:border-[#C5A059] transition-colors shadow-xs"
                               title={item.poster_path ? `Edit ${item.name} (Photo attached)` : `Click to add photo for ${item.name}`}
                             >
                               {item.poster_path && !brokenPosterIds.has(item.id) ? (
@@ -917,17 +1286,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                 />
                               ) : (
-                                <div className="w-full h-full flex flex-col items-center justify-center text-[#6B7678] p-1 text-center bg-[#F6F7F5]">
-                                  <Camera className="w-5 h-5 text-[#6B7678]/60 group-hover:text-[#C8372D] transition-colors" />
-                                  <span className="text-[9px] text-[#6B7678] mt-0.5 font-medium leading-none">
+                                <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] p-1 text-center bg-[#F3EFEA] dark:bg-[#242D26]">
+                                  <Camera className="w-5 h-5 text-[#636D64]/60 dark:text-[#9BA69C]/60 group-hover:text-[#C5A059] transition-colors" />
+                                  <span className="text-[9px] text-[#636D64] dark:text-[#9BA69C] mt-0.5 font-medium leading-none">
                                     {item.poster_path ? 'Photo' : '+ Photo'}
                                   </span>
                                 </div>
                               )}
 
                               {item.active_model_id && (
-                                <div className="absolute bottom-1 right-1 bg-[#1C2526]/85 text-[#FFFFFF] p-0.5 rounded backdrop-blur-xs">
-                                  <Box className="w-2.5 h-2.5 text-[#C8372D]" />
+                                <div className="absolute bottom-1 right-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-0.5 rounded backdrop-blur-xs">
+                                  <Box className="w-2.5 h-2.5 text-[#C5A059]" />
                                 </div>
                               )}
                             </div>
@@ -937,29 +1306,38 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                               <div className="flex items-center gap-2 mb-1 flex-wrap">
                                 <h4
                                   className={`text-sm font-bold font-heading truncate ${
-                                    item.is_available
-                                      ? 'text-[#1C2526]'
-                                      : 'text-[#6B7678] line-through'
+                                    item.is_archived
+                                      ? 'text-[#636D64] dark:text-[#9BA69C] opacity-75'
+                                      : item.is_available
+                                      ? 'text-[#1C2520] dark:text-[#F5F2EB]'
+                                      : 'text-[#636D64] dark:text-[#9BA69C] line-through'
                                   }`}
                                 >
                                   {item.name}
                                 </h4>
 
+                                {/* Archived Status Badge */}
+                                {item.is_archived && (
+                                  <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-300 dark:border-amber-700/80 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                                    Archived
+                                  </span>
+                                )}
+
                                 {/* Photo Attached Indicator */}
                                 {item.poster_path && (
-                                  <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-semibold px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-semibold px-1.5 py-0.5 rounded">
                                     Photo
                                   </span>
                                 )}
 
-                                {/* 3D Model Status Badge */}
+                                {/* 3D Model Status Badge - simply 3D */}
                                 {item.active_model_id ? (
-                                  <span className="inline-flex items-center gap-1 bg-[#1C2526] text-[#FFFFFF] text-[10px] font-bold px-1.5 py-0.5 rounded">
-                                    <Box className="w-2.5 h-2.5 text-[#C8372D]" />
+                                  <span className="inline-flex items-center gap-1 bg-[#283618] dark:bg-[#242D26] text-[#FAF8F5] dark:text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                                    <Box className="w-2.5 h-2.5 text-[#C5A059]" />
                                     3D
                                   </span>
                                 ) : item.model_status ? (
-                                  <span className="inline-flex items-center gap-1 bg-[#F6F7F5] border border-[#E3E6E3] text-[#6B7678] text-[10px] font-medium px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] text-[10px] font-medium px-1.5 py-0.5 rounded">
                                     <Clock className="w-2.5 h-2.5" />
                                     {item.model_status}
                                   </span>
@@ -967,53 +1345,106 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                               </div>
 
                               {item.description ? (
-                                <p className="text-xs text-[#6B7678] line-clamp-2 sm:line-clamp-1 mb-1.5">
+                                <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 sm:line-clamp-1 mb-1.5">
                                   {item.description}
                                 </p>
                               ) : null}
 
+                              {/* Schema-backed Dish Details Preview: portion size, prep time, ingredients */}
+                              {(item.portion_size || item.preparation_time_minutes || (item.ingredients && (Array.isArray(item.ingredients) ? item.ingredients.length > 0 : item.ingredients.trim() !== ''))) && (
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap text-[11px] text-[#636D64] dark:text-[#9BA69C]">
+                                  {item.portion_size && (
+                                    <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded border border-[#E6E2D8] dark:border-[#2F3B32] font-medium text-[10px]">
+                                      <Utensils className="w-2.5 h-2.5 text-[#C5A059]" />
+                                      {item.portion_size}
+                                    </span>
+                                  )}
+                                  {item.preparation_time_minutes && (
+                                    <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded border border-[#E6E2D8] dark:border-[#2F3B32] font-medium text-[10px]">
+                                      <Clock className="w-2.5 h-2.5 text-[#C5A059]" />
+                                      {item.preparation_time_minutes} min
+                                    </span>
+                                  )}
+                                  {item.ingredients && (
+                                    <span className="truncate max-w-[200px] sm:max-w-xs text-[10px] text-[#636D64]/85 dark:text-[#9BA69C]/85">
+                                      {Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+
                               <div className="flex items-center gap-3">
-                                <span className="text-xs font-extrabold text-[#1C2526]">
+                                <span className="text-xs font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
                                   {formattedPrice}
                                 </span>
 
                                 <span
                                   className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                                    item.is_available
-                                      ? 'bg-[#1C2526]/10 text-[#1C2526]'
-                                      : 'bg-[#C8372D]/10 text-[#C8372D]'
+                                    item.is_archived
+                                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60'
+                                      : item.is_available
+                                      ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
+                                      : 'bg-[#636D64]/10 text-[#636D64] dark:text-[#9BA69C]'
                                   }`}
                                 >
-                                  {item.is_available ? 'Available' : 'Hidden'}
+                                  {item.is_archived ? 'Archived' : item.is_available ? 'Available' : 'Hidden'}
                                 </span>
                               </div>
                             </div>
                           </div>
 
                           {/* Action Buttons: min 44px tap targets */}
-                          <div className="flex items-center gap-2 shrink-0 self-stretch sm:self-center justify-end pt-1 sm:pt-0">
-                            {/* Toggle Availability */}
+                          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 self-stretch sm:self-center justify-end pt-1 sm:pt-0 flex-wrap sm:flex-nowrap">
+                            {/* Toggle Availability (Active dishes only) */}
+                            {!item.is_archived && (
+                              <button
+                                onClick={() => handleToggleAvailability(item)}
+                                disabled={isToggling}
+                                className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer flex-1 sm:flex-initial ${
+                                  item.is_available
+                                    ? 'bg-[#FAF8F5] dark:bg-[#242D26] border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] hover:border-[#C5A059]'
+                                    : 'bg-[#283618] dark:bg-[#C5A059] border-[#283618] dark:border-[#C5A059] text-[#FAF8F5] dark:text-[#131714] hover:bg-[#354720]'
+                                } disabled:opacity-50`}
+                                title={item.is_available ? 'Hide dish from menu' : 'Make dish visible'}
+                              >
+                                {isToggling ? (
+                                  <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                                ) : item.is_available ? (
+                                  <>
+                                    <EyeOff className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
+                                    <span>Hide</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Eye className="w-3.5 h-3.5" />
+                                    <span>Show</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+
+                            {/* Archive / Restore Button */}
                             <button
-                              onClick={() => handleToggleAvailability(item)}
-                              disabled={isToggling}
-                              className={`min-h-[44px] px-3.5 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer flex-1 sm:flex-initial ${
-                                item.is_available
-                                  ? 'bg-[#F6F7F5] border-[#E3E6E3] text-[#1C2526] hover:bg-[#EBECE8]'
-                                  : 'bg-[#C8372D] border-[#C8372D] text-[#FFFFFF] hover:bg-[#B22E25]'
+                              onClick={() => handleToggleArchived(item)}
+                              disabled={archivingId === item.id}
+                              className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer flex-1 sm:flex-initial ${
+                                item.is_archived
+                                  ? 'bg-amber-100/60 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-200/60'
+                                  : 'bg-[#FAF8F5] dark:bg-[#242D26] border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
                               } disabled:opacity-50`}
-                              title={item.is_available ? 'Hide dish from menu' : 'Make dish visible'}
+                              title={item.is_archived ? 'Restore dish to active menu' : 'Archive dish from menu'}
                             >
-                              {isToggling ? (
+                              {archivingId === item.id ? (
                                 <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                              ) : item.is_available ? (
+                              ) : item.is_archived ? (
                                 <>
-                                  <EyeOff className="w-3.5 h-3.5 text-[#6B7678]" />
-                                  <span>Hide</span>
+                                  <ArchiveRestore className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300" />
+                                  <span>Restore</span>
                                 </>
                               ) : (
                                 <>
-                                  <Eye className="w-3.5 h-3.5" />
-                                  <span>Show</span>
+                                  <Archive className="w-3.5 h-3.5" />
+                                  <span>Archive</span>
                                 </>
                               )}
                             </button>
@@ -1025,10 +1456,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 setDefaultDishCategoryId(item.category_id);
                                 setIsModalOpen(true);
                               }}
-                              className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold bg-[#FFFFFF] border border-[#E3E6E3] hover:bg-[#F6F7F5] text-[#1C2526] flex items-center justify-center gap-1.5 transition-colors cursor-pointer flex-1 sm:flex-initial"
+                              className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:border-[#C5A059] text-[#1C2520] dark:text-[#F5F2EB] flex items-center justify-center gap-1.5 transition-colors cursor-pointer flex-1 sm:flex-initial"
                               title="Edit price and details"
                             >
-                              <Edit2 className="w-3.5 h-3.5 text-[#6B7678]" />
+                              <Edit2 className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
                               <span>Edit</span>
                             </button>
                           </div>
@@ -1041,6 +1472,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             ))}
           </div>
         )}
+              </div>
+            )}
+          </div>
+        </div>
       </main>
 
       {/* Edit / Create Dish Dialog */}

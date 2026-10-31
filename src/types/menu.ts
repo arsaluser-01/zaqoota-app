@@ -2,6 +2,9 @@ export interface Restaurant {
   name: string;
   logo_path: string | null;
   currency: string;
+  slogan?: string | null;
+  cover_path?: string | null;
+  branding_mode?: 'restaurant_first' | 'zaqoota_first' | string | null;
 }
 
 export interface Category {
@@ -26,12 +29,27 @@ export interface MenuItem {
   glb_path: string | null;
   usdz_path: string | null;
   photos?: MenuItemPhoto[];
+  ingredients?: string[] | string | null;
+  portion_size?: string | null;
+  preparation_time_minutes?: number | null;
+  is_archived?: boolean;
+}
+
+export interface Promotion {
+  id: string | number;
+  restaurant_id?: string;
+  title: string;
+  subtitle?: string | null;
+  image_path?: string | null;
+  is_active?: boolean;
+  sort_order?: number;
 }
 
 export interface PublicMenuResponse {
   restaurant: Restaurant;
   categories: Category[];
   items: MenuItem[];
+  promotions?: Promotion[];
 }
 
 export type LogEventType = 'menu_open' | 'item_view' | 'ar_start' | 'ar_failed';

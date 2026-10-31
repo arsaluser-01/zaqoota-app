@@ -7,6 +7,7 @@ import {
   OwnerItemPhoto,
   OwnerDishModel,
   DishFormData,
+  OwnerPromotion,
 } from '../types/owner';
 
 /**
@@ -44,7 +45,10 @@ export async function fetchOwnerMemberships(): Promise<{
           public_code,
           currency,
           logo_path,
-          is_published
+          is_published,
+          slogan,
+          cover_path,
+          branding_mode
         )
       `)
       .eq('user_id', user.id);
@@ -83,7 +87,7 @@ export async function fetchOwnerMemberships(): Promise<{
     const restaurantIds = memberList.map((m: any) => m.restaurant_id);
     const { data: restaurantsData, error: restError } = await supabase
       .from('restaurants')
-      .select('id, name, public_code, currency, logo_path, is_published')
+      .select('id, name, public_code, currency, logo_path, is_published, slogan, cover_path, branding_mode')
       .in('id', restaurantIds);
 
     if (restError) {
@@ -233,7 +237,7 @@ export async function fetchOwnerMenuItems(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id'
+        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
       )
       .eq('restaurant_id', restaurantId)
       .order('sort_order', { ascending: true });
@@ -262,7 +266,7 @@ export async function fetchOwnerMenuItemById(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id'
+        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
       )
       .eq('restaurant_id', restaurantId)
       .eq('id', itemId)
@@ -303,6 +307,43 @@ export async function toggleDishAvailability(
 }
 
 /**
+ * Normalizes user-inputted ingredients into a clean string array.
+ * Splits on commas or newlines, trims each item, and drops blank items.
+ * Empty or falsy input returns [].
+ */
+export function normalizeIngredients(raw: string | string[] | null | undefined): string[] {
+  if (!raw) return [];
+  if (Array.isArray(raw)) {
+    return raw
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0);
+  }
+  if (typeof raw !== 'string') return [];
+  return raw
+    .split(/[,\n\r]+/)
+    .map((item) => item.trim())
+    .filter((item) => item.length > 0);
+}
+
+/**
+ * Converts an existing ingredient array (or string) into a newline-separated string
+ * suitable for the DishModal textarea.
+ */
+export function formatIngredientsForInput(ingredients: string[] | string | null | undefined): string {
+  if (!ingredients) return '';
+  if (Array.isArray(ingredients)) {
+    return ingredients
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0)
+      .join('\n');
+  }
+  if (typeof ingredients === 'string') {
+    return ingredients.trim();
+  }
+  return '';
+}
+
+/**
  * Creates a new dish in menu_items.
  */
 export async function createMenuItem(
@@ -313,6 +354,12 @@ export async function createMenuItem(
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
   try {
+    const ingredientsPayload: string[] = Array.isArray(dishData.ingredients)
+      ? normalizeIngredients(dishData.ingredients)
+      : (typeof (dishData as any).ingredients === 'string'
+          ? normalizeIngredients((dishData as any).ingredients)
+          : []);
+
     const { data, error } = await supabase
       .from('menu_items')
       .insert({
@@ -321,6 +368,13 @@ export async function createMenuItem(
         name: dishData.name.trim(),
         description: dishData.description.trim() || null,
         price: dishData.price,
+        ingredients: ingredientsPayload,
+        portion_size: dishData.portion_size?.trim() || null,
+        preparation_time_minutes:
+          typeof dishData.preparation_time_minutes === 'number' && dishData.preparation_time_minutes > 0
+            ? dishData.preparation_time_minutes
+            : null,
+        is_archived: Boolean(dishData.is_archived),
         is_available: true,
         sort_order: nextSortOrder,
       })
@@ -351,11 +405,37 @@ export async function updateMenuItem(
       name: dishData.name.trim(),
       description: dishData.description.trim() || null,
       price: dishData.price,
+      portion_size: dishData.portion_size !== undefined ? (dishData.portion_size.trim() || null) : undefined,
+      preparation_time_minutes:
+        typeof dishData.preparation_time_minutes === 'number'
+          ? (dishData.preparation_time_minutes > 0 ? dishData.preparation_time_minutes : null)
+          : dishData.preparation_time_minutes === null
+          ? null
+          : undefined,
     };
+
+    if (dishData.ingredients !== undefined) {
+      updatePayload.ingredients = Array.isArray(dishData.ingredients)
+        ? normalizeIngredients(dishData.ingredients)
+        : (typeof (dishData as any).ingredients === 'string'
+            ? normalizeIngredients((dishData as any).ingredients)
+            : []);
+    }
+
+    if (dishData.is_archived !== undefined) {
+      updatePayload.is_archived = Boolean(dishData.is_archived);
+    }
 
     if (posterPath !== undefined) {
       updatePayload.poster_path = posterPath;
     }
+
+    // Filter out undefined keys
+    Object.keys(updatePayload).forEach((key) => {
+      if (updatePayload[key] === undefined) {
+        delete updatePayload[key];
+      }
+    });
 
     const { data, error } = await supabase
       .from('menu_items')
@@ -369,6 +449,293 @@ export async function updateMenuItem(
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
     return { data: null, error: err?.message || 'Failed to update menu item.' };
+  }
+}
+
+/**
+ * Toggles dish archive status (is_archived column).
+ */
+export async function toggleDishArchived(
+  itemId: string | number,
+  isArchived: boolean,
+  restaurantId: string
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase client not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('menu_items')
+      .update({ is_archived: isArchived })
+      .eq('id', itemId)
+      .eq('restaurant_id', restaurantId);
+
+    if (error) return { error: error.message };
+    return { error: null };
+  } catch (err: any) {
+    return { error: err?.message || 'Failed to update archive status.' };
+  }
+}
+
+/**
+ * Updates restaurant branding attributes (slogan, cover_path, logo_path, branding_mode).
+ */
+export async function updateRestaurantBranding(
+  restaurantId: string,
+  updates: {
+    name?: string;
+    slogan?: string | null;
+    cover_path?: string | null;
+    logo_path?: string | null;
+    branding_mode?: 'restaurant_first' | 'zaqoota_first' | string | null;
+  }
+): Promise<{ data: OwnerRestaurant | null; error: string | null }> {
+  if (!supabase) return { data: null, error: 'Supabase client not configured.' };
+
+  try {
+    const { data, error } = await supabase
+      .from('restaurants')
+      .update(updates)
+      .eq('id', restaurantId)
+      .select('id, name, public_code, currency, logo_path, is_published, slogan, cover_path, branding_mode')
+      .single();
+
+    if (error) return { data: null, error: error.message };
+    return { data: data as OwnerRestaurant, error: null };
+  } catch (err: any) {
+    return { data: null, error: err?.message || 'Failed to update restaurant branding.' };
+  }
+}
+
+/**
+ * Fetches owner promotions from 'promotions' table for a given restaurant.
+ */
+export async function fetchOwnerPromotions(
+  restaurantId: string
+): Promise<{ data: OwnerPromotion[]; error: string | null }> {
+  if (!supabase) return { data: [], error: 'Supabase client not configured.' };
+
+  try {
+    const { data, error } = await supabase
+      .from('promotions')
+      .select('*')
+      .eq('restaurant_id', restaurantId)
+      .order('sort_order', { ascending: true });
+
+    if (error) {
+      return { data: [], error: error.message };
+    }
+    return { data: (data as OwnerPromotion[]) || [], error: null };
+  } catch (err: any) {
+    return { data: [], error: err?.message || 'Failed to fetch promotions.' };
+  }
+}
+
+/**
+ * Creates a new promotion in 'promotions' table.
+ */
+export async function createOwnerPromotion(
+  restaurantId: string,
+  title: string,
+  subtitle: string | null = null,
+  imagePath: string | null = null,
+  sortOrder: number = 0
+): Promise<{ data: OwnerPromotion | null; error: string | null }> {
+  if (!supabase) return { data: null, error: 'Supabase client not configured.' };
+
+  try {
+    const { data, error } = await supabase
+      .from('promotions')
+      .insert({
+        restaurant_id: restaurantId,
+        title: title.trim(),
+        subtitle: subtitle?.trim() || null,
+        image_path: imagePath || null,
+        is_active: true,
+        sort_order: sortOrder,
+      })
+      .select()
+      .single();
+
+    if (error) return { data: null, error: error.message };
+    return { data: data as OwnerPromotion, error: null };
+  } catch (err: any) {
+    return { data: null, error: err?.message || 'Failed to create promotion.' };
+  }
+}
+
+/**
+ * Updates an existing promotion in 'promotions' table.
+ */
+export async function updateOwnerPromotion(
+  promotionId: string,
+  restaurantId: string,
+  updates: Partial<Pick<OwnerPromotion, 'title' | 'subtitle' | 'image_path' | 'is_active' | 'sort_order'>>
+): Promise<{ data: OwnerPromotion | null; error: string | null }> {
+  if (!supabase) return { data: null, error: 'Supabase client not configured.' };
+
+  try {
+    const { data, error } = await supabase
+      .from('promotions')
+      .update({
+        ...updates,
+        updated_at: new Date().toISOString(),
+      })
+      .eq('id', promotionId)
+      .eq('restaurant_id', restaurantId)
+      .select()
+      .single();
+
+    if (error) return { data: null, error: error.message };
+    return { data: data as OwnerPromotion, error: null };
+  } catch (err: any) {
+    return { data: null, error: err?.message || 'Failed to update promotion.' };
+  }
+}
+
+/**
+ * Toggles a promotion's active state.
+ */
+export async function togglePromotionActive(
+  promotionId: string,
+  restaurantId: string,
+  isActive: boolean
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase client not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('promotions')
+      .update({ is_active: isActive, updated_at: new Date().toISOString() })
+      .eq('id', promotionId)
+      .eq('restaurant_id', restaurantId);
+
+    if (error) return { error: error.message };
+    return { error: null };
+  } catch (err: any) {
+    return { error: err?.message || 'Failed to toggle promotion active status.' };
+  }
+}
+
+/**
+ * Deletes a promotion.
+ */
+export async function deleteOwnerPromotion(
+  promotionId: string,
+  restaurantId: string
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase client not configured.' };
+
+  try {
+    const { error } = await supabase
+      .from('promotions')
+      .delete()
+      .eq('id', promotionId)
+      .eq('restaurant_id', restaurantId);
+
+    if (error) return { error: error.message };
+    return { error: null };
+  } catch (err: any) {
+    return { error: err?.message || 'Failed to delete promotion.' };
+  }
+}
+
+/** Compatibility aliases for OwnerBranding and OwnerPromotions */
+export async function uploadBrandingCover(
+  restaurantId: string,
+  file: File
+): Promise<{ coverPath?: string; error?: string }> {
+  const { storagePath, error } = await uploadBrandingImage(restaurantId, file, 'cover');
+  return { coverPath: storagePath || undefined, error: error || undefined };
+}
+
+export async function uploadPromotionImage(
+  restaurantId: string,
+  file: File
+): Promise<{ imagePath?: string; error?: string }> {
+  const { storagePath, error } = await uploadBrandingImage(restaurantId, file, 'promo');
+  return { imagePath: storagePath || undefined, error: error || undefined };
+}
+
+export async function createPromotion(
+  restaurantId: string,
+  promoData: {
+    title: string;
+    subtitle?: string | null;
+    menu_item_id?: string | number | null;
+    is_active?: boolean;
+    image_path?: string | null;
+  },
+  nextSortOrder: number = 0
+): Promise<{ data: OwnerPromotion | null; error: string | null }> {
+  return createOwnerPromotion(
+    restaurantId,
+    promoData.title,
+    promoData.subtitle || null,
+    promoData.image_path || null,
+    nextSortOrder
+  );
+}
+
+export async function updatePromotion(
+  promotionId: string | number,
+  restaurantId: string,
+  updates: Partial<OwnerPromotion>
+): Promise<{ data: OwnerPromotion | null; error: string | null }> {
+  return updateOwnerPromotion(String(promotionId), restaurantId, updates);
+}
+
+export async function deletePromotion(
+  promotionId: string | number,
+  restaurantId: string
+): Promise<{ error: string | null }> {
+  return deleteOwnerPromotion(String(promotionId), restaurantId);
+}
+
+export async function updatePromotionsOrder(
+  restaurantId: string,
+  payload: { id: string | number; sort_order: number }[]
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase client not configured.' };
+  try {
+    for (const item of payload) {
+      await supabase
+        .from('promotions')
+        .update({ sort_order: item.sort_order })
+        .eq('id', item.id)
+        .eq('restaurant_id', restaurantId);
+    }
+    return { error: null };
+  } catch (err: any) {
+    return { error: err?.message || 'Failed to update order.' };
+  }
+}
+
+/**
+ * Uploads a branding asset (logo, cover, or promo banner) to the public 'branding' bucket.
+ */
+export async function uploadBrandingImage(
+  restaurantId: string,
+  file: File,
+  prefix: 'logo' | 'cover' | 'promo'
+): Promise<{ storagePath: string | null; error: string | null }> {
+  if (!supabase) return { storagePath: null, error: 'Supabase client not configured.' };
+
+  try {
+    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+    const cleanFileName = file.name.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const storagePath = `${restaurantId}/${prefix}_${Date.now()}_${cleanFileName}.${ext}`;
+
+    const { error } = await supabase.storage
+      .from('branding')
+      .upload(storagePath, file, {
+        upsert: true,
+        contentType: file.type,
+      });
+
+    if (error) return { storagePath: null, error: error.message };
+    return { storagePath, error: null };
+  } catch (err: any) {
+    return { storagePath: null, error: err?.message || 'Failed to upload branding image.' };
   }
 }
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { validateNewPassword } from '../../lib/recovery';
+import { ThemeToggle } from '../ThemeToggle';
 
 interface Props {
   checking: boolean;
@@ -54,31 +55,76 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
 
   const invalid = !checking && (callbackError || !hasSession);
   return (
-    <main className="min-h-screen bg-[#F6F7F5] flex items-center justify-center p-4">
-      <section aria-labelledby="reset-title" className="w-full max-w-md bg-white border border-[#E3E6E3] rounded-3xl p-6 space-y-4">
-        <h1 id="reset-title" className="text-2xl font-bold text-[#1C2526]">Set a new password</h1>
-        {checking ? <p role="status">Checking your reset link…</p> : saved ? (
+    <main className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex items-center justify-center p-4 transition-colors relative">
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle />
+      </div>
+      <section aria-labelledby="reset-title" className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 space-y-4 shadow-xs transition-colors">
+        <h1 id="reset-title" className="text-2xl font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">Set a new password</h1>
+        {checking ? (
+          <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">Checking your reset link…</p>
+        ) : saved ? (
           <>
-            <p role="status">Your password has been updated.</p>
-            {error && <p role="alert">{error}</p>}
-            <button type="button" disabled={busy} onClick={finish} className="min-h-[48px] px-5 rounded-xl bg-[#1C2526] text-white disabled:opacity-50">
+            <p role="status" className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Your password has been updated.</p>
+            {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={finish}
+              className="min-h-[48px] px-5 rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer disabled:opacity-50 transition-colors"
+            >
               {busy ? 'Signing out…' : signOutFailed ? 'Retry sign out' : 'Return to login'}
             </button>
           </>
         ) : invalid ? (
           <>
-            <p role="alert">{callbackError || 'This reset link is missing or has expired. Request a new link from the login screen.'}</p>
-            <button type="button" onClick={onFinish} className="min-h-[48px] px-5 rounded-xl bg-[#1C2526] text-white">Return to login</button>
+            <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{callbackError || 'This reset link is missing or has expired. Request a new link from the login screen.'}</p>
+            <button
+              type="button"
+              onClick={onFinish}
+              className="min-h-[48px] px-5 rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer transition-colors"
+            >
+              Return to login
+            </button>
           </>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <p>Choose a password with at least 8 characters.</p>
-            {error && <p role="alert" className="text-[#C8372D]">{error}</p>}
-            <label className="block" htmlFor="new-password">New password</label>
-            <input id="new-password" type="password" autoComplete="new-password" required minLength={8} disabled={busy} value={password} onChange={e => setPassword(e.target.value)} className="w-full min-h-[48px] px-3 border rounded-xl" />
-            <label className="block" htmlFor="confirm-password">Confirm new password</label>
-            <input id="confirm-password" type="password" autoComplete="new-password" required disabled={busy} value={confirmation} onChange={e => setConfirmation(e.target.value)} className="w-full min-h-[48px] px-3 border rounded-xl" />
-            <button type="submit" disabled={busy} className="w-full min-h-[48px] rounded-xl bg-[#C8372D] text-white disabled:opacity-50">{busy ? 'Saving…' : 'Save new password'}</button>
+            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Choose a password with at least 8 characters.</p>
+            {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+            <div>
+              <label className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1" htmlFor="new-password">New password</label>
+              <input
+                id="new-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                minLength={8}
+                disabled={busy}
+                value={password}
+                onChange={e => setPassword(e.target.value)}
+                className="w-full min-h-[48px] px-3.5 border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-sm focus:outline-none focus:border-[#C5A059]"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1" htmlFor="confirm-password">Confirm new password</label>
+              <input
+                id="confirm-password"
+                type="password"
+                autoComplete="new-password"
+                required
+                disabled={busy}
+                value={confirmation}
+                onChange={e => setConfirmation(e.target.value)}
+                className="w-full min-h-[48px] px-3.5 border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-sm focus:outline-none focus:border-[#C5A059]"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full min-h-[48px] rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
+            >
+              {busy ? 'Saving…' : 'Save new password'}
+            </button>
           </form>
         )}
       </section>
