@@ -572,7 +572,21 @@ export const DishPage: React.FC<DishPageProps> = ({
       logDiagnostic('MODEL_ERROR_EVENT', { errorType, detail });
 
       if (errorType === 'webglcontextlost') {
-        logDiagnostic('WEBGL_CONTEXT_LOST_TRANSIENT', { message: 'WebGL context temporarily lost for AR' });
+        const duringArSession = isArLaunching || arSessionActiveRef.current;
+        if (duringArSession) {
+          // Keep the existing recovery behavior for a context loss caused by AR handoff.
+          logDiagnostic('WEBGL_CONTEXT_LOST_TRANSIENT', { message: 'WebGL context temporarily lost during AR' });
+        } else {
+          // A lost context outside AR leaves model-viewer's loaded flag stale. Surface the existing
+          // in-page Retry action so a fresh viewer/context can be created without reloading the site.
+          logDiagnostic('WEBGL_CONTEXT_LOST_RECOVERY_REQUIRED', {
+            message: 'WebGL context lost outside AR; viewer retry required',
+          });
+          setModelError(true);
+          setIsModelDownloading(false);
+          setIsModelReady(false);
+          arLaunchPendingRef.current = false;
+        }
         return;
       }
 
@@ -815,7 +829,6 @@ export const DishPage: React.FC<DishPageProps> = ({
                 loading="eager"
                 reveal="auto"
                 camera-controls
-                auto-rotate
                 shadow-intensity="1"
                 exposure="1"
                 touch-action="pan-y"
