@@ -561,11 +561,9 @@ export const DishPage: React.FC<DishPageProps> = ({
       }
     };
 
-    // CRITICAL ROOT CAUSE FIX:
-    // model-viewer dispatches 'error' with detail: { type: 'webglcontextlost' } whenever
-    // Android suspends Chrome to open native camera/Scene Viewer activities.
-    // This is NOT a broken model; WebGL context is restored upon returning.
-    // Only true 'loadfailure' should trigger fatal modelError!
+    // A context loss during AR handoff can recover when the browser resumes. Outside AR,
+    // model-viewer may retain a stale loaded flag, so require an explicit viewer retry.
+    // Other model errors use the normal failure path below.
     const handleModelError = (event: any) => {
       const detail = event?.detail;
       const errorType = detail?.type;
