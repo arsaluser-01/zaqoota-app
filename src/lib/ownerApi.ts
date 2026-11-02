@@ -1,4 +1,8 @@
 import { errorMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
+import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
+import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+export type { PhotoValidationResult } from './owner/uploadValidation';
 import { supabase, getPosterUrl } from './supabase';
 import {
   OwnerRestaurant,
@@ -203,7 +207,7 @@ export async function updateCategory(
 }
 
 /**
- * Deletes an existing category.
+ * Deletes an existing category. Already-absent records are treated as deleted.
  */
 export async function deleteCategory(
   categoryId: string | number,
@@ -294,13 +298,16 @@ export async function toggleDishAvailability(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ is_available: newAvailable })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: errorMessage(err, 'Failed to update availability.') };
@@ -464,13 +471,16 @@ export async function toggleDishArchived(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ is_archived: isArchived })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: errorMessage(err, 'Failed to update archive status.') };
@@ -539,7 +549,8 @@ export async function createOwnerPromotion(
   title: string,
   subtitle: string | null = null,
   imagePath: string | null = null,
-  sortOrder: number = 0
+  sortOrder: number = 0,
+  options: Partial<Pick<OwnerPromotion, 'is_active' | 'menu_item_id'>> = {}
 ): Promise<{ data: OwnerPromotion | null; error: string | null }> {
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
@@ -551,8 +562,9 @@ export async function createOwnerPromotion(
         title: title.trim(),
         subtitle: subtitle?.trim() || null,
         image_path: imagePath || null,
-        is_active: true,
+        is_active: options.is_active ?? true,
         sort_order: sortOrder,
+        ...(options.menu_item_id !== undefined ? { menu_item_id: options.menu_item_id } : {}),
       })
       .select()
       .single();
@@ -604,13 +616,16 @@ export async function togglePromotionActive(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('promotions')
       .update({ is_active: isActive, updated_at: new Date().toISOString() })
       .eq('id', promotionId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Promotion not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: errorMessage(err, 'Failed to toggle promotion active status.') };
@@ -618,7 +633,7 @@ export async function togglePromotionActive(
 }
 
 /**
- * Deletes a promotion.
+ * Deletes a promotion. Already-absent records are treated as deleted.
  */
 export async function deleteOwnerPromotion(
   promotionId: string,
@@ -673,7 +688,8 @@ export async function createPromotion(
     promoData.title,
     promoData.subtitle || null,
     promoData.image_path || null,
-    nextSortOrder
+    nextSortOrder,
+    { is_active: promoData.is_active, menu_item_id: promoData.menu_item_id }
   );
 }
 
@@ -723,16 +739,18 @@ export async function uploadBrandingImage(
 ): Promise<{ storagePath: string | null; error: string | null }> {
   if (!supabase) return { storagePath: null, error: 'Supabase client not configured.' };
 
+  const validation = validatePhotoFile(file);
+  if (!validation.valid || !validation.extension) return { storagePath: null, error: validation.error || 'Invalid image.' };
+
   try {
-    const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
-    const cleanFileName = file.name.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const storagePath = `${restaurantId}/${prefix}_${Date.now()}_${cleanFileName}.${ext}`;
+    const ext = validation.extension;
+    const storagePath = createAssetPath(restaurantId, null, ext, prefix);
 
     const { error } = await supabase.storage
-      .from('branding')
+      .from(STORAGE_BUCKETS.branding)
       .upload(storagePath, file, {
-        upsert: true,
-        contentType: file.type,
+        upsert: false,
+        contentType: validation.mimeType,
       });
 
     if (error) return { storagePath: null, error: error.message };
@@ -845,69 +863,6 @@ export async function updateRestaurantPublication(
   }
 }
 
-export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
-
-export interface PhotoValidationResult {
-  valid: boolean;
-  error?: string;
-  extension?: 'jpg' | 'png' | 'webp';
-  mimeType?: string;
-}
-
-/**
- * Validates photo file type (JPG, PNG, WebP) and size (<= 5 MB).
- */
-export function validatePhotoFile(file: File): PhotoValidationResult {
-  if (!file) {
-    return { valid: false, error: 'No file selected.' };
-  }
-
-  // Size validation: max 5 MB
-  if (file.size > MAX_PHOTO_SIZE_BYTES) {
-    const sizeInMb = (file.size / (1024 * 1024)).toFixed(1);
-    return {
-      valid: false,
-      error: `Photo exceeds the 5 MB maximum size limit (${sizeInMb} MB selected). Please choose a smaller image.`,
-    };
-  }
-
-  // File extension extraction
-  const rawExt = (file.name.split('.').pop() || '').toLowerCase();
-  let normalizedExt: 'jpg' | 'png' | 'webp' | null = null;
-  if (rawExt === 'jpg' || rawExt === 'jpeg') {
-    normalizedExt = 'jpg';
-  } else if (rawExt === 'png') {
-    normalizedExt = 'png';
-  } else if (rawExt === 'webp') {
-    normalizedExt = 'webp';
-  }
-
-  // MIME type check
-  const mime = (file.type || '').toLowerCase();
-  const validMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-
-  if (!normalizedExt && !validMimes.includes(mime)) {
-    return {
-      valid: false,
-      error: 'Invalid file format. Only JPG, PNG, and WebP images are allowed.',
-    };
-  }
-
-  if (!normalizedExt) {
-    if (mime.includes('png')) normalizedExt = 'png';
-    else if (mime.includes('webp')) normalizedExt = 'webp';
-    else normalizedExt = 'jpg';
-  }
-
-  const mimeType = normalizedExt === 'jpg' ? 'image/jpeg' : `image/${normalizedExt}`;
-
-  return {
-    valid: true,
-    extension: normalizedExt,
-    mimeType,
-  };
-}
-
 /**
  * Uploads a dish photo to the 'posters' bucket using the required storage path:
  * `${restaurant_id}/${item_id}/${unique_filename}.${extension}`
@@ -927,14 +882,13 @@ export async function uploadDishPhoto(
 
   try {
     const ext = validation.extension;
-    const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const relativePath = `${restaurantId}/${itemId}/${uniqueId}.${ext}`;
+    const relativePath = createAssetPath(restaurantId, itemId, ext);
 
     const { error: uploadError } = await supabase.storage
-      .from('posters')
+      .from(STORAGE_BUCKETS.posters)
       .upload(relativePath, file, {
         contentType: validation.mimeType || file.type,
-        upsert: true,
+        upsert: false,
         cacheControl: '3600',
       });
 
@@ -959,13 +913,16 @@ export async function updateDishPosterPath(
   if (!supabase) return { error: 'Supabase client is not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ poster_path: posterPath })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: errorMessage(err, 'Failed to update dish photo reference.') };
@@ -985,18 +942,19 @@ export async function copyGalleryPhotoToPosters(
 ): Promise<{ posterPath: string | null; error: string | null }> {
   if (!supabase) return { posterPath: null, error: 'Supabase client is not configured.' };
 
-  const cleanPath = galleryStoragePath.replace(/^item-photos\//, '').replace(/^\/+/, '');
-  if (!cleanPath) {
-    return { posterPath: null, error: 'Invalid gallery storage path.' };
-  }
-
   try {
+    const cleanPath = normalizeStoragePath(galleryStoragePath, STORAGE_BUCKETS.photos);
+    if (!cleanPath) {
+      return { posterPath: null, error: 'Invalid gallery storage path.' };
+    }
+
+
     // 1. Retrieve the file bytes from item-photos (download or signed-url fetch)
     let fileBlob: Blob | null = null;
     let mimeType = 'image/webp';
 
     const { data: blobData, error: downloadError } = await supabase.storage
-      .from('item-photos')
+      .from(STORAGE_BUCKETS.photos)
       .download(cleanPath);
 
     if (!downloadError && blobData) {
@@ -1005,7 +963,7 @@ export async function copyGalleryPhotoToPosters(
     } else {
       // Fallback: create signed URL and fetch blob
       const { data: signData, error: signError } = await supabase.storage
-        .from('item-photos')
+        .from(STORAGE_BUCKETS.photos)
         .createSignedUrl(cleanPath, 60);
 
       if (signError || !signData?.signedUrl) {
@@ -1042,14 +1000,13 @@ export async function copyGalleryPhotoToPosters(
     }
 
     // 3. Upload to public 'posters' bucket under restaurant_id/item_id/unique.ext
-    const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const targetPosterPath = `${restaurantId}/${itemId}/${uniqueId}.${ext}`;
+    const targetPosterPath = createAssetPath(restaurantId, itemId, ext);
 
     const { error: uploadError } = await supabase.storage
-      .from('posters')
+      .from(STORAGE_BUCKETS.posters)
       .upload(targetPosterPath, fileBlob, {
         contentType: mimeType,
-        upsert: true,
+        upsert: false,
         cacheControl: '3600',
       });
 
@@ -1081,18 +1038,19 @@ export async function copyPosterToGalleryPhotos(
 ): Promise<{ storagePath: string | null; error: string | null }> {
   if (!supabase) return { storagePath: null, error: 'Supabase client is not configured.' };
 
-  const cleanPath = posterStoragePath.replace(/^posters\//, '').replace(/^\/+/, '');
-  if (!cleanPath) {
-    return { storagePath: null, error: 'Invalid poster storage path.' };
-  }
-
   try {
+    const cleanPath = normalizeStoragePath(posterStoragePath, STORAGE_BUCKETS.posters);
+    if (!cleanPath) {
+      return { storagePath: null, error: 'Invalid poster storage path.' };
+    }
+
+
     let fileBlob: Blob | null = null;
     let mimeType = 'image/webp';
 
     // 1. Download bytes from posters bucket
     const { data: blobData, error: downloadError } = await supabase.storage
-      .from('posters')
+      .from(STORAGE_BUCKETS.posters)
       .download(cleanPath);
 
     if (!downloadError && blobData) {
@@ -1134,14 +1092,13 @@ export async function copyPosterToGalleryPhotos(
     }
 
     // 3. Upload to private 'item-photos' bucket under restaurant_id/item_id/unique.ext
-    const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const targetGalleryPath = `${restaurantId}/${itemId}/${uniqueId}.${ext}`;
+    const targetGalleryPath = createAssetPath(restaurantId, itemId, ext);
 
     const { error: uploadError } = await supabase.storage
-      .from('item-photos')
+      .from(STORAGE_BUCKETS.photos)
       .upload(targetGalleryPath, fileBlob, {
         contentType: mimeType,
-        upsert: true,
+        upsert: false,
         cacheControl: '3600',
       });
 
@@ -1226,14 +1183,13 @@ export async function uploadGalleryPhoto(
 
   try {
     const ext = validation.extension;
-    const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const relativePath = `${restaurantId}/${itemId}/${uniqueId}.${ext}`;
+    const relativePath = createAssetPath(restaurantId, itemId, ext);
 
     const { error: uploadError } = await supabase.storage
-      .from('item-photos')
+      .from(STORAGE_BUCKETS.photos)
       .upload(relativePath, file, {
         contentType: validation.mimeType || file.type,
-        upsert: true,
+        upsert: false,
         cacheControl: '3600',
       });
 
@@ -1264,7 +1220,7 @@ export async function uploadGalleryPhoto(
     let signedUrl: string | undefined = undefined;
     try {
       const { data: signData } = await supabase.storage
-        .from('item-photos')
+        .from(STORAGE_BUCKETS.photos)
         .createSignedUrl(relativePath, 3600);
       if (signData?.signedUrl) {
         signedUrl = signData.signedUrl;
@@ -1316,10 +1272,10 @@ export async function fetchDishGalleryPhotos(
     // Resolve signed URLs for each existing photo in private item-photos bucket
     const photosWithSignedUrls: OwnerItemPhoto[] = await Promise.all(
       (data as OwnerItemPhoto[]).map(async (item) => {
-        const cleanPath = item.storage_path.replace(/^item-photos\//, '').replace(/^\/+/, '');
+        const cleanPath = normalizeStoragePath(item.storage_path, STORAGE_BUCKETS.photos);
         try {
           const { data: signData, error: signError } = await client.storage
-            .from('item-photos')
+            .from(STORAGE_BUCKETS.photos)
             .createSignedUrl(cleanPath, 3600);
 
           if (signData?.signedUrl) {
@@ -1434,7 +1390,7 @@ export async function fetchDishActiveModel(
   try {
     if (activeModelId) {
       const { data, error } = await supabase
-        .from('models')
+        .from(STORAGE_BUCKETS.models)
         .select('id, restaurant_id, item_id, glb_path, usdz_path, review_status, version, created_at')
         .eq('restaurant_id', restaurantId)
         .eq('id', activeModelId)
@@ -1447,7 +1403,7 @@ export async function fetchDishActiveModel(
 
     // Fallback: search by item_id and restaurant_id
     const { data, error } = await supabase
-      .from('models')
+      .from(STORAGE_BUCKETS.models)
       .select('id, restaurant_id, item_id, glb_path, usdz_path, review_status, version, created_at')
       .eq('restaurant_id', restaurantId)
       .eq('item_id', itemId)
@@ -1556,21 +1512,8 @@ export async function uploadDishModelFile(
     return { path: null, error: diagnostic.errorMessage, diagnostic };
   }
 
-  const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB limit
-  if (file.size > MAX_SIZE_BYTES) {
-    return {
-      path: null,
-      error: `File "${file.name}" exceeds the 50 MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB).`,
-    };
-  }
-
-  const fileExt = file.name.split('.').pop()?.toLowerCase();
-  if (fileExt !== extension) {
-    return {
-      path: null,
-      error: `Invalid file extension .${fileExt || ''}. Expected .${extension}`,
-    };
-  }
+  const validationError = validateModelFile(file, extension);
+  if (validationError) return { path: null, error: validationError };
 
   // 1. Verify active authenticated session and restaurant membership role (without exposing tokens)
   const authCtx = await getOwnerAuthContext(restaurantId);
@@ -1580,8 +1523,12 @@ export async function uploadDishModelFile(
     .toLowerCase()
     .replace(/[^a-z0-9_-]/g, '_')
     .slice(0, 32);
-  const uniqueSuffix = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-  const storagePath = `${restaurantId}/${itemId}/${cleanBase}_${uniqueSuffix}.${extension}`;
+  let storagePath: string;
+  try {
+    storagePath = createAssetPath(restaurantId, itemId, extension, cleanBase);
+  } catch {
+    return { path: null, error: 'Invalid model storage path.' };
+  }
   const contentType = extension === 'glb' ? 'model/gltf-binary' : 'model/vnd.usdz+zip';
 
   console.log(`[3D Upload Diagnostic] Executing ${opName}:`, {
@@ -1602,7 +1549,7 @@ export async function uploadDishModelFile(
 
   try {
     const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('models')
+      .from(STORAGE_BUCKETS.models)
       .upload(storagePath, file, {
         cacheControl: '3600',
         upsert: false,
@@ -1817,31 +1764,11 @@ export async function uploadAndPublishDishModel(params: {
 }> {
   const { restaurantId, itemId, glbFile, usdzFile, onProgress } = params;
 
-  // 1. Validate files
-  const MAX_SIZE = 50 * 1024 * 1024;
-  if (!glbFile) {
-    return { success: false, error: 'A GLB model file is required.' };
-  }
-  if (!/\.glb$/i.test(glbFile.name)) {
-    return { success: false, error: 'GLB file must have a .glb extension.' };
-  }
-  if (glbFile.size > MAX_SIZE) {
-    return {
-      success: false,
-      error: `GLB file exceeds 50 MB limit (${(glbFile.size / (1024 * 1024)).toFixed(1)} MB).`,
-    };
-  }
-
+  const glbError = validateModelFile(glbFile, 'glb');
+  if (glbError) return { success: false, error: glbError };
   if (usdzFile) {
-    if (!/\.usdz$/i.test(usdzFile.name)) {
-      return { success: false, error: 'USDZ file must have a .usdz extension.' };
-    }
-    if (usdzFile.size > MAX_SIZE) {
-      return {
-        success: false,
-        error: `USDZ file exceeds 50 MB limit (${(usdzFile.size / (1024 * 1024)).toFixed(1)} MB).`,
-      };
-    }
+    const usdzError = validateModelFile(usdzFile, 'usdz');
+    if (usdzError) return { success: false, error: usdzError };
   }
 
   // 2. Upload GLB file (Operation 1: Uploading GLB to models Storage bucket)
