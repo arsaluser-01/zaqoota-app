@@ -538,7 +538,8 @@ export async function createOwnerPromotion(
   title: string,
   subtitle: string | null = null,
   imagePath: string | null = null,
-  sortOrder: number = 0
+  sortOrder: number = 0,
+  options: Partial<Pick<OwnerPromotion, 'is_active' | 'menu_item_id'>> = {}
 ): Promise<{ data: OwnerPromotion | null; error: string | null }> {
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
@@ -550,8 +551,9 @@ export async function createOwnerPromotion(
         title: title.trim(),
         subtitle: subtitle?.trim() || null,
         image_path: imagePath || null,
-        is_active: true,
+        is_active: options.is_active ?? true,
         sort_order: sortOrder,
+        ...(options.menu_item_id !== undefined ? { menu_item_id: options.menu_item_id } : {}),
       })
       .select()
       .single();
@@ -672,7 +674,8 @@ export async function createPromotion(
     promoData.title,
     promoData.subtitle || null,
     promoData.image_path || null,
-    nextSortOrder
+    nextSortOrder,
+    { is_active: promoData.is_active, menu_item_id: promoData.menu_item_id }
   );
 }
 
