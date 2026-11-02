@@ -22,6 +22,7 @@ import {
   ShoppingBag,
   Plus,
   Minus,
+  X,
   Clock,
   Utensils,
   Leaf,
@@ -50,6 +51,7 @@ export const DishPage: React.FC<DishPageProps> = ({
   onUpdateCartQuantity,
 }) => {
   const [localQty, setLocalQty] = useState(1);
+  const isSelected = cartQuantity > 0;
   // Requirement 1 & 6: Explicit display mode and cleanly separated states
   const [viewMode, setViewMode] = useState<'photos' | '3d'>('photos');
   const [isModelReady, setIsModelReady] = useState(false);
@@ -1065,7 +1067,7 @@ export const DishPage: React.FC<DishPageProps> = ({
                   Local Order Preview
                 </span>
               </div>
-              {cartQuantity > 0 && (
+              {isSelected && (
                 <span className="text-[11px] font-bold text-[#283618] dark:text-[#EADCB9] bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded-full border border-[#C5A059]/40">
                   {cartQuantity} in selection
                 </span>
@@ -1077,54 +1079,55 @@ export const DishPage: React.FC<DishPageProps> = ({
               <div className="flex items-center gap-2 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl px-2.5 py-1.5 shrink-0">
                 <button
                   type="button"
-                  onClick={() => {
-                    if (cartQuantity > 0) {
-                      onUpdateCartQuantity(item.id, cartQuantity - 1);
-                    } else if (localQty > 1) {
-                      setLocalQty((prev) => prev - 1);
-                    }
-                  }}
-                  disabled={cartQuantity === 0 && localQty <= 1}
+                  onClick={() => setLocalQty((prev) => Math.max(1, prev - 1))}
+                  disabled={isSelected || localQty <= 1}
                   className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="w-6 text-center text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB]">
-                  {cartQuantity > 0 ? cartQuantity : localQty}
+                  {isSelected ? cartQuantity : localQty}
                 </span>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (cartQuantity > 0) {
-                      onUpdateCartQuantity(item.id, cartQuantity + 1);
-                    } else {
-                      setLocalQty((prev) => prev + 1);
-                    }
-                  }}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer transition-colors"
+                  onClick={() => setLocalQty((prev) => prev + 1)}
+                  disabled={isSelected}
+                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
 
-              {/* Add / Update selection button */}
+              {/* Confirm the draft quantity, or cancel the entire dish selection. */}
               <button
                 type="button"
                 onClick={() => {
-                  onAddToCart(item, cartQuantity > 0 ? 1 : localQty);
+                  if (isSelected) {
+                    onUpdateCartQuantity(item.id, 0);
+                  } else {
+                    onAddToCart(item, localQty);
+                  }
+                  // Later cancellation or cart removal must not reveal the old draft.
+                  setLocalQty(1);
                 }}
                 className="flex-1 min-h-[44px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
               >
-                <Plus className="w-3.5 h-3.5" />
+                {isSelected ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                 <span>
-                  {cartQuantity > 0
-                    ? 'Add 1 More'
+                  {isSelected
+                    ? 'Cancel Selection'
                     : `Add to Selection (${formatPrice(localQty * item.price)})`}
                 </span>
               </button>
             </div>
+
+            {isSelected && (
+              <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
+                Cancel selection to choose a different quantity.
+              </p>
+            )}
 
             <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
               Local preview only • Tell your server when placing your order
