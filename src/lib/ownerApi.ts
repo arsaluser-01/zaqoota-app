@@ -1,3 +1,4 @@
+import { reuseSuccessfulUpload } from './owner/uploadRecovery';
 import { supabase, getPosterUrl } from './supabase';
 import {
   OwnerRestaurant,
@@ -924,6 +925,14 @@ export async function uploadDishPhoto(
   itemId: string | number,
   file: File
 ): Promise<{ posterPath: string | null; error: string | null }> {
+  return reuseSuccessfulUpload(file, `posters/${restaurantId}/${itemId}`, () => uploadDishPhotoOnce(restaurantId, itemId, file));
+}
+
+async function uploadDishPhotoOnce(
+  restaurantId: string,
+  itemId: string | number,
+  file: File
+): Promise<{ posterPath: string | null; error: string | null }> {
   if (!supabase) return { posterPath: null, error: 'Supabase client is not configured.' };
 
   const validation = validatePhotoFile(file);
@@ -1272,21 +1281,21 @@ export async function uploadGalleryPhoto(
   }
 
   try {
-    const ext = validation.extension;
-    const uniqueId = `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
-    const relativePath = `${restaurantId}/${itemId}/${uniqueId}.${ext}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('item-photos')
-      .upload(relativePath, file, {
-        contentType: validation.mimeType || file.type,
-        upsert: true,
-        cacheControl: '3600',
+    const uploaded = await reuseSuccessfulUpload(file, `item-photos/${restaurantId}/${itemId}`, async () => {
+      const ext = validation.extension;
+      const relativePath = `${restaurantId}/${itemId}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase!.storage.from('item-photos').upload(relativePath, file, {
+        contentType: validation.mimeType || file.type, upsert: false, cacheControl: '3600',
       });
-
-    if (uploadError) {
-      return { data: null, error: uploadError.message };
-    }
+      return { path: error ? null : relativePath, error: error?.message || null };
+    });
+    if (uploaded.error || !uploaded.path) return { data: null, error: uploaded.error || 'Upload failed.' };
+    const relativePath = uploaded.path;
+    // A previous insert may have committed even if its response was lost.
+    const existing = await supabase.from('item_photos').select('id, restaurant_id, item_id, storage_path, sort_order')
+      .eq('restaurant_id', restaurantId).eq('item_id', itemId).eq('storage_path', relativePath).maybeSingle();
+    if (existing.error) return { data: null, error: existing.error.message };
+    if (existing.data) return { data: existing.data as OwnerItemPhoto, error: null };
 
     // Insert record into item_photos table
     const { data: record, error: insertError } = await supabase
@@ -1589,6 +1598,22 @@ export async function uploadDishModelFile(
   const stepNumber = extension === 'glb' ? 1 : 2;
   const opName = `Operation ${stepNumber}: Uploading ${extension.toUpperCase()} to models Storage bucket`;
 
+  return reuseSuccessfulUpload(file, `models/${restaurantId}/${itemId}/${extension}`, () => uploadDishModelFileOnce(restaurantId, itemId, file, extension));
+}
+
+async function uploadDishModelFileOnce(
+  restaurantId: string,
+  itemId: string | number,
+  file: File,
+  extension: 'glb' | 'usdz'
+): Promise<{
+  path: string | null;
+  error: string | null;
+  diagnostic?: ModelUploadDiagnostic;
+}> {
+  const stepNumber = extension === 'glb' ? 1 : 2;
+  const opName = `Operation ${stepNumber}: Uploading ${extension.toUpperCase()} to models Storage bucket`;
+
   if (!supabase) {
     const diagnostic: ModelUploadDiagnostic = {
       failedStep: stepNumber,
@@ -1849,6 +1874,8 @@ export async function publishDishModelRpc(
  * Captures the exact failing operation (1: GLB upload, 2: USDZ upload, 3: publish_dish_model RPC)
  * and returns rich diagnostic metrics.
  */
+const modelPublicationAttempts = new WeakMap<File, Set<string>>();
+
 export async function uploadAndPublishDishModel(params: {
   restaurantId: string;
   itemId: string | number;
@@ -1917,6 +1944,23 @@ export async function uploadAndPublishDishModel(params: {
     usdzPath = usdzUpload.path;
   }
 
+  const publicationKey = JSON.stringify([restaurantId, String(itemId), glbUpload.path, usdzPath]);
+  let publicationAttempts = modelPublicationAttempts.get(glbFile);
+  if (!publicationAttempts) { publicationAttempts = new Set(); modelPublicationAttempts.set(glbFile, publicationAttempts); }
+  if (publicationAttempts.has(publicationKey)) {
+    const dish = await fetchOwnerMenuItemById(restaurantId, itemId);
+    if (dish.error) return { success: false, error: 'Could not verify the prior model publication. Retry when connectivity is restored.' };
+    if (dish.data?.active_model_id) {
+      const active = await fetchDishActiveModel(restaurantId, itemId, dish.data.active_model_id);
+      if (active.error) return { success: false, error: active.error };
+      if (active.data?.glb_path === glbUpload.path && active.data.usdz_path === usdzPath) {
+        return { success: true, model: active.data, result: { success: true, model_id: active.data.id, glb_path: glbUpload.path, usdz_path: usdzPath } };
+      }
+    }
+    return { success: false, error: 'The prior publication could not be confirmed. Check its backend status before submitting again.' };
+  }
+  publicationAttempts.add(publicationKey);
+
   // 4. Activate model by calling publish_dish_model RPC exactly once (Operation 3: Calling publish_dish_model)
   onProgress?.('Activating 3D model via Supabase RPC...');
   const rpcRes = await publishDishModelRpc({
@@ -1927,6 +1971,9 @@ export async function uploadAndPublishDishModel(params: {
   });
 
   if (rpcRes.error || !rpcRes.data?.success) {
+    if (/^(22|23|28|42|P0)/.test(rpcRes.diagnostic?.errorCode || '') || (!rpcRes.error && rpcRes.data?.success === false)) {
+      publicationAttempts.delete(publicationKey);
+    }
     return {
       success: false,
       error: rpcRes.error || 'publish_dish_model RPC did not return success.',
