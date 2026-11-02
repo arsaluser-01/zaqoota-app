@@ -16,7 +16,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
   return (
     <aside
       aria-label="Current promotions and offers"
-      className="max-w-md mx-auto px-4 pt-3 pb-1"
+      className="menu-container pt-3 md:pt-5 pb-1"
     >
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#283618] via-[#354720] to-[#283618] text-[#FAF8F5] border border-[#C5A059]/50 p-3.5 shadow-sm">
         {/* Close / Dismiss */}
@@ -29,7 +29,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
           <X className="w-3.5 h-3.5" />
         </button>
 
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activePromotions.slice(0, 2).map((promo) => {
             const imgUrl = getPromotionImageUrl(promo.image_path);
             return (

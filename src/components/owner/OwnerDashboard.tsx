@@ -1,3 +1,4 @@
+import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, getPosterUrl } from '../../lib/supabase';
 import {
@@ -1254,8 +1255,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 ) : (
                   <div className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
                     {items.map((item) => {
-                      const currencySymbol = activeRestaurant?.currency || '$';
-                      const formattedPrice = `${currencySymbol}${Number(item.price).toFixed(2)}`;
+                      const formattedPrice = formatPrice(Number(item.price));
                       const isToggling = togglingId === item.id;
 
                       return (
@@ -1488,7 +1488,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         categories={categories}
         initialItem={editingItem}
         defaultCategoryId={defaultDishCategoryId}
-        currency={activeRestaurant?.currency || '$'}
+        currency={CURRENCY_CODE}
         restaurantId={selectedRestaurantId}
         onSave={handleSaveDish}
         onPhotoUploadedAfterRetry={handlePhotoUploadedAfterRetry}
