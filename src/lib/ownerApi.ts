@@ -202,7 +202,7 @@ export async function updateCategory(
 }
 
 /**
- * Deletes an existing category.
+ * Deletes an existing category. Already-absent records are treated as deleted.
  */
 export async function deleteCategory(
   categoryId: string | number,
@@ -293,13 +293,16 @@ export async function toggleDishAvailability(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ is_available: newAvailable })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: err?.message || 'Failed to update availability.' };
@@ -463,13 +466,16 @@ export async function toggleDishArchived(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ is_archived: isArchived })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: err?.message || 'Failed to update archive status.' };
@@ -603,13 +609,16 @@ export async function togglePromotionActive(
   if (!supabase) return { error: 'Supabase client not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('promotions')
       .update({ is_active: isActive, updated_at: new Date().toISOString() })
       .eq('id', promotionId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Promotion not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: err?.message || 'Failed to toggle promotion active status.' };
@@ -617,7 +626,7 @@ export async function togglePromotionActive(
 }
 
 /**
- * Deletes a promotion.
+ * Deletes a promotion. Already-absent records are treated as deleted.
  */
 export async function deleteOwnerPromotion(
   promotionId: string,
@@ -965,13 +974,16 @@ export async function updateDishPosterPath(
   if (!supabase) return { error: 'Supabase client is not configured.' };
 
   try {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('menu_items')
       .update({ poster_path: posterPath })
       .eq('id', itemId)
-      .eq('restaurant_id', restaurantId);
+      .eq('restaurant_id', restaurantId)
+      .select('id')
+      .maybeSingle();
 
     if (error) return { error: error.message };
+    if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
     return { error: err?.message || 'Failed to update dish photo reference.' };
