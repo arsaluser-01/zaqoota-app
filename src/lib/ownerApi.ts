@@ -698,11 +698,13 @@ export async function updatePromotionsOrder(
   if (!supabase) return { error: 'Supabase client not configured.' };
   try {
     for (const item of payload) {
-      await supabase
+      const { error } = await supabase
         .from('promotions')
         .update({ sort_order: item.sort_order })
         .eq('id', item.id)
         .eq('restaurant_id', restaurantId);
+
+      if (error) return { error: error.message };
     }
     return { error: null };
   } catch (err: any) {
