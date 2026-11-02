@@ -1,3 +1,4 @@
+import { errorMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
 import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
 import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
 export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
@@ -116,7 +117,7 @@ export async function fetchOwnerMemberships(): Promise<{
 
     return { data: results, error: null };
   } catch (err: any) {
-    return { data: [], error: err?.message || 'Failed to fetch restaurant memberships.' };
+    return { data: [], error: errorMessage(err, 'Failed to fetch restaurant memberships.') };
   }
 }
 
@@ -141,7 +142,7 @@ export async function fetchOwnerCategories(
 
     return { data: (data as OwnerCategory[]) || [], error: null };
   } catch (err: any) {
-    return { data: [], error: err?.message || 'Failed to fetch categories.' };
+    return { data: [], error: errorMessage(err, 'Failed to fetch categories.') };
   }
 }
 
@@ -172,7 +173,7 @@ export async function createCategory(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerCategory, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to create category.' };
+    return { data: null, error: errorMessage(err, 'Failed to create category.') };
   }
 }
 
@@ -201,7 +202,7 @@ export async function updateCategory(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerCategory, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to rename category.' };
+    return { data: null, error: errorMessage(err, 'Failed to rename category.') };
   }
 }
 
@@ -224,7 +225,7 @@ export async function deleteCategory(
     if (error) return { error: error.message };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to delete category.' };
+    return { error: errorMessage(err, 'Failed to delete category.') };
   }
 }
 
@@ -252,7 +253,7 @@ export async function fetchOwnerMenuItems(
 
     return { data: (data as OwnerMenuItem[]) || [], error: null };
   } catch (err: any) {
-    return { data: [], error: err?.message || 'Failed to fetch menu items.' };
+    return { data: [], error: errorMessage(err, 'Failed to fetch menu items.') };
   }
 }
 
@@ -282,7 +283,7 @@ export async function fetchOwnerMenuItemById(
 
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to fetch menu item.' };
+    return { data: null, error: errorMessage(err, 'Failed to fetch menu item.') };
   }
 }
 
@@ -309,7 +310,7 @@ export async function toggleDishAvailability(
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to update availability.' };
+    return { error: errorMessage(err, 'Failed to update availability.') };
   }
 }
 
@@ -391,7 +392,7 @@ export async function createMenuItem(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to create menu item.' };
+    return { data: null, error: errorMessage(err, 'Failed to create menu item.') };
   }
 }
 
@@ -455,7 +456,7 @@ export async function updateMenuItem(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to update menu item.' };
+    return { data: null, error: errorMessage(err, 'Failed to update menu item.') };
   }
 }
 
@@ -482,7 +483,7 @@ export async function toggleDishArchived(
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to update archive status.' };
+    return { error: errorMessage(err, 'Failed to update archive status.') };
   }
 }
 
@@ -512,7 +513,7 @@ export async function updateRestaurantBranding(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerRestaurant, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to update restaurant branding.' };
+    return { data: null, error: errorMessage(err, 'Failed to update restaurant branding.') };
   }
 }
 
@@ -536,7 +537,7 @@ export async function fetchOwnerPromotions(
     }
     return { data: (data as OwnerPromotion[]) || [], error: null };
   } catch (err: any) {
-    return { data: [], error: err?.message || 'Failed to fetch promotions.' };
+    return { data: [], error: errorMessage(err, 'Failed to fetch promotions.') };
   }
 }
 
@@ -571,7 +572,7 @@ export async function createOwnerPromotion(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerPromotion, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to create promotion.' };
+    return { data: null, error: errorMessage(err, 'Failed to create promotion.') };
   }
 }
 
@@ -600,7 +601,7 @@ export async function updateOwnerPromotion(
     if (error) return { data: null, error: error.message };
     return { data: data as OwnerPromotion, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to update promotion.' };
+    return { data: null, error: errorMessage(err, 'Failed to update promotion.') };
   }
 }
 
@@ -627,7 +628,7 @@ export async function togglePromotionActive(
     if (!data) return { error: 'Promotion not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to toggle promotion active status.' };
+    return { error: errorMessage(err, 'Failed to toggle promotion active status.') };
   }
 }
 
@@ -650,7 +651,7 @@ export async function deleteOwnerPromotion(
     if (error) return { error: error.message };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to delete promotion.' };
+    return { error: errorMessage(err, 'Failed to delete promotion.') };
   }
 }
 
@@ -724,7 +725,7 @@ export async function updatePromotionsOrder(
     }
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to update order.' };
+    return { error: errorMessage(err, 'Failed to update order.') };
   }
 }
 
@@ -755,7 +756,7 @@ export async function uploadBrandingImage(
     if (error) return { storagePath: null, error: error.message };
     return { storagePath, error: null };
   } catch (err: any) {
-    return { storagePath: null, error: err?.message || 'Failed to upload branding image.' };
+    return { storagePath: null, error: errorMessage(err, 'Failed to upload branding image.') };
   }
 }
 
@@ -803,13 +804,7 @@ export async function createRestaurant(
     });
 
     if (error) {
-      const msg = (error.message || '').toLowerCase();
-      if (
-        msg.includes('unique') ||
-        msg.includes('duplicate') ||
-        msg.includes('already exists') ||
-        error.code === '23505'
-      ) {
+      if (isDuplicateSlug(error)) {
         return {
           data: null,
           error: 'This restaurant slug is already taken. Please choose a different one.',
@@ -825,8 +820,7 @@ export async function createRestaurant(
 
     return { data: data as string, error: null, isDuplicateSlug: false };
   } catch (err: any) {
-    const msg = (err?.message || '').toLowerCase();
-    if (msg.includes('unique') || msg.includes('duplicate') || msg.includes('already exists')) {
+    if (isDuplicateSlug(err)) {
       return {
         data: null,
         error: 'This restaurant slug is already taken. Please choose a different one.',
@@ -865,7 +859,7 @@ export async function updateRestaurantPublication(
 
     return { data: data as OwnerRestaurant, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to update publication status.' };
+    return { data: null, error: errorMessage(err, 'Failed to update publication status.') };
   }
 }
 
@@ -904,7 +898,7 @@ export async function uploadDishPhoto(
 
     return { posterPath: relativePath, error: null };
   } catch (err: any) {
-    return { posterPath: null, error: err?.message || 'Failed to upload photo.' };
+    return { posterPath: null, error: errorMessage(err, 'Failed to upload photo.') };
   }
 }
 
@@ -931,7 +925,7 @@ export async function updateDishPosterPath(
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to update dish photo reference.' };
+    return { error: errorMessage(err, 'Failed to update dish photo reference.') };
   }
 }
 
@@ -1027,7 +1021,7 @@ export async function copyGalleryPhotoToPosters(
   } catch (err: any) {
     return {
       posterPath: null,
-      error: err?.message || 'Failed to copy gallery photo to posters bucket.',
+      error: errorMessage(err, 'Failed to copy gallery photo to posters bucket.'),
     };
   }
 }
@@ -1119,7 +1113,7 @@ export async function copyPosterToGalleryPhotos(
   } catch (err: any) {
     return {
       storagePath: null,
-      error: err?.message || 'Failed to copy cover photo to item-photos bucket.',
+      error: errorMessage(err, 'Failed to copy cover photo to item-photos bucket.'),
     };
   }
 }
@@ -1148,13 +1142,8 @@ export interface ReconcileDishPhotosResult {
  * Checks whether the RPC exists; if not, returns isRpcMissing: true so the client
  * halts safely before performing risky non-atomic database writes.
  */
-export async function reconcileDishPhotosRpc(
-  params: ReconcileDishPhotosParams
-): Promise<ReconcileDishPhotosResult> {
-  if (!supabase) {
-    return { data: null, error: 'Supabase client is not configured.', isRpcMissing: false };
-  }
-
+export async function reconcileDishPhotosRpc(params: ReconcileDishPhotosParams): Promise<ReconcileDishPhotosResult> {
+  if (!supabase) return { data: null, error: 'Supabase client is not configured.', isRpcMissing: false };
   try {
     const { data, error } = await supabase.rpc('reconcile_dish_photos', {
       p_restaurant_id: params.restaurantId,
@@ -1164,50 +1153,14 @@ export async function reconcileDishPhotosRpc(
       p_demoted_storage_path: params.demotedStoragePath || null,
       p_gallery_orders: params.galleryOrders || [],
     });
-
-    if (error) {
-      const msg = (error.message || '').toLowerCase();
-      const code = error.code;
-      // PGRST202 or function does not exist indicator
-      const isMissing =
-        code === 'PGRST202' ||
-        msg.includes('could not find the function') ||
-        msg.includes('function public.reconcile_dish_photos') ||
-        msg.includes('does not exist');
-
-      return {
-        data: null,
-        error: error.message,
-        isRpcMissing: isMissing,
-      };
+    if (error) return { data: null, error: errorMessage(error, 'Photo reconciliation failed.'), isRpcMissing: isMissingRpc(error) };
+    const result = typeof data === 'string' ? JSON.parse(data) : data;
+    if (!result || result.success !== true || typeof result.new_poster_path !== 'string') {
+      return { data: null, error: 'Invalid photo reconciliation response.', isRpcMissing: false };
     }
-
-    let parsedData = data as { success: boolean; new_poster_path: string; new_gallery_id?: string } | null;
-    if (typeof data === 'string') {
-      try {
-        parsedData = JSON.parse(data);
-      } catch {
-        // keep as is
-      }
-    }
-
-    return {
-      data: parsedData,
-      error: null,
-      isRpcMissing: false,
-    };
-  } catch (err: any) {
-    const msg = (err?.message || '').toLowerCase();
-    const isMissing =
-      msg.includes('could not find the function') ||
-      msg.includes('reconcile_dish_photos') ||
-      msg.includes('does not exist');
-
-    return {
-      data: null,
-      error: err?.message || 'Failed to execute photo reconciliation.',
-      isRpcMissing: isMissing,
-    };
+    return { data: result, error: null, isRpcMissing: false };
+  } catch (error: unknown) {
+    return { data: null, error: errorMessage(error, 'Photo reconciliation failed.'), isRpcMissing: isMissingRpc(error) };
   }
 }
 
@@ -1284,7 +1237,7 @@ export async function uploadGalleryPhoto(
       error: null,
     };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to upload gallery photo.' };
+    return { data: null, error: errorMessage(err, 'Failed to upload gallery photo.') };
   }
 }
 
@@ -1346,7 +1299,7 @@ export async function fetchDishGalleryPhotos(
 
     return { data: photosWithSignedUrls, error: null };
   } catch (err: any) {
-    return { data: [], error: err?.message || 'Failed to fetch gallery photos.' };
+    return { data: [], error: errorMessage(err, 'Failed to fetch gallery photos.') };
   }
 }
 
@@ -1373,7 +1326,7 @@ export async function deleteDishGalleryPhoto(
     // Preserves binary files in storage bucket to guarantee zero data loss.
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to delete photo.' };
+    return { error: errorMessage(err, 'Failed to delete photo.') };
   }
 }
 
@@ -1402,7 +1355,7 @@ export async function updateGalleryPhotosOrder(
 
     return { error: null };
   } catch (err: any) {
-    return { error: err?.message || 'Failed to update photo order.' };
+    return { error: errorMessage(err, 'Failed to update photo order.') };
   }
 }
 
@@ -1464,7 +1417,7 @@ export async function fetchDishActiveModel(
 
     return { data: (data as OwnerDishModel) || null, error: null };
   } catch (err: any) {
-    return { data: null, error: err?.message || 'Failed to fetch dish 3D model.' };
+    return { data: null, error: errorMessage(err, 'Failed to fetch dish 3D model.') };
   }
 }
 
@@ -1770,7 +1723,7 @@ export async function publishDishModelRpc(
       operationName: opName,
       storagePath: params.glbPath,
       errorCode: String(err?.code || 'UNKNOWN'),
-      errorMessage: err?.message || 'Error executing publish_dish_model RPC.',
+      errorMessage: errorMessage(err, 'Error executing publish_dish_model RPC.'),
       errorName: err?.name,
       isAuthenticated: authCtx.isAuthenticated,
       authenticatedUserId: authCtx.userId,
@@ -1785,7 +1738,7 @@ export async function publishDishModelRpc(
 
     return {
       data: null,
-      error: err?.message || 'Error executing publish_dish_model RPC.',
+      error: errorMessage(err, 'Error executing publish_dish_model RPC.'),
       diagnostic,
     };
   }
