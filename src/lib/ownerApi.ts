@@ -1,3 +1,4 @@
+import { logOwnerUpload } from './owner/uploadLogging';
 import { errorMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
 import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
 import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
@@ -1531,21 +1532,7 @@ export async function uploadDishModelFile(
   }
   const contentType = extension === 'glb' ? 'model/gltf-binary' : 'model/vnd.usdz+zip';
 
-  console.log(`[3D Upload Diagnostic] Executing ${opName}:`, {
-    operation: opName,
-    step: stepNumber,
-    bucket: 'models',
-    storagePath,
-    fileName: file.name,
-    fileSize: file.size,
-    contentType,
-    isAuthenticated: authCtx.isAuthenticated,
-    userId: authCtx.userId || 'none',
-    userEmail: authCtx.userEmail || 'none',
-    membershipRole: authCtx.membershipRole || 'none',
-    restaurantId,
-    itemId,
-  });
+  logOwnerUpload('started', { step: stepNumber, bucket: 'models' });
 
   try {
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -1576,16 +1563,7 @@ export async function uploadDishModelFile(
         rawError: uploadError,
       };
 
-      console.error(`[3D Upload Diagnostic] FAILED at ${opName}:`, {
-        errorCode: diagnostic.errorCode,
-        errorMessage: diagnostic.errorMessage,
-        bucket: diagnostic.bucket,
-        storagePath: diagnostic.storagePath,
-        isAuthenticated: diagnostic.isAuthenticated,
-        userId: diagnostic.authenticatedUserId,
-        membershipRole: diagnostic.membershipRole,
-        rawError: uploadError,
-      });
+      logOwnerUpload('failed', { step: stepNumber, bucket: 'models' });
 
       return {
         path: null,
@@ -1594,10 +1572,7 @@ export async function uploadDishModelFile(
       };
     }
 
-    console.log(`[3D Upload Diagnostic] SUCCEEDED at ${opName}:`, {
-      storagePath,
-      uploadData,
-    });
+    logOwnerUpload('succeeded', { step: stepNumber, bucket: 'models' });
 
     return { path: storagePath, error: null };
   } catch (err: any) {
@@ -1618,7 +1593,7 @@ export async function uploadDishModelFile(
       rawError: err,
     };
 
-    console.error(`[3D Upload Diagnostic] Unexpected exception at ${opName}:`, diagnostic);
+    logOwnerUpload('failed', { step: stepNumber, bucket: 'models' });
 
     return {
       path: null,
@@ -1658,18 +1633,7 @@ export async function publishDishModelRpc(
   // 1. Verify active authenticated session and restaurant membership role (without exposing tokens)
   const authCtx = await getOwnerAuthContext(params.restaurantId);
 
-  console.log(`[3D Publish Diagnostic] Executing ${opName}:`, {
-    operation: opName,
-    step: 3,
-    p_restaurant_id: params.restaurantId,
-    p_item_id: String(params.itemId),
-    p_glb_path: params.glbPath,
-    p_usdz_path: params.usdzPath || null,
-    isAuthenticated: authCtx.isAuthenticated,
-    userId: authCtx.userId || 'none',
-    userEmail: authCtx.userEmail || 'none',
-    membershipRole: authCtx.membershipRole || 'none',
-  });
+  logOwnerUpload('started', { step: 3, bucket: 'models' });
 
   try {
     const { data, error } = await supabase.rpc('publish_dish_model', {
@@ -1696,16 +1660,7 @@ export async function publishDishModelRpc(
         rawError: error,
       };
 
-      console.error(`[3D Publish Diagnostic] FAILED at ${opName}:`, {
-        errorCode: diagnostic.errorCode,
-        errorMessage: diagnostic.errorMessage,
-        operation: opName,
-        glbPath: params.glbPath,
-        isAuthenticated: diagnostic.isAuthenticated,
-        userId: diagnostic.authenticatedUserId,
-        membershipRole: diagnostic.membershipRole,
-        rawError: error,
-      });
+      logOwnerUpload('failed', { step: 3, bucket: 'models' });
 
       return {
         data: null,
@@ -1714,7 +1669,7 @@ export async function publishDishModelRpc(
       };
     }
 
-    console.log(`[3D Publish Diagnostic] SUCCEEDED at ${opName}:`, data);
+    logOwnerUpload('succeeded', { step: 3, bucket: 'models' });
 
     return { data: data as PublishDishModelResult, error: null };
   } catch (err: any) {
@@ -1734,7 +1689,7 @@ export async function publishDishModelRpc(
       rawError: err,
     };
 
-    console.error(`[3D Publish Diagnostic] Unexpected exception at ${opName}:`, diagnostic);
+    logOwnerUpload('failed', { step: 3, bucket: 'models' });
 
     return {
       data: null,
