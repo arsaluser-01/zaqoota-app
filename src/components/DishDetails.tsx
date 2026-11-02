@@ -9,7 +9,6 @@ import {
   fetchPublicGalleryPhotos,
 } from '../lib/supabase';
 import {
-  ArrowLeft,
   Box,
   ImageOff,
   Rotate3d,
@@ -29,23 +28,21 @@ import {
 } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 
-interface DishPageProps {
+interface DishDetailsProps {
   item: MenuItem;
   code: string;
   tableId: string | null;
-  currency: string;
-  onBack: () => void;
+  onClose: () => void;
   cartQuantity?: number;
   onAddToCart?: (item: MenuItem, qty?: number) => void;
   onUpdateCartQuantity?: (id: string | number, qty: number) => void;
 }
 
-export const DishPage: React.FC<DishPageProps> = ({
+export const DishDetails: React.FC<DishDetailsProps> = ({
   item,
   code,
   tableId,
-  currency,
-  onBack,
+  onClose,
   cartQuantity = 0,
   onAddToCart,
   onUpdateCartQuantity,
@@ -112,7 +109,7 @@ export const DishPage: React.FC<DishPageProps> = ({
     logDiagnosticRef.current = logDiagnostic;
   });
 
-  // Ahead-of-time WebXR capability check (runs once per DishPage mount)
+  // Check WebXR capability once when the dish details open.
   useEffect(() => {
     let isMounted = true;
     if (typeof navigator !== 'undefined' && (navigator as any).xr?.isSessionSupported) {
@@ -753,18 +750,10 @@ export const DishPage: React.FC<DishPageProps> = ({
   const formattedPrice = formatPrice(Number(item.price));
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col pb-12 transition-colors">
-      {/* Top Nav Bar */}
-      <nav aria-label="Dish navigation" className="sticky top-0 z-40 bg-[#FAF8F5]/95 dark:bg-[#131714]/95 backdrop-blur-md border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 shadow-xs transition-colors">
-        <div className="max-w-md mx-auto flex items-center justify-between">
-          <button
-            onClick={onBack}
-            className="min-h-[44px] min-w-[44px] -ml-2 px-3 rounded-xl flex items-center gap-2 text-[#283618] dark:text-[#EADCB9] font-semibold text-sm hover:bg-[#F3EFEA] dark:hover:bg-[#1B211C] transition-colors cursor-pointer"
-            aria-label="Back to menu"
-          >
-            <ArrowLeft className="w-5 h-5 text-[#283618] dark:text-[#C5A059]" />
-            <span>Menu</span>
-          </button>
+    <div className="max-h-[calc(100dvh-2rem)] flex flex-col transition-colors">
+      <header className="shrink-0 border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 sm:px-6 py-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-sm font-semibold text-[#283618] dark:text-[#EADCB9]">Dish details</span>
 
           <div className="flex items-center gap-2">
             {tableId && (
@@ -775,437 +764,450 @@ export const DishPage: React.FC<DishPageProps> = ({
 
             {/* Light / Dark Theme Toggle */}
             <ThemeToggle />
+            <button
+              type="button"
+              data-dialog-close
+              onClick={onClose}
+              aria-label="Close dish details"
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] focus-visible:outline-2 focus-visible:outline-[#C5A059] cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <main className="max-w-md mx-auto w-full flex-1 px-4 pt-4 flex flex-col">
-        {/* Visual Showcase: Swipeable 2D Photo Gallery & Stable 3D Model */}
-        <section
-          aria-label="Dish visual preview"
-          className="relative w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center mb-5 select-none"
-        >
-          {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
-          {has3D && (
-            <div
-              ref={viewerWrapperRef}
-              className="absolute inset-0 w-full h-full"
-              style={{
-                pointerEvents: viewMode === '3d' ? 'auto' : 'none',
-                opacity: viewMode === '3d' ? 1 : 0,
-                zIndex: viewMode === '3d' ? 20 : 0,
-              }}
-              aria-hidden={viewMode !== '3d'}
-            >
-              {viewMode === '3d' && modelError && (
-                <div role="alert" className="absolute inset-0 z-30 bg-[#FFFFFF] dark:bg-[#1A201B] flex flex-col items-center justify-center text-center p-6">
-                  <p className="text-sm font-semibold text-[#1C2520] dark:text-[#F5F2EB]">We couldn’t load this 3D model.</p>
-                  <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">Check your connection and try again.</p>
-                  <button type="button" onClick={handleRetryModel} className="mt-4 min-h-[44px] px-5 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-semibold border border-[#C5A059]/50">Try again</button>
-                  <button type="button" onClick={handleBackToPhotos} className="mt-2 min-h-[44px] px-5 rounded-xl text-[#283618] dark:text-[#EADCB9] font-semibold">Back to photos</button>
-                </div>
-              )}
-
-              {/* Spinner: ONLY while user is viewing 3D AND model is downloading AND no error */}
-              {viewMode === '3d' && isModelDownloading && !isModelReady && !modelError && (
-                <div className="absolute inset-0 bg-[#FFFFFF]/90 dark:bg-[#1A201B]/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
-                  <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-2" />
-                  <p className="text-xs font-semibold text-[#283618] dark:text-[#EADCB9]">Loading 3D model...</p>
-                </div>
-              )}
-
-              <model-viewer
-                key={modelRetryKey}
-                ref={(el: any) => {
-                  modelViewerRef.current = el;
-                }}
-                src={glbUrl!}
-                {...(usdzUrl ? { 'ios-src': usdzUrl } : {})}
-                alt={item.name}
-                ar
-                ar-modes={effectiveArModes}
-                loading="eager"
-                reveal="auto"
-                camera-controls
-                shadow-intensity="1"
-                exposure="1"
-                touch-action="pan-y"
+      <div className="min-h-0 overflow-y-auto overscroll-contain">
+        <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+          {/* Visual Showcase: Swipeable 2D Photo Gallery & Stable 3D Model */}
+          <section
+            aria-label="Dish visual preview"
+            className="relative md:sticky md:top-0 w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
+          >
+            {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
+            {has3D && (
+              <div
+                ref={viewerWrapperRef}
+                className="absolute inset-0 w-full h-full"
                 style={{
-                  width: '100%',
-                  height: '100%',
-                  backgroundColor: 'transparent',
                   pointerEvents: viewMode === '3d' ? 'auto' : 'none',
+                  opacity: viewMode === '3d' ? 1 : 0,
+                  zIndex: viewMode === '3d' ? 20 : 0,
                 }}
+                aria-hidden={viewMode !== '3d'}
               >
-                {/* Slotted AR button supported natively by Google model-viewer */}
+                {viewMode === '3d' && modelError && (
+                  <div role="alert" className="absolute inset-0 z-30 bg-[#FFFFFF] dark:bg-[#1A201B] flex flex-col items-center justify-center text-center p-6">
+                    <p className="text-sm font-semibold text-[#1C2520] dark:text-[#F5F2EB]">We couldn’t load this 3D model.</p>
+                    <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">Check your connection and try again.</p>
+                    <button type="button" onClick={handleRetryModel} className="mt-4 min-h-[44px] px-5 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-semibold border border-[#C5A059]/50">Try again</button>
+                    <button type="button" onClick={handleBackToPhotos} className="mt-2 min-h-[44px] px-5 rounded-xl text-[#283618] dark:text-[#EADCB9] font-semibold">Back to photos</button>
+                  </div>
+                )}
+
+                {/* Spinner: ONLY while user is viewing 3D AND model is downloading AND no error */}
+                {viewMode === '3d' && isModelDownloading && !isModelReady && !modelError && (
+                  <div className="absolute inset-0 bg-[#FFFFFF]/90 dark:bg-[#1A201B]/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+                    <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-2" />
+                    <p className="text-xs font-semibold text-[#283618] dark:text-[#EADCB9]">Loading 3D model...</p>
+                  </div>
+                )}
+
+                <model-viewer
+                  key={modelRetryKey}
+                  ref={(el: any) => {
+                    modelViewerRef.current = el;
+                  }}
+                  src={glbUrl!}
+                  {...(usdzUrl ? { 'ios-src': usdzUrl } : {})}
+                  alt={item.name}
+                  ar
+                  ar-modes={effectiveArModes}
+                  loading="eager"
+                  reveal="auto"
+                  camera-controls
+                  shadow-intensity="1"
+                  exposure="1"
+                  touch-action="pan-y"
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    backgroundColor: 'transparent',
+                    pointerEvents: viewMode === '3d' ? 'auto' : 'none',
+                  }}
+                >
+                  {/* Slotted AR button supported natively by Google model-viewer */}
+                  <button
+                    slot="ar-button"
+                    type="button"
+                    onClick={handleLaunchAr}
+                    disabled={!isModelReady || isArLaunching || modelError}
+                    className={`absolute bottom-3 right-3 bg-[#283618] hover:bg-[#354720] active:scale-95 text-[#FAF8F5] border border-[#C5A059]/60 text-xs font-bold px-3 py-2 rounded-full shadow-md flex items-center gap-1.5 z-20 transition-all ${
+                      !isModelReady || isArLaunching ? 'opacity-80 cursor-wait' : 'cursor-pointer'
+                    }`}
+                  >
+                    {!isModelReady && !modelError ? (
+                      <>
+                        <div className="w-3.5 h-3.5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+                        <span>Preparing 3D...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Box className="w-3.5 h-3.5 text-[#C5A059]" />
+                        <span>View on your table</span>
+                      </>
+                    )}
+                  </button>
+                </model-viewer>
+
+                <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">
+                  <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <span>Drag to rotate</span>
+                </div>
+
+                {/* Requirement 4: Prominent "Back to photos" control when viewing inline 3D */}
                 <button
-                  slot="ar-button"
+                  type="button"
+                  onClick={handleBackToPhotos}
+                  className="absolute top-3 right-3 bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] dark:bg-[#1B211C]/95 dark:hover:bg-[#1B211C] text-[#283618] dark:text-[#EADCB9] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 cursor-pointer transition-colors z-30 backdrop-blur-xs border border-[#E6E2D8] dark:border-[#C5A059]/40 active:scale-95"
+                  aria-label="Back to photos"
+                >
+                  <Images className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <span>Back to photos</span>
+                </button>
+              </div>
+            )}
+
+            {/* Layer 2: 2D Photo Gallery State (Swipeable) */}
+            <div
+              ref={photoLayerRef}
+              className="w-full h-full relative group overflow-hidden"
+              style={{
+                pointerEvents: viewMode === 'photos' ? 'auto' : 'none',
+                opacity: viewMode === 'photos' ? 1 : 0,
+                zIndex: viewMode === 'photos' ? 20 : 0,
+              }}
+              onTouchStart={viewMode === 'photos' ? handleTouchStart : undefined}
+              onTouchEnd={viewMode === 'photos' ? handleTouchEnd : undefined}
+              aria-hidden={viewMode !== 'photos'}
+            >
+              {allPhotos.length > 0 && currentPhoto ? (
+                <div className="w-full h-full relative flex items-center justify-center bg-[#F3EFEA] dark:bg-[#242D26]">
+                  <img
+                    key={currentPhoto.id}
+                    src={currentPhoto.url}
+                    alt={`${item.name} photo ${activePhotoIndex + 1}`}
+                    onError={() => {
+                      handlePhotoError(currentPhoto.id);
+                    }}
+                    className="w-full h-full object-cover transition-opacity duration-200"
+                  />
+
+                  {/* Top Badges: Photo Counter & Cover tag */}
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
+                    {currentPhoto.isCover ? (
+                      <span className="bg-[#182019]/80 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                        Cover Photo
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+
+                    {allPhotos.length > 1 && (
+                      <div className="bg-[#182019]/80 backdrop-blur-xs text-[#FAF8F5] border border-[#C5A059]/40 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1.5">
+                        <Images className="w-3 h-3 text-[#C5A059]" />
+                        <span>
+                          {activePhotoIndex + 1} / {allPhotos.length}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Navigation Arrows (if > 1 photo) */}
+                  {allPhotos.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handlePrevPhoto();
+                        }}
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
+                        aria-label="Previous photo"
+                      >
+                        <ChevronLeft className="w-5 h-5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleNextPhoto();
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
+                        aria-label="Next photo"
+                      >
+                        <ChevronRight className="w-5 h-5" />
+                      </button>
+
+                      {/* Dots Indicator */}
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#182019]/70 border border-[#C5A059]/30 backdrop-blur-xs z-10 pointer-events-auto">
+                        {allPhotos.map((p, idx) => (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => setActivePhotoIndex(idx)}
+                            className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                              idx === activePhotoIndex
+                                ? 'w-5 bg-[#C5A059]'
+                                : 'w-1.5 bg-[#FAF8F5]/60 hover:bg-[#FAF8F5]'
+                            }`}
+                            aria-label={`Go to photo ${idx + 1}`}
+                          />
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] p-6 text-center">
+                  <ImageOff className="w-12 h-12 stroke-[1.5] text-[#636D64]/60 dark:text-[#9BA69C]/60 mb-2" />
+                  <p className="text-sm font-medium">No photo available</p>
+                </div>
+              )}
+
+              {/* Requirement 3: "View in 3D" is visible and clickable in photos mode */}
+              {has3D && viewMode === 'photos' && (
+                <button
+                  type="button"
+                  onClick={modelError ? handleRetryModel : handleStart3D}
+                  className={`absolute ${
+                    allPhotos.length > 1 ? 'bottom-10' : 'bottom-4'
+                  } left-1/2 -translate-x-1/2 bg-[#283618] hover:bg-[#354720] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-transform active:scale-95 z-30`}
+                  aria-label={modelError ? 'Retry 3D model' : 'View in 3D'}
+                >
+                  <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <span>{modelError ? 'Retry 3D model' : 'View in 3D'}</span>
+                </button>
+              )}
+            </div>
+          </section>
+
+          {/* Dish Title & Price */}
+          <div className="min-w-0">
+            <section aria-label="Dish details" className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 mb-5 shadow-xs transition-colors">
+              <div className="flex flex-col gap-2 mb-2">
+                <h2 id="dish-details-title" className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words">
+                  {item.name}
+                </h2>
+                <span className="text-lg sm:text-xl font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
+                  {formattedPrice}
+                </span>
+              </div>
+
+              {item.description ? (
+                <p className="text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed mt-3">
+                  {item.description}
+                </p>
+              ) : (
+                <p className="text-sm text-[#636D64] dark:text-[#9BA69C] italic mt-3">
+                  Freshly prepared with quality local ingredients.
+                </p>
+              )}
+
+              {/* Dish Specs: Portion Size & Prep Time */}
+              {(item.portion_size || item.preparation_time_minutes) && (
+                <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
+                  {item.portion_size && (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
+                      <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <span>{item.portion_size}</span>
+                    </div>
+                  )}
+                  {typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0 && (
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
+                      <Clock className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <span>~{item.preparation_time_minutes} mins prep</span>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Ingredients list */}
+              {item.ingredients && (
+                <div className="mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] mb-1 font-heading">
+                    <Leaf className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <span>Ingredients</span>
+                  </div>
+                  <p className="text-xs text-[#636D64] dark:text-[#9BA69C] leading-relaxed">
+                    {Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}
+                  </p>
+                </div>
+              )}
+
+              {has3D && (
+                <div className="mt-4 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] flex items-center gap-2 text-xs text-[#636D64] dark:text-[#9BA69C]">
+                  <Sparkles className="w-4 h-4 text-[#C5A059] shrink-0" />
+                  <span>{code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/Avocado/') ? 'Demo / placeholder 3D model: avocado sample. It does not represent this dish or its serving size.' : code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/WaterBottle/') ? 'Demo / placeholder 3D model: water bottle sample. It does not represent this drink.' : '3D model preview only. Appearance and scale may differ from the dish served.'}</span>
+                </div>
+              )}
+            </section>
+
+            {/* Local Order Selection Control (Requirement 3: Clearly local-only, no backend writes) */}
+            {onAddToCart && onUpdateCartQuantity && (
+              <section
+                aria-label="Local order selection"
+                className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-4 mb-5 shadow-xs transition-colors"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <ShoppingBag className="w-4 h-4 text-[#C5A059]" />
+                    <span className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+                      Local Order Preview
+                    </span>
+                  </div>
+                  {isSelected && (
+                    <span className="text-[11px] font-bold text-[#283618] dark:text-[#EADCB9] bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded-full border border-[#C5A059]/40">
+                      {cartQuantity} in selection
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  {/* Stepper */}
+                  <div className="flex items-center gap-2 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl px-2.5 py-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setLocalQty((prev) => Math.max(1, prev - 1))}
+                      disabled={isSelected || localQty <= 1}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="w-6 text-center text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB]">
+                      {isSelected ? cartQuantity : localQty}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setLocalQty((prev) => prev + 1)}
+                      disabled={isSelected}
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  {/* Confirm the draft quantity, or cancel the entire dish selection. */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (isSelected) {
+                        onUpdateCartQuantity(item.id, 0);
+                      } else {
+                        onAddToCart(item, localQty);
+                      }
+                      // Later cancellation or cart removal must not reveal the old draft.
+                      setLocalQty(1);
+                    }}
+                    className="flex-1 min-h-[44px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
+                  >
+                    {isSelected ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+                    <span>
+                      {isSelected
+                        ? 'Cancel Selection'
+                        : `Add to Selection (${formatPrice(localQty * item.price)})`}
+                    </span>
+                  </button>
+                </div>
+
+                {isSelected && (
+                  <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
+                    Cancel selection to choose a different quantity.
+                  </p>
+                )}
+
+                <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
+                  Local preview only • Tell your server when placing your order
+                </p>
+              </section>
+            )}
+
+            {/* AR Launch failure feedback with retry */}
+            {arLaunchFailed && (
+              <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
+                <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+                <div className="flex-1 flex items-center justify-between gap-3">
+                  <p>Couldn't open AR. Please try again.</p>
+                  <button
+                    type="button"
+                    onClick={handleLaunchAr}
+                    className="px-3 py-1 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-lg hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
+                  >
+                    Try again
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* AR Notice for unsupported devices */}
+            {arUnsupported && (
+              <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C]">
+                <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+                <p>
+                  Augmented Reality is not supported on this device or browser. You can still view, pinch, and rotate the 3D model preview above.
+                </p>
+              </div>
+            )}
+
+            {/* Action Button: Only when 3D is available */}
+            {/* Requirement A & C: Always launches camera AR regardless of whether photos or 3D are displayed */}
+            {has3D ? (
+              <div className="mt-auto pt-2">
+                <button
                   type="button"
                   onClick={handleLaunchAr}
-                  disabled={!isModelReady || isArLaunching || modelError}
-                  className={`absolute bottom-3 right-3 bg-[#283618] hover:bg-[#354720] active:scale-95 text-[#FAF8F5] border border-[#C5A059]/60 text-xs font-bold px-3 py-2 rounded-full shadow-md flex items-center gap-1.5 z-20 transition-all ${
-                    !isModelReady || isArLaunching ? 'opacity-80 cursor-wait' : 'cursor-pointer'
+                  disabled={isArLaunching || modelError || !isModelReady}
+                  className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
+                    isArLaunching
+                      ? 'opacity-85 cursor-wait'
+                      : !isModelReady && !modelError
+                      ? 'opacity-80 cursor-wait'
+                      : 'cursor-pointer'
                   }`}
                 >
-                  {!isModelReady && !modelError ? (
+                  {isArLaunching ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-                      <span>Preparing 3D...</span>
+                      <div className="w-5 h-5 border-2 border-[#FAF8F5] border-t-transparent rounded-full animate-spin" />
+                      <span>Opening Camera AR...</span>
+                    </>
+                  ) : !isModelReady && !modelError ? (
+                    <>
+                      <div className="w-5 h-5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+                      <span>Preparing 3D model...</span>
                     </>
                   ) : (
                     <>
-                      <Box className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <Box className="w-5 h-5 text-[#C5A059]" />
                       <span>View on your table</span>
                     </>
                   )}
                 </button>
-              </model-viewer>
-
-              <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">
-                <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
-                <span>Drag to rotate</span>
-              </div>
-
-              {/* Requirement 4: Prominent "Back to photos" control when viewing inline 3D */}
-              <button
-                type="button"
-                onClick={handleBackToPhotos}
-                className="absolute top-3 right-3 bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] dark:bg-[#1B211C]/95 dark:hover:bg-[#1B211C] text-[#283618] dark:text-[#EADCB9] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 cursor-pointer transition-colors z-30 backdrop-blur-xs border border-[#E6E2D8] dark:border-[#C5A059]/40 active:scale-95"
-                aria-label="Back to photos"
-              >
-                <Images className="w-3.5 h-3.5 text-[#C5A059]" />
-                <span>Back to photos</span>
-              </button>
-            </div>
-          )}
-
-          {/* Layer 2: 2D Photo Gallery State (Swipeable) */}
-          <div
-            ref={photoLayerRef}
-            className="w-full h-full relative group overflow-hidden"
-            style={{
-              pointerEvents: viewMode === 'photos' ? 'auto' : 'none',
-              opacity: viewMode === 'photos' ? 1 : 0,
-              zIndex: viewMode === 'photos' ? 20 : 0,
-            }}
-            onTouchStart={viewMode === 'photos' ? handleTouchStart : undefined}
-            onTouchEnd={viewMode === 'photos' ? handleTouchEnd : undefined}
-            aria-hidden={viewMode !== 'photos'}
-          >
-            {allPhotos.length > 0 && currentPhoto ? (
-              <div className="w-full h-full relative flex items-center justify-center bg-[#F3EFEA] dark:bg-[#242D26]">
-                <img
-                  key={currentPhoto.id}
-                  src={currentPhoto.url}
-                  alt={`${item.name} photo ${activePhotoIndex + 1}`}
-                  onError={() => {
-                    handlePhotoError(currentPhoto.id);
-                  }}
-                  className="w-full h-full object-cover transition-opacity duration-200"
-                />
-
-                {/* Top Badges: Photo Counter & Cover tag */}
-                <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
-                  {currentPhoto.isCover ? (
-                    <span className="bg-[#182019]/80 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
-                      Cover Photo
-                    </span>
-                  ) : (
-                    <span />
-                  )}
-
-                  {allPhotos.length > 1 && (
-                    <div className="bg-[#182019]/80 backdrop-blur-xs text-[#FAF8F5] border border-[#C5A059]/40 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1.5">
-                      <Images className="w-3 h-3 text-[#C5A059]" />
-                      <span>
-                        {activePhotoIndex + 1} / {allPhotos.length}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Navigation Arrows (if > 1 photo) */}
-                {allPhotos.length > 1 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handlePrevPhoto();
-                      }}
-                      className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
-                      aria-label="Previous photo"
-                    >
-                      <ChevronLeft className="w-5 h-5" />
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleNextPhoto();
-                      }}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
-                      aria-label="Next photo"
-                    >
-                      <ChevronRight className="w-5 h-5" />
-                    </button>
-
-                    {/* Dots Indicator */}
-                    <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#182019]/70 border border-[#C5A059]/30 backdrop-blur-xs z-10 pointer-events-auto">
-                      {allPhotos.map((p, idx) => (
-                        <button
-                          key={p.id}
-                          type="button"
-                          onClick={() => setActivePhotoIndex(idx)}
-                          className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                            idx === activePhotoIndex
-                              ? 'w-5 bg-[#C5A059]'
-                              : 'w-1.5 bg-[#FAF8F5]/60 hover:bg-[#FAF8F5]'
-                          }`}
-                          aria-label={`Go to photo ${idx + 1}`}
-                        />
-                      ))}
-                    </div>
-                  </>
-                )}
+                <p className="text-center text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">
+                  Preview this 3D model on your table using your phone camera
+                </p>
               </div>
             ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] p-6 text-center">
-                <ImageOff className="w-12 h-12 stroke-[1.5] text-[#636D64]/60 dark:text-[#9BA69C]/60 mb-2" />
-                <p className="text-sm font-medium">No photo available</p>
+              <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
+                <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
+                <span>3D model is currently being prepared for this dish. Enjoy the photo preview!</span>
               </div>
             )}
-
-            {/* Requirement 3: "View in 3D" is visible and clickable in photos mode */}
-            {has3D && viewMode === 'photos' && (
-              <button
-                type="button"
-                onClick={modelError ? handleRetryModel : handleStart3D}
-                className={`absolute ${
-                  allPhotos.length > 1 ? 'bottom-10' : 'bottom-4'
-                } left-1/2 -translate-x-1/2 bg-[#283618] hover:bg-[#354720] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-transform active:scale-95 z-30`}
-                aria-label={modelError ? 'Retry 3D model' : 'View in 3D'}
-              >
-                <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
-                <span>{modelError ? 'Retry 3D model' : 'View in 3D'}</span>
-              </button>
-            )}
           </div>
-        </section>
-
-        {/* Dish Title & Price */}
-        <section aria-label="Dish details" className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 mb-5 shadow-xs transition-colors">
-          <div className="flex items-start justify-between gap-4 mb-2">
-            <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight">
-              {item.name}
-            </h1>
-            <span className="text-2xl font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading whitespace-nowrap">
-              {formattedPrice}
-            </span>
-          </div>
-
-          {item.description ? (
-            <p className="text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed mt-3">
-              {item.description}
-            </p>
-          ) : (
-            <p className="text-sm text-[#636D64] dark:text-[#9BA69C] italic mt-3">
-              Freshly prepared with quality local ingredients.
-            </p>
-          )}
-
-          {/* Dish Specs: Portion Size & Prep Time */}
-          {(item.portion_size || item.preparation_time_minutes) && (
-            <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
-              {item.portion_size && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
-                  <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
-                  <span>{item.portion_size}</span>
-                </div>
-              )}
-              {typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0 && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
-                  <Clock className="w-3.5 h-3.5 text-[#C5A059]" />
-                  <span>~{item.preparation_time_minutes} mins prep</span>
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Ingredients list */}
-          {item.ingredients && (
-            <div className="mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] mb-1 font-heading">
-                <Leaf className="w-3.5 h-3.5 text-[#C5A059]" />
-                <span>Ingredients</span>
-              </div>
-              <p className="text-xs text-[#636D64] dark:text-[#9BA69C] leading-relaxed">
-                {Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}
-              </p>
-            </div>
-          )}
-
-          {has3D && (
-            <div className="mt-4 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] flex items-center gap-2 text-xs text-[#636D64] dark:text-[#9BA69C]">
-              <Sparkles className="w-4 h-4 text-[#C5A059] shrink-0" />
-              <span>{code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/Avocado/') ? 'Demo / placeholder 3D model: avocado sample. It does not represent this dish or its serving size.' : code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/WaterBottle/') ? 'Demo / placeholder 3D model: water bottle sample. It does not represent this drink.' : '3D model preview only. Appearance and scale may differ from the dish served.'}</span>
-            </div>
-          )}
-        </section>
-
-        {/* Local Order Selection Control (Requirement 3: Clearly local-only, no backend writes) */}
-        {onAddToCart && onUpdateCartQuantity && (
-          <section
-            aria-label="Local order selection"
-            className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-4 mb-5 shadow-xs transition-colors"
-          >
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#C5A059]" />
-                <span className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
-                  Local Order Preview
-                </span>
-              </div>
-              {isSelected && (
-                <span className="text-[11px] font-bold text-[#283618] dark:text-[#EADCB9] bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded-full border border-[#C5A059]/40">
-                  {cartQuantity} in selection
-                </span>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2.5">
-              {/* Stepper */}
-              <div className="flex items-center gap-2 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl px-2.5 py-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setLocalQty((prev) => Math.max(1, prev - 1))}
-                  disabled={isSelected || localQty <= 1}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="w-3.5 h-3.5" />
-                </button>
-                <span className="w-6 text-center text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB]">
-                  {isSelected ? cartQuantity : localQty}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setLocalQty((prev) => prev + 1)}
-                  disabled={isSelected}
-                  className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Confirm the draft quantity, or cancel the entire dish selection. */}
-              <button
-                type="button"
-                onClick={() => {
-                  if (isSelected) {
-                    onUpdateCartQuantity(item.id, 0);
-                  } else {
-                    onAddToCart(item, localQty);
-                  }
-                  // Later cancellation or cart removal must not reveal the old draft.
-                  setLocalQty(1);
-                }}
-                className="flex-1 min-h-[44px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
-              >
-                {isSelected ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                <span>
-                  {isSelected
-                    ? 'Cancel Selection'
-                    : `Add to Selection (${formatPrice(localQty * item.price)})`}
-                </span>
-              </button>
-            </div>
-
-            {isSelected && (
-              <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
-                Cancel selection to choose a different quantity.
-              </p>
-            )}
-
-            <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
-              Local preview only • Tell your server when placing your order
-            </p>
-          </section>
-        )}
-
-        {/* AR Launch failure feedback with retry */}
-        {arLaunchFailed && (
-          <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
-            <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
-            <div className="flex-1 flex items-center justify-between gap-3">
-              <p>Couldn't open AR. Please try again.</p>
-              <button
-                type="button"
-                onClick={handleLaunchAr}
-                className="px-3 py-1 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-lg hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
-              >
-                Try again
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* AR Notice for unsupported devices */}
-        {arUnsupported && (
-          <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C]">
-            <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
-            <p>
-              Augmented Reality is not supported on this device or browser. You can still view, pinch, and rotate the 3D model preview above.
-            </p>
-          </div>
-        )}
-
-        {/* Action Button: Only when 3D is available */}
-        {/* Requirement A & C: Always launches camera AR regardless of whether photos or 3D are displayed */}
-        {has3D ? (
-          <div className="mt-auto pt-2">
-            <button
-              type="button"
-              onClick={handleLaunchAr}
-              disabled={isArLaunching || modelError || !isModelReady}
-              className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
-                isArLaunching
-                  ? 'opacity-85 cursor-wait'
-                  : !isModelReady && !modelError
-                  ? 'opacity-80 cursor-wait'
-                  : 'cursor-pointer'
-              }`}
-            >
-              {isArLaunching ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-[#FAF8F5] border-t-transparent rounded-full animate-spin" />
-                  <span>Opening Camera AR...</span>
-                </>
-              ) : !isModelReady && !modelError ? (
-                <>
-                  <div className="w-5 h-5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-                  <span>Preparing 3D model...</span>
-                </>
-              ) : (
-                <>
-                  <Box className="w-5 h-5 text-[#C5A059]" />
-                  <span>View on your table</span>
-                </>
-              )}
-            </button>
-            <p className="text-center text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">
-              Preview this 3D model on your table using your phone camera
-            </p>
-          </div>
-        ) : (
-          <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
-            <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
-            <span>3D model is currently being prepared for this dish. Enjoy the photo preview!</span>
-          </div>
-        )}
-      </main>
+        </div>
+      </div>
     </div>
   );
 };

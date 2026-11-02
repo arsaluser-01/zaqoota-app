@@ -23,7 +23,9 @@
    - Sticky category navigation bar with >= 44px tap targets.
    - Item cards with photo fallback, price, and "3D" badge shown only when `glb_path` is present.
    - Photo-first dish page with on-demand Google `<model-viewer>`.
-   - Swipeable photo gallery on customer dish page (`DishPage.tsx`) featuring touch gestures, left/right navigation arrows, slide count indicator, thumbnail dots, and 3D toggle.
+   - Dish details open in a centered, responsive native dialog over a blurred menu backdrop (`DishDetailsModal.tsx` and `DishDetails.tsx`). Desktop uses a two-column layout; phones use an internally scrolling single column with a persistent close control.
+   - Direct `/m/:code/item/:id` links and browser Back/Forward remain supported. Closing restores menu position and focus; search, layout choice, and local selections are preserved. Escape and backdrop dismissal are supported, with native modal focus containment and background scroll locking.
+   - Swipeable dish photo gallery (`DishDetails.tsx`) featuring touch gestures, left/right navigation arrows, slide count indicator, thumbnail dots, and 3D toggle.
    - Supported Google model-viewer AR activation via `activateAR()` and slotted `ar-button` without hardcoded timeouts.
    - Event logging (`menu_open`, `item_view`, `ar_start`, `ar_failed`) with duplicate prevention.
    - Separated customer error states (404, missing env vars, offline/connection error, RPC issue).

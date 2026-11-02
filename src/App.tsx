@@ -12,7 +12,8 @@ import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
 import { MenuItemCard } from './components/MenuItemCard';
 import { MenuItemGridCard } from './components/MenuItemGridCard';
-import { DishPage } from './components/DishPage';
+import { DishDetails } from './components/DishDetails';
+import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
@@ -30,6 +31,12 @@ interface RouteInfo {
   code: string;
   itemId?: string;
   tableId: string | null;
+}
+
+interface NavigationOptions {
+  preserveScroll?: boolean;
+  replace?: boolean;
+  state?: Record<string, unknown>;
 }
 
 function parseCurrentRoute(): RouteInfo {
@@ -243,11 +250,29 @@ export default function App() {
   }, []);
 
   // Safe navigation function
-  const navigate = useCallback((url: string) => {
-    window.history.pushState({}, '', url);
+  const navigate = useCallback((url: string, options: NavigationOptions = {}) => {
+    const method = options.replace ? 'replaceState' : 'pushState';
+    window.history[method](options.state || {}, '', url);
     setRoute(parseCurrentRoute());
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
+
+  const openDish = useCallback((itemId: string | number) => {
+    const query = route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : '';
+    navigate(`/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(itemId)}${query}`, {
+      preserveScroll: true,
+      state: { dishModal: true },
+    });
+  }, [navigate, route.code, route.tableId]);
+
+  const closeDish = useCallback(() => {
+    if (window.history.state?.dishModal) {
+      window.history.back();
+    } else {
+      const query = route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : '';
+      navigate(`/m/${encodeURIComponent(route.code)}${query}`, { replace: true, preserveScroll: true });
+    }
+  }, [navigate, route.code, route.tableId]);
 
   // Logout handler
   const handleLogout = useCallback(async () => {
@@ -443,55 +468,13 @@ export default function App() {
     );
   }
 
-  // 6. Dish Detail View (/m/:code/item/:id)
-  if (route.type === 'dish') {
-    if (!selectedItem) {
-      return (
-        <MenuNotFound
-          code={route.code}
-          errorType="not_found"
-          onTryDemo={() => navigate(`/m/${encodeURIComponent(route.code)}`)}
-        />
-      );
-    }
-
-    const backUrl = `/m/${encodeURIComponent(route.code)}${
-      route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
-    }`;
-
+  if (route.type === 'dish' && !selectedItem) {
     return (
-      <>
-        <DishPage
-          key={`${route.code}:${selectedItem.id}`}
-          item={selectedItem}
-          code={route.code}
-          tableId={route.tableId}
-          currency={CURRENCY_CODE}
-          onBack={() => navigate(backUrl)}
-          cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
-          onAddToCart={handleAddToCart}
-          onUpdateCartQuantity={handleUpdateCartQuantity}
-        />
-
-        {/* Floating Cart Indicator on Dish Detail */}
-        <CartFloatingBar
-          totalCount={cartTotals.totalCount}
-          totalAmount={cartTotals.totalAmount}
-          currency={CURRENCY_CODE}
-          onOpenCart={() => setIsCartOpen(true)}
-        />
-
-        {/* Cart Drawer */}
-        <CartDrawer
-          isOpen={isCartOpen}
-          onClose={() => setIsCartOpen(false)}
-          items={cartItems}
-          currency={CURRENCY_CODE}
-          tableId={route.tableId}
-          onUpdateQuantity={handleUpdateCartQuantity}
-          onClearCart={handleClearCart}
-        />
-      </>
+      <MenuNotFound
+        code={route.code}
+        errorType="not_found"
+        onTryDemo={closeDish}
+      />
     );
   }
 
@@ -604,12 +587,7 @@ export default function App() {
                       quantity={cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
-                      onClick={() => {
-                        const itemUrl = `/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(item.id)}${
-                          route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
-                        }`;
-                        navigate(itemUrl);
-                      }}
+                      onClick={() => openDish(item.id)}
                     />
                   ))}
                 </div>
@@ -623,12 +601,7 @@ export default function App() {
                       quantity={cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
-                      onClick={() => {
-                        const itemUrl = `/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(item.id)}${
-                          route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''
-                        }`;
-                        navigate(itemUrl);
-                      }}
+                      onClick={() => openDish(item.id)}
                     />
                   ))}
                 </div>
@@ -646,6 +619,21 @@ export default function App() {
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
         </footer>
       </main>
+
+      {route.type === 'dish' && selectedItem && (
+        <DishDetailsModal onClose={closeDish}>
+          <DishDetails
+            key={`${route.code}:${selectedItem.id}`}
+            item={selectedItem}
+            code={route.code}
+            tableId={route.tableId}
+            onClose={closeDish}
+            cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
+            onAddToCart={handleAddToCart}
+            onUpdateCartQuantity={handleUpdateCartQuantity}
+          />
+        </DishDetailsModal>
+      )}
 
       {/* Floating Order Selection Indicator */}
       <CartFloatingBar
