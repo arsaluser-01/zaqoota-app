@@ -1,3 +1,6 @@
+import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+export type { PhotoValidationResult } from './owner/uploadValidation';
 import { supabase, getPosterUrl } from './supabase';
 import {
   OwnerRestaurant,
@@ -734,6 +737,9 @@ export async function uploadBrandingImage(
 ): Promise<{ storagePath: string | null; error: string | null }> {
   if (!supabase) return { storagePath: null, error: 'Supabase client not configured.' };
 
+  const validation = validatePhotoFile(file);
+  if (!validation.valid) return { storagePath: null, error: validation.error || 'Invalid image.' };
+
   try {
     const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
     const cleanFileName = file.name.replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -861,69 +867,6 @@ export async function updateRestaurantPublication(
   } catch (err: any) {
     return { data: null, error: err?.message || 'Failed to update publication status.' };
   }
-}
-
-export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
-
-export interface PhotoValidationResult {
-  valid: boolean;
-  error?: string;
-  extension?: 'jpg' | 'png' | 'webp';
-  mimeType?: string;
-}
-
-/**
- * Validates photo file type (JPG, PNG, WebP) and size (<= 5 MB).
- */
-export function validatePhotoFile(file: File): PhotoValidationResult {
-  if (!file) {
-    return { valid: false, error: 'No file selected.' };
-  }
-
-  // Size validation: max 5 MB
-  if (file.size > MAX_PHOTO_SIZE_BYTES) {
-    const sizeInMb = (file.size / (1024 * 1024)).toFixed(1);
-    return {
-      valid: false,
-      error: `Photo exceeds the 5 MB maximum size limit (${sizeInMb} MB selected). Please choose a smaller image.`,
-    };
-  }
-
-  // File extension extraction
-  const rawExt = (file.name.split('.').pop() || '').toLowerCase();
-  let normalizedExt: 'jpg' | 'png' | 'webp' | null = null;
-  if (rawExt === 'jpg' || rawExt === 'jpeg') {
-    normalizedExt = 'jpg';
-  } else if (rawExt === 'png') {
-    normalizedExt = 'png';
-  } else if (rawExt === 'webp') {
-    normalizedExt = 'webp';
-  }
-
-  // MIME type check
-  const mime = (file.type || '').toLowerCase();
-  const validMimes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-
-  if (!normalizedExt && !validMimes.includes(mime)) {
-    return {
-      valid: false,
-      error: 'Invalid file format. Only JPG, PNG, and WebP images are allowed.',
-    };
-  }
-
-  if (!normalizedExt) {
-    if (mime.includes('png')) normalizedExt = 'png';
-    else if (mime.includes('webp')) normalizedExt = 'webp';
-    else normalizedExt = 'jpg';
-  }
-
-  const mimeType = normalizedExt === 'jpg' ? 'image/jpeg' : `image/${normalizedExt}`;
-
-  return {
-    valid: true,
-    extension: normalizedExt,
-    mimeType,
-  };
 }
 
 /**
@@ -1618,21 +1561,8 @@ export async function uploadDishModelFile(
     return { path: null, error: diagnostic.errorMessage, diagnostic };
   }
 
-  const MAX_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB limit
-  if (file.size > MAX_SIZE_BYTES) {
-    return {
-      path: null,
-      error: `File "${file.name}" exceeds the 50 MB limit (${(file.size / (1024 * 1024)).toFixed(1)} MB).`,
-    };
-  }
-
-  const fileExt = file.name.split('.').pop()?.toLowerCase();
-  if (fileExt !== extension) {
-    return {
-      path: null,
-      error: `Invalid file extension .${fileExt || ''}. Expected .${extension}`,
-    };
-  }
+  const validationError = validateModelFile(file, extension);
+  if (validationError) return { path: null, error: validationError };
 
   // 1. Verify active authenticated session and restaurant membership role (without exposing tokens)
   const authCtx = await getOwnerAuthContext(restaurantId);
@@ -1879,31 +1809,11 @@ export async function uploadAndPublishDishModel(params: {
 }> {
   const { restaurantId, itemId, glbFile, usdzFile, onProgress } = params;
 
-  // 1. Validate files
-  const MAX_SIZE = 50 * 1024 * 1024;
-  if (!glbFile) {
-    return { success: false, error: 'A GLB model file is required.' };
-  }
-  if (!/\.glb$/i.test(glbFile.name)) {
-    return { success: false, error: 'GLB file must have a .glb extension.' };
-  }
-  if (glbFile.size > MAX_SIZE) {
-    return {
-      success: false,
-      error: `GLB file exceeds 50 MB limit (${(glbFile.size / (1024 * 1024)).toFixed(1)} MB).`,
-    };
-  }
-
+  const glbError = validateModelFile(glbFile, 'glb');
+  if (glbError) return { success: false, error: glbError };
   if (usdzFile) {
-    if (!/\.usdz$/i.test(usdzFile.name)) {
-      return { success: false, error: 'USDZ file must have a .usdz extension.' };
-    }
-    if (usdzFile.size > MAX_SIZE) {
-      return {
-        success: false,
-        error: `USDZ file exceeds 50 MB limit (${(usdzFile.size / (1024 * 1024)).toFixed(1)} MB).`,
-      };
-    }
+    const usdzError = validateModelFile(usdzFile, 'usdz');
+    if (usdzError) return { success: false, error: usdzError };
   }
 
   // 2. Upload GLB file (Operation 1: Uploading GLB to models Storage bucket)
