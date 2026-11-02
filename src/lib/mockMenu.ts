@@ -1,10 +1,11 @@
+import { CURRENCY_CODE } from './currency';
 import { PublicMenuResponse } from '../types/menu';
 
 export const DEMO_MENU: PublicMenuResponse = {
   restaurant: {
     name: 'Zaqoota Grill & Kitchen',
     logo_path: null,
-    currency: '$',
+    currency: CURRENCY_CODE,
     slogan: 'Artisanal Hearth, Flame & Flavor',
     cover_path: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80',
     branding_mode: 'restaurant_first',
@@ -40,7 +41,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Truffle Angus Burger',
       description:
         'Chargrilled premium Angus beef patty, melted aged gruyère, black truffle aioli, baby arugula on toasted brioche.',
-      price: 18.5,
+      price: 1850,
       poster_path:
         'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=800&q=80',
       glb_path:
@@ -77,7 +78,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Wood-Fired Margherita Pizza',
       description:
         'San Marzano tomato sauce, fresh buffalo mozzarella, hand-torn basil leaves, cold-pressed olive oil, sourdough crust.',
-      price: 16.0,
+      price: 1600,
       poster_path:
         'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?auto=format&fit=crop&w=800&q=80',
       glb_path:
@@ -108,7 +109,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Crispy Calamari Fritti',
       description:
         'Lightly dusted tender squid tubes and tentacles, roasted garlic aioli, charred lemon wedge, smoked sea salt.',
-      price: 13.5,
+      price: 1350,
       poster_path:
         'https://images.unsplash.com/photo-1599488615731-7e5c2823ff28?auto=format&fit=crop&w=800&q=80',
       glb_path: null,
@@ -125,7 +126,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Charred Burrata & Peach Salad',
       description:
         'Creamy Pugliese burrata, grilled seasonal peaches, wild rocket, 12-year balsamic glaze, toasted pine nuts.',
-      price: 14.0,
+      price: 1400,
       poster_path:
         'https://images.unsplash.com/photo-1592417817098-8f3d69109853?auto=format&fit=crop&w=800&q=80',
       glb_path: null,
@@ -142,7 +143,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Truffle Parmesan Hand-Cut Fries',
       description:
         'Double-cooked Russet potatoes, white truffle essence, 24-month Parmigiano-Reggiano, fresh chives.',
-      price: 8.5,
+      price: 850,
       poster_path:
         'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=800&q=80',
       glb_path: null,
@@ -159,7 +160,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Iced Blood Orange Botanical Cooler',
       description:
         'Cold-pressed blood orange juice, sparkling mineral water, crushed mint sprigs, rosemary syrup.',
-      price: 6.5,
+      price: 650,
       poster_path:
         'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=800&q=80',
       glb_path:
@@ -177,7 +178,7 @@ export const DEMO_MENU: PublicMenuResponse = {
       name: 'Cold Brew Reserve Coffee',
       description:
         'Slow-steeped Ethiopian Yirgacheffe single-origin beans, velvety dark chocolate notes, poured over ice sphere.',
-      price: 5.5,
+      price: 550,
       poster_path:
         'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80',
       glb_path: null,

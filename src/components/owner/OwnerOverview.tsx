@@ -1,3 +1,4 @@
+import { CURRENCY_CODE } from '../../lib/currency';
 import React from 'react';
 import { OwnerRestaurant, OwnerCategory, OwnerMenuItem } from '../../types/owner';
 import {
@@ -78,7 +79,7 @@ export const OwnerOverview: React.FC<OwnerOverviewProps> = ({
               </p>
             )}
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5">
-              Public code: <code className="font-mono text-[#283618] dark:text-[#EADCB9]">{restaurant.public_code}</code> • Currency: {restaurant.currency || '$'}
+              Public code: <code className="font-mono text-[#283618] dark:text-[#EADCB9]">{restaurant.public_code}</code> • Currency: {CURRENCY_CODE}
             </p>
           </div>
 

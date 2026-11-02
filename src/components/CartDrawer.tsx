@@ -1,3 +1,4 @@
+import { formatPrice } from '../lib/currency';
 import React from 'react';
 import { CartItem } from '../types/cart';
 import { getPosterUrl } from '../lib/supabase';
@@ -114,14 +115,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex-1 min-w-0">
                     <h4 className="text-xs sm:text-sm font-bold truncate font-heading">{item.name}</h4>
                     <p className="text-xs font-semibold text-[#9E7B35] dark:text-[#C5A059] mt-0.5">
-                      {currency}{item.price.toFixed(2)} each
+                      {formatPrice(item.price)} each
                     </p>
                   </div>
 
                   {/* Quantity Stepper & Line Total */}
                   <div className="flex flex-col items-end gap-1 shrink-0">
                     <span className="text-xs font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
-                      {currency}{lineTotal.toFixed(2)}
+                      {formatPrice(lineTotal)}
                     </span>
                     <div className="flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-lg p-0.5">
                       <button
@@ -155,7 +156,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-[#636D64] dark:text-[#9BA69C]">Estimated Total ({totalCount} items)</span>
               <span className="text-base sm:text-lg font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
-                {currency}{totalAmount.toFixed(2)}
+                {formatPrice(totalAmount)}
               </span>
             </div>
 

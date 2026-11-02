@@ -1,3 +1,4 @@
+import { CURRENCY_CODE } from './lib/currency';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -128,7 +129,7 @@ export default function App() {
   const handleAddToCart = useCallback(
     (item: any, qty: number = 1) => {
       if (!route.code || !menuData) return;
-      const currency = menuData.restaurant.currency || '$';
+      const currency = CURRENCY_CODE;
       setCartItems((prev) => {
         const existingIdx = prev.findIndex((i) => String(i.id) === String(item.id));
         let updated: CartItem[];
@@ -465,7 +466,7 @@ export default function App() {
           item={selectedItem}
           code={route.code}
           tableId={route.tableId}
-          currency={menuData.restaurant.currency || '$'}
+          currency={CURRENCY_CODE}
           onBack={() => navigate(backUrl)}
           cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
           onAddToCart={handleAddToCart}
@@ -476,7 +477,7 @@ export default function App() {
         <CartFloatingBar
           totalCount={cartTotals.totalCount}
           totalAmount={cartTotals.totalAmount}
-          currency={menuData.restaurant.currency || '$'}
+          currency={CURRENCY_CODE}
           onOpenCart={() => setIsCartOpen(true)}
         />
 
@@ -485,7 +486,7 @@ export default function App() {
           isOpen={isCartOpen}
           onClose={() => setIsCartOpen(false)}
           items={cartItems}
-          currency={menuData.restaurant.currency || '$'}
+          currency={CURRENCY_CODE}
           tableId={route.tableId}
           onUpdateQuantity={handleUpdateCartQuantity}
           onClearCart={handleClearCart}
@@ -516,7 +517,7 @@ export default function App() {
       />
 
       {/* Menu Categories and Dishes */}
-      <main className="max-w-md mx-auto px-4 pt-4 space-y-6">
+      <main className="menu-container pt-4 md:pt-6 space-y-6 md:space-y-8">
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
@@ -532,7 +533,8 @@ export default function App() {
               type="button"
               onClick={() => setLayoutMode('list')}
               aria-label="Switch to list view"
-              className={`p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+              aria-pressed={layoutMode === 'list'}
+              className={`min-h-[44px] min-w-[44px] p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                 layoutMode === 'list'
                   ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                   : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
@@ -545,7 +547,8 @@ export default function App() {
               type="button"
               onClick={() => setLayoutMode('grid')}
               aria-label="Switch to grid view"
-              className={`p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
+              aria-pressed={layoutMode === 'grid'}
+              className={`min-h-[44px] min-w-[44px] p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
                 layoutMode === 'grid'
                   ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                   : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
@@ -592,12 +595,12 @@ export default function App() {
                   No items in this section.
                 </p>
               ) : layoutMode === 'list' ? (
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
                   {items.map((item) => (
                     <MenuItemCard
                       key={item.id}
                       item={item}
-                      currency={menuData.restaurant.currency || '$'}
+                      currency={CURRENCY_CODE}
                       quantity={cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
@@ -611,12 +614,12 @@ export default function App() {
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
                   {items.map((item) => (
                     <MenuItemGridCard
                       key={item.id}
                       item={item}
-                      currency={menuData.restaurant.currency || '$'}
+                      currency={CURRENCY_CODE}
                       quantity={cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
@@ -648,7 +651,7 @@ export default function App() {
       <CartFloatingBar
         totalCount={cartTotals.totalCount}
         totalAmount={cartTotals.totalAmount}
-        currency={menuData.restaurant.currency || '$'}
+        currency={CURRENCY_CODE}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
@@ -657,7 +660,7 @@ export default function App() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
-        currency={menuData.restaurant.currency || '$'}
+        currency={CURRENCY_CODE}
         tableId={route.tableId}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={handleClearCart}

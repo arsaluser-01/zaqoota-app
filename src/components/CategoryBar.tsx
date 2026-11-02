@@ -40,10 +40,10 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
       aria-label="Menu navigation and search"
       className="sticky top-0 z-20 bg-[#FAF8F5]/95 dark:bg-[#131714]/95 backdrop-blur-md border-b border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs transition-colors"
     >
-      <div className="max-w-md mx-auto px-4 pt-3 pb-2 space-y-2.5">
+      <div className="menu-container pt-3 pb-2 space-y-2.5">
         {/* Sticky Customer Search Input */}
         {onSearchChange && (
-          <div className="relative flex items-center">
+          <div className="relative flex items-center md:max-w-lg">
             <Search className="w-4 h-4 absolute left-3.5 text-[#283618]/60 dark:text-[#C5A059]/70 pointer-events-none" />
             <input
               type="text"

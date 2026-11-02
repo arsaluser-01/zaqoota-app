@@ -1,3 +1,4 @@
+import { formatPrice } from '../lib/currency';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { MenuItem, MenuItemPhoto } from '../types/menu';
 import {
@@ -747,10 +748,7 @@ export const DishPage: React.FC<DishPageProps> = ({
 
   const currentPhoto = allPhotos[activePhotoIndex] || allPhotos[0];
 
-  const formattedPrice =
-    typeof item.price === 'number'
-      ? `${currency}${item.price.toFixed(2)}`
-      : `${currency}${item.price}`;
+  const formattedPrice = formatPrice(Number(item.price));
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col pb-12 transition-colors">
@@ -1123,7 +1121,7 @@ export const DishPage: React.FC<DishPageProps> = ({
                 <span>
                   {cartQuantity > 0
                     ? 'Add 1 More'
-                    : `Add to Selection (${currency}${((localQty) * item.price).toFixed(2)})`}
+                    : `Add to Selection (${formatPrice(localQty * item.price)})`}
                 </span>
               </button>
             </div>

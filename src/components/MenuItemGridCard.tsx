@@ -1,3 +1,4 @@
+import { formatPrice } from '../lib/currency';
 import React, { useState } from 'react';
 import { MenuItem } from '../types/menu';
 import { getPosterUrl } from '../lib/supabase';
@@ -24,10 +25,7 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
   const posterUrl = getPosterUrl(item.poster_path);
   const has3D = Boolean(item.glb_path && item.glb_path.trim() !== '');
 
-  const formattedPrice =
-    typeof item.price === 'number'
-      ? `${currency}${item.price.toFixed(2)}`
-      : `${currency}${item.price}`;
+  const formattedPrice = formatPrice(Number(item.price));
 
   return (
     <div

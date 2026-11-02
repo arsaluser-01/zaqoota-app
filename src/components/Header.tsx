@@ -56,117 +56,81 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
     'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80';
 
   return (
-    <header className="relative w-full overflow-hidden bg-[#182019] text-[#FAF8F5]">
-      {/* Heritage Cover Background with Readability Gradient */}
-      <div className="relative min-h-[160px] sm:min-h-[190px] w-full flex flex-col justify-between p-4 sm:p-5">
-        {/* Cover photo / Atmospheric culinary pattern */}
+    <header className="relative w-full bg-[#FAF8F5] dark:bg-[#1A201B] border-b border-[#E6E2D8] dark:border-[#2F3B32] transition-colors">
+      {/* A muted cover fades into the identity surface instead of ending abruptly. */}
+      <div className="relative h-32 sm:h-40 lg:h-48 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
         <div
-          className={`absolute inset-0 bg-cover bg-center ${
-            coverUrl ? 'opacity-45' : 'opacity-30 mix-blend-overlay'
-          } transition-opacity duration-500`}
-          style={{
-            backgroundImage: `url("${heroBackground}")`,
-          }}
+          className="absolute inset-0 bg-cover bg-center opacity-45 saturate-75 dark:opacity-40"
+          style={{ backgroundImage: `url("${heroBackground}")` }}
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 bg-gradient-to-b from-[#182019]/80 via-[#182019]/85 to-[#131714]"
+          className="absolute inset-0 bg-gradient-to-b from-[#FAF8F5]/10 via-[#FAF8F5]/30 to-[#FAF8F5] dark:from-[#1A201B]/10 dark:via-[#1A201B]/30 dark:to-[#1A201B]"
           aria-hidden="true"
         />
 
-        {/* Top Bar: Discreet Table context / Mode Badge + Share + Theme Toggle */}
-        <div className="relative z-10 max-w-md mx-auto w-full flex items-center justify-between gap-2">
-          {/* Table indicator or branding mode badge */}
-          <div className="flex items-center gap-2">
+        <div className="menu-container relative flex items-center justify-between gap-3 pt-4 sm:pt-5 lg:pt-6">
+          <div className="inline-flex min-h-[36px] max-w-[55%] items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
             {tableId ? (
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#283618]/90 border border-[#C5A059]/40 text-[#EADCB9] text-xs font-semibold backdrop-blur-xs shadow-xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C5A059] animate-pulse" />
-                <span>Table {tableId}</span>
-              </div>
-            ) : brandingMode === 'zaqoota_first' ? (
-              <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#283618]/80 border border-[#C5A059]/40 text-[#EADCB9] text-[10px] font-bold tracking-wider uppercase backdrop-blur-xs">
-                <Sparkles className="w-2.5 h-2.5 text-[#C5A059]" />
-                <span>Zaqoota 3D Dining</span>
-              </div>
+              <>
+                <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Table {tableId}</span>
+              </>
             ) : (
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#283618]/70 border border-[#C5A059]/30 text-[#EADCB9] text-[11px] font-medium tracking-wide">
-                <Sparkles className="w-3 h-3 text-[#C5A059]" />
-                <span>Heritage Dining</span>
-              </div>
+              <>
+                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">{brandingMode === 'zaqoota_first' ? 'Zaqoota 3D Dining' : 'Explore our menu'}</span>
+              </>
             )}
           </div>
 
-          {/* Action controls: Share & Theme toggle */}
-          <div className="flex items-center gap-2">
-            {/* Share button */}
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handleShare}
-              className="min-h-[40px] min-w-[40px] px-3 py-2 rounded-full bg-[#283618]/80 hover:bg-[#283618] active:scale-95 text-[#EADCB9] border border-[#C5A059]/40 hover:border-[#C5A059] text-xs font-semibold flex items-center gap-1.5 backdrop-blur-xs transition-all cursor-pointer shadow-xs"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
               aria-label="Share menu"
               title="Share menu"
             >
-              {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-[11px] text-emerald-300">Copied</span>
-                </>
-              ) : (
-                <>
-                  <Share2 className="w-3.5 h-3.5 text-[#C5A059]" />
-                  <span className="text-[11px] hidden xs:inline">Share</span>
-                </>
-              )}
+              {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
             </button>
-
-            {/* Theme Toggle on top-right */}
-            <ThemeToggle className="bg-[#283618]/80 border-[#C5A059]/40 hover:border-[#C5A059] text-[#EADCB9]" />
-          </div>
-        </div>
-
-        {/* Lower Portion: Overlay Restaurant Identity (Logo, Name, Slogan) */}
-        <div className="relative z-10 max-w-md mx-auto w-full pt-4 pb-1">
-          <div className="flex items-center gap-3.5">
-            {logoUrl && !logoError ? (
-              <img
-                src={logoUrl}
-                alt={restaurant.name}
-                className="w-13 h-13 rounded-2xl object-cover border-2 border-[#C5A059]/60 shadow-md shrink-0 bg-[#283618]"
-                onError={() => setLogoError(true)}
-              />
-            ) : (
-              <div className="w-13 h-13 rounded-2xl bg-[#283618] border-2 border-[#C5A059]/50 flex items-center justify-center text-[#EADCB9] shadow-md shrink-0">
-                <UtensilsCrossed className="w-6 h-6 text-[#C5A059]" />
-              </div>
-            )}
-
-            <div className="min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl font-extrabold text-[#FAF8F5] truncate tracking-tight font-heading leading-tight drop-shadow-xs capitalize">
-                {restaurant.name}
-              </h1>
-              {restaurant.slogan ? (
-                <p className="text-xs text-[#EADCB9] font-medium tracking-wide mt-0.5 line-clamp-1">
-                  {restaurant.slogan}
-                </p>
-              ) : (
-                <p className="text-xs text-[#EADCB9]/90 font-medium tracking-wide flex items-center gap-1.5 mt-0.5">
-                  <span>Interactive 3D Table Menu</span>
-                  <span className="text-[#C5A059]">·</span>
-                  <span className="text-[#C5A059]">Curated Selection</span>
-                </p>
-              )}
-            </div>
+            <ThemeToggle className="h-11 w-11 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]" />
           </div>
         </div>
       </div>
 
-      {/* Copied Toast Banner */}
+      <div className="menu-container relative flex items-center gap-4 pb-6 pt-0 sm:gap-5 sm:pb-7">
+        <div className="relative shrink-0">
+          {logoUrl && !logoError ? (
+            <img
+              src={logoUrl}
+              alt={restaurant.name + ' logo'}
+              className="h-16 w-16 sm:h-20 sm:w-20 rounded-[18px] bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
+              onError={() => setLogoError(true)}
+            />
+          ) : (
+            <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-[18px] bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
+              <UtensilsCrossed className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
+            </div>
+          )}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight tracking-tight text-[#283618] dark:text-[#F5F2EB] break-words">
+            {restaurant.name}
+          </h1>
+          <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words">
+            {restaurant.slogan || 'Interactive 3D Table Menu'}
+          </p>
+        </div>
+      </div>
+
       {copied && (
         <div
           role="status"
-          className="absolute top-16 left-1/2 -translate-x-1/2 z-30 bg-[#283618] text-[#FAF8F5] border border-[#C5A059] text-xs font-semibold px-4 py-2 rounded-full shadow-lg flex items-center gap-2 animate-fade-in"
+          className="absolute top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-[#283618] dark:bg-[#242D26] dark:text-[#F5F2EB] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
         >
-          <Check className="w-4 h-4 text-emerald-400" />
+          <Check className="h-4 w-4 shrink-0" />
           <span>Menu link copied to clipboard</span>
         </div>
       )}

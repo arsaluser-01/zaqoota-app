@@ -1,3 +1,4 @@
+import { formatPrice } from '../lib/currency';
 import React from 'react';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
 
@@ -19,7 +20,7 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
   return (
     <aside
       aria-label="Order selection summary"
-      className="fixed bottom-4 left-4 right-4 max-w-md mx-auto z-40 animate-fade-in"
+      className="fixed bottom-4 left-4 right-4 max-w-md mx-auto lg:left-auto lg:right-8 lg:w-96 lg:mx-0 z-40 animate-fade-in"
     >
       <button
         type="button"
@@ -43,7 +44,7 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
 
         <div className="flex items-center gap-2">
           <span className="text-sm font-extrabold font-heading">
-            {currency}{totalAmount.toFixed(2)}
+            {formatPrice(totalAmount)}
           </span>
           <ArrowRight className="w-4 h-4" />
         </div>
