@@ -7,6 +7,7 @@ import {
 } from '../types/menu';
 import { DEMO_MENU } from './mockMenu';
 import { readRecoveryRedirect } from './recovery';
+import { emitMenuEvent } from './analytics';
 
 export const initialRecoveryRedirect = readRecoveryRedirect(window.location);
 
@@ -339,12 +340,7 @@ export async function logEvent(
   if (code.toLowerCase() === 'demo' || !supabase) return;
 
   try {
-    await supabase.rpc('log_event', {
-      p_code: code,
-      p_event: event,
-      p_table: table,
-      p_item: item !== null ? String(item) : null,
-    });
+    await emitMenuEvent(supabase, code, event, table, item);
   } catch {
     // Ignore errors silently as per rule
   }
