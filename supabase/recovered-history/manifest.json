@@ -1,0 +1,87 @@
+{
+  "capturedOn": "2026-11-08",
+  "projectRef": "abgyyzuhsupcsvroxpfs",
+  "purpose": "Recovered applied SQL history; not an automatically applied migration baseline or data backup.",
+  "migrations": [
+    {
+      "name": "20261011165242_zaqoota_0001_init.sql",
+      "sha256": "222c95b1d5643f5983c312fe9eea1abc6fdd58a3df8f2a4f7c1060b9b9dc1e14"
+    },
+    {
+      "name": "20261011165337_zaqoota_0002_lock_helper_functions.sql",
+      "sha256": "791425312bcbd67544b360eb94a2fa71cf058272c2f51669785b55025e62af0c"
+    },
+    {
+      "name": "20261013024950_zaqoota_0003_storage_fixes.sql",
+      "sha256": "c310b2b83ddd9b61a5c09c65a175047ed31411cd6c8004f86c565b5a54bd9555"
+    },
+    {
+      "name": "20261013225637_public_menu_gallery_metadata.sql",
+      "sha256": "aad3f11ad36e0947382e000d8529c7ebca697e6dc02a099549588aa85247505e"
+    },
+    {
+      "name": "20261013231454_gallery_endpoint_rate_limit.sql",
+      "sha256": "da9622d1ce6d89409c83fee0e9416522dd5b11ba0a490164bac937502462a371"
+    },
+    {
+      "name": "20261014000941_transactional_dish_photo_reconciliation.sql",
+      "sha256": "14f410e63f3246097d42aa9af39e80c9f337b261d481d4194ed98e0bfad84611"
+    },
+    {
+      "name": "20261014200822_owner_admin_manual_3d_model_upload_and_publish.sql",
+      "sha256": "1750a089f27e3e225997702726720257ab121c3e06f3d64c52cf24d19bde6634"
+    },
+    {
+      "name": "20261014215613_fix_models_storage_policy_qualified_object_path.sql",
+      "sha256": "57c3e0610d4ea3be5c880045aef66c819a68e6ae000bbeb672000006e50d0c3f"
+    },
+    {
+      "name": "20261017223014_zaqoota_stage1a_rollback_rehearsal.sql",
+      "sha256": "d42b69fbdf4fc07e61ca555c473da10c0b0b61f23167f7273c417e0db87df83d"
+    },
+    {
+      "name": "20261017223032_zaqoota_stage1a_tenant_model_security.sql",
+      "sha256": "27c90dcc7c0a43c67eda34e77e3c3743fd33666d771e3b11df35d127bfe3683d"
+    },
+    {
+      "name": "20261017223436_zaqoota_stage1a_verify_rollback_preserve_security.sql",
+      "sha256": "3347fdd4bd363aa2a6d546f365ca2a9dccde5ddf8f813f4f804e9a462dd92539"
+    },
+    {
+      "name": "20261020105327_stage3_branding_menu_details_promotions.sql",
+      "sha256": "736f7648423a519298ad5ac2882554ad7340b2b0602916c3380eb98ac63dea3b"
+    },
+    {
+      "name": "20261020105435_promotions_restaurant_scoped_image_paths.sql",
+      "sha256": "da853e110d56c3e00004bc0f957b6ea9503d456a111281ccc8582e63e87bcc4d"
+    },
+    {
+      "name": "20261022100350_grant_menu_items_new_editor_columns.sql",
+      "sha256": "68d0a22878aa4665f4f3dc4627fbd329dc92c0830a5ffa70e43c16b10526a97d"
+    },
+    {
+      "name": "20261107212212_branding_upload_limit.sql",
+      "sha256": "f1040b43c7fba7bcbee56ac5ef82ca5dec25c355372391604aef3bb2da093fcf"
+    },
+    {
+      "name": "20261107212531_owner_model_signed_inspection_policy.sql",
+      "sha256": "b9e663e9226cfe9e2d4b6ca73cb4c96e46e0da7f89b5efb32f46bfd0fac4ac7f"
+    },
+    {
+      "name": "20261107213245_backend_helper_execute_grants.sql",
+      "sha256": "3e5bdf518f91554b099eb9da71ab2d3fa24ae484ff6568f27205679458f66227"
+    },
+    {
+      "name": "20261107213354_private_model_delivery.sql",
+      "sha256": "b46968a778a9284b4f39e966e21564ff875b211dab13f9a3da7a1bdc2f4843f7"
+    },
+    {
+      "name": "20261107213624_table_context_analytics.sql",
+      "sha256": "c53ec5e8168b1d6c8b3ec4a505e0a50a7d67872fe12f37839e3ed519a713e3f4"
+    },
+    {
+      "name": "20261107214030_immutable_restaurant_public_codes.sql",
+      "sha256": "7b3299e1ced3307a466f63e8bf634f420fbc075ae72f75b6f1b0731989520b3b"
+    }
+  ]
+}
