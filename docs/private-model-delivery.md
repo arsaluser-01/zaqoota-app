@@ -1,5 +1,15 @@
 # Private customer model delivery
 
+## Testing-environment verification — 8 November 2026
+
+The product owner confirmed that `abgyyzuhsupcsvroxpfs` is a testing environment and authorized isolated fixture accounts/restaurants. `private-model-rollback-baseline.json` captures the prior bucket/policy/function configuration and aggregate record counts. The branding limit and archived-gallery fix were applied separately. The new model endpoint and tenant-scoped owner-signing policy were deployed without changing shared bucket visibility.
+
+`private-model-integration-results.json` records real Auth-token/CRUD/Storage tests: two isolated owners, cross-tenant read/write/membership/link denials, exact 5 MiB branding acceptance and oversize/MIME rejection, gallery and GLB/USDZ uploads, existing model publication, owner signing, and visible/draft/archived/unavailable/foreign customer media authorization. Disposable accounts, restaurants and assets were removed; original record counts remained unchanged. The shared private-bucket cutoff is explicitly marked pending, not passed.
+
+Vercel preview `https://zaqoota-m4nfg0vcf-arsaluser01-6925.vercel.app` (commit `ab5741d`) rendered the live dish photo-first, then loaded the model after “View in 3D”. This is desktop evidence, not Android AR/iPhone Quick Look certification. The product owner subsequently authorized merging this branch through a PR, verifying main, then completing the private cutoff. Automated review initially rejected the premature cutoff; no visibility change occurred at that time.
+
+The fixture runner takes a short-lived broker token on stdin and never logs passwords, access tokens or signed URLs. The temporary broker is provisioned separately with a run-scoped credential and must be disabled after verification; never deploy it as an open admin endpoint or commit its credential.
+
 This change keeps the existing model review/approval/upload workflow. Binary validation and a new approval workflow are deferred by product decision. Customer access is limited to an approved active model for a published, available, non-archived dish. It does not make that existing approval process a trusted binary validator.
 
 `public-model-urls` deliberately serves anonymous menu customers. Deploy it as a public Edge Function (JWT verification disabled), with the service credential supplied only by Supabase's server environment. It validates menu/dish/model relationships, ignores caller-provided paths, uses the existing private rate-limit RPC, and signs GLB/USDZ for 900 seconds. Responses are not cacheable. The client requests only after an explicit 3D action, renews with one minute remaining, defers renewal during AR/hidden pages, rechecks on resume, and requires a fresh explicit AR tap after expired-link recovery. No camera launch is attempted after an asynchronous authorization request.
