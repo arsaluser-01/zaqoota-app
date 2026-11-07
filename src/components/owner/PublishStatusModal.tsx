@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant } from '../../types/owner';
 import { Globe, AlertTriangle, CheckCircle2, X } from 'lucide-react';
 
@@ -33,7 +34,7 @@ export const PublishStatusModal: React.FC<PublishStatusModalProps> = ({
 
   if (!isOpen || !restaurant) return null;
 
-  const publicUrl = `${typeof window !== 'undefined' ? window.location.origin : ''}/m/${encodeURIComponent(restaurant.public_code)}`;
+  const publicUrl = buildPublicMenuUrl(restaurant.public_code);
 
   const handleConfirm = async () => {
     if (submitting) return;
