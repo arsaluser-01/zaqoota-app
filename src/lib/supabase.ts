@@ -206,6 +206,15 @@ export function getUsdzUrl(usdzPath: string | null | undefined): string | null {
   return `${base}/storage/v1/object/public/models/${usdzPath.replace(/^\/+/, '')}`;
 }
 
+/** Owner-only inspection uses Storage SELECT policies, never a public URL. */
+export async function createOwnerModelSignedUrl(path: string): Promise<string | null> {
+  if (!supabase || !path || path.includes('..') || /[:\\?#]/.test(path)) return null;
+  try {
+    const { data, error } = await supabase.storage.from('models').createSignedUrl(path.replace(/^models\//, ''), 900);
+    return error ? null : data?.signedUrl ?? null;
+  } catch { return null; }
+}
+
 /**
  * Fetches the public menu using ONLY supabase.rpc('get_public_menu', { p_code: code }).
  * Explicitly separates:
