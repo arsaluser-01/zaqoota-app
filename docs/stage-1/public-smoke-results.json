@@ -1,0 +1,102 @@
+{
+  "results": [
+    {
+      "name": "published-menu",
+      "status": "PASS",
+      "categories": 4,
+      "items": 4,
+      "promotions": 1
+    },
+    {
+      "name": "unknown-menu-hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "anonymous-table-denied:restaurants",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:restaurant_members",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:categories",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:menu_items",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:item_photos",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:models",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "anonymous-table-denied:promotions",
+      "status": "PASS",
+      "httpStatus": 401
+    },
+    {
+      "name": "anonymous-table-denied:menu_events",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "gallery-cors",
+      "status": "PASS"
+    },
+    {
+      "name": "gallery-invalid-input",
+      "status": "PASS"
+    },
+    {
+      "name": "gallery-unknown-menu-hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "published-gallery-signed-media",
+      "status": "PASS",
+      "photos": 2
+    },
+    {
+      "name": "gallery-object-not-public",
+      "status": "PASS",
+      "httpStatus": 400
+    },
+    {
+      "name": "public-cover-media",
+      "status": "PASS"
+    },
+    {
+      "name": "deployed-spa-route:/m/6182f307",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "deployed-spa-route:/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "deployed-spa-route:/login",
+      "status": "PASS",
+      "httpStatus": 200
+    },
+    {
+      "name": "deployed-spa-route:/reset-password",
+      "status": "PASS",
+      "httpStatus": 200
+    }
+  ],
+  "failed": false
+}
