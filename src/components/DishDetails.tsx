@@ -3,11 +3,10 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { MenuItem, MenuItemPhoto } from '../types/menu';
 import {
   getPosterUrl,
-  getGlbUrl,
-  getUsdzUrl,
   logEvent,
   fetchPublicGalleryPhotos,
 } from '../lib/supabase';
+import { useModelDelivery } from '../lib/useModelDelivery';
 import {
   Box,
   ImageOff,
@@ -55,6 +54,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const [isModelDownloading, setIsModelDownloading] = useState(false);
   const [modelError, setModelError] = useState(false);
   const [modelRetryKey, setModelRetryKey] = useState(0);
+  const [modelRequested, setModelRequested] = useState(false);
   const [arUnsupported, setArUnsupported] = useState(false);
   const [isArLaunching, setIsArLaunching] = useState(false);
   const [arLaunchFailed, setArLaunchFailed] = useState(false);
@@ -86,7 +86,11 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Targeted diagnostic logging (no credentials)
   const logDiagnostic = useCallback(
     (event: string, payload?: Record<string, any>) => {
+      if (!import.meta.env.DEV) return;
       const viewer = modelViewerRef.current;
+      const safePayload = Object.fromEntries(Object.entries(payload ?? {}).filter(([key, value]) =>
+        !/error|url|src|detail/i.test(key) && (value == null || typeof value === 'boolean' || typeof value === 'number' ||
+          (typeof value === 'string' && !value.includes('http')))));
       const diagData = {
         viewMode,
         isModelReady,
@@ -96,7 +100,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         viewerCanActivateAR: viewer?.canActivateAR,
         viewerIsConnected: viewer?.isConnected,
         viewerArMode: viewer?.arMode,
-        ...payload,
+        ...safePayload,
       };
       console.log(`[Zaqoota Diagnostic] [${event}]`, diagData);
     },
@@ -152,20 +156,29 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   // Keep the cover photo from the public posters bucket
   const posterUrl = getPosterUrl(item.poster_path);
-  const glbUrl = getGlbUrl(item.glb_path);
-  const usdzUrl = getUsdzUrl(item.usdz_path);
-  const has3D = Boolean(glbUrl);
+  const has3D = Boolean(item.glb_path);
+  const modelDelivery = useModelDelivery(code, item.id, modelRequested, item.glb_path, item.usdz_path,
+    () => arSessionActiveRef.current || arLaunchPendingRef.current);
+  const glbUrl = modelDelivery.urls?.glbUrl ?? null;
+  const usdzUrl = modelDelivery.urls?.usdzUrl ?? null;
+  useEffect(() => {
+    if (modelDelivery.error) {
+      setModelError(true);
+      setIsModelDownloading(false);
+      setIsModelReady(false);
+    }
+  }, [modelDelivery.error]);
 
   // Initialize download timer when 3D model URL is present
   useEffect(() => {
-    if (has3D) {
+    if (glbUrl) {
       modelLoadStartTimeRef.current = performance.now();
       downloadFinishedTimeRef.current = 0;
       setIsModelDownloading(true);
       setIsModelReady(false);
-      logDiagnostic('INIT_3D', { glbPresent: true, usdzPresent: Boolean(usdzUrl) });
+      logDiagnosticRef.current('INIT_3D', { glbPresent: true, usdzPresent: Boolean(usdzUrl) });
     }
-  }, [has3D, glbUrl, usdzUrl, logDiagnostic]);
+  }, [glbUrl, usdzUrl]);
 
   // Handle return-from-AR lifecycle across browser visibility, pageshow, and focus
   // Preserves viewMode without altering it; unlocks AR launch state and clears fallback timers
@@ -501,7 +514,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   // Event handlers permanently attached to the stable <model-viewer>
   useEffect(() => {
-    if (!has3D) return;
+    if (!glbUrl) return;
 
     const el = modelViewerRef.current;
     if (!el) return;
@@ -567,7 +580,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
     const handleModelError = (event: any) => {
       const detail = event?.detail;
       const errorType = detail?.type;
-      logDiagnostic('MODEL_ERROR_EVENT', { errorType, detail });
+      logDiagnostic('MODEL_ERROR_EVENT', { errorType });
 
       if (errorType === 'webglcontextlost') {
         const duringArSession = isArLaunching || arSessionActiveRef.current;
@@ -633,11 +646,18 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       el.removeEventListener('error', handleModelError);
       el.removeEventListener('load', handleModelLoad);
     };
-  }, [has3D, code, tableId, item.id, modelRetryKey, failArLaunch, logDiagnostic]);
+  }, [glbUrl, code, tableId, item.id, modelRetryKey, failArLaunch, logDiagnostic]);
 
   // Action A: "View on your table" launches camera AR
   // Fully decoupled from inline 3D display state
   const handleLaunchAr = useCallback(() => {
+    if (!modelRequested || !modelDelivery.isFresh()) {
+      setModelRequested(true);
+      setViewMode('3d');
+      setModelError(false);
+      if (modelRequested) void modelDelivery.refresh();
+      return; // A later explicit tap launches AR after authorization/loading.
+    }
     if (!has3D || modelError) {
       logDiagnostic('AR_TAP_BLOCKED', { has3D, modelError });
       return;
@@ -718,12 +738,13 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
     // Always invoke activateAR synchronously inside user gesture!
     activateArDirectly();
-  }, [has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, logDiagnostic]);
+  }, [modelRequested, modelDelivery, has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, logDiagnostic]);
 
   // Action B: "View in 3D" always opens inline interactive 3D viewer
   const handleStart3D = useCallback(() => {
     if (!has3D || modelError) return;
     logDiagnostic('SWITCH_TO_3D', { previousMode: viewMode });
+    setModelRequested(true);
     setViewMode('3d');
   }, [has3D, modelError, viewMode, logDiagnostic]);
 
@@ -737,7 +758,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
     setIsModelReady(false);
     setIsModelDownloading(true);
     setModelRetryKey((current) => current + 1);
-  }, [has3D, modelRetryKey, logDiagnostic]);
+    void modelDelivery.refresh();
+  }, [has3D, modelRetryKey, logDiagnostic, modelDelivery.refresh]);
 
   // Action C: "Back to photos" switches back to photo gallery
   const handleBackToPhotos = useCallback(() => {
@@ -785,7 +807,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             className="relative md:sticky md:top-0 w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
           >
             {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
-            {has3D && (
+            {has3D && modelRequested && (
               <div
                 ref={viewerWrapperRef}
                 className="absolute inset-0 w-full h-full"
@@ -806,15 +828,15 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 )}
 
                 {/* Spinner: ONLY while user is viewing 3D AND model is downloading AND no error */}
-                {viewMode === '3d' && isModelDownloading && !isModelReady && !modelError && (
+                {viewMode === '3d' && (isModelDownloading || modelDelivery.loading) && !isModelReady && !modelError && (
                   <div className="absolute inset-0 bg-[#FFFFFF]/90 dark:bg-[#1A201B]/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
                     <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-2" />
                     <p className="text-xs font-semibold text-[#283618] dark:text-[#EADCB9]">Loading 3D model...</p>
                   </div>
                 )}
 
-                <model-viewer
-                  key={modelRetryKey}
+                {glbUrl && <model-viewer
+                  key={`${modelRetryKey}:${glbUrl}`}
                   ref={(el: any) => {
                     modelViewerRef.current = el;
                   }}
@@ -858,7 +880,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                       </>
                     )}
                   </button>
-                </model-viewer>
+                </model-viewer>}
 
                 <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">
                   <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
@@ -1168,8 +1190,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               <div className="mt-auto pt-2">
                 <button
                   type="button"
-                  onClick={handleLaunchAr}
-                  disabled={isArLaunching || modelError || !isModelReady}
+                  onClick={modelError ? handleRetryModel : handleLaunchAr}
+                  disabled={isArLaunching || modelDelivery.loading || (modelRequested && !modelError && !isModelReady)}
                   className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
                     isArLaunching
                       ? 'opacity-85 cursor-wait'
@@ -1178,7 +1200,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                       : 'cursor-pointer'
                   }`}
                 >
-                  {isArLaunching ? (
+                  {!modelRequested ? <><Box className="w-5 h-5" /><span>Prepare 3D / AR</span></> : modelError ? (
+                    <span>Retry 3D access</span>
+                  ) : isArLaunching ? (
                     <>
                       <div className="w-5 h-5 border-2 border-[#FAF8F5] border-t-transparent rounded-full animate-spin" />
                       <span>Opening Camera AR...</span>

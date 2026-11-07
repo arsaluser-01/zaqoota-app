@@ -49,8 +49,7 @@ import {
   getPosterUrl,
   getItemPhotoUrl,
   createItemPhotoSignedUrl,
-  getGlbUrl,
-  getUsdzUrl,
+  createOwnerModelSignedUrl,
 } from '../../lib/supabase';
 
 export interface ModalPhotoItem {
@@ -142,6 +141,15 @@ export const DishModal: React.FC<DishModalProps> = ({
   const [savingStep, setSavingStep] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [savedItemId, setSavedItemId] = useState<string | number | null>(null);
+
+  const inspectModel = async (path: string) => {
+    const preview = window.open('about:blank', '_blank');
+    if (!preview) { setModelUploadError('Allow popups to inspect your model.'); return; }
+    preview.opener = null;
+    const url = await createOwnerModelSignedUrl(path);
+    if (url) preview.location.replace(url);
+    else { preview.close(); setModelUploadError('Could not authorize this file. Check your connection and try again.'); }
+  };
 
   // Clean up object URLs on unmount or reset
   const cleanupBlobUrls = (items: ModalPhotoItem[]) => {
@@ -1849,16 +1857,15 @@ export const DishModal: React.FC<DishModalProps> = ({
                     >
                       {activeModel.glb_path.split('/').pop()}
                     </span>
-                    {getGlbUrl(activeModel.glb_path) && (
-                      <a
-                        href={getGlbUrl(activeModel.glb_path)!}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {activeModel.glb_path && (
+                      <button
+                        type="button"
+                        onClick={() => void inspectModel(activeModel.glb_path)}
                         className="text-[10px] text-[#C8372D] hover:underline inline-flex items-center gap-1 mt-1 font-semibold"
                       >
                         <span>Inspect GLB file</span>
                         <ExternalLink className="w-2.5 h-2.5" />
-                      </a>
+                      </button>
                     )}
                   </div>
 
@@ -1874,16 +1881,15 @@ export const DishModal: React.FC<DishModalProps> = ({
                         ? activeModel.usdz_path.split('/').pop()
                         : 'Not provided (Web & Android only)'}
                     </span>
-                    {activeModel.usdz_path && getUsdzUrl(activeModel.usdz_path) && (
-                      <a
-                        href={getUsdzUrl(activeModel.usdz_path)!}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    {activeModel.usdz_path && (
+                      <button
+                        type="button"
+                        onClick={() => void inspectModel(activeModel.usdz_path!)}
                         className="text-[10px] text-[#C8372D] hover:underline inline-flex items-center gap-1 mt-1 font-semibold"
                       >
                         <span>Inspect USDZ file</span>
                         <ExternalLink className="w-2.5 h-2.5" />
-                      </a>
+                      </button>
                     )}
                   </div>
                 </div>
