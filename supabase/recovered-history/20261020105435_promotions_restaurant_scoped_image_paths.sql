@@ -1,0 +1,1 @@
+alter table public.promotions drop constraint if exists promotions_image_path_check; alter table public.promotions add constraint promotions_image_path_check check (image_path is null or left(image_path, length(restaurant_id::text) + 1) = restaurant_id::text || '/');
