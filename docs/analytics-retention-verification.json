@@ -1,0 +1,39 @@
+{
+  "observed_on": "2026-11-08",
+  "project_ref": "abgyyzuhsupcsvroxpfs",
+  "baseline": {
+    "users": 2,
+    "events": 927,
+    "restaurants": 2,
+    "last_event_id": 1175,
+    "models_public": false,
+    "media_rate_rows": 245
+  },
+  "verification": {
+    "default_cap": 240,
+    "configured_cap": 3,
+    "default_dropped": 5,
+    "default_recorded": 240,
+    "configured_dropped": 2,
+    "all_fixture_changes": "rolled back",
+    "legacy_data_protected": true,
+    "twelve_month_detail_expiry": true,
+    "daily_monthly_summaries_preserved": true
+  },
+  "configured_cap_after_rollback": 240,
+  "recorded_summary_after_verification": 927,
+  "anon_schema_access": false,
+  "authenticated_schema_access": false,
+  "anon_prune_execution": false,
+  "scheduled_job": {
+    "name": "zaqoota-analytics-maintenance",
+    "schedule_utc": "0 2 * * *",
+    "active": true,
+    "first_scheduled_run_observed": false
+  },
+  "limitations": [
+    "24-hour counter expiry has not yet been observed through a scheduled run.",
+    "Counter cleanup happens on the daily job, so eligible rows may remain until the next run.",
+    "Pre-existing media counters and detailed event IDs remain protected."
+  ]
+}
