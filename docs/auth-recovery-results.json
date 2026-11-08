@@ -1,0 +1,37 @@
+{
+  "results": [
+    {
+      "name": "recovery link uses the approved callback",
+      "passed": true
+    },
+    {
+      "name": "recovery token creates the intended fixture session",
+      "passed": true
+    },
+    {
+      "name": "fixture password update succeeds in recovery session",
+      "passed": true
+    },
+    {
+      "name": "fixture can sign in with its updated password",
+      "passed": true
+    },
+    {
+      "name": "recovery token cannot be reused",
+      "passed": true
+    },
+    {
+      "name": "fixture global sign-out succeeds",
+      "passed": true
+    },
+    {
+      "name": "fixture cleanup",
+      "passed": true,
+      "cleaned_users": 2,
+      "cleaned_restaurants": 0
+    }
+  ],
+  "failed": false,
+  "emailDeliveryVerified": false,
+  "browserCallbackVerified": false
+}
