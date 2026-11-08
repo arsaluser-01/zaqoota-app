@@ -1,0 +1,95 @@
+{
+  "original": {
+    "bytes": 27855172,
+    "sha256": "c8d1fc256b4bec8b0f546a4068b7eec964883b88cf2e3dc9083be7397bbd3e5f",
+    "triangles": 500000,
+    "images": [
+      {
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4047873
+      },
+      {
+        "width": 2048,
+        "height": 2048,
+        "bytes": 4576281
+      },
+      {
+        "width": 2048,
+        "height": 2048,
+        "bytes": 2276693
+      }
+    ],
+    "extensions": [],
+    "bounds": [
+      [
+        {
+          "min": [
+            -0.9291656017303467,
+            0,
+            -0.9495353698730469
+          ],
+          "max": [
+            0.930191159248352,
+            1.2534314393997192,
+            0.9468014240264893
+          ]
+        }
+      ]
+    ],
+    "nodes": [
+      {
+        "mesh": 0,
+        "name": "model"
+      }
+    ]
+  },
+  "pilot": {
+    "bytes": 8500524,
+    "sha256": "de480fe78b28e10edf9deba5b418485dd5f4d81158e1203cec9723e562c62281",
+    "triangles": 75000,
+    "images": [
+      {
+        "width": 1024,
+        "height": 1024,
+        "bytes": 1255218
+      },
+      {
+        "width": 1024,
+        "height": 1024,
+        "bytes": 2257103
+      },
+      {
+        "width": 1024,
+        "height": 1024,
+        "bytes": 865408
+      }
+    ],
+    "extensions": [],
+    "bounds": [
+      [
+        {
+          "min": [
+            -0.928782225,
+            0,
+            -0.949274957
+          ],
+          "max": [
+            0.929974079,
+            1.25300467,
+            0.946627855
+          ]
+        }
+      ]
+    ],
+    "nodes": [
+      {
+        "name": "model",
+        "mesh": 0
+      }
+    ]
+  },
+  "reductionPercent": 69.5,
+  "liveChanged": false,
+  "validation": "GLB headers, buffer-view bounds and embedded PNG headers checked; full validator, visual approval and physical AR are still required"
+}

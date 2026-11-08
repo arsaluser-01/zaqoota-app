@@ -23,3 +23,14 @@ Authorization and model readiness are measured separately with the Performance A
 Demonstrate scan → browse/search → dish photos → optional 3D/AR on a verified phone → local selection shown to staff. Explain that selections are not submitted orders. Verify a real owner's price/availability update and contact route before onboarding. Never promise untested devices or that AR improves sales.
 
 Release only device-verified AR dishes for the live pilot. If the phone check fails, keep the photo menu usable and disable AR for affected dishes through the existing model-publication workflow before live restaurant handoff. Do not remove original assets.
+
+## Implemented release and current handoff
+
+- PR #19 merged as `af56c67`: single AR control and launch-state fixes. PR #20 merged as `e1a4466`: existing stable QR and saved-selection fixes. Production Vercel deployment succeeded for `e1a4466`.
+- Production browser checks passed at `https://zaqoota-app.vercel.app/m/6182f307`: direct opening, refresh, dish opening, signed inline model rendering, switching to photos and back, and unsupported-desktop AR fallback. These do not establish physical Android placement. Screenshot: `ar-single-launch-production.jpg`.
+- Current public menu exposes four dishes at Rs 450 / 200 / 550 / 2,500. These values were read, not changed or certified by the restaurant owner. Previous isolated owner CRUD tests passed; no new mutations of existing restaurant content were performed in this release.
+- One existing burger GLB measured 27,855,172 bytes, 1,602 ms authorization and 6,289 ms transfer on this desktop connection. This is one sample, not an Android/mobile-data benchmark.
+- Prepared a **local, unpublished** derivative: 8,500,524 bytes (69.5% smaller), 75,000 rather than 500,000 triangles, three 1024px PNG textures rather than 2048px. gltfpack 1.3.0 used no quantization/compression extensions, retained named nodes/materials/extras and default simplification error limit. Header/buffer/PNG checks and bounds comparison are recorded in `pilot-model-optimization.json`; visual quality and device compatibility remain unverified.
+- Both original and candidate are retained in ignored `.model-artifacts/`. No model publication, approval or storage object was changed. Loading of the currently published model therefore has not been accelerated by this candidate yet.
+- Vercel Domains UI shows only `zaqoota-app.vercel.app` with valid production configuration; the team is **Hobby**. Commercial rollout requires a suitable paid plan; no billing or domain purchases were authorized/performed.
+- Remaining before actual restaurant handoff: user's Android placement/relaunch/denial test; candidate visual/scale approval before publication; real reset-email delivery; restaurant content confirmation; commercial hosting eligibility. No failing dish was identified through a physical test, so existing model availability has not been changed speculatively.
