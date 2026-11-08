@@ -7,6 +7,7 @@ import {
   fetchPublicGalleryPhotos,
 } from '../lib/supabase';
 import { useModelDelivery } from '../lib/useModelDelivery';
+import { createArLaunchGuard } from '../lib/arLaunchGuard';
 import {
   Box,
   ImageOff,
@@ -73,6 +74,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const viewerWrapperRef = useRef<HTMLDivElement>(null);
   const photoLayerRef = useRef<HTMLDivElement>(null);
   const arLaunchPendingRef = useRef<boolean>(false);
+  const arLaunchGuard = useRef(createArLaunchGuard());
   const hasLoggedArStartRef = useRef<boolean>(false);
   const arLaunchTimeoutRef = useRef<any>(null);
   const arSessionActiveRef = useRef<boolean>(false);
@@ -80,7 +82,6 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   // Performance telemetry refs
   const modelLoadStartTimeRef = useRef<number>(0);
-  const downloadFinishedTimeRef = useRef<number>(0);
   const arLaunchStartTimeRef = useRef<number>(0);
 
   // Targeted diagnostic logging (no credentials)
@@ -173,25 +174,25 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   useEffect(() => {
     if (glbUrl) {
       modelLoadStartTimeRef.current = performance.now();
-      downloadFinishedTimeRef.current = 0;
       setIsModelDownloading(true);
       setIsModelReady(false);
       logDiagnosticRef.current('INIT_3D', { glbPresent: true, usdzPresent: Boolean(usdzUrl) });
     }
   }, [glbUrl, usdzUrl]);
 
-  // Handle return-from-AR lifecycle across browser visibility, pageshow, and focus
+  // Resume only after a real visibility transition or a restored page, not a focus event.
   // Preserves viewMode without altering it; unlocks AR launch state and clears fallback timers
   useEffect(() => {
     const handleBrowserResume = (eventName: string) => {
       const viewer = modelViewerRef.current;
-      logDiagnostic('BROWSER_RESUME', {
+      logDiagnosticRef.current('BROWSER_RESUME', {
         eventName,
         visibility: document.visibilityState,
         viewerLoaded: viewer?.loaded,
         canActivateAR: viewer?.canActivateAR,
       });
 
+      arLaunchGuard.current.reset();
       setIsArLaunching(false);
       arLaunchPendingRef.current = false;
       arSessionActiveRef.current = false;
@@ -215,29 +216,32 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       }
     };
 
+    let wasHidden = document.visibilityState === 'hidden';
     const handleVisibilityChange = () => {
-      logDiagnostic('VISIBILITY_CHANGE', { state: document.visibilityState });
-      if (document.visibilityState === 'visible') {
+      logDiagnosticRef.current('VISIBILITY_CHANGE', { state: document.visibilityState });
+      if (document.visibilityState === 'hidden') wasHidden = true;
+      else if (wasHidden) {
+        wasHidden = false;
         handleBrowserResume('visibilitychange:visible');
       }
     };
 
-    const onPageShow = () => handleBrowserResume('pageshow');
-    const onFocus = () => handleBrowserResume('focus');
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) handleBrowserResume('pageshow');
+    };
 
     window.addEventListener('pageshow', onPageShow);
-    window.addEventListener('focus', onFocus);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      arLaunchGuard.current.reset();
       window.removeEventListener('pageshow', onPageShow);
-      window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (arLaunchTimeoutRef.current) {
         clearTimeout(arLaunchTimeoutRef.current);
       }
     };
-  }, [logDiagnostic]);
+  }, []);
 
   // Requirement 3: Fetch additional gallery photos from the Edge Function
   // using the actual restaurant public code and dish ID
@@ -458,6 +462,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   };
 
   const failArLaunch = useCallback((reason: string, error?: unknown) => {
+    arLaunchGuard.current.reset();
     if (arLaunchTimeoutRef.current) {
       clearTimeout(arLaunchTimeoutRef.current);
       arLaunchTimeoutRef.current = null;
@@ -475,9 +480,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   }, [code, tableId, item.id, logDiagnostic]);
 
   // Activate AR directly using supported Google model-viewer API
-  const activateArDirectly = useCallback(() => {
+  const activateArDirectly = useCallback((attempt: number) => {
     const viewer = modelViewerRef.current;
     if (!viewer) {
+      arLaunchGuard.current.reset();
       logDiagnostic('ACTIVATE_AR_ERROR', { error: 'modelViewer ref is null' });
       setIsArLaunching(false);
       arLaunchPendingRef.current = false;
@@ -498,13 +504,14 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         const activationResult = (viewer as any).activateAR();
         if (activationResult && typeof activationResult.then === 'function') {
           Promise.resolve(activationResult).catch((err) => {
-            failArLaunch('ACTIVATE_AR_REJECTED', err);
+            if (arLaunchGuard.current.isCurrent(attempt)) failArLaunch('ACTIVATE_AR_REJECTED', err);
           });
         }
       } catch (err) {
         failArLaunch('ACTIVATE_AR_EXCEPTION', err);
       }
     } else {
+      arLaunchGuard.current.reset();
       logDiagnostic('ACTIVATE_AR_UNSUPPORTED', { error: 'viewer.activateAR is not a function' });
       setArUnsupported(true);
       setIsArLaunching(false);
@@ -549,6 +556,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
           );
         }
       } else if (status === 'not-presenting') {
+        arLaunchGuard.current.reset();
         if (arLaunchTimeoutRef.current) { clearTimeout(arLaunchTimeoutRef.current); arLaunchTimeoutRef.current = null; }
         setIsArLaunching(false);
         arLaunchPendingRef.current = false;
@@ -565,15 +573,6 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       }
     };
 
-    const handleModelProgress = (event: any) => {
-      const progress = event?.detail?.totalProgress ?? 0;
-      if (progress >= 1 && !downloadFinishedTimeRef.current && modelLoadStartTimeRef.current) {
-        downloadFinishedTimeRef.current = performance.now();
-        const downloadMs = downloadFinishedTimeRef.current - modelLoadStartTimeRef.current;
-        console.log(`[Zaqoota 3D Performance] GLB binary downloaded in ${downloadMs.toFixed(0)}ms`);
-      }
-    };
-
     // A context loss during AR handoff can recover when the browser resumes. Outside AR,
     // model-viewer may retain a stale loaded flag, so require an explicit viewer retry.
     // Other model errors use the normal failure path below.
@@ -583,7 +582,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       logDiagnostic('MODEL_ERROR_EVENT', { errorType });
 
       if (errorType === 'webglcontextlost') {
-        const duringArSession = isArLaunching || arSessionActiveRef.current;
+        const duringArSession = arLaunchGuard.current.isBusy() || arSessionActiveRef.current;
         if (duringArSession) {
           // Keep the existing recovery behavior for a context loss caused by AR handoff.
           logDiagnostic('WEBGL_CONTEXT_LOST_TRANSIENT', { message: 'WebGL context temporarily lost during AR' });
@@ -602,6 +601,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       }
 
       // Fatal error (e.g. 404 or corrupted glb)
+      arLaunchGuard.current.reset();
       setModelError(true);
       setIsModelDownloading(false);
       setIsModelReady(false);
@@ -615,34 +615,22 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       setModelError(false);
       const now = performance.now();
       const totalMs = modelLoadStartTimeRef.current ? now - modelLoadStartTimeRef.current : 0;
-      const downloadMs =
-        downloadFinishedTimeRef.current && modelLoadStartTimeRef.current
-          ? downloadFinishedTimeRef.current - modelLoadStartTimeRef.current
-          : totalMs;
-      const parsingMs = totalMs - downloadMs;
-      console.log(
-        `[Zaqoota 3D Performance] Model ready: Total ${totalMs.toFixed(0)}ms (Download: ${downloadMs.toFixed(
-          0
-        )}ms, GPU/Parsing: ${Math.max(0, parsingMs).toFixed(0)}ms)`
-      );
+      // Readiness includes transfer, decoding and rendering; progress is not network timing.
+      performance.measure('zaqoota-model-ready', { start: modelLoadStartTimeRef.current || now, end: now });
 
       logDiagnostic('MODEL_LOADED', {
         totalMs,
-        downloadMs,
-        parsingMs,
         canActivateAR: el.canActivateAR,
         arMode: el.arMode,
       });
     };
 
     el.addEventListener('ar-status', handleArStatus);
-    el.addEventListener('progress', handleModelProgress);
     el.addEventListener('error', handleModelError);
     el.addEventListener('load', handleModelLoad);
 
     return () => {
       el.removeEventListener('ar-status', handleArStatus);
-      el.removeEventListener('progress', handleModelProgress);
       el.removeEventListener('error', handleModelError);
       el.removeEventListener('load', handleModelLoad);
     };
@@ -651,6 +639,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Action A: "View on your table" launches camera AR
   // Fully decoupled from inline 3D display state
   const handleLaunchAr = useCallback(() => {
+    if (arLaunchGuard.current.isBusy()) return;
     if (!modelRequested || !modelDelivery.isFresh()) {
       setModelRequested(true);
       setViewMode('3d');
@@ -695,9 +684,13 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       return;
     }
 
+    const attempt = arLaunchGuard.current.begin();
+    if (attempt === null) return;
+    arLaunchPendingRef.current = true;
     arLaunchStartTimeRef.current = performance.now();
     arFailureLoggedRef.current = false;
     setIsArLaunching(true);
+    setArUnsupported(false);
     setArLaunchFailed(false);
 
     // Requirement: Make viewer visible and hide photos layer synchronously before activateAR within same tap gesture
@@ -727,18 +720,18 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
     arLaunchTimeoutRef.current = setTimeout(() => {
       arLaunchTimeoutRef.current = null;
       logDiagnostic('AR_TIMEOUT_FALLBACK', { message: 'Restoring launch state after timeout' });
-      setIsArLaunching(false);
-      arLaunchPendingRef.current = false;
-    }, 4500);
+      if (arLaunchGuard.current.isCurrent(attempt)) failArLaunch('AR_LAUNCH_TIMEOUT');
+    }, 15000);
 
     if (!viewer) {
+      arLaunchGuard.current.reset();
       setIsArLaunching(false);
       return;
     }
 
     // Always invoke activateAR synchronously inside user gesture!
-    activateArDirectly();
-  }, [modelRequested, modelDelivery, has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, logDiagnostic]);
+    activateArDirectly(attempt);
+  }, [modelRequested, modelDelivery, has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, failArLaunch, logDiagnostic]);
 
   // Action B: "View in 3D" always opens inline interactive 3D viewer
   const handleStart3D = useCallback(() => {
@@ -751,9 +744,13 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Retry only the failed 3D viewer instance; keep the dish, gallery, and AR setup intact.
   const handleRetryModel = useCallback(() => {
     if (!has3D) return;
+    arLaunchGuard.current.reset();
+    arLaunchPendingRef.current = false;
+    arSessionActiveRef.current = false;
+    setIsArLaunching(false);
+    setArLaunchFailed(false);
     logDiagnostic('MODEL_RETRY', { attempt: modelRetryKey + 1 });
     modelLoadStartTimeRef.current = performance.now();
-    downloadFinishedTimeRef.current = 0;
     setModelError(false);
     setIsModelReady(false);
     setIsModelDownloading(true);
@@ -843,6 +840,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   src={glbUrl!}
                   {...(usdzUrl ? { 'ios-src': usdzUrl } : {})}
                   alt={item.name}
+                  className="dish-model-viewer"
                   ar
                   ar-modes={effectiveArModes}
                   loading="eager"
@@ -858,28 +856,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                     pointerEvents: viewMode === '3d' ? 'auto' : 'none',
                   }}
                 >
-                  {/* Slotted AR button supported natively by Google model-viewer */}
-                  <button
-                    slot="ar-button"
-                    type="button"
-                    onClick={handleLaunchAr}
-                    disabled={!isModelReady || isArLaunching || modelError}
-                    className={`absolute bottom-3 right-3 bg-[#283618] hover:bg-[#354720] active:scale-95 text-[#FAF8F5] border border-[#C5A059]/60 text-xs font-bold px-3 py-2 rounded-full shadow-md flex items-center gap-1.5 z-20 transition-all ${
-                      !isModelReady || isArLaunching ? 'opacity-80 cursor-wait' : 'cursor-pointer'
-                    }`}
-                  >
-                    {!isModelReady && !modelError ? (
-                      <>
-                        <div className="w-3.5 h-3.5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-                        <span>Preparing 3D...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Box className="w-3.5 h-3.5 text-[#C5A059]" />
-                        <span>View on your table</span>
-                      </>
-                    )}
-                  </button>
+                  {/* No native launcher: the bottom button exclusively owns activation. */}
+                  <span slot="ar-button" hidden aria-hidden="true" />
                 </model-viewer>}
 
                 <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">

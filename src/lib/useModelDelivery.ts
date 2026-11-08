@@ -17,6 +17,7 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
     setLoading(true);
     setError(null);
     const job = Promise.resolve().then(async () => {
+      const started = performance.now();
       try {
         let next: ModelUrls;
         if (code.toLowerCase() === 'demo') {
@@ -27,7 +28,10 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
           if (!supabase) throw new Error('Model access is not configured.');
           next = await requestModelUrls(supabase, import.meta.env.VITE_SUPABASE_URL, code, itemId);
         }
-        if (id === generation.current) setUrls(next);
+        if (id === generation.current) {
+          performance.measure('zaqoota-model-authorization', { start: started, end: performance.now() });
+          setUrls(next);
+        }
       } catch {
         if (id === generation.current) {
           setUrls(null);
