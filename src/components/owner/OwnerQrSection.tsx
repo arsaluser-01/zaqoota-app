@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import QRCode from 'qrcode';
+import { buildPublicMenuUrl, resolvePublicMenuOrigin } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant } from '../../types/owner';
 import {
   QrCode,
@@ -24,15 +25,11 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const isPreviewUrl = typeof window !== 'undefined' && window.location.hostname.includes('run.app');
+  const origin = resolvePublicMenuOrigin(import.meta.env.VITE_PUBLIC_MENU_ORIGIN);
 
   // Compute the live public URL (with table parameter if specified)
   const fullPublicUrl = React.useMemo(() => {
-    const base = `${origin}/m/${encodeURIComponent(restaurant.public_code)}`;
-    const trimmedTable = tableInput.trim();
-    if (!trimmedTable) return base;
-    return `${base}?t=${encodeURIComponent(trimmedTable)}`;
+    return buildPublicMenuUrl(restaurant.public_code, tableInput);
   }, [origin, restaurant.public_code, tableInput]);
 
   // Generate truly scannable QR code whenever URL changes
@@ -112,16 +109,11 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
         <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-bold text-sm">
-            Temporary Preview Environment Notice
+            Stable Menu Address
           </p>
           <p className="leading-relaxed opacity-90">
-            The generated QR code points to your current live preview URL (<code className="font-mono font-semibold bg-amber-500/20 px-1 py-0.5 rounded">{origin}</code>).
-            {isPreviewUrl && (
-              <span>
-                {' '}This is a <strong>temporary AI Studio development domain</strong> and must <strong>not</strong> be permanently printed on physical table cards, stickers, or acrylic holders for customer pilots, as preview URLs can expire.
-              </span>
-            )}
-            {' '}Test and scan it freely on your smartphone during development.
+            QR links use <code className="font-mono font-semibold bg-amber-500/20 px-1 py-0.5 rounded">{origin}</code>, including when this dashboard is opened in a development preview.
+            {' '}Scan a sample on your phones and confirm the restaurant and table before printing.
           </p>
         </div>
       </div>

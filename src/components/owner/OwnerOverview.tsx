@@ -1,4 +1,5 @@
 import { CURRENCY_CODE } from '../../lib/currency';
+import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import React from 'react';
 import { OwnerRestaurant, OwnerCategory, OwnerMenuItem } from '../../types/owner';
 import {
@@ -50,7 +51,7 @@ export const OwnerOverview: React.FC<OwnerOverviewProps> = ({
     (item) => item.poster_path && item.poster_path.trim() !== ''
   ).length;
 
-  const publicUrl = `/m/${encodeURIComponent(restaurant.public_code)}`;
+  const publicUrl = buildPublicMenuUrl(restaurant.public_code);
 
   return (
     <div className="space-y-6">
