@@ -119,6 +119,18 @@ try {
   must([400, 401, 403, 404].includes(await head(`${base}/storage/v1/object/public/item-photos/${photoPath}`)), 'public gallery URL denied');
   const menu = await fetch(`${base}/rest/v1/rpc/get_public_menu`, { method: 'POST', headers, body: JSON.stringify({ p_code: ra.code }) }).then(r => r.json());
   must(menu?.items?.length === 1, 'published fixture menu visible anonymously');
+  const anonymous = createClient(base, key, { auth: { persistSession: false, autoRefreshToken: false } });
+  ok(await anonymous.rpc('log_menu_event', { p_code: ra.code, p_event: 'menu_open', p_table_context: '4', p_item: null }), 'free-form table analytics accepted');
+  const labelEvents = ok(await a.from('menu_events').select('id,table_label,table_id').eq('restaurant_id', ra.rid), 'owner reads fixture analytics');
+  must(labelEvents.some(event => event.table_label === '4' && event.table_id === null), 'table label preserved without UUID cast');
+  const table = ok(await a.from('dining_tables').insert({ restaurant_id: ra.rid, label: 'A1' }).select().single(), 'managed fixture table created');
+  ok(await anonymous.rpc('log_menu_event', { p_code: ra.code, p_event: 'item_view', p_table_context: table.id, p_item: ra.dish.id }), 'managed table analytics accepted');
+  const managed = ok(await a.from('menu_events').select('id,table_label,table_id').eq('restaurant_id', ra.rid).eq('table_id', table.id), 'managed table event query');
+  must(managed.length === 1 && managed[0].table_label === 'A1', 'managed table resolved in the correct restaurant');
+  const before = ok(await a.from('menu_events').select('id').eq('restaurant_id', ra.rid), 'event baseline count').length;
+  ok(await anonymous.rpc('log_menu_event', { p_code: ra.code, p_event: 'item_view', p_table_context: '4', p_item: rb.dish.id }), 'foreign analytics request handled');
+  must(ok(await a.from('menu_events').select('id').eq('restaurant_id', ra.rid), 'foreign analytics count query').length === before, 'foreign dish event not inserted');
+  must(ok(await anonymous.from('menu_events').select('id').eq('restaurant_id', ra.rid), 'anonymous analytics read query').length === 0, 'anonymous analytics rows hidden');
 } catch (error) {
   failed = true;
   results.push({ name: 'integration run completed', passed: false, reason: error instanceof Error ? error.message.replace(/https?:\/\/\S+/g, '[redacted]') : 'Unexpected failure' });
