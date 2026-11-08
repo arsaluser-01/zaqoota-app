@@ -251,3 +251,17 @@ $$;
 
 ## Stage 5 — Restaurant Essentials (Planned)
 - Add a restaurant-owner Delete Dish action with explicit confirmation  and dependency-aware cleanup for that dish’s own photos and 3D model assets. Preserve shared assets and unrelated records. This requirement is planned and not implemented.
+
+## Stage 1 — Live verification update (2026-11-07)
+
+**Status: initial backend/security audit recorded; Stage 1 exit gate remains open.**
+
+- Full evidence and remaining acceptance checks: [Stage 1 audit](docs/STAGE_1_BACKEND_SECURITY_AUDIT.md). This dated audit supersedes historical backend/security claims elsewhere in this document.
+- Read the local draft SRS/product plan and pulled latest `main` before creating `feature/stage-1-backend-security-verification`. Existing local document edits were preserved.
+- Inspected live `zaqoota-storage` schema, 12 RLS-enabled public tables, policies, table/column grants, function definitions, five Storage buckets, gallery Edge Function source, advisors, and aggregate logs. Captured sanitized metadata under `docs/stage-1/`; this is audit evidence, not a restore-ready migration baseline.
+- Anonymous API reads and owner/non-member read simulations passed. Actual owner login, two-tenant write isolation, uploads/publication/password recovery, and draft/archived/unavailable fixture tests remain staging acceptance work.
+- Verified the published menu and dish deep link render and survive reload on `https://zaqoota-app.vercel.app`. Public gallery signing works and the gallery bucket remains private. No production schema, policy, function deployment, restaurant, user, or asset changes were made. Normal gallery rate counters and browser analytics may be recorded.
+- **Do not apply the historical "Required Supabase Migration" SQL above:** public gallery access already uses signed URLs from `public-gallery-urls`. Making all gallery objects public would weaken the current boundary; the actual reconciliation RPC is also more defensive than that historical sample.
+- **Corrected model-upload assumption:** current source and live policy allow authenticated owner/staff browser uploads to the public `models` bucket, followed by `publish_dish_model`. The RPC checks paths/extensions/object sizes and auto-approves; a trusted binary-content validation pipeline was not found.
+- Pilot follow-ups include missing archived-dish filtering in the gallery function, model approval/content validation, public media lifetime on unpublish, stale local selection reconciliation, branding size mismatch, table-label analytics mismatch, helper grants, Auth hardening, retention, and backend migration recovery. Each fix should use a separate `fix/` branch from latest `main`.
+- TypeScript, all 64 existing regression tests, and the production build passed. Large bundle warning remains. Physical Android/iPhone AR, weak-network behavior, durable custom-domain choice, and printed QR verification remain open.

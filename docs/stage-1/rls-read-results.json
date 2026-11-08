@@ -1,0 +1,39 @@
+{
+  "observed_on": "2026-11-07",
+  "method": "Privileged SQL connection, transaction READ ONLY, SET LOCAL ROLE and request.jwt.claims; ROLLBACK. This simulates database roles, not real Auth login or token issuance.",
+  "anonymous": {
+    "role": "anon",
+    "items": 0,
+    "events": 0,
+    "models": 0,
+    "photos": 0,
+    "categories": 0,
+    "memberships": 0,
+    "restaurants": 0,
+    "unknown_menu_hidden": true,
+    "public_menu_available": true
+  },
+  "owner": {
+    "role": "authenticated",
+    "items": 4,
+    "memberships": 1,
+    "restaurants": 1,
+    "foreign_items": 0,
+    "foreign_models": 0,
+    "foreign_photos": 0,
+    "foreign_promotions": 0,
+    "foreign_storage_objects": 0,
+    "visible_storage_objects": 24
+  },
+  "nonmember": {
+    "role": "authenticated",
+    "items": 0,
+    "events": 0,
+    "models": 0,
+    "photos": 0,
+    "promotions": 0,
+    "memberships": 0,
+    "restaurants": 0,
+    "storage_objects": 0
+  }
+}

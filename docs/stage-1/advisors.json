@@ -1,0 +1,417 @@
+{
+  "observed_on": "2026-11-07",
+  "security": {
+    "result": {
+      "lints": [
+        {
+          "name": "rls_enabled_no_policy",
+          "title": "RLS Enabled No Policy",
+          "level": "INFO",
+          "facing": "EXTERNAL",
+          "categories": [
+            "SECURITY"
+          ],
+          "description": "Detects cases where row level security (RLS) has been enabled on a table but no RLS policies have been created.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy",
+          "count": 2,
+          "findings": [
+            {
+              "detail": "Table \\`public.gallery_request_limits\\` has RLS enabled, but no policies exist",
+              "metadata": {
+                "name": "gallery_request_limits",
+                "type": "table",
+                "schema": "public"
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Table \\`public.platform_admins\\` has RLS enabled, but no policies exist",
+              "metadata": {
+                "name": "platform_admins",
+                "type": "table",
+                "schema": "public"
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            }
+          ]
+        },
+        {
+          "name": "anon_security_definer_function_executable",
+          "title": "Public Can Execute SECURITY DEFINER Function",
+          "level": "WARN",
+          "facing": "EXTERNAL",
+          "categories": [
+            "SECURITY"
+          ],
+          "description": "Detects `SECURITY DEFINER` functions that are callable without signing in. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if it is not meant to be public.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0028_anon_security_definer_function_executable",
+          "count": 3,
+          "findings": [
+            {
+              "detail": "Function `public.get_public_menu(p_code text)` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_public_menu`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "get_public_menu",
+                "schema": "public",
+                "language": "sql",
+                "arguments": "p_code text",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.log_event(p_code text, p_event text, p_table uuid, p_item uuid)` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/log_event`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "log_event",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_code text, p_event text, p_table uuid, p_item uuid",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.rls_auto_enable()` can be executed by the `anon` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/rls_auto_enable`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "rls_auto_enable",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            }
+          ]
+        },
+        {
+          "name": "authenticated_security_definer_function_executable",
+          "title": "Signed-In Users Can Execute SECURITY DEFINER Function",
+          "level": "WARN",
+          "facing": "EXTERNAL",
+          "categories": [
+            "SECURITY"
+          ],
+          "description": "Detects `SECURITY DEFINER` functions that are callable by signed-in users. Revoke `EXECUTE`, switch the function to `SECURITY INVOKER`, or move it out of your exposed API schema if signed-in users should not call it.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable",
+          "count": 9,
+          "findings": [
+            {
+              "detail": "Function `public.create_restaurant(p_name text, p_slug text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/create_restaurant`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "create_restaurant",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_name text, p_slug text",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.get_public_menu(p_code text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/get_public_menu`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "get_public_menu",
+                "schema": "public",
+                "language": "sql",
+                "arguments": "p_code text",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.is_admin()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/is_admin`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "is_admin",
+                "schema": "public",
+                "language": "sql",
+                "arguments": "",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.is_member(rid uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/is_member`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "is_member",
+                "schema": "public",
+                "language": "sql",
+                "arguments": "rid uuid",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.log_event(p_code text, p_event text, p_table uuid, p_item uuid)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/log_event`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "log_event",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_code text, p_event text, p_table uuid, p_item uuid",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.publish_dish_model(p_restaurant_id uuid, p_item_id uuid, p_glb_path text, p_usdz_path text)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/publish_dish_model`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "publish_dish_model",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_restaurant_id uuid, p_item_id uuid, p_glb_path text, p_usdz_path text",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.reconcile_dish_photos(p_restaurant_id uuid, p_item_id uuid, p_new_poster_path text, p_promoted_gallery_id uuid, p_demoted_storage_path text, p_gallery_orders jsonb)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/reconcile_dish_photos`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "reconcile_dish_photos",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_restaurant_id uuid, p_item_id uuid, p_new_poster_path text, p_promoted_gallery_id uuid, p_demoted_storage_path text, p_gallery_orders jsonb",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.review_model(p_model_id uuid, p_approve boolean)` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/review_model`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "review_model",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "p_model_id uuid, p_approve boolean",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            },
+            {
+              "detail": "Function `public.rls_auto_enable()` can be executed by the `authenticated` role as a `SECURITY DEFINER` function via `/rest/v1/rpc/rls_auto_enable`. Revoke `EXECUTE` or switch it to `SECURITY INVOKER` if that is not intentional.",
+              "metadata": {
+                "name": "rls_auto_enable",
+                "schema": "public",
+                "language": "plpgsql",
+                "arguments": "",
+                "security_definer": true
+              },
+              "observed_at": "2026-11-07T06:16:35.180Z"
+            }
+          ]
+        },
+        {
+          "name": "auth_leaked_password_protection",
+          "title": "Leaked Password Protection Disabled",
+          "level": "WARN",
+          "facing": "EXTERNAL",
+          "categories": [
+            "SECURITY"
+          ],
+          "description": "Leaked password protection is currently disabled.",
+          "remediation": "https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection",
+          "count": 1,
+          "findings": [
+            {
+              "detail": "Supabase Auth prevents the use of compromised passwords by checking against HaveIBeenPwned.org. Enable this feature to enhance security.",
+              "metadata": {
+                "type": "auth",
+                "entity": "Auth"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "performance": {
+    "result": {
+      "lints": [
+        {
+          "name": "unindexed_foreign_keys",
+          "title": "Unindexed foreign keys",
+          "level": "INFO",
+          "facing": "EXTERNAL",
+          "categories": [
+            "PERFORMANCE"
+          ],
+          "description": "Identifies foreign key constraints without a covering index, which can impact database performance.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0001_unindexed_foreign_keys",
+          "count": 8,
+          "findings": [
+            {
+              "detail": "Table \\`public.item_photos\\` has a foreign key \\`item_photos_item_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "item_photos",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "item_photos_item_id_fkey",
+                "fkey_columns": [
+                  2,
+                  3
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.item_photos\\` has a foreign key \\`item_photos_restaurant_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "item_photos",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "item_photos_restaurant_id_fkey",
+                "fkey_columns": [
+                  2
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.menu_events\\` has a foreign key \\`menu_events_item_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "menu_events",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "menu_events_item_id_fkey",
+                "fkey_columns": [
+                  4
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.menu_events\\` has a foreign key \\`menu_events_table_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "menu_events",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "menu_events_table_id_fkey",
+                "fkey_columns": [
+                  3
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.menu_items\\` has a foreign key \\`menu_items_active_model_fk\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "menu_items",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "menu_items_active_model_fk",
+                "fkey_columns": [
+                  2,
+                  1,
+                  11
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.menu_items\\` has a foreign key \\`menu_items_category_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "menu_items",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "menu_items_category_id_fkey",
+                "fkey_columns": [
+                  2,
+                  3
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.models\\` has a foreign key \\`models_job_id_fkey\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "models",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "models_job_id_fkey",
+                "fkey_columns": [
+                  2,
+                  3,
+                  4
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Table \\`public.promotions\\` has a foreign key \\`promotions_restaurant_item_fk\\` without a covering index. This can lead to suboptimal query performance.",
+              "metadata": {
+                "name": "promotions",
+                "type": "table",
+                "schema": "public",
+                "fkey_name": "promotions_restaurant_item_fk",
+                "fkey_columns": [
+                  2,
+                  6
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            }
+          ]
+        },
+        {
+          "name": "unused_index",
+          "title": "Unused Index",
+          "level": "INFO",
+          "facing": "EXTERNAL",
+          "categories": [
+            "PERFORMANCE"
+          ],
+          "description": "Detects if an index has never been used and may be a candidate for removal.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0005_unused_index",
+          "count": 2,
+          "findings": [
+            {
+              "detail": "Index \\`dining_tables_restaurant_id_idx\\` on table \\`public.dining_tables\\` has not been used",
+              "metadata": {
+                "name": "dining_tables",
+                "type": "table",
+                "schema": "public"
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            },
+            {
+              "detail": "Index \\`model_jobs_restaurant_id_created_at_idx\\` on table \\`public.model_jobs\\` has not been used",
+              "metadata": {
+                "name": "model_jobs",
+                "type": "table",
+                "schema": "public"
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            }
+          ]
+        },
+        {
+          "name": "duplicate_index",
+          "title": "Duplicate Index",
+          "level": "WARN",
+          "facing": "EXTERNAL",
+          "categories": [
+            "PERFORMANCE"
+          ],
+          "description": "Detects cases where two ore more identical indexes exist.",
+          "remediation": "https://supabase.com/docs/guides/database/database-linter?lint=0009_duplicate_index",
+          "count": 1,
+          "findings": [
+            {
+              "detail": "Table \\`public.menu_items\\` has identical indexes {menu_items_restaurant_id_id_uq,zaqoota_items_tenant_key}. Drop all except one of them",
+              "metadata": {
+                "name": "menu_items",
+                "type": "table",
+                "schema": "public",
+                "indexes": [
+                  "menu_items_restaurant_id_id_uq",
+                  "zaqoota_items_tenant_key"
+                ]
+              },
+              "observed_at": "2026-11-07T06:16:39.009Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "health": {
+    "result": {
+      "lints": []
+    }
+  }
+}
