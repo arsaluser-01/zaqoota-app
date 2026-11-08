@@ -7,6 +7,7 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
   const [urls, setUrls] = useState<ModelUrls | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [authorizationMs, setAuthorizationMs] = useState<number | null>(null);
   const generation = useRef(0);
   const pending = useRef<Promise<void> | null>(null);
   const requestAbort = useRef<AbortController | null>(null);
@@ -32,6 +33,7 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
           next = await requestModelUrls(supabase, import.meta.env.VITE_SUPABASE_URL, code, itemId, abort.signal);
         }
         if (id === generation.current && !abort.signal.aborted) {
+          setAuthorizationMs(Math.round(performance.now() - started));
           performance.measure('zaqoota-model-authorization', { start: started, end: performance.now() });
           setUrls(next);
         }
@@ -53,6 +55,7 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
     pending.current = null;
     setUrls(null);
     setError(null);
+    setAuthorizationMs(null);
     if (requested) void refresh();
     return () => {
       generation.current += 1;
@@ -80,5 +83,5 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
       document.removeEventListener('visibilitychange', resume);
     };
   }, [code, requested, urls, refresh]);
-  return { urls, loading, error, refresh, isFresh: () => modelUrlsAreFresh(urls) };
+  return { urls, loading, error, authorizationMs, refresh, isFresh: () => modelUrlsAreFresh(urls) };
 }

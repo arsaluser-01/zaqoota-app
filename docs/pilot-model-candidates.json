@@ -1,0 +1,303 @@
+{
+  "validator": "2.0.0-dev.3.10",
+  "models": [
+    {
+      "itemId": "27fbf6ef-c594-43d0-85bb-603fa61714c6",
+      "name": "Double Patty Burger",
+      "originalPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/27fbf6ef-c594-43d0-85bb-603fa61714c6/base_basic_pbr_1792701942783_126gli.glb",
+      "originalBytes": 27855172,
+      "originalSha256": "c8d1fc256b4bec8b0f546a4068b7eec964883b88cf2e3dc9083be7397bbd3e5f",
+      "candidateBytes": 8500524,
+      "candidateSha256": "de480fe78b28e10edf9deba5b418485dd5f4d81158e1203cec9723e562c62281",
+      "reductionPercent": 69.5,
+      "originalIssues": {
+        "numErrors": 0,
+        "numWarnings": 1,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/0/material"
+          }
+        ],
+        "truncated": false
+      },
+      "candidateIssues": {
+        "numErrors": 0,
+        "numWarnings": 1,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [
+          {
+            "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+            "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+            "severity": 1,
+            "pointer": "/meshes/0/primitives/0/material"
+          }
+        ],
+        "truncated": false
+      },
+      "originalBounds": [
+        {
+          "min": [
+            -0.9291656017303467,
+            0,
+            -0.9495353698730469
+          ],
+          "max": [
+            0.930191159248352,
+            1.2534314393997192,
+            0.9468014240264893
+          ]
+        }
+      ],
+      "candidateBounds": [
+        {
+          "min": [
+            -0.928782225,
+            0,
+            -0.949274957
+          ],
+          "max": [
+            0.929974079,
+            1.25300467,
+            0.946627855
+          ]
+        }
+      ],
+      "originalNodes": [
+        {
+          "mesh": 0,
+          "name": "model"
+        }
+      ],
+      "candidateNodes": [
+        {
+          "name": "model",
+          "mesh": 0
+        }
+      ],
+      "published": true,
+      "deviceVerified": true,
+      "deviceEvidence": "User reported Android appearance, table scale and exit/relaunch pass; phone model not supplied",
+      "publishedModelId": "1bd8cf34-d909-4799-9636-3c839e9538b4",
+      "publishedVersion": 4,
+      "publishedPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/27fbf6ef-c594-43d0-85bb-603fa61714c6/burger-pilot_7fbd3c47-97a1-400e-ad3f-e2621c37555a.glb",
+      "signedCustomerHashVerified": true
+    },
+    {
+      "itemId": "95e6f00d-ee0c-4b7d-b5bc-3c217b061edc",
+      "name": "double patty",
+      "originalPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/95e6f00d-ee0c-4b7d-b5bc-3c217b061edc/base_a2634bac-09cc-46de-bb8f-afdede8242e2.glb",
+      "originalBytes": 16953800,
+      "originalSha256": "d38e4a166a6b0c008e812da8dada430c80a3384f9f7956ccefd9c534311b24ee",
+      "candidateBytes": 4255252,
+      "candidateSha256": "481c0b29c9e032708d39304148ba2e9b97e6d34a1f806118aab1dcb7287350d2",
+      "reductionPercent": 74.9,
+      "originalIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 1,
+        "numHints": 0,
+        "messages": [
+          {
+            "code": "UNUSED_OBJECT",
+            "message": "This object may be unused.",
+            "severity": 2,
+            "pointer": "/meshes/0/primitives/0/attributes/TEXCOORD_0"
+          }
+        ],
+        "truncated": false
+      },
+      "candidateIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      },
+      "originalBounds": [
+        {
+          "min": [
+            -0.9291656017303467,
+            0,
+            -0.9495353698730469
+          ],
+          "max": [
+            0.930191159248352,
+            1.2534314393997192,
+            0.9468014240264893
+          ]
+        }
+      ],
+      "candidateBounds": [
+        {
+          "min": [
+            -0.928066015,
+            0,
+            -0.949274957
+          ],
+          "max": [
+            0.929974079,
+            1.25331569,
+            0.946627855
+          ]
+        }
+      ],
+      "originalNodes": [
+        {
+          "mesh": 0,
+          "name": "model"
+        }
+      ],
+      "candidateNodes": [
+        {
+          "name": "model",
+          "mesh": 0
+        }
+      ],
+      "published": false,
+      "deviceVerified": false
+    },
+    {
+      "itemId": "e0b452e2-2982-4da3-99aa-f3d14ab6995a",
+      "name": "Special Biryani",
+      "originalPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/e0b452e2-2982-4da3-99aa-f3d14ab6995a/base_basic_shaded_1793138851238_brx2kx.glb",
+      "originalBytes": 35704516,
+      "originalSha256": "bea5b2524c682562904e4330c171ae490c0aae21382c119893e258e35a3fb8d4",
+      "candidateBytes": 10215148,
+      "candidateSha256": "3df210f5dc9479b2869f35812a1f1b76cc86e34ba859833bee8577a7f7871ea8",
+      "reductionPercent": 71.4,
+      "originalIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      },
+      "candidateIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      },
+      "originalBounds": [
+        {
+          "min": [
+            -0.9224518537521362,
+            0,
+            -0.9526033401489258
+          ],
+          "max": [
+            0.9226351976394653,
+            0.8839663863182068,
+            0.948641300201416
+          ]
+        }
+      ],
+      "candidateBounds": [
+        {
+          "min": [
+            -0.922161758,
+            0,
+            -0.952588856
+          ],
+          "max": [
+            0.922258019,
+            0.883966386,
+            0.948619604
+          ]
+        }
+      ],
+      "originalNodes": [
+        {
+          "mesh": 0,
+          "name": "model"
+        }
+      ],
+      "candidateNodes": [
+        {
+          "name": "model",
+          "mesh": 0
+        }
+      ],
+      "published": false,
+      "deviceVerified": false
+    },
+    {
+      "itemId": "bf977e03-add4-498b-a5bd-b9107fdbf827",
+      "name": "deal 1",
+      "originalPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/bf977e03-add4-498b-a5bd-b9107fdbf827/base_basic_shaded_1792790373825_tbwqv8.glb",
+      "originalBytes": 22544256,
+      "originalSha256": "f8cc827b478cdc6120e6928fab1873ac7cf424745950aa388dc1bb5f31db4f88",
+      "candidateBytes": 8532856,
+      "candidateSha256": "49517cf579aaf0964c9f4f90f858b6d250dd8cf83115cd2edbe965e760b95ee6",
+      "reductionPercent": 62.2,
+      "originalIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      },
+      "candidateIssues": {
+        "numErrors": 0,
+        "numWarnings": 0,
+        "numInfos": 0,
+        "numHints": 0,
+        "messages": [],
+        "truncated": false
+      },
+      "originalBounds": [
+        {
+          "min": [
+            -0.8428675532341003,
+            0,
+            -0.9534726738929749
+          ],
+          "max": [
+            0.8453053832054138,
+            0.5734678506851196,
+            0.9486033320426941
+          ]
+        }
+      ],
+      "candidateBounds": [
+        {
+          "min": [
+            -0.842795014,
+            0.000166893005,
+            -0.953472674
+          ],
+          "max": [
+            0.845305383,
+            0.573467851,
+            0.94816798
+          ]
+        }
+      ],
+      "originalNodes": [
+        {
+          "mesh": 0,
+          "name": "model"
+        }
+      ],
+      "candidateNodes": [
+        {
+          "name": "model",
+          "mesh": 0
+        }
+      ],
+      "published": false,
+      "deviceVerified": false
+    }
+  ]
+}

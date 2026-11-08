@@ -22,12 +22,13 @@ import { OwnerLogin } from './components/owner/OwnerLogin';
 import { OwnerSignup } from './components/owner/OwnerSignup';
 import { OwnerDashboard } from './components/owner/OwnerDashboard';
 import { ResetPassword } from './components/owner/ResetPassword';
+import { PilotModelPreview } from './components/PilotModelPreview';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 interface RouteInfo {
-  type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset';
+  type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -43,6 +44,7 @@ function parseCurrentRoute(): RouteInfo {
   const pathname = window.location.pathname;
   const searchParams = new URLSearchParams(window.location.search);
   const tableId = searchParams.get('t') || searchParams.get('table');
+  if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
 
   if (pathname === '/reset-password') {
     return { type: 'reset', code: '', tableId: null };
@@ -382,6 +384,7 @@ export default function App() {
   };
 
   // Password recovery routes directly to a dedicated update form.
+  if (route.type === 'pilot-preview') return <PilotModelPreview />;
   if (route.type === 'reset') {
     return (
       <ResetPassword
