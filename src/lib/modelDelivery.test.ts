@@ -3,6 +3,12 @@ import { modelUrlsAreFresh, requestModelUrls } from './modelDelivery';
 const base = 'https://project.supabase.co';
 const url = `${base}/storage/v1/object/sign/models/restaurant/dish/file.glb?token=test`;
 describe('temporary model delivery client', () => {
+  it('passes cancellation to authorization so closing or replacing a dish can abort work', async () => {
+    const signal = new AbortController().signal;
+    const invoke = vi.fn().mockResolvedValue({ data: { glb_url: url, usdz_url: null, expires_at: Date.now() + 900000 } });
+    await requestModelUrls({ functions: { invoke } }, base, 'code', 'dish', signal);
+    expect(invoke.mock.calls[0][1].signal).toBe(signal);
+  });
   it('uses backend authorization and preserves signed URLs for external AR launchers', async () => {
     const invoke = vi.fn().mockResolvedValue({ data: { glb_url: url, usdz_url: url.replace('.glb', '.usdz'), expires_at: Date.now() + 900000 } });
     const result = await requestModelUrls({ functions: { invoke } }, base, 'code', 42);

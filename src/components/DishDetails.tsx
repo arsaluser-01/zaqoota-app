@@ -55,7 +55,6 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const [isModelDownloading, setIsModelDownloading] = useState(false);
   const [modelError, setModelError] = useState(false);
   const [modelRetryKey, setModelRetryKey] = useState(0);
-  const [modelRequested, setModelRequested] = useState(false);
   const [arUnsupported, setArUnsupported] = useState(false);
   const [isArLaunching, setIsArLaunching] = useState(false);
   const [arLaunchFailed, setArLaunchFailed] = useState(false);
@@ -158,7 +157,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Keep the cover photo from the public posters bucket
   const posterUrl = getPosterUrl(item.poster_path);
   const has3D = Boolean(item.glb_path);
-  const modelDelivery = useModelDelivery(code, item.id, modelRequested, item.glb_path, item.usdz_path,
+  const modelDelivery = useModelDelivery(code, item.id, has3D, item.glb_path, item.usdz_path,
     () => arSessionActiveRef.current || arLaunchPendingRef.current);
   const glbUrl = modelDelivery.urls?.glbUrl ?? null;
   const usdzUrl = modelDelivery.urls?.usdzUrl ?? null;
@@ -640,11 +639,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Fully decoupled from inline 3D display state
   const handleLaunchAr = useCallback(() => {
     if (arLaunchGuard.current.isBusy()) return;
-    if (!modelRequested || !modelDelivery.isFresh()) {
-      setModelRequested(true);
-      setViewMode('3d');
+    if (!modelDelivery.isFresh()) {
       setModelError(false);
-      if (modelRequested) void modelDelivery.refresh();
+      void modelDelivery.refresh();
       return; // A later explicit tap launches AR after authorization/loading.
     }
     if (!has3D || modelError) {
@@ -731,13 +728,12 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
     // Always invoke activateAR synchronously inside user gesture!
     activateArDirectly(attempt);
-  }, [modelRequested, modelDelivery, has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, failArLaunch, logDiagnostic]);
+  }, [modelDelivery, has3D, modelError, isArLaunching, isModelReady, viewMode, activateArDirectly, failArLaunch, logDiagnostic]);
 
   // Action B: "View in 3D" always opens inline interactive 3D viewer
   const handleStart3D = useCallback(() => {
     if (!has3D || modelError) return;
     logDiagnostic('SWITCH_TO_3D', { previousMode: viewMode });
-    setModelRequested(true);
     setViewMode('3d');
   }, [has3D, modelError, viewMode, logDiagnostic]);
 
@@ -804,7 +800,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             className="relative md:sticky md:top-0 w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
           >
             {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
-            {has3D && modelRequested && (
+            {has3D && (
               <div
                 ref={viewerWrapperRef}
                 className="absolute inset-0 w-full h-full"
@@ -1169,7 +1165,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 <button
                   type="button"
                   onClick={modelError ? handleRetryModel : handleLaunchAr}
-                  disabled={isArLaunching || modelDelivery.loading || (modelRequested && !modelError && !isModelReady)}
+                  disabled={isArLaunching || modelDelivery.loading || (!modelError && !isModelReady)}
                   className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
                     isArLaunching
                       ? 'opacity-85 cursor-wait'
@@ -1178,7 +1174,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                       : 'cursor-pointer'
                   }`}
                 >
-                  {!modelRequested ? <><Box className="w-5 h-5" /><span>Prepare 3D / AR</span></> : modelError ? (
+                  {modelError ? (
                     <span>Retry 3D access</span>
                   ) : isArLaunching ? (
                     <>
@@ -1188,7 +1184,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   ) : !isModelReady && !modelError ? (
                     <>
                       <div className="w-5 h-5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-                      <span>Preparing 3D model...</span>
+                      <span>Preparing 3D…</span>
                     </>
                   ) : (
                     <>
