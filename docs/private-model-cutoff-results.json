@@ -1,0 +1,251 @@
+{
+  "results": [
+    {
+      "name": "owner-a: create restaurant",
+      "passed": true
+    },
+    {
+      "name": "owner-a: read restaurant",
+      "passed": true
+    },
+    {
+      "name": "owner-a: create category",
+      "passed": true
+    },
+    {
+      "name": "owner-a: create dish",
+      "passed": true
+    },
+    {
+      "name": "owner-b: create restaurant",
+      "passed": true
+    },
+    {
+      "name": "owner-b: read restaurant",
+      "passed": true
+    },
+    {
+      "name": "owner-b: create category",
+      "passed": true
+    },
+    {
+      "name": "owner-b: create dish",
+      "passed": true
+    },
+    {
+      "name": "foreign read query",
+      "passed": true
+    },
+    {
+      "name": "foreign dish reads hidden",
+      "passed": true
+    },
+    {
+      "name": "foreign dish insert denied",
+      "passed": true
+    },
+    {
+      "name": "foreign update query",
+      "passed": true
+    },
+    {
+      "name": "foreign update affected zero rows",
+      "passed": true
+    },
+    {
+      "name": "foreign delete query",
+      "passed": true
+    },
+    {
+      "name": "foreign delete affected zero rows",
+      "passed": true
+    },
+    {
+      "name": "self-granted foreign membership denied",
+      "passed": true
+    },
+    {
+      "name": "cross-tenant category link denied",
+      "passed": true
+    },
+    {
+      "name": "cover upload",
+      "passed": true
+    },
+    {
+      "name": "cover linkage",
+      "passed": true
+    },
+    {
+      "name": "private gallery upload",
+      "passed": true
+    },
+    {
+      "name": "gallery linkage",
+      "passed": true
+    },
+    {
+      "name": "branding exact 5 MiB accepted",
+      "passed": true
+    },
+    {
+      "name": "branding over 5 MiB denied",
+      "passed": true
+    },
+    {
+      "name": "branding unsupported MIME denied",
+      "passed": true
+    },
+    {
+      "name": "cross-tenant branding upload denied",
+      "passed": true
+    },
+    {
+      "name": "owner GLB upload",
+      "passed": true
+    },
+    {
+      "name": "owner USDZ upload",
+      "passed": true
+    },
+    {
+      "name": "existing model publication RPC",
+      "passed": true
+    },
+    {
+      "name": "model publication succeeded",
+      "passed": true
+    },
+    {
+      "name": "foreign model publication denied",
+      "passed": true
+    },
+    {
+      "name": "owner signed model inspection",
+      "passed": true
+    },
+    {
+      "name": "owner signed model is readable",
+      "passed": true
+    },
+    {
+      "name": "foreign owner model signing denied",
+      "passed": true
+    },
+    {
+      "name": "publish fixture menu",
+      "passed": true
+    },
+    {
+      "name": "publish fixture menu",
+      "passed": true
+    },
+    {
+      "name": "public-gallery-urls: visible dish allowed",
+      "passed": true
+    },
+    {
+      "name": "public-gallery-urls: foreign dish denied",
+      "passed": true
+    },
+    {
+      "name": "archive fixture",
+      "passed": true
+    },
+    {
+      "name": "public-gallery-urls: archived dish denied",
+      "passed": true
+    },
+    {
+      "name": "make fixture unavailable",
+      "passed": true
+    },
+    {
+      "name": "public-gallery-urls: unavailable dish denied",
+      "passed": true
+    },
+    {
+      "name": "restore fixture availability",
+      "passed": true
+    },
+    {
+      "name": "unpublish fixture",
+      "passed": true
+    },
+    {
+      "name": "public-gallery-urls: draft menu denied",
+      "passed": true
+    },
+    {
+      "name": "republish fixture",
+      "passed": true
+    },
+    {
+      "name": "public-model-urls: visible dish allowed",
+      "passed": true
+    },
+    {
+      "name": "customer signed GLB readable",
+      "passed": true
+    },
+    {
+      "name": "customer signed USDZ readable",
+      "passed": true
+    },
+    {
+      "name": "public-model-urls: foreign dish denied",
+      "passed": true
+    },
+    {
+      "name": "archive fixture",
+      "passed": true
+    },
+    {
+      "name": "public-model-urls: archived dish denied",
+      "passed": true
+    },
+    {
+      "name": "make fixture unavailable",
+      "passed": true
+    },
+    {
+      "name": "public-model-urls: unavailable dish denied",
+      "passed": true
+    },
+    {
+      "name": "restore fixture availability",
+      "passed": true
+    },
+    {
+      "name": "unpublish fixture",
+      "passed": true
+    },
+    {
+      "name": "public-model-urls: draft menu denied",
+      "passed": true
+    },
+    {
+      "name": "republish fixture",
+      "passed": true
+    },
+    {
+      "name": "public model URL denied while bucket private",
+      "passed": true
+    },
+    {
+      "name": "public gallery URL denied",
+      "passed": true
+    },
+    {
+      "name": "published fixture menu visible anonymously",
+      "passed": true
+    },
+    {
+      "name": "fixture cleanup",
+      "passed": true,
+      "cleaned_users": 2,
+      "cleaned_restaurants": 2
+    }
+  ],
+  "failed": false
+}

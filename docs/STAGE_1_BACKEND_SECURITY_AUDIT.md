@@ -1,5 +1,7 @@
 # Stage 1 — Backend and security verification
 
+This is the historical 7 November audit. See [the 8 November implementation status](STAGE_1_IMPLEMENTATION_STATUS.md) for completed fixes, live verification, owner-approved deferrals and remaining acceptance gates. The original observations below remain an audit record, not the current deployment status.
+
 Observed: 7 November 2026 (Asia/Karachi). Status: **initial audit recorded; exit gate not passed**.
 
 Scope comes from `PROJECT_STATE.md` (Stage 1) and the local draft `docs/ZAQOOTA_SRS_AND_PRODUCT_PLAN.md` (delivery phase 1, FR-01/08/09/10 and NFR-03/04/05/06/08). The SRS is a product draft, not approved scope for online ordering. This audit retains the existing menu and local-selection pilot boundary.
