@@ -1,8 +1,8 @@
 # Revised analytics retention and basic abuse controls
 
-## Revised proposal — 8 November 2026 (not deployed)
+## Approved and deployed — 8 November 2026
 
-This section supersedes the earlier 90-day proposal below. Per the owner's latest instruction: retain new detailed events for **12 calendar months**; preserve long-term daily summaries and a monthly rollup; expire new media-rate counters after **24 hours**; run daily at **07:00 Asia/Karachi**; preserve all pre-existing detail/counter rows; make the initial **240 events/restaurant/minute** cap configurable; and record dropped events. The revised SQL is pushed for explicit approval, not deployment.
+The owner explicitly approved this revised policy: retain new detailed events for **12 calendar months**; preserve long-term daily summaries and a monthly rollup; expire new media-rate counters after **24 hours**; run daily at **07:00 Asia/Karachi**; preserve all pre-existing detail/counter rows; make the initial **240 events/restaurant/minute** cap configurable; and record dropped events. The revised migration is installed in the testing project.
 
 The private settings row permits a cap of 1..100000. Atomic minute counters bound both legacy/new RPC inserts. A private daily summary table counts recorded and dropped events by UTC date, restaurant and event type; the invoker-security monthly view sums those persistent daily rows. Existing detail is backfilled into summaries without editing or deleting it. No diner identity, table label, item detail, IP, token or signed URL is added to summaries. Summaries are not age-pruned, but remain tied to the restaurant's lifecycle through its foreign key. Above-cap event attempts increment dropped counts without inserting detailed rows.
 
@@ -20,11 +20,13 @@ order by day desc,dropped_events desc;
 select * from zaqoota_analytics.monthly_event_summaries order by month desc;
 ```
 
-After approval, verify configurable limits, recorded/drop counts, independent tenants/minutes, 12-month detail expiry, retained daily/monthly summaries, legacy-row protection, private-role access and actual cron execution. Application events are append-only; privileged historical edits need corresponding summary reconciliation. The revised migration has not been applied or dynamically verified. Future expired detail cannot be reconstructed from aggregates without a backup.
+Rollback-only SQL fixtures verified: the default cap records 240 of 245 attempts and counts five drops; setting a second restaurant's cap to three records three of five and counts two drops; expired new detail is pruned after 12 months while protected legacy detail and all daily/monthly counts remain. Private-role checks deny client schema/function access. All fixtures and the temporary cap change rolled back. All 927 pre-existing events remain, and both backfilled summary totals are 927. See `analytics-retention-verification.json`.
+
+The daily job is active with schedule `0 2 * * *`, but its first scheduled execution and actual 24-hour counter cleanup have not yet been observed. Application events are append-only; privileged historical edits need corresponding summary reconciliation. Future expired detail cannot be reconstructed from aggregates without a backup.
 
 ## Deployment status and limits
 
-Automatic approval review rejected the original migration because it would add a persistent trigger and scheduled deletion. Nothing from that proposal was installed. The owner requested this revised policy and a further approval step; no quota schema or cron job has been deployed. The earlier probe ran against unchanged behavior and rolled back, so it is not a passing retention test.
+Automatic review rejected the original proposal; it was not installed. The owner revised it to the policy above and explicitly approved deployment. Two expired Supabase deployment confirmations caused no changes; a later confirmation completed successfully. The earlier pre-install probe is not used as passing evidence; the post-install rollback-only verification above is authoritative.
 
 The cap bounds stored analytics volume; it is not anti-bot protection and an attacker may consume a restaurant's allowance. The media endpoints still use a pseudonymous, unsalted SHA-256 IP fingerprint; rotating keyed fingerprints and trusted-gateway handling remain follow-ups. Do not describe those hashes as anonymous or claim complete abuse prevention.
 
