@@ -68,7 +68,7 @@ export function PilotModelPreview() {
     document.addEventListener('visibilitychange', resume);
     if (el.loaded) load();
     return () => { el.removeEventListener('load', load); el.removeEventListener('error', error); el.removeEventListener('ar-status', ar); document.removeEventListener('visibilitychange', resume); reset(); };
-  }, [variant, preview]);
+  }, [variant, preview, authorizing, expired]);
   if (authorizing) return <main className="p-8">Authorizing private preview…</main>;
   if (!preview || expired) return <main className="p-8">This private preview is missing or expired. Request a fresh link. No model was published.</main>;
   const launch = () => {
