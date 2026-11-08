@@ -34,3 +34,11 @@ Release only device-verified AR dishes for the live pilot. If the phone check fa
 - Both original and candidate are retained in ignored `.model-artifacts/`. No model publication, approval or storage object was changed. Loading of the currently published model therefore has not been accelerated by this candidate yet.
 - Vercel Domains UI shows only `zaqoota-app.vercel.app` with valid production configuration; the team is **Hobby**. Commercial rollout requires a suitable paid plan; no billing or domain purchases were authorized/performed.
 - Remaining before actual restaurant handoff: user's Android placement/relaunch/denial test; candidate visual/scale approval before publication; real reset-email delivery; restaurant content confirmation; commercial hosting eligibility. No failing dish was identified through a physical test, so existing model availability has not been changed speculatively.
+
+## Handoff follow-up
+
+The user accepted the AR-button correction as resolved and requested the remaining pilot tasks. No further AR-button changes were made. The live app accepted a password-reset request to the mailbox the user supplied, and the user confirmed the requested inbox/reset-screen check. Password entry remained with the user; no password or recovery token was collected. This resolves the previously pending real email delivery/reset-screen check, but does not independently certify every Auth scenario.
+
+All **21** fresh public API/media/production-route checks passed (`pilot-live-checks.json`). The official Khronos glTF validator found zero errors in both local burger models, with the same existing generated-tangent warning (`pilot-model-validator.json`). The smaller model remains unpublished pending visual/scale approval and phone testing.
+
+The marketer's script, owner onboarding, launch gates and support steps are in `restaurant-pilot-handoff.md`. `pilot-menu-card.html` is printable and `pilot-menu-qr.svg` is the sample-menu QR. Each actual restaurant needs its own QR; the sample menu is not owner-certified restaurant content. Hosting is still Hobby and no custom domain was provided. No billing, original menu data, model approvals or published assets were changed.
