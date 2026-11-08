@@ -9,11 +9,14 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
   const pending = useRef<Promise<void> | null>(null);
+  const requestAbort = useRef<AbortController | null>(null);
   const pause = useRef(pauseRefresh);
   pause.current = pauseRefresh;
   const refresh = useCallback(() => {
     if (pending.current) return pending.current;
     const id = generation.current;
+    const abort = new AbortController();
+    requestAbort.current = abort;
     setLoading(true);
     setError(null);
     const job = Promise.resolve().then(async () => {
@@ -26,14 +29,14 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
           next = { glbUrl, usdzUrl: getUsdzUrl(usdzPath), expiresAt: Infinity };
         } else {
           if (!supabase) throw new Error('Model access is not configured.');
-          next = await requestModelUrls(supabase, import.meta.env.VITE_SUPABASE_URL, code, itemId);
+          next = await requestModelUrls(supabase, import.meta.env.VITE_SUPABASE_URL, code, itemId, abort.signal);
         }
-        if (id === generation.current) {
+        if (id === generation.current && !abort.signal.aborted) {
           performance.measure('zaqoota-model-authorization', { start: started, end: performance.now() });
           setUrls(next);
         }
       } catch {
-        if (id === generation.current) {
+        if (id === generation.current && !abort.signal.aborted) {
           setUrls(null);
           setError('We could not authorize this model. Try again or use the photos.');
         }
@@ -51,7 +54,11 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
     setUrls(null);
     setError(null);
     if (requested) void refresh();
-    return () => { generation.current += 1; pending.current = null; };
+    return () => {
+      generation.current += 1;
+      requestAbort.current?.abort();
+      pending.current = null;
+    };
   }, [requested, refresh]);
   useEffect(() => {
     if (!requested || !urls || code.toLowerCase() === 'demo') return;
