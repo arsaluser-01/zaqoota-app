@@ -1,6 +1,6 @@
 # Backend migration and recovery runbook
 
-Captured on 8 November 2026 from testing project `abgyyzuhsupcsvroxpfs`. Existing restaurants, accounts, assets and model approval records were preserved during Stage 1. This repository now has an exact-name export of the 20 applied SQL migrations under `supabase/recovered-history/` and a SHA-256 manifest. It contains schema/migration history, not Auth user records, Storage bytes, secrets or a full database backup.
+Captured on 8 November 2026 from testing project `abgyyzuhsupcsvroxpfs`. Existing restaurants, accounts, assets and model approval records were preserved during Stage 1. This repository now has an exact-name export of the 21 applied SQL migrations under `supabase/recovered-history/` and a SHA-256 manifest. It contains schema/migration history, not Auth user records, Storage bytes, secrets or a full database backup.
 
 ## Avoid replaying history into the existing project
 

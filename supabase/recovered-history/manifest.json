@@ -82,6 +82,10 @@
     {
       "name": "20261107214030_immutable_restaurant_public_codes.sql",
       "sha256": "7b3299e1ced3307a466f63e8bf634f420fbc075ae72f75b6f1b0731989520b3b"
+    },
+    {
+      "name": "20261108134102_analytics_retention_rate_limits.sql",
+      "sha256": "bebb7295ec2052ccce00feb2464f0dfcc85726f4e275f72ed28e69bf9a1bc2bf"
     }
   ]
 }
