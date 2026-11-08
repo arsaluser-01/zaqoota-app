@@ -23,7 +23,7 @@ import { OwnerSignup } from './components/owner/OwnerSignup';
 import { OwnerDashboard } from './components/owner/OwnerDashboard';
 import { ResetPassword } from './components/owner/ResetPassword';
 import { CartItem } from './types/cart';
-import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals } from './lib/cart';
+import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 interface RouteInfo {
@@ -121,6 +121,9 @@ export default function App() {
     route.code ? getLocalCart(route.code) : []
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const cartItemsRef = useRef(cartItems);
+  cartItemsRef.current = cartItems;
   const menuRequestId = useRef(0);
   const [menuDataCode, setMenuDataCode] = useState('');
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
@@ -128,8 +131,11 @@ export default function App() {
   // Sync local cart when restaurant code changes
   useEffect(() => {
     if (route.code) {
-      setCartItems(getLocalCart(route.code));
+      const saved = getLocalCart(route.code);
+      cartItemsRef.current = saved;
+      setCartItems(saved);
     }
+    setCartNotice(null);
   }, [route.code]);
 
   // Purely local-only Add to Cart handler (no backend writes)
@@ -158,6 +164,7 @@ export default function App() {
           ];
         }
         saveLocalCart(route.code, updated);
+        cartItemsRef.current = updated;
         return updated;
       });
     },
@@ -178,6 +185,7 @@ export default function App() {
           );
         }
         saveLocalCart(route.code, updated);
+        cartItemsRef.current = updated;
         return updated;
       });
     },
@@ -188,7 +196,9 @@ export default function App() {
   const handleClearCart = useCallback(() => {
     if (!route.code) return;
     clearLocalCart(route.code);
+    cartItemsRef.current = [];
     setCartItems([]);
+    setCartNotice(null);
   }, [route.code]);
 
   // Compute cart totals (local only)
@@ -304,6 +314,13 @@ export default function App() {
         setErrorType(errorType || 'not_found');
         setMenuData(null);
       } else {
+        const reconciled = reconcileLocalCart(cartItemsRef.current, data.items, CURRENCY_CODE);
+        cartItemsRef.current = reconciled.items;
+        setCartItems(reconciled.items);
+        saveLocalCart(route.code, reconciled.items);
+        setCartNotice(reconciled.changed
+          ? 'Your saved selection was updated to the current menu. Prices and details may have changed, and dishes no longer offered were removed. Please confirm your selection with staff.'
+          : null);
         setMenuData(data);
         setMenuDataCode(route.code);
         setErrorType(null);
@@ -501,6 +518,7 @@ export default function App() {
 
       {/* Menu Categories and Dishes */}
       <main className="menu-container pt-4 md:pt-6 space-y-6 md:space-y-8">
+        {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
