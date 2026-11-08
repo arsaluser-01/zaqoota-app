@@ -3,6 +3,27 @@ import { MenuItem } from '../types/menu';
 
 const STORAGE_PREFIX = 'zaqoota_local_cart_';
 
+/** Only items returned by the current public menu remain selectable. */
+export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], currency: string): { items: CartItem[]; changed: boolean } {
+  const current = new Map(menuItems.map(item => [String(item.id), item]));
+  const items: CartItem[] = [];
+  let changed = false;
+  for (const previous of saved) {
+    const item = current.get(String(previous.id));
+    if (!item || item.is_archived || !Number.isSafeInteger(previous.quantity) || previous.quantity <= 0 ||
+      !Number.isFinite(item.price) || item.price < 0) {
+      changed = true;
+      continue;
+    }
+    const next = { id: item.id, name: item.name, price: item.price, currency,
+      poster_path: item.poster_path, quantity: previous.quantity };
+    if (String(previous.id) !== String(next.id) || previous.name !== next.name || previous.price !== next.price ||
+      previous.currency !== next.currency || previous.poster_path !== next.poster_path) changed = true;
+    items.push(next);
+  }
+  return { items, changed };
+}
+
 export function getLocalCart(restaurantCode: string): CartItem[] {
   if (typeof window === 'undefined' || !restaurantCode) return [];
   try {
