@@ -1,4 +1,5 @@
 import React from 'react';
+import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant, RestaurantMembership } from '../../types/owner';
 import { ThemeToggle } from '../ThemeToggle';
 import { Utensils, LogOut, ExternalLink, ChevronDown, Store, Plus } from 'lucide-react';
@@ -108,7 +109,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
         <div className="flex items-center justify-between sm:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-[#E6E2D8] dark:border-[#2F3B32]">
           {currentRestaurant?.public_code && (
             <a
-              href={`/m/${encodeURIComponent(currentRestaurant.public_code)}`}
+              href={buildPublicMenuUrl(currentRestaurant.public_code)}
               target="_blank"
               rel="noopener noreferrer"
               className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-colors shadow-2xs ${
