@@ -2106,7 +2106,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   )}
                 </button>
                 <p className="text-[10px] text-center text-[#6B7678]">
-                  Uploads binary files to the public models bucket and calls publish_dish_model RPC.
+                  Publishes a new private model copy for this dish. Previous files remain stored.
                 </p>
               </div>
             )}

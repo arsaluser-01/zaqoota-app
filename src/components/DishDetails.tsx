@@ -8,6 +8,7 @@ import {
 } from '../lib/supabase';
 import { useModelDelivery } from '../lib/useModelDelivery';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';
+import { modelReadinessTiming, ModelReadinessTiming } from '../lib/modelTimings';
 import {
   Box,
   ImageOff,
@@ -58,6 +59,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const [arUnsupported, setArUnsupported] = useState(false);
   const [isArLaunching, setIsArLaunching] = useState(false);
   const [arLaunchFailed, setArLaunchFailed] = useState(false);
+  const [readinessTiming, setReadinessTiming] = useState<ModelReadinessTiming | null>(null);
+  const showTimings = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('diagnostics') === '1';
 
   // WebXR capability state
   const [webxrSupported, setWebxrSupported] = useState<boolean | null>(null);
@@ -172,6 +175,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Initialize download timer when 3D model URL is present
   useEffect(() => {
     if (glbUrl) {
+      setReadinessTiming(null);
       modelLoadStartTimeRef.current = performance.now();
       setIsModelDownloading(true);
       setIsModelReady(false);
@@ -613,6 +617,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       setIsModelReady(true);
       setModelError(false);
       const now = performance.now();
+      setReadinessTiming(modelReadinessTiming(performance.getEntriesByName(glbUrl!, 'resource') as PerformanceResourceTiming[], now));
       const totalMs = modelLoadStartTimeRef.current ? now - modelLoadStartTimeRef.current : 0;
       // Readiness includes transfer, decoding and rendering; progress is not network timing.
       performance.measure('zaqoota-model-ready', { start: modelLoadStartTimeRef.current || now, end: now });
@@ -1196,6 +1201,12 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 <p className="text-center text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">
                   Preview this 3D model on your table using your phone camera
                 </p>
+                {showTimings && <p className="text-xs mt-2" role="status">
+                  Authorization: {modelDelivery.authorizationMs == null ? 'unavailable' : `${modelDelivery.authorizationMs} ms`} ·
+                  Download: {readinessTiming ? `${readinessTiming.downloadMs} ms` : 'unavailable'} ·
+                  Post-download readiness: {readinessTiming ? `${readinessTiming.postDownloadMs} ms` : 'unavailable'}.
+                  Post-download readiness includes decoding and rendering work; cached runs differ from first loads.
+                </p>}
               </div>
             ) : (
               <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">

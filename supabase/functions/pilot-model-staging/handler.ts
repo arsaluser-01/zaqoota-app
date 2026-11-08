@@ -1,18 +1,37 @@
 export interface StagingConfig {
-  secretHash: string; expiresAt: number;
-  targets: Record<string, { modelId: string; originalPath: string; candidatePath: string; bytes: number; sha256: string }>;
+  secretHash: string; previewSecretHash?: string; expiresAt: number;
+  targets: Record<string, { modelId: string; name?: string; originalPath: string; candidatePath: string; bytes: number; sha256: string }>;
 }
 const digest = async (data: Uint8Array) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', data as BufferSource)))
   .map(x => x.toString(16).padStart(2, '0')).join('');
 const reply = (status: number, data: unknown) => new Response(JSON.stringify(data), { status,
-  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info,x-preview-token,x-preview-item',
+    'Access-Control-Allow-Methods': 'POST,PUT,OPTIONS' } });
 
 /** Manual, expiring staging only. It cannot approve or activate models. Disabled without config. */
 export function createStagingHandler(db: any, config: StagingConfig | null) {
   return async (req: Request) => {
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
+      'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info,x-preview-token,x-preview-item',
+      'Access-Control-Allow-Methods': 'POST,PUT,OPTIONS' } });
     if (!config || Date.now() >= config.expiresAt) return reply(410, { error: 'Staging closed' });
     const token = req.headers.get('x-preview-token');
-    if (!token || await digest(new TextEncoder().encode(token)) !== config.secretHash) return reply(403, { error: 'Forbidden' });
+    if (!token) return reply(403, { error: 'Forbidden' });
+    const tokenHash = await digest(new TextEncoder().encode(token));
+    if (req.method === 'POST' && config.previewSecretHash && tokenHash === config.previewSecretHash) {
+      try {
+        const raw = await req.text(); if (raw.length > 2048) return reply(413, { error: 'Too large' });
+        const target = config.targets[JSON.parse(raw).item_id];
+        if (!target) return reply(404, { error: 'Unknown candidate' });
+        const signed = await db.storage.from('models').createSignedUrls([target.originalPath, target.candidatePath], 900);
+        if (signed.error || !signed.data?.[0]?.signedUrl || !signed.data?.[1]?.signedUrl) return reply(503, { error: 'Preview unavailable' });
+        return reply(200, { original: signed.data[0].signedUrl, candidate: signed.data[1].signedUrl,
+          name: target.name || 'Pilot model', expiresAt: Date.now() + 900000,
+          models: Object.entries(config.targets).map(([id, value]) => ({ id, name: value.name || 'Pilot model' })) });
+      } catch { return reply(400, { error: 'Invalid request' }); }
+    }
+    if (tokenHash !== config.secretHash) return reply(403, { error: 'Forbidden' });
     if (req.method !== 'PUT') return reply(405, { error: 'Method not allowed' });
     const target = config.targets[req.headers.get('x-preview-item') || ''];
     if (!target) return reply(403, { error: 'Unknown candidate' });

@@ -29,4 +29,15 @@ describe('manual private staging boundary', () => {
     expect((await createStagingHandler(x.db, x.config)(x.request())).status).toBe(200);
     expect(x.storage.upload).toHaveBeenCalledWith('r/i/pilot-0123456789abcdef.glb', expect.any(Uint8Array), { contentType: 'model/gltf-binary', upsert: false });
   });
+  it('lets a separate preview capability sign only configured assets, never upload', async () => {
+    const x = await setup();
+    x.config.previewSecretHash = await hash('read-only');
+    const handler = createStagingHandler(x.db, x.config);
+    const preview = new Request('https://example.test/stage', { method: 'POST', headers: { 'x-preview-token': 'read-only' }, body: JSON.stringify({ item_id: 'item' }) });
+    expect((await handler(preview)).status).toBe(200);
+    expect(x.storage.upload).not.toHaveBeenCalled();
+    expect((await handler(x.request('glb', 'read-only'))).status).toBe(403);
+    const unknown = new Request('https://example.test/stage', { method: 'POST', headers: { 'x-preview-token': 'read-only' }, body: JSON.stringify({ item_id: 'other' }) });
+    expect((await handler(unknown)).status).toBe(404);
+  });
 });
