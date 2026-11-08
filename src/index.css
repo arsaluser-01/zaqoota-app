@@ -92,6 +92,11 @@ model-viewer {
   height: 100%;
 }
 
+/* AR has one application-owned control below the dish details. */
+model-viewer.dish-model-viewer {
+  --ar-button-display: none;
+}
+
 /* Subtle heritage brass glow */
 .brass-glow {
   box-shadow: 0 0 15px rgba(197, 160, 89, 0.25);
