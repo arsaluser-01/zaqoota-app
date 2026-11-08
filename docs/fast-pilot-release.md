@@ -1,5 +1,7 @@
 # Fast pilot release — 8 November 2026
 
+**9 November follow-up:** automatic dish preparation and all four phone-accepted optimized pilot copies are now live. Originals remain preserved; hosted automatic optimization was deferred by the owner. Current publication and Android Wi-Fi measurements: `pilot-model-publication.md`. Earlier dated candidate/unverified notes below describe the state before that follow-up.
+
 ## AR correction
 
 `fix/ar-single-launch` starts from updated main (`0068251`). The small slotted AR button was removed; an empty hidden slot and `--ar-button-display: none` suppress the native launcher. Inline 3D remains separate; only the bottom action launches AR after preparation and a fresh tap.

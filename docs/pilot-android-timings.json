@@ -1,0 +1,25 @@
+{
+  "reportedOn": "2026-11-09",
+  "evidence": "User-reported readings from the private comparison page",
+  "dish": "Double Patty Burger",
+  "deviceReported": "techno camon 30s",
+  "platform": "Android",
+  "country": "Pakistan",
+  "network": "Wi-Fi",
+  "previewSessionAuthorizationMs": 1915,
+  "original": { "downloadMs": 24089, "postDownloadReadinessMs": 686 },
+  "optimized": { "downloadMs": 3158, "postDownloadReadinessMs": 232 },
+  "downloadReductionPercent": 86.9,
+  "downloadSpeedRatio": 7.63,
+  "limitations": [
+    "One user-reported comparison, not a controlled multi-run benchmark or loading guarantee",
+    "Cache state and Wi-Fi conditions were not independently measured",
+    "Authorization is shared by the comparison session, not two independent authorization measurements",
+    "Post-download readiness includes decoding and rendering work; it is not pure GPU render time",
+    "Mobile-data performance, denied-camera recovery and iPhone Quick Look remain unverified"
+  ],
+  "deviceAcceptance": {
+    "burger": "User reported appearance, table scale and exit/relaunch pass",
+    "remainingThree": "User reported all three pass appearance, table scale and exit/relaunch"
+  }
+}

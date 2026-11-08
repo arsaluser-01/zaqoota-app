@@ -82,7 +82,7 @@
       ],
       "published": true,
       "deviceVerified": true,
-      "deviceEvidence": "User reported Android appearance, table scale and exit/relaunch pass; phone model not supplied",
+      "deviceEvidence": "User reported appearance, table scale and exit/relaunch pass on Android; Tecno Camon 30S, Pakistan",
       "publishedModelId": "1bd8cf34-d909-4799-9636-3c839e9538b4",
       "publishedVersion": 4,
       "publishedPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/27fbf6ef-c594-43d0-85bb-603fa61714c6/burger-pilot_7fbd3c47-97a1-400e-ad3f-e2621c37555a.glb",
@@ -160,8 +160,13 @@
           "mesh": 0
         }
       ],
-      "published": false,
-      "deviceVerified": false
+      "published": true,
+      "deviceVerified": true,
+      "deviceEvidence": "User reported appearance, table scale and exit/relaunch pass on Android; Tecno Camon 30S, Pakistan",
+      "publishedModelId": "1119a064-ba30-4e42-a9da-de9686b932cc",
+      "publishedVersion": 6,
+      "publishedPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/95e6f00d-ee0c-4b7d-b5bc-3c217b061edc/95e6f00d-ee0c-4b7d-b5bc-3c217b06_95711b23-08a4-4e98-bc21-4d97f151c174.glb",
+      "signedCustomerHashVerified": true
     },
     {
       "itemId": "e0b452e2-2982-4da3-99aa-f3d14ab6995a",
@@ -228,8 +233,13 @@
           "mesh": 0
         }
       ],
-      "published": false,
-      "deviceVerified": false
+      "published": true,
+      "deviceVerified": true,
+      "deviceEvidence": "User reported appearance, table scale and exit/relaunch pass on Android; Tecno Camon 30S, Pakistan",
+      "publishedModelId": "1533f899-58b5-425f-a6f2-fd3ba0afa827",
+      "publishedVersion": 3,
+      "publishedPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/e0b452e2-2982-4da3-99aa-f3d14ab6995a/e0b452e2-2982-4da3-99aa-f3d14ab6_f7854412-743e-4211-8732-bd19fc96d2e0.glb",
+      "signedCustomerHashVerified": true
     },
     {
       "itemId": "bf977e03-add4-498b-a5bd-b9107fdbf827",
@@ -296,8 +306,13 @@
           "mesh": 0
         }
       ],
-      "published": false,
-      "deviceVerified": false
+      "published": true,
+      "deviceVerified": true,
+      "deviceEvidence": "User reported appearance, table scale and exit/relaunch pass on Android; Tecno Camon 30S, Pakistan",
+      "publishedModelId": "4ddecb0d-264c-4baa-8623-ad1af8d1d2b9",
+      "publishedVersion": 3,
+      "publishedPath": "a754f3b4-77e0-4766-9edb-e68c8f383007/bf977e03-add4-498b-a5bd-b9107fdbf827/bf977e03-add4-498b-a5bd-b9107fdb_ae78f55c-6ae8-4365-9404-5e46374eb87b.glb",
+      "signedCustomerHashVerified": true
     }
   ]
 }
