@@ -127,3 +127,9 @@ model-viewer.dish-model-viewer {
   -webkit-text-fill-color: #F5F2EB; caret-color: #F5F2EB;
   box-shadow: 0 0 0 1000px #242D26 inset;
 }
+
+/* Short landscape screens must scroll the entire selection, including its actions. */
+@media (max-height: 500px) {
+  .selection-drawer-shell { overflow-y: auto; }
+  .selection-drawer-shell > div { flex-shrink: 0; overflow-y: visible; }
+}

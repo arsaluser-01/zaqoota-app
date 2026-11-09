@@ -1,3 +1,4 @@
+import { activateModal } from '../lib/modalLifecycle';
 import React, { useEffect, useRef } from 'react';
 
 interface DishDetailsModalProps {
@@ -10,19 +11,7 @@ export function DishDetailsModal({ children, onClose }: DishDetailsModalProps) {
 
   useEffect(() => {
     const dialog = dialogRef.current!;
-    const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.showModal();
-    dialog.querySelector<HTMLButtonElement>('[data-dialog-close]')?.focus({ preventScroll: true });
-
-    return () => {
-      dialog.close();
-      document.body.style.overflow = previousOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
-        previousFocus.focus({ preventScroll: true });
-      }
-    };
+    return activateModal(dialog, '[data-dialog-close]');
   }, []);
 
   return (
