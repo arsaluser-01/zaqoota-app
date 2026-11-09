@@ -115,6 +115,19 @@ model-viewer.dish-model-viewer {
   }
 }
 
+/* Keep native dish-editor fields readable across focus, validation and autofill. */
+.dish-editor :is(input:not([type="file"]), textarea, select):focus-visible {
+  outline: 2px solid #C5A059; outline-offset: 2px;
+}
+.dish-editor :is(input, textarea, select):user-invalid { border-color: #C8372D; }
+.dark .dish-editor :is(input, textarea, select):user-invalid { border-color: #FDA4AF; }
+.dark .dish-editor :is(input, textarea, select) { color-scheme: dark; }
+.dark .dish-editor input:autofill,
+.dark .dish-editor input:-webkit-autofill {
+  -webkit-text-fill-color: #F5F2EB; caret-color: #F5F2EB;
+  box-shadow: 0 0 0 1000px #242D26 inset;
+}
+
 /* Short landscape screens must scroll the entire selection, including its actions. */
 @media (max-height: 500px) {
   .selection-drawer-shell { overflow-y: auto; }
