@@ -1,9 +1,18 @@
 import { formatPrice } from '../lib/currency';
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
+
+function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [path]);
+  const url = getPosterUrl(path);
+  return url && !failed
+    ? <img src={url} alt={name} onError={() => setFailed(true)} className="w-full h-full object-cover" />
+    : <Utensils aria-label="Photo unavailable" className="w-5 h-5 text-[#636D64] dark:text-[#9BA69C]" />;
+}
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -113,7 +122,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
           ) : (
             items.map((item) => {
-              const posterUrl = getPosterUrl(item.poster_path);
               const lineTotal = item.quantity * item.price;
               return (
                 <div
@@ -122,11 +130,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 >
                   {/* Photo or icon */}
                   <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0 flex items-center justify-center">
-                    {posterUrl ? (
-                      <img src={posterUrl} alt={item.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <Utensils className="w-5 h-5 text-[#636D64]/50 dark:text-[#9BA69C]/50" />
-                    )}
+                    <SelectionPhoto path={item.poster_path} name={item.name} />
                   </div>
 
                   {/* Details */}
