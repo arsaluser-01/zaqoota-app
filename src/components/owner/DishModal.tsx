@@ -1,3 +1,4 @@
+import { OwnerMessage, ownerProgress } from './OwnerMessage';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   OwnerCategory,
@@ -1357,7 +1358,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             <div className="bg-[#C8372D]/10 border border-[#C8372D]/30 rounded-2xl p-4 flex items-start gap-3 text-xs text-[#C8372D] dark:text-rose-300">
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
               <div className="flex-1 space-y-2 font-medium leading-relaxed">
-                <p>{errorMessage}</p>
+                <OwnerMessage message={errorMessage} fallback="Some changes could not be saved. Review the support details before retrying, or contact support." />
                 {failedUploadCount > 0 && (
                   <button
                     type="button"
@@ -1560,7 +1561,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                     Food Photography & Gallery
                   </h3>
                   <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
-                    Phase 2B Multiple Photos
+                    Cover & Gallery
                   </span>
                 </div>
                 <p className="text-[11px] text-[#6B7678] dark:text-[#9BA69C] mt-0.5">
@@ -1816,7 +1817,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                       Save dish first to enable 3D uploads
                     </span>
                     <p className="text-[11px] text-blue-800 dark:text-sky-200 mt-0.5">
-                      Supabase requires a registered dish record before associating 3D assets in the models bucket. Save this new dish first, then you can upload and publish GLB and USDZ files directly.
+                      Save this dish, then reopen it to upload a 3D model. You can save its details and photos first.
                     </p>
                   </div>
                 </div>
@@ -1917,9 +1918,11 @@ export const DishModal: React.FC<DishModalProps> = ({
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>3D Model Publication Failed:</span>
                 </div>
-                <p className="text-[11px] leading-relaxed pl-5 font-medium">{modelUploadError}</p>
+                <OwnerMessage message={modelUploadError} fallback="The model could not be published. Review the support details or contact support, then try again." />
 
                 {modelDiagnostic && (
+                  <details>
+                    <summary className="cursor-pointer font-semibold">Model support details</summary>
                   <div className="mt-2 ml-5 p-2.5 bg-white/70 dark:bg-[#1A201B] border border-red-200 dark:border-rose-800 rounded-lg text-[11px] space-y-1 font-mono text-neutral-800 dark:text-[#F5F2EB]">
                     <div className="font-semibold text-red-700 dark:text-rose-300">Diagnostic Breakdown:</div>
                     <div>
@@ -1955,6 +1958,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                         : 'None / Role not found'}
                     </div>
                   </div>
+                  </details>
                 )}
               </div>
             )}
@@ -2118,14 +2122,14 @@ export const DishModal: React.FC<DishModalProps> = ({
               {isSaving ? (
                 <span className="flex items-center gap-2 font-medium text-[#1C2526] dark:text-[#F5F2EB]">
                   <div className="w-3.5 h-3.5 border-2 border-[#C8372D] border-t-transparent rounded-full animate-spin" />
-                  <span>{savingStep || 'Saving dish & uploading media...'}</span>
+                  <span>{ownerProgress(savingStep)}</span>
                 </span>
               ) : failedUploadCount > 0 ? (
                 <span className="text-[#C8372D] dark:text-rose-300 font-semibold">
                   {failedUploadCount} photo upload(s) need attention
                 </span>
               ) : (
-                <span>One-click save automatically uploads photos & links records</span>
+                <span>Save your dish details and selected photos together</span>
               )}
             </div>
 
@@ -2159,7 +2163,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 {isSaving ? (
                   <>
                     <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    <span>{savingStep || 'Saving...'}</span>
+                    <span>{ownerProgress(savingStep)}</span>
                   </>
                 ) : (
                   <>

@@ -49,7 +49,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search dishes, ingredients, flavors..."
+              placeholder="Search dish names or descriptions…"
               aria-label="Search dishes"
               className="w-full min-h-[42px] pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#C5A059] shadow-2xs transition-colors"
             />
