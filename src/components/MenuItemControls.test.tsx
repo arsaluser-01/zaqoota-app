@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { MenuItemCard } from './MenuItemCard';
 import { MenuItemGridCard } from './MenuItemGridCard';
 vi.mock('../lib/supabase', () => ({ getPosterUrl: () => null }));
-const item = { id: 'dish', category_id: 'category', name: 'Long dish name with a large family portion', price: 12500, glb_path: null };
+const item = { id: 'dish', category_id: 'category', name: 'Long dish name with a large family portion', price: 12500, description: '', poster_path: null, glb_path: null, usdz_path: null };
 for (const Card of [MenuItemCard, MenuItemGridCard]) describe(Card.name, () => {
   for (const quantity of [0, 1, 12]) it('keeps native details and quantity buttons as siblings at quantity ' + quantity, () => {
     const html = renderToStaticMarkup(<Card item={item} currency="PKR" quantity={quantity} onClick={() => {}} onAddToCart={() => {}} onUpdateQuantity={() => {}} />);
