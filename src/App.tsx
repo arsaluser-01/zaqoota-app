@@ -123,6 +123,7 @@ export default function App() {
     route.code ? getLocalCart(route.code) : []
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const cartItemsRef = useRef(cartItems);
   cartItemsRef.current = cartItems;

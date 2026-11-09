@@ -1,5 +1,6 @@
 import { formatPrice } from '../lib/currency';
-import React from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
@@ -23,25 +24,40 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onClearCart,
 }) => {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const restoreCloseFocus = useRef(false);
+  useEffect(() => {
+    if (!isOpen || !dialogRef.current) return;
+    return activateModal(dialogRef.current, '[data-cart-close]', '[aria-label="Search dishes"]');
+  }, [isOpen]);
+  useLayoutEffect(() => {
+    if (restoreCloseFocus.current) { closeRef.current?.focus({ preventScroll: true }); restoreCloseFocus.current = false; }
+  }, [items]);
   if (!isOpen) return null;
 
   const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalAmount = items.reduce((sum, item) => sum + item.quantity * item.price, 0);
 
   return (
-    <div
-      role="dialog"
+    <dialog
+      ref={dialogRef}
       aria-modal="true"
       aria-labelledby="cart-drawer-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#131714]/60 backdrop-blur-xs transition-opacity"
-      onClick={onClose}
+      className="m-auto mb-0 sm:mb-auto w-full max-w-md max-h-[calc(100dvh-1rem)] border-0 bg-transparent p-0 backdrop:bg-[#131714]/60 backdrop:backdrop-blur-xs"
+      onCancel={(event) => { event.preventDefault(); onClose(); }}
+      onPointerDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        const r = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) onClose();
+      }}
     >
       <div
-        className="w-full sm:max-w-md bg-[#FAF8F5] dark:bg-[#1A201B] border-t sm:border border-[#E6E2D8] dark:border-[#2F3B32] rounded-t-3xl sm:rounded-3xl max-h-[85vh] flex flex-col shadow-2xl text-[#1C2520] dark:text-[#F5F2EB] overflow-hidden transition-all animate-slide-up"
+        className="selection-drawer-shell w-full sm:max-w-md bg-[#FAF8F5] dark:bg-[#1A201B] border-t sm:border border-[#E6E2D8] dark:border-[#2F3B32] rounded-t-3xl sm:rounded-3xl max-h-[calc(100dvh-1rem)] flex flex-col shadow-2xl text-[#1C2520] dark:text-[#F5F2EB] overflow-hidden transition-all animate-slide-up"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between bg-[#FFFFFF] dark:bg-[#151A16]">
+        <div className="shrink-0 p-4 sm:p-5 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between bg-[#FFFFFF] dark:bg-[#151A16]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] flex items-center justify-center">
               <ShoppingBag className="w-4 h-4" />
@@ -65,8 +81,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
           <button
             type="button"
+            ref={closeRef}
+            data-cart-close
             onClick={onClose}
-            className="p-2 rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] cursor-pointer transition-colors"
+            className="min-w-11 min-h-11 p-2 rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] cursor-pointer transition-colors"
             aria-label="Close cart preview"
           >
             <X className="w-5 h-5" />
@@ -76,13 +94,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Clear Local-Only Notice Pill */}
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
-          <p className="text-[11px] leading-snug">
-            <strong>Local Preview:</strong> Selection is saved on this device to help you decide. Show this to your server when ordering. No online payment or backend order is placed.
+          <p className="text-sm leading-relaxed">
+            Nothing has been sent. Show this selection to staff. It is saved only on this device.
           </p>
         </div>
 
         {/* Item List / Empty state */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
           {items.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
@@ -100,7 +118,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               return (
                 <div
                   key={item.id}
-                  className="bg-[#FFFFFF] dark:bg-[#151A16] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 flex items-center justify-between gap-3 shadow-2xs"
+                  className="bg-[#FFFFFF] dark:bg-[#151A16] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs"
                 >
                   {/* Photo or icon */}
                   <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0 flex items-center justify-center">
@@ -113,7 +131,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                   {/* Details */}
                   <div className="flex-1 min-w-0">
-                    <h4 className="text-xs sm:text-sm font-bold truncate font-heading">{item.name}</h4>
+                    <h4 className="text-sm font-bold break-words [overflow-wrap:anywhere] font-heading">{item.name}</h4>
                     <p className="text-xs font-semibold text-[#9E7B35] dark:text-[#C5A059] mt-0.5">
                       {formatPrice(item.price)} each
                     </p>
@@ -127,8 +145,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-lg p-0.5">
                       <button
                         type="button"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity - 1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
+                        onClick={() => { restoreCloseFocus.current = item.quantity === 1; onUpdateQuantity(item.id, item.quantity - 1); }}
+                        className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
                         aria-label={`Decrease quantity of ${item.name}`}
                       >
                         {item.quantity === 1 ? <Trash2 className="w-3 h-3 text-rose-500" /> : <Minus className="w-3 h-3" />}
@@ -152,7 +170,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Drawer Footer / Summary */}
         {items.length > 0 && (
-          <div className="p-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FFFFFF] dark:bg-[#151A16] space-y-3">
+          <div className="shrink-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FFFFFF] dark:bg-[#151A16] space-y-3">
             <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-[#636D64] dark:text-[#9BA69C]">Estimated Total ({totalCount} items)</span>
               <span className="text-base sm:text-lg font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
@@ -163,7 +181,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={onClearCart}
+                onClick={() => { restoreCloseFocus.current = true; onClearCart(); }}
                 className="min-h-[44px] px-3 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] cursor-pointer transition-colors"
               >
                 Clear Selection
@@ -179,6 +197,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 };
