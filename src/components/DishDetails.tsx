@@ -1,3 +1,4 @@
+import { ingredientEntries } from '../lib/ingredients';
 import { formatPrice } from '../lib/currency';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { MenuItem, MenuItemPhoto } from '../types/menu';
@@ -50,6 +51,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 }) => {
   const [localQty, setLocalQty] = useState(1);
   const isSelected = cartQuantity > 0;
+  const ingredients = ingredientEntries(item.ingredients);
   // Requirement 1 & 6: Explicit display mode and cleanly separated states
   const [viewMode, setViewMode] = useState<'photos' | '3d'>('photos');
   const [isModelReady, setIsModelReady] = useState(false);
@@ -1035,15 +1037,15 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               )}
 
               {/* Ingredients list */}
-              {item.ingredients && (
+              {ingredients.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] mb-1 font-heading">
                     <Leaf className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>Ingredients</span>
                   </div>
-                  <p className="text-xs text-[#636D64] dark:text-[#9BA69C] leading-relaxed">
-                    {Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}
-                  </p>
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed break-words">
+                    {ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}
+                  </ul>
                 </div>
               )}
 
