@@ -799,7 +799,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         </div>
       </header>
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           {/* Visual Showcase: Swipeable 2D Photo Gallery & Stable 3D Model */}
           <section
@@ -1143,14 +1143,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
                 <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
                 <div className="flex-1 flex items-center justify-between gap-3">
-                  <p>Couldn't open AR. Please try again.</p>
-                  <button
-                    type="button"
-                    onClick={handleLaunchAr}
-                    className="px-3 py-1 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-lg hover:opacity-90 transition-opacity cursor-pointer whitespace-nowrap"
-                  >
-                    Try again
-                  </button>
+                  <p>Couldn’t open AR. Use the table preview button below to try again.</p>
+
                 </div>
               </div>
             )}
@@ -1165,10 +1159,23 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               </div>
             )}
 
-            {/* Action Button: Only when 3D is available */}
-            {/* Requirement A & C: Always launches camera AR regardless of whether photos or 3D are displayed */}
-            {has3D ? (
-              <div className="mt-auto pt-2">
+            {!has3D && (
+              <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
+                <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
+                <span>3D preview is not available for this dish. Enjoy the photos.</span>
+              </div>
+            )}
+                {showTimings && <p className="text-xs mt-2" role="status">
+                  Authorization: {modelDelivery.authorizationMs == null ? 'unavailable' : `${modelDelivery.authorizationMs} ms`} ·
+                  Download: {readinessTiming ? `${readinessTiming.downloadMs} ms` : 'unavailable'} ·
+                  Post-download readiness: {readinessTiming ? `${readinessTiming.postDownloadMs} ms` : 'unavailable'}.
+                  Post-download readiness includes decoding and rendering work; cached runs differ from first loads.
+                </p>}
+          </div>
+        </div>
+      </div>
+      {has3D && (
+              <footer aria-label="Table preview action" data-dish-ar-footer className="shrink-0 border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#131714] px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <button
                   type="button"
                   onClick={modelError ? handleRetryModel : handleLaunchAr}
@@ -1203,22 +1210,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 <p className="text-center text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">
                   Preview this 3D model on your table using your phone camera
                 </p>
-                {showTimings && <p className="text-xs mt-2" role="status">
-                  Authorization: {modelDelivery.authorizationMs == null ? 'unavailable' : `${modelDelivery.authorizationMs} ms`} ·
-                  Download: {readinessTiming ? `${readinessTiming.downloadMs} ms` : 'unavailable'} ·
-                  Post-download readiness: {readinessTiming ? `${readinessTiming.postDownloadMs} ms` : 'unavailable'}.
-                  Post-download readiness includes decoding and rendering work; cached runs differ from first loads.
-                </p>}
-              </div>
-            ) : (
-              <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
-                <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
-                <span>3D model is currently being prepared for this dish. Enjoy the photo preview!</span>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
+
+              </footer>
+      )}
     </div>
   );
 };
