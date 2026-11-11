@@ -137,4 +137,3 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
   const result = state.status === 'settled' ? state.result : null;
   return <AnalyticsPanel days={days} onDaysChange={setDays} onRetry={() => setRevision(value => value + 1)} loading={state.status === 'loading'} report={result?.data ?? null} error={result?.error ?? null} />;
 }
-

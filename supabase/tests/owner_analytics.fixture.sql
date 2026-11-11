@@ -28,4 +28,3 @@ insert into public.menu_events values
 ('00000000-0000-0000-0000-000000000001',null,'ar_failed',now()-interval '40 days'),
 ('00000000-0000-0000-0000-000000000001',null,'menu_open',now()+interval '1 day'),
 ('00000000-0000-0000-0000-000000000002',null,'menu_open',now());
-
