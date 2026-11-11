@@ -1,3 +1,4 @@
+import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, getPosterUrl } from '../../lib/supabase';
@@ -57,6 +58,7 @@ import {
   X,
   ChevronDown,
   LayoutDashboard,
+  BarChart3,
   UtensilsCrossed,
   QrCode,
   Palette,
@@ -71,7 +73,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
-  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'menu' | 'branding' | 'promotions' | 'qr'>('overview');
+  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr'>('overview');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -681,6 +683,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
               <button
                 type="button"
+                onClick={() => setActiveOwnerTab('analytics')}
+                aria-current={activeOwnerTab === 'analytics' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'analytics' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}
+              >
+                <BarChart3 className="w-4 h-4 shrink-0" />
+                <span>Analytics</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setActiveOwnerTab('menu')}
                 className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   activeOwnerTab === 'menu'
@@ -780,6 +792,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 }}
               />
             )}
+
+            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />}
 
             {activeOwnerTab === 'branding' && activeRestaurant && (
               <OwnerBrandingSection

@@ -1,0 +1,43 @@
+// Run only against the disposable embedded PostgreSQL instance, never a hosted project.
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+const { PGlite } = await import(pathToFileURL(process.argv[2]).href);
+const db = new PGlite();
+try {
+ await db.exec(await readFile(new URL('./owner_analytics.fixture.sql', import.meta.url), 'utf8'));
+ await db.exec(await readFile(new URL('../migrations/20261111012254_owner_analytics.sql', import.meta.url), 'utf8'));
+ const rid='00000000-0000-0000-0000-000000000001';
+ const call=async(days=7,id=rid)=>(await db.query('select public.get_owner_analytics($1::uuid,$2::integer) as report',[id,days])).rows[0].report;
+ await db.exec("set role anon");
+ await assert.rejects(()=>call(),e=>e.code==='42501');
+ await db.exec("reset role; set role authenticated; select set_config('request.jwt.claim.sub','',false)");
+ await assert.rejects(()=>call(),e=>e.code==='42501');
+ await db.exec("select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000002',false)");
+ await assert.rejects(()=>call(),e=>e.code==='42501');
+ await db.exec("select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false)");
+ await assert.rejects(()=>call(7,'00000000-0000-0000-0000-000000000002'),e=>e.code==='42501');
+ for(const days of [null,0,8,365]) await assert.rejects(()=>call(days),e=>e.code==='22023');
+ const seven=await call();
+ assert.equal(seven.totals.menu_open,1201);
+ assert.equal(seven.totals.item_view,3);
+ assert.equal(seven.totals.ar_start,0);
+ assert.equal(seven.totals.ar_failed,0);
+ assert.equal(seven.daily.length,7);
+ assert.equal(seven.daily[0].menu_open,0);
+ assert.equal(seven.unattributed_dish_views,2);
+ assert.equal(seven.popular_dishes.length,2);
+ assert(!JSON.stringify(seven).includes('Private other restaurant'));
+ const thirty=await call(30);
+ assert.equal(thirty.daily.length,30);
+ assert.equal(thirty.totals.ar_start,1);
+ assert.equal(thirty.totals.ar_failed,0);
+ await db.exec("select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000003',false)");
+ const empty=await call(7,'00000000-0000-0000-0000-000000000003');
+ assert.equal(empty.totals.menu_open,0);
+ assert.deepEqual(empty.popular_dishes,[]);
+ assert.equal(empty.daily.length,7);
+ const other=await call(7,'00000000-0000-0000-0000-000000000002');
+ assert.equal(other.totals.menu_open,1);
+ console.log('PASS: migration compiles; anon, unauthenticated, nonmember and cross-restaurant access denied; admin access; 7/30 windows; zero-fill; >1000 aggregation; future/old exclusions; foreign dish names hidden.');
+} finally { await db.close(); }
