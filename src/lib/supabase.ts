@@ -1,3 +1,4 @@
+import { recordMenuEvent } from './eventTracking';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import {
   PublicMenuResponse,
@@ -326,7 +327,7 @@ export async function fetchPublicMenu(code: string): Promise<MenuFetchResult> {
 }
 
 /**
- * Logs an event via supabase.rpc('log_event', { p_code, p_event, p_table, p_item }).
+ * Logs through the deployed text-table-context log_menu_event RPC.
  * Requirement: Ignore errors silently.
  */
 export async function logEvent(
@@ -335,19 +336,7 @@ export async function logEvent(
   table: string | null,
   item: string | number | null = null
 ): Promise<void> {
-  // Demo mode does not log to remote Supabase
-  if (code.toLowerCase() === 'demo' || !supabase) return;
-
-  try {
-    await supabase.rpc('log_event', {
-      p_code: code,
-      p_event: event,
-      p_table: table,
-      p_item: item !== null ? String(item) : null,
-    });
-  } catch {
-    // Ignore errors silently as per rule
-  }
+  return recordMenuEvent(supabase, code, event, table, item);
 }
 
 /**
