@@ -7,6 +7,7 @@ import {
   readOperatorAccess,
 } from '../../lib/operator';
 import { ThemeToggle } from '../ThemeToggle';
+import AdminBilling from './AdminBilling';
 const input =
   'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
 const button =
@@ -323,7 +324,7 @@ export default function AdminPortal() {
                 {selected ? 'Restaurant details' : 'Restaurants'}
               </h2>
               <span className="rounded-full border border-[#C5A059]/40 px-3 py-1 text-xs">
-                Read-only foundation
+                Operator controls · MFA required
               </span>
             </div>
             {selected ? (
@@ -383,33 +384,13 @@ export default function AdminPortal() {
                       </div>
                     </dl>
                   </section>
-                  <section className={panel}>
-                    <h3 className="font-bold">Billing history</h3>
-                    <p className="my-2 text-sm">
-                      AR creation, setup and photography are separate from subscriptions.
-                    </p>
-                    {!detail.charges.length && !detail.payments.length ? (
-                      <p>No charges or payments recorded.</p>
-                    ) : (
-                      <>
-                        <ul>
-                          {detail.charges.map((c: any) => (
-                            <li key={c.id} className="border-b py-3">
-                              {c.description} · {c.kind} · {operatorMoney(c.amount_paisa)} ·{' '}
-                              {c.status}
-                            </li>
-                          ))}
-                        </ul>
-                        <ul>
-                          {detail.payments.map((p: any) => (
-                            <li key={p.id} className="border-b py-3">
-                              Payment · {operatorMoney(p.amount_paisa)} · {p.method} · {p.status}
-                            </li>
-                          ))}
-                        </ul>
-                      </>
-                    )}
-                  </section>
+                  <AdminBilling
+                    key={selected}
+                    restaurant={selected}
+                    plans={plans}
+                    onChanged={() => setRetry((x) => x + 1)}
+                    onAccessLost={check}
+                  />
                 </>
               )
             ) : (

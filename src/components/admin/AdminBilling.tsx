@@ -1,0 +1,736 @@
+import { useEffect, useRef, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { operatorMoney, operatorReport } from '../../lib/operator';
+import {
+  optionalLimit,
+  parsePaisa,
+  operatorRequest,
+  submitOperatorRequest,
+  OperatorCommand,
+} from '../../lib/operatorBilling';
+const panel =
+  'rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-white dark:bg-[#1A201B] p-5';
+const input =
+  'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
+const button =
+  'min-h-11 rounded-xl bg-[#283618] px-4 py-2 font-semibold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]';
+const date = (s: string | null) =>
+  s
+    ? new Date(s).toLocaleDateString('en-PK', {
+        timeZone: 'Asia/Karachi',
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      })
+    : '—';
+const today = () =>
+  new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Karachi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(new Date());
+type Action = 'package' | 'charge' | 'payment' | 'verify' | 'full' | 'ar_only' | 'restore' | 'void';
+export default function AdminBilling({
+  restaurant,
+  plans,
+  onChanged,
+  onAccessLost,
+}: {
+  restaurant: string;
+  plans: any[];
+  onChanged: () => void;
+  onAccessLost: () => void;
+}) {
+  const [data, setData] = useState<any>(null),
+    [error, setError] = useState(''),
+    [notice, setNotice] = useState(''),
+    [loading, setLoading] = useState(true),
+    [revision, setRevision] = useState(0);
+  const [action, setAction] = useState<Action | null>(null),
+    [target, setTarget] = useState(''),
+    [busy, setBusy] = useState(false),
+    [reason, setReason] = useState(''),
+    [confirmed, setConfirmed] = useState(false);
+  const [plan, setPlan] = useState(''),
+    [start, setStart] = useState(today()),
+    [dishLimit, setDishLimit] = useState(''),
+    [arLimit, setArLimit] = useState('');
+  const [adjust, setAdjust] = useState(false),
+    [active, setActive] = useState<string[]>([]),
+    [ar, setAr] = useState<string[]>([]);
+  const [kind, setKind] = useState('subscription'),
+    [months, setMonths] = useState('1'),
+    [description, setDescription] = useState('Subscription renewal'),
+    [amount, setAmount] = useState(''),
+    [model, setModel] = useState('');
+  const [method, setMethod] = useState('bank_transfer'),
+    [reference, setReference] = useState(''),
+    [received, setReceived] = useState(today());
+  const pending = useRef<ReturnType<typeof operatorRequest> | null>(null),
+    locked = useRef(false);
+  useEffect(() => {
+    let stale = false;
+    setLoading(true);
+    setError('');
+    operatorReport(supabase!, 'get_operator_billing', { p_restaurant: restaurant })
+      .then((result) => {
+        if (!stale) setData(result);
+      })
+      .catch((e) => {
+        if (!stale) {
+          setError(e.message);
+          if (e.code === '42501') onAccessLost();
+        }
+      })
+      .finally(() => {
+        if (!stale) setLoading(false);
+      });
+    return () => {
+      stale = true;
+    };
+  }, [restaurant, revision, onAccessLost]);
+  function open(next: Action, id = '') {
+    pending.current = null;
+    setError('');
+    setNotice('');
+    setAction(next);
+    setTarget(id);
+    setReason('');
+    setConfirmed(false);
+    setPlan(data.subscription?.plan_version_id ?? plans[0]?.id ?? '');
+    setStart(
+      data.subscription?.starts_at
+        ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(
+            new Date(data.subscription.starts_at),
+          )
+        : today(),
+    );
+    setDishLimit(data.subscription?.custom_dish_limit?.toString() ?? '');
+    setArLimit(data.subscription?.custom_ar_limit?.toString() ?? '');
+    setAdjust(false);
+    setActive(
+      data.dishes.filter((d: any) => d.is_available && !d.is_archived).map((d: any) => d.id),
+    );
+    setAr(data.dishes.filter((d: any) => d.ar_enabled).map((d: any) => d.id));
+    setAmount('');
+    setReference('');
+    setReceived(today());
+    setKind('subscription');
+    setMonths('1');
+    setDescription('Subscription renewal');
+    setModel('');
+  }
+  function request() {
+    const base = { p_restaurant: restaurant, p_reason: reason.trim() };
+    if (!base.p_reason) throw Error('Enter the reason for this privileged action.');
+    let name: OperatorCommand, args: Record<string, unknown>;
+    if (action === 'package') {
+      name = 'operator_assign_package';
+      args = {
+        ...base,
+        p_plan: plan,
+        p_start: start + 'T00:00:00+05:00',
+        p_dish_limit: optionalLimit(dishLimit),
+        p_ar_limit: optionalLimit(arLimit),
+        p_active_items: adjust ? active : null,
+        p_ar_items: adjust ? ar : null,
+      };
+    } else if (action === 'charge') {
+      name = 'operator_create_charge';
+      args = {
+        ...base,
+        p_kind: kind,
+        p_description: description.trim(),
+        p_amount: kind === 'photography' ? parsePaisa(amount) : null,
+        p_model: kind === 'standard_model' ? model : null,
+        p_months: Number(months),
+      };
+    } else if (action === 'payment') {
+      name = 'operator_record_payment';
+      args = {
+        ...base,
+        p_charge: target,
+        p_amount: parsePaisa(amount),
+        p_method: method,
+        p_reference: reference.trim(),
+        p_received: received + 'T12:00:00+05:00',
+      };
+    } else if (action === 'verify') {
+      if (!confirmed) throw Error('Confirm that you checked the actual payment.');
+      name = 'operator_verify_payment';
+      args = { p_payment: target, p_reason: base.p_reason };
+    } else if (action === 'void') {
+      name = 'operator_void_charge';
+      args = { p_charge: target, p_reason: base.p_reason };
+    } else {
+      name = 'operator_subscription_state';
+      args = { ...base, p_scope: action };
+    }
+    return operatorRequest(name, args);
+  }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (locked.current) return;
+    locked.current = true;
+    setBusy(true);
+    setError('');
+    try {
+      pending.current ??= request();
+      await submitOperatorRequest(supabase!, pending.current);
+      setNotice(
+        action === 'payment'
+          ? 'Receipt recorded only. Service is unchanged until an operator verifies payment.'
+          : 'Action saved and audited.',
+      );
+      pending.current = null;
+      setAction(null);
+      setRevision((x) => x + 1);
+      onChanged();
+    } catch (e: any) {
+      setError(e.message);
+      if (e.code === '42501') onAccessLost();
+      if (['23514', '22023', '23503', '23505', 'P0002'].includes(e.code)) pending.current = null;
+    } finally {
+      locked.current = false;
+      setBusy(false);
+    }
+  }
+  const selectedPlan = plans.find((p) => p.id === plan);
+  const selectedCharge = data?.charges.find((c: any) => c.id === target);
+  const toggle = (values: string[], id: string) =>
+    values.includes(id) ? values.filter((x) => x !== id) : [...values, id];
+  if (loading && !data)
+    return (
+      <section className={panel} role="status">
+        Loading subscription and billing…
+      </section>
+    );
+  if (!data)
+    return (
+      <section className={panel}>
+        <p role="alert">{error}</p>
+        <button className={button} onClick={() => setRevision((x) => x + 1)}>
+          Retry billing
+        </button>
+      </section>
+    );
+  return (
+    <div className="space-y-5" aria-busy={busy || loading}>
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-400 p-4 text-rose-800 dark:text-rose-200"
+        >
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="rounded-xl border border-[#C5A059] p-4">
+          {notice}
+        </p>
+      )}
+      <section className={panel}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-bold">Subscription · {data.effective.status}</h3>
+          <button className={button} disabled={busy || !!action} onClick={() => open('package')}>
+            Assign / update package
+          </button>
+        </div>
+        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+          <div>
+            <dt>Agreement start</dt>
+            <dd>{date(data.subscription?.starts_at)}</dd>
+          </div>
+          <div>
+            <dt>Paid through (exclusive)</dt>
+            <dd>{date(data.subscription?.paid_until)}</dd>
+          </div>
+          <div>
+            <dt>Effective access</dt>
+            <dd>
+              Menu {data.effective.menu ? 'on' : 'off'} · AR {data.effective.ar ? 'on' : 'off'}
+            </dd>
+          </div>
+          <div>
+            <dt>Active limits</dt>
+            <dd>
+              {data.effective.dish_limit ?? 'Legacy'} dishes · {data.effective.ar_limit ?? 'Legacy'}{' '}
+              AR
+            </dd>
+          </div>
+        </dl>
+        <p className="mt-3 text-xs">
+          Dates use Pakistan time. Expiry is enforced on each public menu/media request. Pre-cutover
+          unassigned restaurants retain legacy access until explicitly assigned.
+        </p>
+        {data.subscription && (
+          <div className="mt-4 flex flex-wrap gap-3">
+            {(['ar_only', 'full', 'restore'] as const).map((scope) => (
+              <button
+                key={scope}
+                className="min-h-11 rounded-xl border border-[#C5A059] px-4 disabled:opacity-50"
+                disabled={busy || !!action}
+                onClick={() => open(scope)}
+              >
+                {scope === 'restore'
+                  ? 'Restore subscription access'
+                  : scope === 'full'
+                    ? 'Suspend menu and AR'
+                    : 'Suspend AR only'}
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+      {action && (
+        <section className={panel} aria-labelledby="billing-action">
+          <h3 id="billing-action" className="text-lg font-bold">
+            {
+              {
+                package: 'Package agreement',
+                charge: 'Create separate charge',
+                payment: 'Record receipt — not verification',
+                verify: 'Verify received payment',
+                full: 'Suspend menu and AR',
+                ar_only: 'Suspend AR only',
+                restore: 'Restore access within paid dates',
+                void: 'Void unpaid charge',
+              }[action]
+            }
+          </h3>
+          <form className="mt-4 space-y-4" onSubmit={submit}>
+            <fieldset disabled={busy || !!pending.current} className="space-y-4">
+              {action === 'package' && (
+                <>
+                  <label className="block">
+                    Versioned package
+                    <select
+                      className={input}
+                      value={plan}
+                      onChange={(e) => setPlan(e.target.value)}
+                      required
+                    >
+                      {plans.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name} v{p.version} · {operatorMoney(p.monthly_price_paisa)}/month
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="grid gap-4 sm:grid-cols-3">
+                    <label>
+                      Start date
+                      <input
+                        className={input}
+                        type="date"
+                        required
+                        value={start}
+                        disabled={!!data.subscription}
+                        onChange={(e) => setStart(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Custom dish limit
+                      <input
+                        className={input}
+                        inputMode="numeric"
+                        placeholder={`${selectedPlan?.dish_limit ?? ''} (package)`}
+                        value={dishLimit}
+                        onChange={(e) => setDishLimit(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Custom AR limit
+                      <input
+                        className={input}
+                        inputMode="numeric"
+                        placeholder={`${selectedPlan?.ar_limit ?? ''} (package)`}
+                        value={arLimit}
+                        onChange={(e) => setArLimit(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <p className="text-sm">
+                    An assignment does not verify payment. Blank limits use this package version.
+                    Active paid package changes wait until expiry; no automatic proration. Settle or
+                    void outstanding renewals first.
+                  </p>
+                  <label className="flex gap-3">
+                    <input
+                      type="checkbox"
+                      checked={adjust}
+                      onChange={(e) => setAdjust(e.target.checked)}
+                    />
+                    Explicitly select active dishes and AR when changing limits
+                  </label>
+                  {adjust && (
+                    <div className="max-h-72 space-y-3 overflow-y-auto rounded-xl border p-3">
+                      {data.dishes
+                        .filter((d: any) => !d.is_archived)
+                        .map((d: any) => (
+                          <div key={d.id} className="flex flex-wrap items-center gap-4">
+                            <span className="min-w-36 flex-1">{d.name}</span>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={active.includes(d.id)}
+                                onChange={() => setActive(toggle(active, d.id))}
+                              />{' '}
+                              Dish active
+                            </label>
+                            <label>
+                              <input
+                                type="checkbox"
+                                checked={ar.includes(d.id)}
+                                onChange={() => setAr(toggle(ar, d.id))}
+                              />{' '}
+                              AR enabled
+                            </label>
+                          </div>
+                        ))}
+                    </div>
+                  )}
+                </>
+              )}
+              {action === 'charge' && (
+                <>
+                  <label className="block">
+                    Charge type
+                    <select
+                      className={input}
+                      value={kind}
+                      onChange={(e) => {
+                        setKind(e.target.value);
+                        setDescription(
+                          {
+                            subscription: 'Subscription renewal',
+                            standard_model: 'Approved standard AR model production',
+                            setup: 'Managed menu setup',
+                            photography: 'Photography service',
+                          }[e.target.value] ?? '',
+                        );
+                      }}
+                    >
+                      <option value="subscription">Subscription renewal</option>
+                      <option value="standard_model">AR production — separate charge</option>
+                      <option value="setup">Optional managed menu setup</option>
+                      <option value="photography">Photography — agreed quote</option>
+                    </select>
+                  </label>
+                  <label className="block">
+                    Description
+                    <input
+                      className={input}
+                      required
+                      maxLength={200}
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                    />
+                  </label>
+                  {kind === 'subscription' && (
+                    <label className="block">
+                      Calendar months
+                      <input
+                        className={input}
+                        type="number"
+                        min={1}
+                        max={12}
+                        value={months}
+                        onChange={(e) => setMonths(e.target.value)}
+                      />
+                      <span className="text-sm">
+                        Amount and period calculated by the server; an existing unpaid renewal is
+                        reused.
+                      </span>
+                    </label>
+                  )}
+                  {kind === 'standard_model' && (
+                    <label className="block">
+                      Dish model
+                      <select
+                        className={input}
+                        required
+                        value={model}
+                        onChange={(e) => setModel(e.target.value)}
+                      >
+                        <option value="">Choose approved model</option>
+                        {data.dishes
+                          .filter((d: any) => d.active_model_id)
+                          .map((d: any) => (
+                            <option key={d.id} value={d.active_model_id}>
+                              {d.name}
+                            </option>
+                          ))}
+                      </select>
+                      <span className="text-sm">
+                        Server requires an approved model. Standard production is Rs 3,000 at
+                        current package versions.
+                      </span>
+                    </label>
+                  )}
+                  {kind === 'photography' && (
+                    <label className="block">
+                      Agreed photography amount (Rs)
+                      <input
+                        className={input}
+                        required
+                        inputMode="decimal"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                      />
+                    </label>
+                  )}
+                  <p className="text-sm">
+                    Subscription, setup and standard model rates come from the assigned immutable
+                    package version. Creating a charge does not activate access.
+                  </p>
+                </>
+              )}
+              {action === 'payment' && (
+                <>
+                  <p>
+                    {selectedCharge?.description} · outstanding{' '}
+                    {operatorMoney(
+                      (selectedCharge?.amount_paisa ?? 0) - (selectedCharge?.allocated_paisa ?? 0),
+                    )}
+                  </p>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <label>
+                      Received amount (Rs)
+                      <input
+                        className={input}
+                        required
+                        inputMode="decimal"
+                        value={amount}
+                        onChange={(e) => setAmount(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Date received
+                      <input
+                        className={input}
+                        type="date"
+                        required
+                        value={received}
+                        onChange={(e) => setReceived(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <label className="block">
+                    Method
+                    <select
+                      className={input}
+                      value={method}
+                      onChange={(e) => setMethod(e.target.value)}
+                    >
+                      {['bank_transfer', 'cash', 'easypaisa', 'jazzcash', 'other'].map((m) => (
+                        <option key={m}>{m}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="block">
+                    Receipt/reference (unique for method)
+                    <input
+                      className={input}
+                      required
+                      maxLength={128}
+                      value={reference}
+                      onChange={(e) => setReference(e.target.value)}
+                    />
+                  </label>
+                  <p className="text-sm">
+                    Recorded receipts remain unverified. Overpayments remain unallocated credit and
+                    do not buy extra months automatically.
+                  </p>
+                </>
+              )}
+              {action === 'verify' && (
+                <>
+                  <p>
+                    Verification allocates this receipt to its intended charge. Only a fully paid
+                    subscription charge extends service, once. Check the bank/wallet statement or
+                    actual cash receipt first.
+                  </p>
+                  <label className="flex gap-3">
+                    <input
+                      type="checkbox"
+                      required
+                      checked={confirmed}
+                      onChange={(e) => setConfirmed(e.target.checked)}
+                    />
+                    I checked this payment and authorize verification.
+                  </label>
+                </>
+              )}
+              {['full', 'ar_only', 'restore'].includes(action) && (
+                <p>
+                  Public access changes on subsequent requests. Existing QR codes, menu content and
+                  files remain intact. Restore cannot extend an expired subscription. Previously
+                  issued signed model links can remain usable until their short expiry.
+                </p>
+              )}
+              {action === 'void' && (
+                <p>
+                  Only unallocated charges can be voided. The original charge stays in audit
+                  history. Verified allocations need a separately reviewed financial correction.
+                </p>
+              )}
+              <label className="block">
+                Action reason
+                <input
+                  className={input}
+                  required
+                  maxLength={500}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                />
+              </label>
+            </fieldset>
+            <div className="flex flex-wrap gap-3">
+              <button className={button} disabled={busy}>
+                {busy
+                  ? 'Saving…'
+                  : pending.current
+                    ? 'Retry same request'
+                    : action === 'verify'
+                      ? 'Authorize payment verification'
+                      : 'Confirm action'}
+              </button>
+              <button
+                type="button"
+                className="min-h-11 px-4 underline"
+                disabled={busy}
+                onClick={() => {
+                  pending.current = null;
+                  setAction(null);
+                  setRevision((x) => x + 1);
+                }}
+              >
+                Cancel / reload
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+      <section className={panel}>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 className="font-bold">Charges and renewals</h3>
+          <button
+            className={button}
+            disabled={!data.subscription || busy || !!action}
+            onClick={() => open('charge')}
+          >
+            Create charge
+          </button>
+        </div>
+        {!data.charges.length ? (
+          <p className="mt-4">No charges recorded.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+            {data.charges.map((c: any) => (
+              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <p className="font-semibold">
+                    {c.description} · {operatorMoney(c.amount_paisa)}
+                  </p>
+                  <p className="text-xs">
+                    {c.kind} ·{' '}
+                    {c.voided
+                      ? 'Voided'
+                      : c.applied
+                        ? 'Applied to subscription'
+                        : `Allocated ${operatorMoney(c.allocated_paisa)}`}{' '}
+                    {c.period_start ? `· ${date(c.period_start)} → ${date(c.period_end)}` : ''}
+                  </p>
+                </div>
+                <div className="flex gap-3">
+                  {!c.voided && c.status === 'posted' && c.allocated_paisa < c.amount_paisa && (
+                    <button
+                      className={button}
+                      disabled={busy || !!action}
+                      onClick={() => open('payment', c.id)}
+                    >
+                      Record receipt
+                    </button>
+                  )}
+                  {!c.voided && !c.allocated_paisa && (
+                    <button
+                      className="min-h-11 underline"
+                      disabled={busy || !!action}
+                      onClick={() => open('void', c.id)}
+                    >
+                      Void
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className={panel}>
+        <h3 className="font-bold">Payment history</h3>
+        <p className="mt-1 text-xs">
+          Recorded ≠ verified. Latest 100 receipts. Credit is retained without extending service.
+        </p>
+        {!data.payments.length ? (
+          <p className="mt-4">No receipts recorded.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+            {data.payments.map((p: any) => (
+              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                  <p className="font-semibold">
+                    {operatorMoney(p.amount_paisa)} ·{' '}
+                    {p.status === 'posted' ? 'Verified' : 'Recorded — awaiting verification'}
+                  </p>
+                  <p className="break-all text-xs">
+                    {date(p.received_at)} · {p.method} · {p.receipt_reference}
+                  </p>
+                  {p.status === 'posted' && (
+                    <p className="text-xs">
+                      Unallocated credit {operatorMoney(p.amount_paisa - p.allocated_paisa)} ·
+                      verified by {p.verified_by}
+                    </p>
+                  )}
+                </div>
+                {p.status === 'recorded' && (
+                  <button
+                    className={button}
+                    disabled={busy || !!action}
+                    onClick={() => open('verify', p.id)}
+                  >
+                    Review and verify
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className={panel}>
+        <h3 className="font-bold">Privileged action history</h3>
+        <p className="mt-1 text-xs">
+          Latest 100 immutable records. Full financial snapshots remain in the backend audit.
+        </p>
+        <ul className="mt-3 space-y-3">
+          {data.audit.map((a: any) => (
+            <li
+              key={a.id}
+              className="break-words border-b border-[#E6E2D8] py-2 text-sm dark:border-[#2F3B32]"
+            >
+              <p>
+                {a.action} · {a.relation} · {date(a.created_at)}
+              </p>
+              <p>
+                {a.reason ?? 'System / migration'}
+                <span className="block text-xs">Actor: {a.actor ?? 'Database operation'}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
