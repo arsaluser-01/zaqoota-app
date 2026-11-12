@@ -1,4 +1,5 @@
 import {sourceUrl,safeStoragePath} from './safety.mjs';
+export function inventoryFingerprint(inventory){return JSON.stringify({buckets:inventory.buckets.map(b=>[b.id,b.public,b.file_size_limit,b.allowed_mime_types]).sort(),files:inventory.files.map(f=>[f.bucket,f.name,f.updated_at,f.metadata?.eTag??null,f.metadata?.size]).sort()});}
 export function storageSource(env,fetchImpl=fetch){
  const base=sourceUrl(env),secret=env.ZAQOOTA_BACKUP_SERVICE_KEY;if(!secret)throw Error('Server-side Storage read credential is not configured');
  const headers={Authorization:`Bearer ${secret}`,apikey:secret,'Content-Type':'application/json'};

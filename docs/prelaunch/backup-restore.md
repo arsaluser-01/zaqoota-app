@@ -1,10 +1,12 @@
 # Backup and restore readiness — code only
 
+Update: the Supabase-specific format-2 tools and real disposable local acceptance are documented in [supabase-recovery-tools.md](supabase-recovery-tools.md). The original standalone restore path below is retained for compatibility; production/off-site recovery remains unverified and unactivated.
+
 No full hosted backup, new credential, off-site store or schedule has been activated. Two legacy public GLBs already have local recovery copies and matching SHA-256 restore checks in the ignored phase1-prelaunch artifact directory. Those files remain publicly accessible pending separate approval.
 
 ## Prepared tools
 
-Node >=22.23.4; native matching PostgreSQL 17 pg_dump/pg_restore/psql required for database operations. No new application dependency or always-on personal computer is required. The local Docker engine did not respond during this task; do not report the synthetic file tests as a successful Supabase restore.
+Node >=22.23.4; native matching PostgreSQL 17 pg_dump/pg_restore/psql required for database operations. No new application dependency or always-on personal computer is required. Initial preparation could not reach Docker; the new format-2 tooling now passes a real synthetic local Supabase restore. Production-source and off-site recovery remain unverified.
 
 - `node scripts/backup/cli.mjs keygen .backups/keys/recovery.key`: generates a 32-byte AES key without printing it. Save a second protected copy in a separate password manager/offline location. File permissions on Windows must be checked; POSIX mode flags alone do not establish a Windows ACL.
 - Configure secrets securely outside Git: ZAQOOTA_BACKUP_KEY_FILE (local) or ZAQOOTA_BACKUP_KEY (runner), ZAQOOTA_SOURCE_PROJECT_REF, ZAQOOTA_SOURCE_URL, ZAQOOTA_BACKUP_SERVICE_KEY, PGHOST, PGPORT, PGDATABASE=postgres, PGUSER and PGPASSWORD/PGPASSFILE. Never use VITE variables for these credentials. Do not paste secrets into chat.
@@ -26,7 +28,7 @@ Do not redownload unchanged 326 MB media nightly: that alone is about 9.8 GB sou
 
 The tool deliberately retains existing recovery points; no automated snapshot/object deletion is implemented. Initially monitor weekly, retain at least 7 daily + 4 weekly restore points, and approve a reference-aware retention/prune procedure before accumulated data approaches the upload budget. A non-deleting uploader will not remove remote snapshots if local ones are lost. A size/job failure requires intervention; verify last-success age daily rather than assuming cron ran. After approval add a modest off-peak UTC schedule and test notifications. No schedule can guarantee exact execution time.
 
-## Complete disposable restore acceptance — still pending
+## Production-source/off-site restore acceptance — still pending
 
 1. Establish credential access without exposing keys, capture a real archive in a quiet menu-edit window and verify referential consistency. Database and Storage inventories are not a single atomic snapshot; bytes changing during capture cause failure/need a new inventory, and archived/orphaned metadata must be inspected.
 2. Start a fresh local Supabase stack or explicitly approved disposable project. Never restore into abgyyzuhsupcsvroxpfs. Bootstrap managed roles/extensions/config correctly. Do not blindly replay all managed Auth/Storage schema objects into an already initialized platform. Reconcile the 22 hosted migrations versus 3 tracked migration files and preserve RLS/grants/triggers/cron definitions.
@@ -38,6 +40,6 @@ Database dumps do not include Storage bytes. Supabase Free does not supply manag
 
 ## Validation completed
 
-`node --test scripts/backup/backup.test.mjs`: authenticated encryption roundtrips, empty/large objects, key/AAD/ciphertext tampering, no plaintext publication on failed authentication, existing-file preservation, source/target/traversal guards, recursive Storage inventory using a fake read-only API, and synthetic snapshot extraction pass. Synthetic archive bytes are explicitly not pg_dump output. Native PostgreSQL/Supabase restore, off-site upload, scheduled execution, credential access and backup recovery notifications remain unverified.
+`node --test scripts/backup/backup.test.mjs`: authenticated encryption roundtrips, empty/large objects, key/AAD/ciphertext tampering, no plaintext publication on failed authentication, existing-file preservation, source/target/traversal guards, recursive Storage inventory using a fake read-only API, and synthetic snapshot extraction pass. Synthetic archive bytes are explicitly not pg_dump output. The new native synthetic Supabase restore passes (see the format-2 runbook). Actual source credential access, off-site upload, scheduled execution and real operational notification delivery remain unverified.
 
 Sources checked 12 Nov 2026: https://supabase.com/docs/guides/platform/backups ; https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore ; https://supabase.com/docs/guides/storage/s3/authentication ; https://developers.cloudflare.com/r2/pricing/ ; https://docs.github.com/en/billing/concepts/product-billing/github-actions

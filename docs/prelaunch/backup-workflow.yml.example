@@ -19,6 +19,10 @@ jobs:
       ZAQOOTA_SOURCE_URL: ${{ vars.ZAQOOTA_SOURCE_URL }}
       ZAQOOTA_BACKUP_SERVICE_KEY: ${{ secrets.ZAQOOTA_BACKUP_SERVICE_KEY }}
       ZAQOOTA_BACKUP_KEY: ${{ secrets.ZAQOOTA_BACKUP_KEY }}
+      ZAQOOTA_ALERTS_APPROVED: ${{ vars.ZAQOOTA_ALERTS_APPROVED }}
+      ZAQOOTA_ALERT_ORIGIN: ${{ vars.ZAQOOTA_ALERT_ORIGIN }}
+      ZAQOOTA_ALERT_WEBHOOK: ${{ secrets.ZAQOOTA_ALERT_WEBHOOK }}
+      ZAQOOTA_ALERT_BEARER: ${{ secrets.ZAQOOTA_ALERT_BEARER }}
       PGHOST: ${{ secrets.ZAQOOTA_BACKUP_PGHOST }}
       PGUSER: ${{ secrets.ZAQOOTA_BACKUP_PGUSER }}
       PGPASSWORD: ${{ secrets.ZAQOOTA_BACKUP_PGPASSWORD }}
@@ -53,14 +57,20 @@ jobs:
       - name: Capture read-only source and verify authenticated extraction
         run: |
           set -euo pipefail
-          node scripts/backup/cli.mjs capture .backups/repository
+          node scripts/backup/cli.mjs capture-supabase .backups/repository
           snapshot_id=$(cat .backups/repository/LATEST)
           node scripts/backup/cli.mjs extract .backups/repository "$snapshot_id" .backups/disposable-check
           # This verifies bytes, NOT a running Supabase/Auth/Storage restore.
           test "$(du -sb .backups/repository | cut -f1)" -le 5000000000
+          node scripts/backup/cli.mjs health .backups/repository 26
       - name: Upload ciphertext only, preserving old recovery points
         run: |
           set -euo pipefail
           rclone copy .backups/repository "$R2_DESTINATION" --immutable --exclude LATEST --max-transfer 5G
           # Pointer may change; immutable snapshots and file objects are never deleted.
           rclone copyto .backups/repository/LATEST "$R2_DESTINATION/LATEST"
+          rclone check .backups/repository "$R2_DESTINATION" --one-way --download
+          node scripts/backup/cli.mjs notify backup_succeeded
+      - name: Report operational failure without backup content
+        if: failure()
+        run: node scripts/backup/cli.mjs notify backup_failed
