@@ -1,10 +1,11 @@
+import { invokePublicMedia } from './publicMedia';
 export interface ModelUrls { glbUrl: string; usdzUrl: string | null; expiresAt: number }
 export function modelUrlsAreFresh(urls: ModelUrls | null, now = Date.now()): boolean {
   return Boolean(urls && urls.expiresAt - now > 60000);
 }
 type FunctionClient = { functions: { invoke: (name: string, options: any) => Promise<{ data: any; error: any }> } };
 export async function requestModelUrls(client: FunctionClient, base: string, code: string, itemId: string | number, signal?: AbortSignal): Promise<ModelUrls> {
-  const { data, error } = await client.functions.invoke('public-model-urls', { body: { p_code: code, item_id: String(itemId) }, ...(signal ? { signal } : {}) });
+  const { data, error } = await invokePublicMedia(client, 'public-model-urls', code, String(itemId), signal);
   if (error || !data) throw new Error('Model access is temporarily unavailable. Try again or use the photos.');
   const valid = (value: unknown) => {
     if (typeof value !== 'string') return false;
