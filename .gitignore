@@ -4,6 +4,7 @@ build/
 dist/
 coverage/
 .model-artifacts/
+/.backups/
 .DS_Store
 *.log
 .env*

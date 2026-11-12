@@ -1,0 +1,66 @@
+# TEMPLATE ONLY. Copy reviewed tools + this template to a PRIVATE operations repo.
+# No schedule and no automatic PR trigger. Credentials/R2/activation require approval.
+name: Zaqoota encrypted backup (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zaqoota-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: github.event.repository.private == true && vars.ZAQOOTA_BACKUPS_APPROVED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: zaqoota-backup-approved
+    env:
+      ZAQOOTA_SOURCE_PROJECT_REF: ${{ vars.ZAQOOTA_SOURCE_PROJECT_REF }}
+      ZAQOOTA_SOURCE_URL: ${{ vars.ZAQOOTA_SOURCE_URL }}
+      ZAQOOTA_BACKUP_SERVICE_KEY: ${{ secrets.ZAQOOTA_BACKUP_SERVICE_KEY }}
+      ZAQOOTA_BACKUP_KEY: ${{ secrets.ZAQOOTA_BACKUP_KEY }}
+      PGHOST: ${{ secrets.ZAQOOTA_BACKUP_PGHOST }}
+      PGUSER: ${{ secrets.ZAQOOTA_BACKUP_PGUSER }}
+      PGPASSWORD: ${{ secrets.ZAQOOTA_BACKUP_PGPASSWORD }}
+      PGPORT: '5432'
+      PGDATABASE: postgres
+      PGSSLMODE: require
+      RCLONE_CONFIG_BACKUP_TYPE: s3
+      RCLONE_CONFIG_BACKUP_PROVIDER: Cloudflare
+      RCLONE_CONFIG_BACKUP_ENDPOINT: ${{ secrets.ZAQOOTA_R2_ENDPOINT }}
+      RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${{ secrets.ZAQOOTA_R2_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.ZAQOOTA_R2_SECRET_ACCESS_KEY }}
+      RCLONE_CONFIG_BACKUP_NO_CHECK_BUCKET: 'true'
+      R2_DESTINATION: ${{ vars.ZAQOOTA_R2_DESTINATION }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Check prerequisites
+        run: |
+          set -euo pipefail
+          node -e 'if(Number(process.versions.node.split(".")[0])<22)process.exit(1)'
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-17 rclone
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          test -n "$R2_DESTINATION"
+          test -n "$ZAQOOTA_BACKUP_KEY"
+      - name: Restore encrypted incremental state
+        run: |
+          set -euo pipefail
+          mkdir -p .backups/repository
+          rclone copy "$R2_DESTINATION" .backups/repository --immutable --max-transfer 5G
+      - name: Capture read-only source and verify authenticated extraction
+        run: |
+          set -euo pipefail
+          node scripts/backup/cli.mjs capture .backups/repository
+          snapshot_id=$(cat .backups/repository/LATEST)
+          node scripts/backup/cli.mjs extract .backups/repository "$snapshot_id" .backups/disposable-check
+          # This verifies bytes, NOT a running Supabase/Auth/Storage restore.
+          test "$(du -sb .backups/repository | cut -f1)" -le 5000000000
+      - name: Upload ciphertext only, preserving old recovery points
+        run: |
+          set -euo pipefail
+          rclone copy .backups/repository "$R2_DESTINATION" --immutable --exclude LATEST --max-transfer 5G
+          # Pointer may change; immutable snapshots and file objects are never deleted.
+          rclone copyto .backups/repository/LATEST "$R2_DESTINATION/LATEST"
