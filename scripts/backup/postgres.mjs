@@ -1,6 +1,13 @@
 import { spawn } from 'node:child_process';
 /** Container transport is restricted to the two disposable rehearsal stacks. Never a hosted DB. */
 export function postgresInvocation(tool, args, env = process.env) {
+  // Supabase's temporary CLI login is a member of postgres, but must explicitly
+  // select that role for complete RLS-protected exports. Never accept arbitrary roles.
+  if (/^cli_login_postgres(?:\.[a-z0-9]+)?$/.test(env.PGUSER ?? '')) {
+    if (env.ZAQOOTA_DOCKER_DB_CONTAINER || !['pg_dump', 'psql'].includes(tool))
+      throw Error('Temporary CLI login is supported only for source exports');
+    env = { ...env, PGOPTIONS: '-c role=postgres -c default_transaction_read_only=on' };
+  }
   const container = env.ZAQOOTA_DOCKER_DB_CONTAINER;
   if (container) {
     if (

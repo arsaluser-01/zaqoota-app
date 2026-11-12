@@ -104,6 +104,12 @@ export async function capturePlatform(repo, id, key, env) {
   };
 }
 const qi = (s) => '"' + String(s).replaceAll('"', '""') + '"';
+export function recoveryArchiveSelection(toc) {
+  return toc.split(/\r?\n/).filter((line) =>
+    !/^\d+; \d+ \d+ SCHEMA - public /.test(line) &&
+    !/\bDEFAULT ACL\b.*\bsupabase_admin$/.test(line)
+  ).join('\n');
+}
 async function restoreArchive(file, args, env) {
   // The managed target already owns public. Select archive entries, never rewrite SQL/function text.
   let selected = [];
@@ -120,14 +126,7 @@ async function restoreArchive(file, args, env) {
     await pipeline(createReadStream(file), listing.stdin);
     await listed;
     if (toc.length > 2_000_000) throw Error('Archive contents exceed safety bound');
-    const filtered = toc
-      .split('\n')
-      .filter(
-        (line) =>
-          !/^\d+; \d+ \d+ SCHEMA - public /.test(line) &&
-          !/\bDEFAULT ACL\b.*\bsupabase_admin$/.test(line),
-      )
-      .join('\n');
+    const filtered = recoveryArchiveSelection(toc);
     const hostFile = path.join(path.dirname(file), 'pre-data-' + randomUUID() + '.list');
     await writeFile(hostFile, filtered, { mode: 0o600 });
     let tocFile = hostFile;
@@ -202,6 +201,15 @@ export function validatePlatformTarget(env) {
     throw Error('Only the disposable target container can be restored');
   return u.origin;
 }
+export async function requireRestoreStorageReady(env, fetchImpl = fetch) {
+  const base = validatePlatformTarget(env);
+  const ready = await fetchImpl(base + '/storage/v1/bucket', {
+    headers: { apikey: env.ZAQOOTA_RESTORE_SERVICE_KEY,
+      Authorization: 'Bearer ' + env.ZAQOOTA_RESTORE_SERVICE_KEY },
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  });
+  if (!ready.ok) throw Error('Disposable Storage gateway must be healthy before database restore');
+}
 export async function restoreSupabase(directory, env = process.env) {
   const base = validatePlatformTarget(env),
     json = await readFile(inside(directory, 'restore-map.json'), 'utf8');
@@ -217,6 +225,8 @@ export async function restoreSupabase(directory, env = process.env) {
   const m = JSON.parse(json);
   if (m.format !== 2 || m.backup_kind !== 'supabase' || m.platform.metadata.custom_roles.length)
     throw Error('Not a supported platform backup');
+  // Fail before any database write if the managed Storage gateway is not ready.
+  await requireRestoreStorageReady(env);
   // Extraction verifies ciphertext; verify the plaintext again immediately before any target writes.
   const { createHash } = await import('node:crypto');
   for (const [name, expected] of [
