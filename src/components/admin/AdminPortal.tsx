@@ -8,6 +8,7 @@ import {
 } from '../../lib/operator';
 import { ThemeToggle } from '../ThemeToggle';
 import AdminBilling from './AdminBilling';
+import { adminLocation, readAdminLocation, restaurantIdValid } from '../../lib/adminNavigation';
 const input =
   'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
 const button =
@@ -25,16 +26,35 @@ export default function AdminPortal() {
   const [factor, setFactor] = useState(''),
     [qr, setQr] = useState(''),
     [code, setCode] = useState('');
-  const [search, setSearch] = useState(''),
-    [offset, setOffset] = useState(0),
+  const [search, setSearch] = useState(() => readAdminLocation(window.location.search).search),
+    [offset, setOffset] = useState(() => readAdminLocation(window.location.search).offset),
     [rows, setRows] = useState<OperatorRestaurant[]>([]),
     [total, setTotal] = useState(0);
-  const [selected, setSelected] = useState<string | null>(null),
+  const [selected, setSelected] = useState<string | null>(() => readAdminLocation(window.location.search).restaurant),
     [detail, setDetail] = useState<any>(null),
     [plans, setPlans] = useState<any[]>([]),
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
   const generation = useRef(0);
+  function navigate(restaurant: string | null, replace = false, nextSearch = search, nextOffset = offset) {
+    window.history[replace ? 'replaceState' : 'pushState']({ ...window.history.state, zaqootaAdmin: true }, '',
+      adminLocation(nextSearch, nextOffset, restaurant, window.location.search));
+    setDetail(null); setError(''); setLoading(true);
+    setSelected(restaurant); setSearch(nextSearch); setOffset(nextOffset);
+  }
+  useEffect(() => {
+    const initial = readAdminLocation(window.location.search);
+    // A fresh detail deep link gets a safe list entry behind it. Never use history.back()
+    // for an in-app return action, whose previous entry might be another website.
+    if (initial.restaurant && !window.history.state?.zaqootaAdmin) {
+      window.history.replaceState({ ...window.history.state, zaqootaAdmin: true }, '', adminLocation(initial.search, initial.offset, null, window.location.search));
+      window.history.pushState({ zaqootaAdmin: true }, '', adminLocation(initial.search, initial.offset, initial.restaurant, window.location.search));
+    }
+    const restore = () => { const next = readAdminLocation(window.location.search);
+      setDetail(null); setError(''); setLoading(true); setSelected(next.restaurant); setSearch(next.search); setOffset(next.offset); };
+    window.addEventListener('popstate', restore);
+    return () => window.removeEventListener('popstate', restore);
+  }, []);
   const check = useCallback(async () => {
     const id = ++generation.current;
     setPhase('checking');
@@ -97,6 +117,7 @@ export default function AdminPortal() {
       setDetail(null);
       setRows([]);
       try {
+        if (selected && !restaurantIdValid(selected)) throw Error('Invalid restaurant link. Return to All restaurants.');
         const [data, versions] = await Promise.all([
           operatorReport(
             supabase!,
@@ -115,7 +136,7 @@ export default function AdminPortal() {
       } catch (e: any) {
         if (!stale) {
           setError(e.message);
-          if (e.code === '42501') void check();
+          if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e.code)) void check();
         }
       } finally {
         if (!stale) setLoading(false);
@@ -328,7 +349,7 @@ export default function AdminPortal() {
               </span>
             </div>
             {selected ? (
-              <button className="min-h-11 underline" onClick={() => setSelected(null)}>
+              <button className="min-h-11 underline" onClick={() => navigate(null)}>
                 ← All restaurants
               </button>
             ) : (
@@ -338,8 +359,7 @@ export default function AdminPortal() {
                   className={input + ' mt-1'}
                   value={search}
                   onChange={(e) => {
-                    setSearch(e.target.value);
-                    setOffset(0);
+                    navigate(null, true, e.target.value, 0);
                   }}
                 />
               </label>
@@ -406,7 +426,7 @@ export default function AdminPortal() {
                           panel +
                           ' text-left hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059]'
                         }
-                        onClick={() => setSelected(r.id)}
+                        onClick={() => navigate(r.id)}
                       >
                         <h3 className="font-bold">{r.name}</h3>
                         <p className="mt-1 text-xs">
@@ -433,7 +453,7 @@ export default function AdminPortal() {
                   <button
                     className={button}
                     disabled={offset === 0}
-                    onClick={() => setOffset((x) => Math.max(0, x - 25))}
+                    onClick={() => navigate(null, false, search, Math.max(0, offset - 25))}
                   >
                     Previous
                   </button>
@@ -445,7 +465,7 @@ export default function AdminPortal() {
                   <button
                     className={button}
                     disabled={offset + 25 >= total}
-                    onClick={() => setOffset((x) => x + 25)}
+                    onClick={() => navigate(null, false, search, offset + 25)}
                   >
                     Next
                   </button>
