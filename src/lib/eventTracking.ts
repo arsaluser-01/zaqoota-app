@@ -1,9 +1,17 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
 import type { LogEventType } from '../types/menu';
-/** Non-blocking telemetry. The deployed text-context RPC accepts both table labels and UUIDs. */
-export async function recordMenuEvent(client: Pick<SupabaseClient, 'rpc'> | null, code: string, event: LogEventType, table: string | null, item: string | number | null = null): Promise<void> {
+import { getTrafficSession, invalidateTrafficSession, TrafficClient } from './trafficSession';
+/** Best-effort recording never interrupts the menu. A retry keeps the same event ID. */
+export async function recordMenuEvent(client: TrafficClient | null, code: string, event: LogEventType, table: string | null, item: string | number | null = null): Promise<void> {
   if (!client || code.toLowerCase() === 'demo') return;
   try {
-    await client.rpc('log_menu_event', { p_code: code, p_event: event, p_table_context: table, p_item: item === null ? null : String(item) });
-  } catch { /* Analytics must never interrupt browsing. */ }
+    const eventId = crypto.randomUUID();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const token = await getTrafficSession(client, code);
+      const { data, error } = await client.functions.invoke('public-traffic', { body: { action: 'event', p_code: code, session_token: token, event_id: eventId, event_type: event, table_context: table, item_id: item === null ? null : String(item) } });
+      if ((data?.status === 'session_expired' || error?.context?.status === 401) && attempt === 0) { invalidateTrafficSession(client, code); continue; }
+      // At most one transport retry; the receipt makes an uncertain prior success idempotent.
+      if (error && attempt === 0) continue;
+      return;
+    }
+  } catch { /* Photos, prices and AR remain usable if telemetry is unavailable. */ }
 }
