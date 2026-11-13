@@ -1,3 +1,5 @@
+import { admitMedia } from '../_shared/mediaAdmission.ts';
+import { TrafficConfig, readTrafficBody, TrafficBodyError } from '../_shared/traffic.ts';
 type Database = { from: (table: string) => any; rpc: (name: string, args: any) => any; storage: any };
 const headers = { 'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info',
@@ -7,25 +9,18 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Never accept a Storage path from the caller. Only the approved active model of
 // the requested visible dish may be signed by this privileged server client.
-export function createModelHandler(db: Database) {
+export function createModelHandler(db: Database, config: TrafficConfig = {}) {
   return async (req: Request): Promise<Response> => {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (req.method !== 'POST') return reply(405, { error: 'Method not allowed' });
     try {
-      if (Number(req.headers.get('content-length') || 0) > 2048) return reply(413, { error: 'Request too large' });
-      const raw = await req.text();
-      if (raw.length > 2048) return reply(413, { error: 'Request too large' });
-      const { p_code: code, item_id: itemId } = JSON.parse(raw);
+      const body = await readTrafficBody(req);
+      const { p_code: code, item_id: itemId } = body;
       if (typeof code !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(code) || typeof itemId !== 'string' || !uuid.test(itemId)) {
         return reply(400, { error: 'Invalid parameters' });
       }
-      const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') ||
-        req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-      const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip))))
-        .map(byte => byte.toString(16).padStart(2, '0')).join('');
-      const { data: allowed, error: limitError } = await db.rpc('check_gallery_rate_limit', { p_client_hash: hash, p_max_requests: 20 });
-      if (limitError) return reply(503, { error: 'Rate limit unavailable' });
-      if (!allowed) return reply(429, { error: 'Too many requests' });
+      const admission = await admitMedia(db, req, config, body, 'model');
+      if (admission) return admission;
       const { data: restaurant, error: re } = await db.from('restaurants').select('id')
         .eq('public_code', code).eq('is_published', true).maybeSingle();
       if (re) return reply(503, { error: 'Menu lookup failed' });

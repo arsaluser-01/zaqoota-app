@@ -1,3 +1,4 @@
+import { invokePublicMedia } from './publicMedia';
 import { recordMenuEvent } from './eventTracking';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import {
@@ -402,75 +403,10 @@ export async function fetchPublicGalleryPhotos(
   }
 
   try {
-    // 1. Primary: Invoke Edge Function using official Supabase client functions.invoke
-    const { data, error } = await supabase.functions.invoke('public-gallery-urls', {
-      body: {
-        p_code: pCode,
-        item_id: String(itemId),
-      },
-    });
-
-    if (error) {
-      // 2. Fallback: direct HTTP fetch to Edge Function endpoint if functions.invoke has a network/transport issue
-      const base = supabaseUrl?.replace(/\/+$/, '') || '';
-      if (base && supabaseAnonKey) {
-        try {
-          const res = await fetch(`${base}/functions/v1/public-gallery-urls`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': supabaseAnonKey,
-              'Authorization': `Bearer ${supabaseAnonKey}`,
-            },
-            body: JSON.stringify({
-              p_code: pCode,
-              item_id: String(itemId),
-            }),
-          });
-
-          if (res.ok) {
-            const fallbackData = await res.json();
-            if (fallbackData && Array.isArray(fallbackData.photos)) {
-              const mapped: MenuItemPhoto[] = fallbackData.photos
-                .filter((p: any) => p && p.url)
-                .map((p: any) => ({
-                  id: p.id,
-                  storage_path: p.storage_path || '',
-                  sort_order: p.sort_order,
-                  url: p.url,
-                }));
-              mapped.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-              return { photos: mapped, error: null };
-            }
-          }
-        } catch {
-          // Ignore secondary fallback error
-        }
-      }
-      return { photos: [], error: error.message };
-    }
-
-    if (!data || !Array.isArray(data.photos)) {
-      return { photos: [], error: null };
-    }
-
-    const mappedPhotos: MenuItemPhoto[] = data.photos
-      .filter((p: any) => p && p.url)
-      .map((p: any) => ({
-        id: p.id,
-        storage_path: p.storage_path || '',
-        sort_order: p.sort_order,
-        url: p.url,
-      }));
-
-    // Preserve the returned gallery ordering
-    mappedPhotos.sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0));
-
-    return { photos: mappedPhotos, error: null };
-  } catch (err: any) {
-    return {
-      photos: [],
-      error: err?.message || 'Failed to fetch gallery photos from Edge Function.',
-    };
-  }
+    const { data, error } = await invokePublicMedia(supabase, 'public-gallery-urls', pCode, String(itemId));
+    if (error || !Array.isArray(data?.photos)) return { photos: [], error: 'Gallery temporarily unavailable. Please try again.' };
+    const photos: MenuItemPhoto[] = data.photos.filter((p: any) => p && p.url).map((p: any) => ({ id: p.id, storage_path: p.storage_path || '', sort_order: p.sort_order, url: p.url }));
+    photos.sort((a,b) => (a.sort_order ?? 0)-(b.sort_order ?? 0));
+    return { photos, error: null };
+  } catch { return { photos: [], error: 'Gallery temporarily unavailable. Please try again.' }; }
 }

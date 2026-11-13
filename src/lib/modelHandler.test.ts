@@ -12,15 +12,15 @@ function setup(overrides: { published?: boolean; available?: boolean; archived?:
   const sign = vi.fn().mockResolvedValue(overrides.signError ? { error: { message: 'failed' } } : {
     data: [{ signedUrl: 'https://example.test/preview.glb?token=temporary' }, { signedUrl: 'https://example.test/preview.usdz?token=temporary' }],
   });
-  const db = { rpc: vi.fn().mockResolvedValue({ data: true }), storage: { from: vi.fn().mockReturnValue({ createSignedUrls: sign }) },
+  const db = { rpc: vi.fn().mockResolvedValue({ data: { status: 'allowed' } }), storage: { from: vi.fn().mockReturnValue({ createSignedUrls: sign }) },
     from: (table: string) => {
       let filtered = rows[table];
       const query = { select: () => query, eq: (key: string, value: unknown) => { filtered = filtered.filter(row => row[key] === value); return query; },
         maybeSingle: async () => ({ data: filtered[0] ?? null, error: null }) };
       return query;
     } };
-  const call = () => createModelHandler(db)(new Request('https://example.test/model', {
-    method: 'POST', body: JSON.stringify({ p_code: 'pilot', item_id: iid, glb_path: 'attacker/ignored.glb' }),
+  const call = () => createModelHandler(db, { ipHeader: 'x-real-ip', secret: 'x'.repeat(32) })(new Request('https://example.test/model', {
+    method: 'POST', headers: { 'x-real-ip': '192.0.2.1' }, body: JSON.stringify({ session_token: rid, p_code: 'pilot', item_id: iid, glb_path: 'attacker/ignored.glb' }),
   }));
   return { call, sign };
 }
