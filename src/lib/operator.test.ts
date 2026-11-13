@@ -1,11 +1,27 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
-  it.each([null, {}, { operator: false, allowed: true }, { operator: 'true', allowed: true }])(
+  it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
+    await expect(
+      readOperatorAccess({
+        rpc: vi
+          .fn()
+          .mockResolvedValue({ error: { code: 'PGRST301', status: 401 } }),
+      }),
+    ).rejects.toMatchObject({ code: 'PGRST301', status: 401 });
+  });
+  it.each([
+    null,
+    {},
+    { operator: false, allowed: true },
+    { operator: 'true', allowed: true },
+  ])(
     'does not expose operator views to an ordinary or malformed result',
     async (data) => {
       expect(
-        await readOperatorAccess({ rpc: vi.fn().mockResolvedValue({ data, error: null }) }),
+        await readOperatorAccess({
+          rpc: vi.fn().mockResolvedValue({ data, error: null }),
+        }),
       ).toBe('denied');
     },
   );
@@ -19,19 +35,19 @@ describe('operator API boundary', () => {
   });
   it('fails closed when access verification cannot reach the backend', async () => {
     await expect(
-      readOperatorAccess({ rpc: vi.fn().mockResolvedValue({ error: { message: 'internal' } }) }),
+      readOperatorAccess({
+        rpc: vi.fn().mockResolvedValue({ error: { message: 'internal' } }),
+      }),
     ).rejects.toThrow('could not be verified');
   });
   it('does not mask a server authorization failure as empty restaurant data', async () => {
     await expect(
       operatorReport(
         {
-          rpc: vi
-            .fn()
-            .mockResolvedValue({
-              data: [],
-              error: { code: '42501', message: 'private diagnostic' },
-            }),
+          rpc: vi.fn().mockResolvedValue({
+            data: [],
+            error: { code: '42501', message: 'private diagnostic' },
+          }),
         },
         'get_operator_restaurants',
       ),

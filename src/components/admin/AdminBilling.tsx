@@ -30,7 +30,15 @@ const today = () =>
     month: '2-digit',
     day: '2-digit',
   }).format(new Date());
-type Action = 'package' | 'charge' | 'payment' | 'verify' | 'full' | 'ar_only' | 'restore' | 'void';
+type Action =
+  | 'package'
+  | 'charge'
+  | 'payment'
+  | 'verify'
+  | 'full'
+  | 'ar_only'
+  | 'restore'
+  | 'void';
 export default function AdminBilling({
   restaurant,
   plans,
@@ -42,6 +50,7 @@ export default function AdminBilling({
   onChanged: () => void;
   onAccessLost: () => void;
 }) {
+  const [tab, setTab] = useState(0);
   const [data, setData] = useState<any>(null),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -73,9 +82,16 @@ export default function AdminBilling({
     let stale = false;
     setLoading(true);
     setError('');
-    operatorReport(supabase!, 'get_operator_billing', { p_restaurant: restaurant })
-      .then((result) => {
-        if (!stale) setData(result);
+    Promise.all([
+      operatorReport(supabase!, 'get_operator_billing', {
+        p_restaurant: restaurant,
+      }),
+      operatorReport(supabase!, 'get_operator_financial_totals', {
+        p_restaurant: restaurant,
+      }),
+    ])
+      .then(([result, financial]) => {
+        if (!stale) setData({ ...result, financial });
       })
       .catch((e) => {
         if (!stale) {
@@ -110,7 +126,9 @@ export default function AdminBilling({
     setArLimit(data.subscription?.custom_ar_limit?.toString() ?? '');
     setAdjust(false);
     setActive(
-      data.dishes.filter((d: any) => d.is_available && !d.is_archived).map((d: any) => d.id),
+      data.dishes
+        .filter((d: any) => d.is_available && !d.is_archived)
+        .map((d: any) => d.id),
     );
     setAr(data.dishes.filter((d: any) => d.ar_enabled).map((d: any) => d.id));
     setAmount('');
@@ -123,7 +141,15 @@ export default function AdminBilling({
   }
   function request() {
     const base = { p_restaurant: restaurant, p_reason: reason.trim() };
-    if (!base.p_reason) throw Error('Enter the reason for this privileged action.');
+    if (!base.p_reason)
+      throw Error('Enter the reason for this privileged action.');
+    if (
+      ['package', 'full', 'ar_only', 'restore', 'void'].includes(
+        action ?? '',
+      ) &&
+      !confirmed
+    )
+      throw Error('Confirm the effect of this change before continuing.');
     let name: OperatorCommand, args: Record<string, unknown>;
     if (action === 'package') {
       name = 'operator_assign_package';
@@ -157,7 +183,8 @@ export default function AdminBilling({
         p_received: received + 'T12:00:00+05:00',
       };
     } else if (action === 'verify') {
-      if (!confirmed) throw Error('Confirm that you checked the actual payment.');
+      if (!confirmed)
+        throw Error('Confirm that you checked the actual payment.');
       name = 'operator_verify_payment';
       args = { p_payment: target, p_reason: base.p_reason };
     } else if (action === 'void') {
@@ -190,7 +217,8 @@ export default function AdminBilling({
     } catch (e: any) {
       setError(e.message);
       if (e.code === '42501') onAccessLost();
-      if (['23514', '22023', '23503', '23505', 'P0002'].includes(e.code)) pending.current = null;
+      if (['23514', '22023', '23503', '23505', 'P0002'].includes(e.code))
+        pending.current = null;
     } finally {
       locked.current = false;
       setBusy(false);
@@ -230,10 +258,87 @@ export default function AdminBilling({
           {notice}
         </p>
       )}
-      <section className={panel}>
+      <section className={panel} aria-label="Restaurant financial position">
+        <h3 className="font-bold">Billing position</h3>
+        <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[
+            ['Outstanding charges', data.financial.outstanding_paisa],
+            ['Verified receipts', data.financial.verified_receipts_paisa],
+            ['Awaiting verification', data.financial.unverified_receipts_paisa],
+            ['Unallocated credit', data.financial.unallocated_credit_paisa],
+          ].map(([label, amount]) => (
+            <div key={label}>
+              <dt className="text-xs opacity-70">{label}</dt>
+              <dd className="mt-1 text-lg font-bold">
+                {operatorMoney(Number(amount))}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-xs opacity-70">
+          All-time totals, independent of the latest 100 history entries.
+          Recorded receipts are not verified payments. Credits do not
+          automatically renew service.
+        </p>
+      </section>
+      <nav
+        aria-label="Restaurant detail sections"
+        role="tablist"
+        className="admin-detail-tabs"
+      >
+        {[
+          'Subscription',
+          'Charges and renewals',
+          'Payment history',
+          'Privileged action history',
+        ].map((label, index) => (
+          <button
+            key={label}
+            type="button"
+            aria-selected={tab === index}
+            tabIndex={tab === index ? 0 : -1}
+            role="tab"
+            id={'detail-tab-' + index}
+            aria-controls={'billing-panel-' + index}
+            disabled={!!action || busy}
+            className="min-h-11 rounded-xl border border-[#C5A059]/40 px-4 text-sm"
+            onClick={() => setTab(index)}
+            onKeyDown={(event) => {
+              if (action || busy) return;
+              const next =
+                event.key === 'ArrowRight'
+                  ? (index + 1) % 4
+                  : event.key === 'ArrowLeft'
+                    ? (index + 3) % 4
+                    : event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? 3
+                        : null;
+              if (next === null) return;
+              event.preventDefault();
+              setTab(next);
+              document.getElementById('detail-tab-' + next)?.focus();
+            }}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
+      <section
+        hidden={tab !== 0}
+        role="tabpanel"
+        id="billing-panel-0"
+        aria-labelledby="detail-tab-0"
+        className={panel + ' scroll-mt-4'}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold">Subscription · {data.effective.status}</h3>
-          <button className={button} disabled={busy || !!action} onClick={() => open('package')}>
+          <button
+            className={button}
+            disabled={busy || !!action}
+            onClick={() => open('package')}
+          >
             Assign / update package
           </button>
         </div>
@@ -249,20 +354,22 @@ export default function AdminBilling({
           <div>
             <dt>Effective access</dt>
             <dd>
-              Menu {data.effective.menu ? 'on' : 'off'} · AR {data.effective.ar ? 'on' : 'off'}
+              Menu {data.effective.menu ? 'on' : 'off'} · AR{' '}
+              {data.effective.ar ? 'on' : 'off'}
             </dd>
           </div>
           <div>
             <dt>Active limits</dt>
             <dd>
-              {data.effective.dish_limit ?? 'Legacy'} dishes · {data.effective.ar_limit ?? 'Legacy'}{' '}
-              AR
+              {data.effective.dish_limit ?? 'Legacy'} dishes ·{' '}
+              {data.effective.ar_limit ?? 'Legacy'} AR
             </dd>
           </div>
         </dl>
         <p className="mt-3 text-xs">
-          Dates use Pakistan time. Expiry is enforced on each public menu/media request. Pre-cutover
-          unassigned restaurants retain legacy access until explicitly assigned.
+          Dates use Pakistan time. Expiry is enforced on each public menu/media
+          request. Pre-cutover unassigned restaurants retain legacy access until
+          explicitly assigned.
         </p>
         {data.subscription && (
           <div className="mt-4 flex flex-wrap gap-3">
@@ -300,7 +407,10 @@ export default function AdminBilling({
             }
           </h3>
           <form className="mt-4 space-y-4" onSubmit={submit}>
-            <fieldset disabled={busy || !!pending.current} className="space-y-4">
+            <fieldset
+              disabled={busy || !!pending.current}
+              className="space-y-4"
+            >
               {action === 'package' && (
                 <>
                   <label className="block">
@@ -313,7 +423,8 @@ export default function AdminBilling({
                     >
                       {plans.map((p) => (
                         <option key={p.id} value={p.id}>
-                          {p.name} v{p.version} · {operatorMoney(p.monthly_price_paisa)}/month
+                          {p.name} v{p.version} ·{' '}
+                          {operatorMoney(p.monthly_price_paisa)}/month
                         </option>
                       ))}
                     </select>
@@ -352,9 +463,10 @@ export default function AdminBilling({
                     </label>
                   </div>
                   <p className="text-sm">
-                    An assignment does not verify payment. Blank limits use this package version.
-                    Active paid package changes wait until expiry; no automatic proration. Settle or
-                    void outstanding renewals first.
+                    An assignment does not verify payment. Blank limits use this
+                    package version. Active paid package changes wait until
+                    expiry; no automatic proration. Settle or void outstanding
+                    renewals first.
                   </p>
                   <label className="flex gap-3">
                     <input
@@ -369,7 +481,10 @@ export default function AdminBilling({
                       {data.dishes
                         .filter((d: any) => !d.is_archived)
                         .map((d: any) => (
-                          <div key={d.id} className="flex flex-wrap items-center gap-4">
+                          <div
+                            key={d.id}
+                            className="flex flex-wrap items-center gap-4"
+                          >
                             <span className="min-w-36 flex-1">{d.name}</span>
                             <label>
                               <input
@@ -405,7 +520,8 @@ export default function AdminBilling({
                         setDescription(
                           {
                             subscription: 'Subscription renewal',
-                            standard_model: 'Approved standard AR model production',
+                            standard_model:
+                              'Approved standard AR model production',
                             setup: 'Managed menu setup',
                             photography: 'Photography service',
                           }[e.target.value] ?? '',
@@ -413,9 +529,13 @@ export default function AdminBilling({
                       }}
                     >
                       <option value="subscription">Subscription renewal</option>
-                      <option value="standard_model">AR production — separate charge</option>
+                      <option value="standard_model">
+                        AR production — separate charge
+                      </option>
                       <option value="setup">Optional managed menu setup</option>
-                      <option value="photography">Photography — agreed quote</option>
+                      <option value="photography">
+                        Photography — agreed quote
+                      </option>
                     </select>
                   </label>
                   <label className="block">
@@ -440,8 +560,8 @@ export default function AdminBilling({
                         onChange={(e) => setMonths(e.target.value)}
                       />
                       <span className="text-sm">
-                        Amount and period calculated by the server; an existing unpaid renewal is
-                        reused.
+                        Amount and period calculated by the server; an existing
+                        unpaid renewal is reused.
                       </span>
                     </label>
                   )}
@@ -464,8 +584,8 @@ export default function AdminBilling({
                           ))}
                       </select>
                       <span className="text-sm">
-                        Server requires an approved model. Standard production is Rs 3,000 at
-                        current package versions.
+                        Server requires an approved model. Standard production
+                        is Rs 3,000 at current package versions.
                       </span>
                     </label>
                   )}
@@ -482,8 +602,9 @@ export default function AdminBilling({
                     </label>
                   )}
                   <p className="text-sm">
-                    Subscription, setup and standard model rates come from the assigned immutable
-                    package version. Creating a charge does not activate access.
+                    Subscription, setup and standard model rates come from the
+                    assigned immutable package version. Creating a charge does
+                    not activate access.
                   </p>
                 </>
               )}
@@ -492,7 +613,8 @@ export default function AdminBilling({
                   <p>
                     {selectedCharge?.description} · outstanding{' '}
                     {operatorMoney(
-                      (selectedCharge?.amount_paisa ?? 0) - (selectedCharge?.allocated_paisa ?? 0),
+                      (selectedCharge?.amount_paisa ?? 0) -
+                        (selectedCharge?.allocated_paisa ?? 0),
                     )}
                   </p>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -524,7 +646,13 @@ export default function AdminBilling({
                       value={method}
                       onChange={(e) => setMethod(e.target.value)}
                     >
-                      {['bank_transfer', 'cash', 'easypaisa', 'jazzcash', 'other'].map((m) => (
+                      {[
+                        'bank_transfer',
+                        'cash',
+                        'easypaisa',
+                        'jazzcash',
+                        'other',
+                      ].map((m) => (
                         <option key={m}>{m}</option>
                       ))}
                     </select>
@@ -540,17 +668,19 @@ export default function AdminBilling({
                     />
                   </label>
                   <p className="text-sm">
-                    Recorded receipts remain unverified. Overpayments remain unallocated credit and
-                    do not buy extra months automatically.
+                    Recorded receipts remain unverified. Overpayments remain
+                    unallocated credit and do not buy extra months
+                    automatically.
                   </p>
                 </>
               )}
               {action === 'verify' && (
                 <>
                   <p>
-                    Verification allocates this receipt to its intended charge. Only a fully paid
-                    subscription charge extends service, once. Check the bank/wallet statement or
-                    actual cash receipt first.
+                    Verification allocates this receipt to its intended charge.
+                    Only a fully paid subscription charge extends service, once.
+                    Check the bank/wallet statement or actual cash receipt
+                    first.
                   </p>
                   <label className="flex gap-3">
                     <input
@@ -565,16 +695,35 @@ export default function AdminBilling({
               )}
               {['full', 'ar_only', 'restore'].includes(action) && (
                 <p>
-                  Public access changes on subsequent requests. Existing QR codes, menu content and
-                  files remain intact. Restore cannot extend an expired subscription. Previously
-                  issued signed model links can remain usable until their short expiry.
+                  Public access changes on subsequent requests. Existing QR
+                  codes, menu content and files remain intact. Restore cannot
+                  extend an expired subscription. Previously issued signed model
+                  links can remain usable until their short expiry.
                 </p>
               )}
               {action === 'void' && (
                 <p>
-                  Only unallocated charges can be voided. The original charge stays in audit
-                  history. Verified allocations need a separately reviewed financial correction.
+                  Only unallocated charges can be voided. The original charge
+                  stays in audit history. Verified allocations need a separately
+                  reviewed financial correction.
                 </p>
+              )}
+              {['package', 'full', 'ar_only', 'restore', 'void'].includes(
+                action,
+              ) && (
+                <label className="flex gap-3 rounded-xl border border-[#C5A059]/50 p-3 text-sm">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={confirmed}
+                    onChange={(e) => setConfirmed(e.target.checked)}
+                  />
+                  <span>
+                    I reviewed the affected restaurant, paid dates and limits,
+                    and authorize this change. An assignment does not confirm
+                    payment; restoring access does not extend expired dates.
+                  </span>
+                </label>
               )}
               <label className="block">
                 Action reason
@@ -613,9 +762,17 @@ export default function AdminBilling({
           </form>
         </section>
       )}
-      <section className={panel}>
+      <section
+        hidden={tab !== 1}
+        role="tabpanel"
+        id="billing-panel-1"
+        aria-labelledby="detail-tab-1"
+        className={panel}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-bold">Charges and renewals</h3>
+          <h3 id="billing-section-1" className="scroll-mt-8 font-bold">
+            Charges and renewals
+          </h3>
           <button
             className={button}
             disabled={!data.subscription || busy || !!action}
@@ -629,7 +786,10 @@ export default function AdminBilling({
         ) : (
           <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
             {data.charges.map((c: any) => (
-              <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <li
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
+              >
                 <div>
                   <p className="font-semibold">
                     {c.description} · {operatorMoney(c.amount_paisa)}
@@ -641,19 +801,23 @@ export default function AdminBilling({
                       : c.applied
                         ? 'Applied to subscription'
                         : `Allocated ${operatorMoney(c.allocated_paisa)}`}{' '}
-                    {c.period_start ? `· ${date(c.period_start)} → ${date(c.period_end)}` : ''}
+                    {c.period_start
+                      ? `· ${date(c.period_start)} → ${date(c.period_end)}`
+                      : ''}
                   </p>
                 </div>
                 <div className="flex gap-3">
-                  {!c.voided && c.status === 'posted' && c.allocated_paisa < c.amount_paisa && (
-                    <button
-                      className={button}
-                      disabled={busy || !!action}
-                      onClick={() => open('payment', c.id)}
-                    >
-                      Record receipt
-                    </button>
-                  )}
+                  {!c.voided &&
+                    c.status === 'posted' &&
+                    c.allocated_paisa < c.amount_paisa && (
+                      <button
+                        className={button}
+                        disabled={busy || !!action}
+                        onClick={() => open('payment', c.id)}
+                      >
+                        Record receipt
+                      </button>
+                    )}
                   {!c.voided && !c.allocated_paisa && (
                     <button
                       className="min-h-11 underline"
@@ -669,28 +833,43 @@ export default function AdminBilling({
           </ul>
         )}
       </section>
-      <section className={panel}>
-        <h3 className="font-bold">Payment history</h3>
+      <section
+        hidden={tab !== 2}
+        role="tabpanel"
+        id="billing-panel-2"
+        aria-labelledby="detail-tab-2"
+        className={panel}
+      >
+        <h3 id="billing-section-2" className="scroll-mt-8 font-bold">
+          Payment history
+        </h3>
         <p className="mt-1 text-xs">
-          Recorded ≠ verified. Latest 100 receipts. Credit is retained without extending service.
+          Recorded ≠ verified. Latest 100 receipts. Credit is retained without
+          extending service.
         </p>
         {!data.payments.length ? (
           <p className="mt-4">No receipts recorded.</p>
         ) : (
           <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
             {data.payments.map((p: any) => (
-              <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <li
+                key={p.id}
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
+              >
                 <div>
                   <p className="font-semibold">
                     {operatorMoney(p.amount_paisa)} ·{' '}
-                    {p.status === 'posted' ? 'Verified' : 'Recorded — awaiting verification'}
+                    {p.status === 'posted'
+                      ? 'Verified'
+                      : 'Recorded — awaiting verification'}
                   </p>
                   <p className="break-all text-xs">
                     {date(p.received_at)} · {p.method} · {p.receipt_reference}
                   </p>
                   {p.status === 'posted' && (
                     <p className="text-xs">
-                      Unallocated credit {operatorMoney(p.amount_paisa - p.allocated_paisa)} ·
+                      Unallocated credit{' '}
+                      {operatorMoney(p.amount_paisa - p.allocated_paisa)} ·
                       verified by {p.verified_by}
                     </p>
                   )}
@@ -709,10 +888,19 @@ export default function AdminBilling({
           </ul>
         )}
       </section>
-      <section className={panel}>
-        <h3 className="font-bold">Privileged action history</h3>
+      <section
+        hidden={tab !== 3}
+        role="tabpanel"
+        id="billing-panel-3"
+        aria-labelledby="detail-tab-3"
+        className={panel}
+      >
+        <h3 id="billing-section-3" className="scroll-mt-8 font-bold">
+          Privileged action history
+        </h3>
         <p className="mt-1 text-xs">
-          Latest 100 immutable records. Full financial snapshots remain in the backend audit.
+          Latest 100 immutable records. Full financial snapshots remain in the
+          backend audit.
         </p>
         <ul className="mt-3 space-y-3">
           {data.audit.map((a: any) => (
@@ -725,7 +913,9 @@ export default function AdminBilling({
               </p>
               <p>
                 {a.reason ?? 'System / migration'}
-                <span className="block text-xs">Actor: {a.actor ?? 'Database operation'}</span>
+                <span className="block text-xs">
+                  Actor: {a.actor ?? 'Database operation'}
+                </span>
               </p>
             </li>
           ))}

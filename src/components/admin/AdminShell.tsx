@@ -1,0 +1,169 @@
+import { useState, type ReactNode } from 'react';
+import {
+  LayoutDashboard,
+  Store,
+  ShieldCheck,
+  Menu,
+  X,
+  RefreshCw,
+  LogOut,
+  ChevronRight,
+} from 'lucide-react';
+import { ThemeToggle } from '../ThemeToggle';
+import './admin.css';
+
+export default function AdminShell({
+  children,
+  allowed,
+  selected,
+  title,
+  view,
+  onNavigate,
+  onRefresh,
+  onLogout,
+  signedIn,
+}: {
+  children: ReactNode;
+  allowed: boolean;
+  selected: boolean;
+  title: string;
+  view: string;
+  onNavigate: (view: string) => void;
+  onRefresh: () => void;
+  onLogout: () => void;
+  signedIn: boolean;
+}) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = (next: string) => {
+    onNavigate(next);
+    setMenuOpen(false);
+  };
+  return (
+    <main
+      className={'admin-workspace' + (allowed ? ' admin-authorized' : '')}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setMenuOpen(false);
+      }}
+    >
+      {allowed && (
+        <aside
+          className={'admin-sidebar' + (menuOpen ? ' is-open' : '')}
+          id="admin-navigation"
+        >
+          <div className="admin-wordmark">
+            <span className="admin-symbol">Z</span>
+            <div>
+              <strong>Zaqoota</strong>
+              <small>OPERATIONS CONSOLE</small>
+            </div>
+          </div>
+          <div className="admin-nav-label">WORKSPACE</div>
+          <nav aria-label="Admin sections">
+            <button
+              aria-current={
+                view === 'overview' && !selected ? 'page' : undefined
+              }
+              onClick={() => navigate('overview')}
+            >
+              <LayoutDashboard size={19} />
+              Overview
+            </button>
+            <button
+              aria-current={
+                view === 'restaurants' || selected ? 'page' : undefined
+              }
+              onClick={() => navigate('restaurants')}
+            >
+              <Store size={19} />
+              Restaurants
+            </button>
+          </nav>
+          <div className="admin-sidebar-note">
+            <ShieldCheck size={21} />
+            <strong>Restricted workspace</strong>
+            <p>
+              Operator access with two-step verification. Restaurant-owner
+              controls stay separate.
+            </p>
+          </div>
+          <button className="admin-sidebar-signout" onClick={onLogout}>
+            <LogOut size={17} />
+            Sign out
+          </button>
+        </aside>
+      )}
+      <div className="admin-main">
+        <header className="admin-topbar">
+          <div className="admin-breadcrumb">
+            {allowed && (
+              <button
+                className="admin-menu-button"
+                aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+                aria-expanded={menuOpen}
+                aria-controls="admin-navigation"
+                onClick={() => setMenuOpen(!menuOpen)}
+              >
+                {menuOpen ? <X size={21} /> : <Menu size={21} />}
+              </button>
+            )}
+            <span>Workspace</span>
+            <ChevronRight size={14} />
+            {selected ? (
+              <>
+                <button onClick={() => navigate('restaurants')}>
+                  Restaurants
+                </button>
+                <ChevronRight size={14} />
+                <strong className="truncate">Details</strong>
+              </>
+            ) : (
+              <strong>{allowed ? title : 'Secure access'}</strong>
+            )}
+          </div>
+          <div className="admin-toolbar">
+            {allowed && (
+              <button
+                className="admin-refresh"
+                onClick={onRefresh}
+                aria-label="Refresh data"
+              >
+                <RefreshCw size={16} />
+                <span>Refresh data</span>
+              </button>
+            )}
+            <ThemeToggle />
+            {signedIn && !allowed && (
+              <button onClick={onLogout}>Sign out</button>
+            )}
+          </div>
+        </header>
+        <div className="admin-content">
+          {allowed && (
+            <div className="admin-page-heading">
+              <div>
+                <p className="admin-eyebrow">RESTAURANT OPERATIONS</p>
+                <h1>{title}</h1>
+                <p>
+                  {selected
+                    ? 'Manage the agreement, access and financial records in one place.'
+                    : view === 'overview'
+                      ? 'A clear view of your restaurants, agreements and payments.'
+                      : 'Find a restaurant and manage its service with confidence.'}
+                </p>
+              </div>
+              <span className="admin-secure">
+                <ShieldCheck size={14} />
+                MFA verified
+              </span>
+            </div>
+          )}
+          {children}
+        </div>
+        <footer className="admin-footer">
+          Zaqoota internal workspace
+          <span>Dates shown in Pakistan time · PKR</span>
+        </footer>
+      </div>
+    </main>
+  );
+}
