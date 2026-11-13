@@ -1,0 +1,19 @@
+{
+  "project_ref": "abgyyzuhsupcsvroxpfs",
+  "source_bucket": "menu-assets",
+  "private_bucket": "models",
+  "files": [
+    {
+      "path": "uploads/model-1790741218715-507627409.glb",
+      "bytes": 2712828,
+      "sha256": "e1d695db342e4222bce1f149d3ff2a09b48a6dac6a1be2bcf5a028cd88779649",
+      "private_path": "legacy-quarantine/e1d695db342e4222bce1f149d3ff2a09b48a6dac6a1be2bcf5a028cd88779649.glb"
+    },
+    {
+      "path": "uploads/model-1790927637968-745781908.glb",
+      "bytes": 2671156,
+      "sha256": "8c1704532696e3964090f5d38a6e302381bd60ebd1c8a12046e9b1b5e8293ae7",
+      "private_path": "legacy-quarantine/8c1704532696e3964090f5d38a6e302381bd60ebd1c8a12046e9b1b5e8293ae7.glb"
+    }
+  ]
+}
