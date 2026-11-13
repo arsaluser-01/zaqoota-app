@@ -8,7 +8,12 @@ import {
 } from '../../lib/operator';
 import { ThemeToggle } from '../ThemeToggle';
 import AdminBilling from './AdminBilling';
-import { adminLocation, readAdminLocation, restaurantIdValid } from '../../lib/adminNavigation';
+import AdminOverview from './AdminOverview';
+import {
+  adminLocation,
+  readAdminLocation,
+  restaurantIdValid,
+} from '../../lib/adminNavigation';
 const input =
   'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
 const button =
@@ -16,9 +21,9 @@ const button =
 const panel =
   'rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-white dark:bg-[#1A201B] p-5';
 export default function AdminPortal() {
-  const [phase, setPhase] = useState<'checking' | 'login' | 'denied' | 'mfa' | 'allowed' | 'error'>(
-    'checking',
-  );
+  const [phase, setPhase] = useState<
+    'checking' | 'login' | 'denied' | 'mfa' | 'allowed' | 'error'
+  >('checking');
   const [error, setError] = useState(''),
     [email, setEmail] = useState(''),
     [password, setPassword] = useState(''),
@@ -26,32 +31,122 @@ export default function AdminPortal() {
   const [factor, setFactor] = useState(''),
     [qr, setQr] = useState(''),
     [code, setCode] = useState('');
-  const [search, setSearch] = useState(() => readAdminLocation(window.location.search).search),
-    [offset, setOffset] = useState(() => readAdminLocation(window.location.search).offset),
+  const [search, setSearch] = useState(
+      () => readAdminLocation(window.location.search).search,
+    ),
+    [offset, setOffset] = useState(
+      () => readAdminLocation(window.location.search).offset,
+    ),
     [rows, setRows] = useState<OperatorRestaurant[]>([]),
     [total, setTotal] = useState(0);
-  const [selected, setSelected] = useState<string | null>(() => readAdminLocation(window.location.search).restaurant),
+  const [selected, setSelected] = useState<string | null>(
+      () => readAdminLocation(window.location.search).restaurant,
+    ),
     [detail, setDetail] = useState<any>(null),
     [plans, setPlans] = useState<any[]>([]),
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
+  const controls = () => {
+    const p = new URLSearchParams(window.location.search);
+    return {
+      view: p.get('view') === 'restaurants' ? 'restaurants' : 'overview',
+      publication: p.get('publication') ?? 'all',
+      status: p.get('status') ?? 'all',
+      sort: p.get('sort') ?? 'newest',
+    };
+  };
+  const [view, setView] = useState(() => controls().view),
+    [publication, setPublication] = useState(() => controls().publication),
+    [status, setStatus] = useState(() => controls().status),
+    [sort, setSort] = useState(() => controls().sort),
+    [dashboard, setDashboard] = useState<any>(null);
+  function changeControls(next: Record<string, string>, resetPage = true) {
+    const p = new URLSearchParams(window.location.search);
+    for (const [k, v] of Object.entries(next)) {
+      if (v === 'all' || v === 'newest' || v === 'overview') p.delete(k);
+      else p.set(k, v);
+    }
+    p.delete('restaurant');
+    if (resetPage) p.delete('offset');
+    const url = '/admin' + (p.size ? '?' + p.toString() : '');
+    window.history.pushState(
+      { ...window.history.state, zaqootaAdmin: true },
+      '',
+      url,
+    );
+    const c = controls();
+    setView(c.view);
+    setPublication(c.publication);
+    setStatus(c.status);
+    setSort(c.sort);
+    setSelected(null);
+    if (resetPage) setOffset(0);
+    setDetail(null);
+    setError('');
+    setLoading(true);
+    setRetry((x) => x + 1);
+  }
   const generation = useRef(0);
-  function navigate(restaurant: string | null, replace = false, nextSearch = search, nextOffset = offset) {
-    window.history[replace ? 'replaceState' : 'pushState']({ ...window.history.state, zaqootaAdmin: true }, '',
-      adminLocation(nextSearch, nextOffset, restaurant, window.location.search));
-    setDetail(null); setError(''); setLoading(true);
-    setSelected(restaurant); setSearch(nextSearch); setOffset(nextOffset);
+  function navigate(
+    restaurant: string | null,
+    replace = false,
+    nextSearch = search,
+    nextOffset = offset,
+  ) {
+    window.history[replace ? 'replaceState' : 'pushState'](
+      { ...window.history.state, zaqootaAdmin: true },
+      '',
+      adminLocation(nextSearch, nextOffset, restaurant, window.location.search),
+    );
+    setDetail(null);
+    setError('');
+    setLoading(true);
+    setSelected(restaurant);
+    setSearch(nextSearch);
+    setOffset(nextOffset);
   }
   useEffect(() => {
     const initial = readAdminLocation(window.location.search);
     // A fresh detail deep link gets a safe list entry behind it. Never use history.back()
     // for an in-app return action, whose previous entry might be another website.
     if (initial.restaurant && !window.history.state?.zaqootaAdmin) {
-      window.history.replaceState({ ...window.history.state, zaqootaAdmin: true }, '', adminLocation(initial.search, initial.offset, null, window.location.search));
-      window.history.pushState({ zaqootaAdmin: true }, '', adminLocation(initial.search, initial.offset, initial.restaurant, window.location.search));
+      const listParams = new URLSearchParams(window.location.search);
+      listParams.set('view', 'restaurants');
+      window.history.replaceState(
+        { ...window.history.state, zaqootaAdmin: true },
+        '',
+        adminLocation(
+          initial.search,
+          initial.offset,
+          null,
+          listParams.toString(),
+        ),
+      );
+      window.history.pushState(
+        { zaqootaAdmin: true },
+        '',
+        adminLocation(
+          initial.search,
+          initial.offset,
+          initial.restaurant,
+          window.location.search,
+        ),
+      );
     }
-    const restore = () => { const next = readAdminLocation(window.location.search);
-      setDetail(null); setError(''); setLoading(true); setSelected(next.restaurant); setSearch(next.search); setOffset(next.offset); };
+    const restore = () => {
+      const next = readAdminLocation(window.location.search);
+      const c = controls();
+      setView(c.view);
+      setPublication(c.publication);
+      setStatus(c.status);
+      setSort(c.sort);
+      setDetail(null);
+      setError('');
+      setLoading(true);
+      setSelected(next.restaurant);
+      setSearch(next.search);
+      setOffset(next.offset);
+    };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
   }, []);
@@ -61,6 +156,7 @@ export default function AdminPortal() {
     setRows([]);
     setDetail(null);
     setPlans([]);
+    setDashboard(null);
     setError('');
     setQr('');
     setCode('');
@@ -83,13 +179,27 @@ export default function AdminPortal() {
         const factors = await supabase.auth.mfa.listFactors();
         if (factors.error) throw factors.error;
         if (id !== generation.current) return;
-        setFactor(factors.data.totp.find((x) => x.status === 'verified')?.id ?? '');
+        setFactor(
+          factors.data.totp.find((x) => x.status === 'verified')?.id ?? '',
+        );
       }
       setPhase(access);
-    } catch {
+    } catch (e: any) {
       if (id === generation.current) {
-        setPhase('error');
-        setError('Operator access could not be verified. Please try again.');
+        const expired =
+          [
+            'PGRST301',
+            'PGRST302',
+            'PGRST303',
+            'session_not_found',
+            'refresh_token_not_found',
+          ].includes(e?.code) || e?.status === 401;
+        setPhase(expired ? 'login' : 'error');
+        setError(
+          expired
+            ? 'Your session expired. Sign in again to return here.'
+            : 'Operator access could not be verified. Please try again.',
+        );
       }
     }
   }, []);
@@ -117,17 +227,33 @@ export default function AdminPortal() {
       setDetail(null);
       setRows([]);
       try {
-        if (selected && !restaurantIdValid(selected)) throw Error('Invalid restaurant link. Return to All restaurants.');
+        if (selected && !restaurantIdValid(selected))
+          throw Error('Invalid restaurant link. Return to All restaurants.');
         const [data, versions] = await Promise.all([
           operatorReport(
             supabase!,
-            selected ? 'get_operator_restaurant' : 'get_operator_restaurants',
-            selected ? { p_restaurant: selected } : { p_search: search, p_offset: offset },
+            selected
+              ? 'get_operator_restaurant'
+              : view === 'overview'
+                ? 'get_operator_dashboard'
+                : 'get_operator_restaurant_page',
+            selected
+              ? { p_restaurant: selected }
+              : view === 'overview'
+                ? {}
+                : {
+                    p_search: search,
+                    p_offset: offset,
+                    p_publication: publication,
+                    p_status: status,
+                    p_sort: sort,
+                  },
           ),
           operatorReport(supabase!, 'get_operator_plans'),
         ]);
         if (stale) return;
         if (selected) setDetail(data);
+        else if (view === 'overview') setDashboard(data);
         else {
           setRows(data.restaurants);
           setTotal(data.total);
@@ -136,7 +262,8 @@ export default function AdminPortal() {
       } catch (e: any) {
         if (!stale) {
           setError(e.message);
-          if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e.code)) void check();
+          if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e.code))
+            void check();
         }
       } finally {
         if (!stale) setLoading(false);
@@ -146,14 +273,28 @@ export default function AdminPortal() {
       stale = true;
       clearTimeout(timer);
     };
-  }, [phase, search, offset, selected, retry, check]);
+  }, [
+    phase,
+    search,
+    offset,
+    selected,
+    retry,
+    check,
+    view,
+    publication,
+    status,
+    sort,
+  ]);
   async function login(e: React.FormEvent) {
     e.preventDefault();
     if (!supabase) return;
     setBusy(true);
     setError('');
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
       if (error) throw Error('Sign-in failed. Check your email and password.');
       setPassword('');
       await check();
@@ -177,7 +318,8 @@ export default function AdminPortal() {
       setQr(
         data.totp.qr_code.startsWith('data:')
           ? data.totp.qr_code
-          : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(data.totp.qr_code),
+          : 'data:image/svg+xml;charset=utf-8,' +
+              encodeURIComponent(data.totp.qr_code),
       );
     } catch {
       setError('Authenticator setup failed. Please retry.');
@@ -191,11 +333,16 @@ export default function AdminPortal() {
     setBusy(true);
     setError('');
     try {
-      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor, code });
+      const { error } = await supabase.auth.mfa.challengeAndVerify({
+        factorId: factor,
+        code,
+      });
       if (error) throw error;
       await check();
     } catch {
-      setError('Verification failed. Enter the current six-digit authenticator code.');
+      setError(
+        'Verification failed. Enter the current six-digit authenticator code.',
+      );
     } finally {
       setBusy(false);
     }
@@ -229,7 +376,10 @@ export default function AdminPortal() {
           <div className="flex items-center gap-4">
             <ThemeToggle />
             {phase !== 'login' && (
-              <button onClick={() => void logout()} className="min-h-11 text-sm underline">
+              <button
+                onClick={() => void logout()}
+                className="min-h-11 text-sm underline"
+              >
                 Sign out
               </button>
             )}
@@ -255,7 +405,8 @@ export default function AdminPortal() {
           <section className={panel + ' mx-auto max-w-md'}>
             <h2 className="text-lg font-bold">Operator sign-in</h2>
             <p className="my-3 text-sm">
-              Use your assigned Zaqoota operator account. Authenticator verification is required.
+              Use your assigned Zaqoota operator account. Authenticator
+              verification is required.
             </p>
             <form onSubmit={login} className="space-y-4">
               <label className="block">
@@ -289,7 +440,9 @@ export default function AdminPortal() {
         {phase === 'denied' && (
           <section className={panel}>
             <h2 className="font-bold">Operator access required</h2>
-            <p className="mt-2">This account does not have internal management access.</p>
+            <p className="mt-2">
+              This account does not have internal management access.
+            </p>
             <a className="mt-4 inline-block underline" href="/owner">
               Return to restaurant owner controls
             </a>
@@ -302,7 +455,11 @@ export default function AdminPortal() {
               Restaurant information stays locked until verification succeeds.
             </p>
             {!factor ? (
-              <button className={button} disabled={busy} onClick={() => void enroll()}>
+              <button
+                className={button}
+                disabled={busy}
+                onClick={() => void enroll()}
+              >
                 Set up authenticator
               </button>
             ) : (
@@ -324,7 +481,9 @@ export default function AdminPortal() {
                   <input
                     className={input}
                     value={code}
-                    onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    onChange={(e) =>
+                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                    }
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="[0-9]{6}"
@@ -340,41 +499,158 @@ export default function AdminPortal() {
         )}
         {phase === 'allowed' && (
           <>
+            <nav
+              aria-label="Admin sections"
+              className="flex flex-wrap gap-2 border-b border-[#C5A059]/30 pb-4"
+            >
+              <button
+                className={
+                  view === 'overview' && !selected
+                    ? button
+                    : 'min-h-11 rounded-xl border border-[#C5A059]/50 px-4'
+                }
+                onClick={() => changeControls({ view: 'overview' })}
+              >
+                Overview
+              </button>
+              <button
+                className={
+                  view === 'restaurants' || selected
+                    ? button
+                    : 'min-h-11 rounded-xl border border-[#C5A059]/50 px-4'
+                }
+                onClick={() => changeControls({ view: 'restaurants' })}
+              >
+                Restaurants
+              </button>
+              <button
+                className="ml-auto min-h-11 px-3 text-sm underline"
+                onClick={() => setRetry((x) => x + 1)}
+              >
+                Refresh data
+              </button>
+            </nav>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-lg font-bold">
-                {selected ? 'Restaurant details' : 'Restaurants'}
+                {selected
+                  ? 'Restaurant details'
+                  : view === 'overview'
+                    ? 'Platform overview'
+                    : 'Restaurants'}
               </h2>
               <span className="rounded-full border border-[#C5A059]/40 px-3 py-1 text-xs">
                 Operator controls · MFA required
               </span>
             </div>
             {selected ? (
-              <button className="min-h-11 underline" onClick={() => navigate(null)}>
+              <button
+                className="min-h-11 underline"
+                onClick={() => changeControls({ view: 'restaurants' }, false)}
+              >
                 ← All restaurants
               </button>
-            ) : (
-              <label className="block max-w-md text-sm">
-                Search name or menu code
-                <input
-                  className={input + ' mt-1'}
-                  value={search}
-                  onChange={(e) => {
-                    navigate(null, true, e.target.value, 0);
-                  }}
-                />
-              </label>
-            )}
+            ) : view === 'restaurants' ? (
+              <div className={panel + ' grid gap-4 md:grid-cols-4'}>
+                <label className="block max-w-md text-sm">
+                  Search name or menu code
+                  <input
+                    className={input + ' mt-1'}
+                    maxLength={100}
+                    value={search}
+                    onChange={(e) => {
+                      navigate(null, true, e.target.value, 0);
+                    }}
+                  />
+                </label>
+                <label className="text-sm">
+                  Publication
+                  <select
+                    className={input + ' mt-1'}
+                    value={publication}
+                    onChange={(e) =>
+                      changeControls({ publication: e.target.value })
+                    }
+                  >
+                    <option value="all">All publication states</option>
+                    <option value="published">Published</option>
+                    <option value="draft">Draft</option>
+                  </select>
+                </label>
+                <label className="text-sm">
+                  Subscription
+                  <select
+                    className={input + ' mt-1'}
+                    value={status}
+                    onChange={(e) => changeControls({ status: e.target.value })}
+                  >
+                    {[
+                      'all',
+                      'active',
+                      'grace',
+                      'pending',
+                      'upcoming',
+                      'expired',
+                      'suspended',
+                      'unassigned',
+                    ].map((s) => (
+                      <option key={s} value={s}>
+                        {s === 'all'
+                          ? 'All subscription states'
+                          : s[0].toUpperCase() + s.slice(1)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="text-sm">
+                  Sort by
+                  <select
+                    className={input + ' mt-1'}
+                    value={sort}
+                    onChange={(e) => changeControls({ sort: e.target.value })}
+                  >
+                    <option value="newest">Newest restaurant</option>
+                    <option value="name">Restaurant name</option>
+                    <option value="renewal">Renewal date</option>
+                  </select>
+                </label>
+              </div>
+            ) : null}
             {loading ? (
               <p role="status">Loading restaurants…</p>
             ) : error ? (
               <button className={button} onClick={() => setRetry((x) => x + 1)}>
                 Retry loading
               </button>
+            ) : !selected && view === 'overview' ? (
+              <AdminOverview
+                data={dashboard}
+                onOpen={(id) => navigate(id)}
+                onFilter={(status) =>
+                  changeControls({
+                    view: 'restaurants',
+                    status,
+                    publication: 'all',
+                  })
+                }
+              />
             ) : selected ? (
               detail && (
                 <>
                   <section className={panel}>
-                    <h3 className="text-xl font-bold">{detail.restaurant.name}</h3>
+                    <h3 className="text-xl font-bold">
+                      {detail.restaurant.name}
+                    </h3>
+                    <a
+                      className="mt-2 inline-flex min-h-11 items-center text-sm underline"
+                      href={
+                        '/m/' +
+                        encodeURIComponent(detail.restaurant.public_code)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Open public menu ↗
+                    </a>
                     <dl className="mt-4 grid gap-3 sm:grid-cols-2">
                       <div>
                         <dt>Menu code</dt>
@@ -382,7 +658,11 @@ export default function AdminPortal() {
                       </div>
                       <div>
                         <dt>Publication</dt>
-                        <dd>{detail.restaurant.is_published ? 'Published' : 'Draft'}</dd>
+                        <dd>
+                          {detail.restaurant.is_published
+                            ? 'Published'
+                            : 'Draft'}
+                        </dd>
                       </div>
                       <div>
                         <dt>Package</dt>
@@ -396,7 +676,9 @@ export default function AdminPortal() {
                         <dt>Renewal</dt>
                         <dd>
                           {detail.subscription?.paid_until
-                            ? new Date(detail.subscription.paid_until).toLocaleDateString('en-PK', {
+                            ? new Date(
+                                detail.subscription.paid_until,
+                              ).toLocaleDateString('en-PK', {
                                 timeZone: 'Asia/Karachi',
                               })
                             : 'Not recorded'}
@@ -416,7 +698,9 @@ export default function AdminPortal() {
             ) : (
               <>
                 {!rows.length ? (
-                  <section className={panel}>No restaurants match this search.</section>
+                  <section className={panel}>
+                    No restaurants match this search.
+                  </section>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {rows.map((r) => (
@@ -430,7 +714,8 @@ export default function AdminPortal() {
                       >
                         <h3 className="font-bold">{r.name}</h3>
                         <p className="mt-1 text-xs">
-                          {r.public_code} · {r.is_published ? 'Published' : 'Draft'}
+                          {r.public_code} ·{' '}
+                          {r.is_published ? 'Published' : 'Draft'}
                         </p>
                         <p className="my-4 font-semibold text-[#9E7B35] dark:text-[#C5A059]">
                           {r.plan_name
@@ -439,21 +724,47 @@ export default function AdminPortal() {
                         </p>
                         <p className="text-sm">
                           Dishes {r.active_dishes}
-                          {r.dish_limit != null ? ` / ${r.dish_limit}` : ''} · AR {r.active_ar}
+                          {r.dish_limit != null ? ` / ${r.dish_limit}` : ''} ·
+                          AR {r.active_ar}
                           {r.ar_limit != null ? ` / ${r.ar_limit}` : ''}
                         </p>
                         <p className="mt-2 text-xs">
-                          Recorded status: {r.status ?? 'No subscription agreement'}
+                          Effective subscription:{' '}
+                          {r.status ?? 'No subscription agreement'}
                         </p>
+                        <p className="mt-2 text-xs opacity-75">
+                          Menu{' '}
+                          {r.is_published && r.effective_menu
+                            ? 'live'
+                            : 'not live'}{' '}
+                          · AR{' '}
+                          {r.is_published && r.effective_ar
+                            ? 'available'
+                            : 'off'}
+                        </p>
+                        {r.paid_until && (
+                          <p className="mt-2 text-xs opacity-75">
+                            Paid through{' '}
+                            {new Date(r.paid_until).toLocaleDateString(
+                              'en-PK',
+                              { timeZone: 'Asia/Karachi' },
+                            )}
+                          </p>
+                        )}
                       </button>
                     ))}
                   </div>
                 )}
-                <nav aria-label="Restaurant pages" className="flex items-center gap-4">
+                <nav
+                  aria-label="Restaurant pages"
+                  className="flex items-center gap-4"
+                >
                   <button
                     className={button}
                     disabled={offset === 0}
-                    onClick={() => navigate(null, false, search, Math.max(0, offset - 25))}
+                    onClick={() =>
+                      navigate(null, false, search, Math.max(0, offset - 25))
+                    }
                   >
                     Previous
                   </button>
@@ -487,15 +798,16 @@ export default function AdminPortal() {
                     <p className="mt-2 text-xs">
                       Optional setup: {operatorMoney(p.setup_price_paisa)}
                       <br />
-                      Approved standard model: {operatorMoney(p.standard_model_price_paisa)}{' '}
-                      separately
+                      Approved standard model:{' '}
+                      {operatorMoney(p.standard_model_price_paisa)} separately
                     </p>
                   </div>
                 ))}
               </div>
               <p className="mt-4 text-sm">
-                Setup and approved standard model creation are separate charges at the displayed
-                package version’s rates. Photography is quoted separately. Ordering is not enabled.
+                Setup and approved standard model creation are separate charges
+                at the displayed package version’s rates. Photography is quoted
+                separately. Ordering is not enabled.
               </p>
             </section>
           </>

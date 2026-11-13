@@ -1,8 +1,16 @@
 export type OperatorAccess = 'denied' | 'mfa' | 'allowed';
-type RpcClient = { rpc: (name: string, args?: any) => PromiseLike<{ data: any; error: any }> };
-export async function readOperatorAccess(client: RpcClient): Promise<OperatorAccess> {
+type RpcClient = {
+  rpc: (name: string, args?: any) => PromiseLike<{ data: any; error: any }>;
+};
+export async function readOperatorAccess(
+  client: RpcClient,
+): Promise<OperatorAccess> {
   const { data, error } = await client.rpc('get_operator_access');
-  if (error) throw Error('Operator access could not be verified. Please try again.');
+  if (error)
+    throw Object.assign(
+      Error('Operator access could not be verified. Please try again.'),
+      { code: error.code, status: error.status },
+    );
   if (data?.operator !== true) return 'denied';
   return data.allowed === true ? 'allowed' : 'mfa';
 }
@@ -19,6 +27,8 @@ export type OperatorRestaurant = {
   active_ar: number;
   dish_limit: number | null;
   ar_limit: number | null;
+  effective_menu?: boolean;
+  effective_ar?: boolean;
 };
 export async function operatorReport(
   client: RpcClient,
@@ -26,7 +36,10 @@ export async function operatorReport(
     | 'get_operator_restaurants'
     | 'get_operator_restaurant'
     | 'get_operator_plans'
-    | 'get_operator_billing',
+    | 'get_operator_billing'
+    | 'get_operator_dashboard'
+    | 'get_operator_restaurant_page'
+    | 'get_operator_financial_totals',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
