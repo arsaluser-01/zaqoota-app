@@ -4,7 +4,7 @@ import { CURRENCY_CODE } from './lib/currency';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { PublicMenuResponse, MenuErrorType } from './types/menu';
 import { fetchPublicMenu, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { Header } from './components/Header';
@@ -27,8 +27,10 @@ import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
+const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
+
 interface RouteInfo {
-  type: 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -42,6 +44,7 @@ interface NavigationOptions {
 
 function parseCurrentRoute(): RouteInfo {
   const pathname = window.location.pathname;
+  if (pathname === '/admin' || pathname === '/admin/') return {type:'admin',code:'',tableId:null};
   const searchParams = new URLSearchParams(window.location.search);
   const tableId = searchParams.get('t') || searchParams.get('table');
   if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
@@ -429,6 +432,8 @@ export default function App() {
       />
     );
   }
+
+  if (route.type === 'admin') return <Suspense fallback={<p role="status">Loading operator portal…</p>}><AdminPortal /></Suspense>;
 
   // 3. Protected Owner Dashboard Route (/owner)
   if (route.type === 'owner') {
