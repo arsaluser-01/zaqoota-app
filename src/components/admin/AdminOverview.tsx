@@ -1,3 +1,10 @@
+import {
+  Store,
+  BadgeCheck,
+  Clock3,
+  CalendarClock,
+  ArrowUpRight,
+} from 'lucide-react';
 import { operatorMoney } from '../../lib/operator';
 const panel =
   'rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]';
@@ -15,7 +22,7 @@ export default function AdminOverview({
     f = data.financial;
   return (
     <div className="space-y-5">
-      <div>
+      <div className="admin-overview-title">
         <h2 className="text-2xl font-bold">Operations overview</h2>
         <p className="mt-1 text-sm opacity-70">
           Live agreements, capacity and payment records · Pakistan time
@@ -23,20 +30,25 @@ export default function AdminOverview({
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ['Restaurants', c.restaurants, 'all'],
-          ['Active subscriptions', c.active, 'active'],
-          ['Pending payment', c.pending, 'pending'],
-          ['Expired', c.expired, 'expired'],
-        ].map(([label, value, status]) => (
+          ['Restaurants', c.restaurants, 'all', Store],
+          ['Active subscriptions', c.active, 'active', BadgeCheck],
+          ['Pending payment', c.pending, 'pending', Clock3],
+          ['Expired', c.expired, 'expired', CalendarClock],
+        ].map(([label, value, status, Icon]: any) => (
           <button
             key={label}
-            className={panel + ' text-left hover:border-[#C5A059]'}
+            className="admin-kpi"
             onClick={() => onFilter(String(status))}
           >
-            <span className="text-sm opacity-70">{label}</span>
+            <span className="admin-kpi-top">
+              <span>{label}</span>
+              <span className="admin-kpi-icon">
+                <Icon size={17} />
+              </span>
+            </span>
             <strong className="mt-2 block text-3xl">{value}</strong>
-            <span className="mt-2 block text-xs underline">
-              View restaurants →
+            <span className="admin-kpi-link">
+              View restaurants <ArrowUpRight size={13} />
             </span>
           </button>
         ))}

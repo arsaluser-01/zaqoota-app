@@ -6,7 +6,8 @@ import {
   OperatorRestaurant,
   readOperatorAccess,
 } from '../../lib/operator';
-import { ThemeToggle } from '../ThemeToggle';
+import AdminShell from './AdminShell';
+import { Store, ArrowUpRight } from 'lucide-react';
 import AdminBilling from './AdminBilling';
 import AdminOverview from './AdminOverview';
 import {
@@ -364,455 +365,474 @@ export default function AdminPortal() {
     }
   }
   return (
-    <main className="min-h-screen bg-[#FAF8F5] text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB]">
-      <header className="border-b border-[#E6E2D8] dark:border-[#2F3B32]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-5 py-5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">
-              Zaqoota · Internal
-            </p>
-            <h1 className="text-xl font-bold">Restaurant management</h1>
-          </div>
-          <div className="flex items-center gap-4">
-            <ThemeToggle />
-            {phase !== 'login' && (
-              <button
-                onClick={() => void logout()}
-                className="min-h-11 text-sm underline"
-              >
-                Sign out
-              </button>
-            )}
-          </div>
+    <AdminShell
+      allowed={phase === 'allowed'}
+      signedIn={phase !== 'login'}
+      selected={!!selected}
+      view={view}
+      title={
+        selected
+          ? (detail?.restaurant.name ?? 'Restaurant details')
+          : view === 'overview'
+            ? 'Platform overview'
+            : 'Restaurants'
+      }
+      onNavigate={(view) => changeControls({ view })}
+      onRefresh={() => setRetry((x) => x + 1)}
+      onLogout={() => void logout()}
+    >
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-900 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100"
+        >
+          {error}
         </div>
-      </header>
-      <div className="mx-auto max-w-6xl space-y-5 p-5 sm:p-8">
-        {error && (
-          <div
-            role="alert"
-            className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-rose-900 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-100"
-          >
-            {error}
-          </div>
-        )}
-        {phase === 'checking' && <p role="status">Checking operator access…</p>}
-        {phase === 'error' && (
-          <button className={button} onClick={() => void check()}>
-            Retry access check
-          </button>
-        )}
-        {phase === 'login' && (
-          <section className={panel + ' mx-auto max-w-md'}>
-            <h2 className="text-lg font-bold">Operator sign-in</h2>
-            <p className="my-3 text-sm">
-              Use your assigned Zaqoota operator account. Authenticator
-              verification is required.
-            </p>
-            <form onSubmit={login} className="space-y-4">
-              <label className="block">
-                Email
-                <input
-                  className={input}
-                  type="email"
-                  autoComplete="username"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </label>
-              <label className="block">
-                Password
-                <input
-                  className={input}
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
-              </label>
-              <button className={button} disabled={busy}>
-                Sign in
-              </button>
-            </form>
-          </section>
-        )}
-        {phase === 'denied' && (
-          <section className={panel}>
-            <h2 className="font-bold">Operator access required</h2>
-            <p className="mt-2">
-              This account does not have internal management access.
-            </p>
-            <a className="mt-4 inline-block underline" href="/owner">
-              Return to restaurant owner controls
-            </a>
-          </section>
-        )}
-        {phase === 'mfa' && (
-          <section className={panel + ' mx-auto max-w-md'}>
-            <h2 className="font-bold">Authenticator verification</h2>
-            <p className="my-3 text-sm">
-              Restaurant information stays locked until verification succeeds.
-            </p>
-            {!factor ? (
-              <button
-                className={button}
-                disabled={busy}
-                onClick={() => void enroll()}
-              >
-                Set up authenticator
-              </button>
-            ) : (
-              <form className="space-y-4" onSubmit={verify}>
-                {qr && (
-                  <>
-                    <p className="text-sm">
-                      Scan with your authenticator app, then enter its code.
-                    </p>
-                    <img
-                      className="h-52 w-52 rounded-lg bg-white p-3"
-                      src={qr}
-                      alt="Authenticator enrollment QR code"
-                    />
-                  </>
-                )}
-                <label className="block">
-                  Six-digit code
-                  <input
-                    className={input}
-                    value={code}
-                    onChange={(e) =>
-                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
-                    }
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    pattern="[0-9]{6}"
-                    required
-                  />
-                </label>
-                <button disabled={busy} className={button}>
-                  Verify
-                </button>
-              </form>
-            )}
-          </section>
-        )}
-        {phase === 'allowed' && (
-          <>
-            <nav
-              aria-label="Admin sections"
-              className="flex flex-wrap gap-2 border-b border-[#C5A059]/30 pb-4"
-            >
-              <button
-                className={
-                  view === 'overview' && !selected
-                    ? button
-                    : 'min-h-11 rounded-xl border border-[#C5A059]/50 px-4'
-                }
-                onClick={() => changeControls({ view: 'overview' })}
-              >
-                Overview
-              </button>
-              <button
-                className={
-                  view === 'restaurants' || selected
-                    ? button
-                    : 'min-h-11 rounded-xl border border-[#C5A059]/50 px-4'
-                }
-                onClick={() => changeControls({ view: 'restaurants' })}
-              >
-                Restaurants
-              </button>
-              <button
-                className="ml-auto min-h-11 px-3 text-sm underline"
-                onClick={() => setRetry((x) => x + 1)}
-              >
-                Refresh data
-              </button>
-            </nav>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">
-                {selected
-                  ? 'Restaurant details'
-                  : view === 'overview'
-                    ? 'Platform overview'
-                    : 'Restaurants'}
-              </h2>
-              <span className="rounded-full border border-[#C5A059]/40 px-3 py-1 text-xs">
-                Operator controls · MFA required
-              </span>
-            </div>
-            {selected ? (
-              <button
-                className="min-h-11 underline"
-                onClick={() => changeControls({ view: 'restaurants' }, false)}
-              >
-                ← All restaurants
-              </button>
-            ) : view === 'restaurants' ? (
-              <div className={panel + ' grid gap-4 md:grid-cols-4'}>
-                <label className="block max-w-md text-sm">
-                  Search name or menu code
-                  <input
-                    className={input + ' mt-1'}
-                    maxLength={100}
-                    value={search}
-                    onChange={(e) => {
-                      navigate(null, true, e.target.value, 0);
-                    }}
-                  />
-                </label>
-                <label className="text-sm">
-                  Publication
-                  <select
-                    className={input + ' mt-1'}
-                    value={publication}
-                    onChange={(e) =>
-                      changeControls({ publication: e.target.value })
-                    }
-                  >
-                    <option value="all">All publication states</option>
-                    <option value="published">Published</option>
-                    <option value="draft">Draft</option>
-                  </select>
-                </label>
-                <label className="text-sm">
-                  Subscription
-                  <select
-                    className={input + ' mt-1'}
-                    value={status}
-                    onChange={(e) => changeControls({ status: e.target.value })}
-                  >
-                    {[
-                      'all',
-                      'active',
-                      'grace',
-                      'pending',
-                      'upcoming',
-                      'expired',
-                      'suspended',
-                      'unassigned',
-                    ].map((s) => (
-                      <option key={s} value={s}>
-                        {s === 'all'
-                          ? 'All subscription states'
-                          : s[0].toUpperCase() + s.slice(1)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="text-sm">
-                  Sort by
-                  <select
-                    className={input + ' mt-1'}
-                    value={sort}
-                    onChange={(e) => changeControls({ sort: e.target.value })}
-                  >
-                    <option value="newest">Newest restaurant</option>
-                    <option value="name">Restaurant name</option>
-                    <option value="renewal">Renewal date</option>
-                  </select>
-                </label>
-              </div>
-            ) : null}
-            {loading ? (
-              <p role="status">Loading restaurants…</p>
-            ) : error ? (
-              <button className={button} onClick={() => setRetry((x) => x + 1)}>
-                Retry loading
-              </button>
-            ) : !selected && view === 'overview' ? (
-              <AdminOverview
-                data={dashboard}
-                onOpen={(id) => navigate(id)}
-                onFilter={(status) =>
-                  changeControls({
-                    view: 'restaurants',
-                    status,
-                    publication: 'all',
-                  })
-                }
+      )}
+      {phase === 'checking' && <p role="status">Checking operator access…</p>}
+      {phase === 'error' && (
+        <button className={button} onClick={() => void check()}>
+          Retry access check
+        </button>
+      )}
+      {phase === 'login' && (
+        <section className={panel + ' mx-auto max-w-md'}>
+          <h2 className="text-lg font-bold">Operator sign-in</h2>
+          <p className="my-3 text-sm">
+            Use your assigned Zaqoota operator account. Authenticator
+            verification is required.
+          </p>
+          <form onSubmit={login} className="space-y-4">
+            <label className="block">
+              Email
+              <input
+                className={input}
+                type="email"
+                autoComplete="username"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
-            ) : selected ? (
-              detail && (
+            </label>
+            <label className="block">
+              Password
+              <input
+                className={input}
+                type="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+            <button className={button} disabled={busy}>
+              Sign in
+            </button>
+          </form>
+        </section>
+      )}
+      {phase === 'denied' && (
+        <section className={panel}>
+          <h2 className="font-bold">Operator access required</h2>
+          <p className="mt-2">
+            This account does not have internal management access.
+          </p>
+          <a className="mt-4 inline-block underline" href="/owner">
+            Return to restaurant owner controls
+          </a>
+        </section>
+      )}
+      {phase === 'mfa' && (
+        <section className={panel + ' mx-auto max-w-md'}>
+          <h2 className="font-bold">Authenticator verification</h2>
+          <p className="my-3 text-sm">
+            Restaurant information stays locked until verification succeeds.
+          </p>
+          {!factor ? (
+            <button
+              className={button}
+              disabled={busy}
+              onClick={() => void enroll()}
+            >
+              Set up authenticator
+            </button>
+          ) : (
+            <form className="space-y-4" onSubmit={verify}>
+              {qr && (
                 <>
-                  <section className={panel}>
-                    <h3 className="text-xl font-bold">
-                      {detail.restaurant.name}
-                    </h3>
-                    <a
-                      className="mt-2 inline-flex min-h-11 items-center text-sm underline"
-                      href={
-                        '/m/' +
-                        encodeURIComponent(detail.restaurant.public_code)
-                      }
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Open public menu ↗
-                    </a>
-                    <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <dt>Menu code</dt>
-                        <dd>{detail.restaurant.public_code}</dd>
-                      </div>
-                      <div>
-                        <dt>Publication</dt>
-                        <dd>
-                          {detail.restaurant.is_published
-                            ? 'Published'
-                            : 'Draft'}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Package</dt>
-                        <dd>
-                          {detail.plan
-                            ? `${detail.plan.name} · v${detail.plan.version}`
-                            : 'Unassigned — no agreement created'}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>Renewal</dt>
-                        <dd>
-                          {detail.subscription?.paid_until
-                            ? new Date(
-                                detail.subscription.paid_until,
-                              ).toLocaleDateString('en-PK', {
-                                timeZone: 'Asia/Karachi',
-                              })
-                            : 'Not recorded'}
-                        </dd>
-                      </div>
-                    </dl>
-                  </section>
-                  <AdminBilling
-                    key={selected}
-                    restaurant={selected}
-                    plans={plans}
-                    onChanged={() => setRetry((x) => x + 1)}
-                    onAccessLost={check}
+                  <p className="text-sm">
+                    Scan with your authenticator app, then enter its code.
+                  </p>
+                  <img
+                    className="h-52 w-52 rounded-lg bg-white p-3"
+                    src={qr}
+                    alt="Authenticator enrollment QR code"
                   />
                 </>
-              )
-            ) : (
+              )}
+              <label className="block">
+                Six-digit code
+                <input
+                  className={input}
+                  value={code}
+                  onChange={(e) =>
+                    setCode(e.target.value.replace(/\D/g, '').slice(0, 6))
+                  }
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="[0-9]{6}"
+                  required
+                />
+              </label>
+              <button disabled={busy} className={button}>
+                Verify
+              </button>
+            </form>
+          )}
+        </section>
+      )}
+      {phase === 'allowed' && (
+        <>
+          {selected ? (
+            <button
+              className="min-h-11 underline"
+              onClick={() => changeControls({ view: 'restaurants' }, false)}
+            >
+              ← All restaurants
+            </button>
+          ) : view === 'restaurants' ? (
+            <div
+              className={
+                panel +
+                ' admin-filter-panel grid gap-4 sm:grid-cols-2 xl:grid-cols-4'
+              }
+            >
+              <label className="block max-w-md text-sm">
+                Search name or menu code
+                <input
+                  className={input + ' mt-1'}
+                  maxLength={100}
+                  value={search}
+                  onChange={(e) => {
+                    navigate(null, true, e.target.value, 0);
+                  }}
+                />
+              </label>
+              <label className="text-sm">
+                Publication
+                <select
+                  className={input + ' mt-1'}
+                  value={publication}
+                  onChange={(e) =>
+                    changeControls({ publication: e.target.value })
+                  }
+                >
+                  <option value="all">All publication states</option>
+                  <option value="published">Published</option>
+                  <option value="draft">Draft</option>
+                </select>
+              </label>
+              <label className="text-sm">
+                Subscription
+                <select
+                  className={input + ' mt-1'}
+                  value={status}
+                  onChange={(e) => changeControls({ status: e.target.value })}
+                >
+                  {[
+                    'all',
+                    'active',
+                    'grace',
+                    'pending',
+                    'upcoming',
+                    'expired',
+                    'suspended',
+                    'unassigned',
+                  ].map((s) => (
+                    <option key={s} value={s}>
+                      {s === 'all'
+                        ? 'All subscription states'
+                        : s[0].toUpperCase() + s.slice(1)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="text-sm">
+                Sort by
+                <select
+                  className={input + ' mt-1'}
+                  value={sort}
+                  onChange={(e) => changeControls({ sort: e.target.value })}
+                >
+                  <option value="newest">Newest restaurant</option>
+                  <option value="name">Restaurant name</option>
+                  <option value="renewal">Renewal date</option>
+                </select>
+              </label>
+            </div>
+          ) : null}
+          {loading ? (
+            <div
+              role="status"
+              aria-label="Loading restaurants"
+              className="admin-loading"
+            >
+              <span className="sr-only">Loading restaurants…</span>
+              {[0, 1, 2].map((x) => (
+                <div key={x} />
+              ))}
+            </div>
+          ) : error ? (
+            <button className={button} onClick={() => setRetry((x) => x + 1)}>
+              Retry loading
+            </button>
+          ) : !selected && view === 'overview' ? (
+            <AdminOverview
+              data={dashboard}
+              onOpen={(id) => navigate(id)}
+              onFilter={(status) =>
+                changeControls({
+                  view: 'restaurants',
+                  status,
+                  publication: 'all',
+                })
+              }
+            />
+          ) : selected ? (
+            detail && (
               <>
-                {!rows.length ? (
-                  <section className={panel}>
-                    No restaurants match this search.
-                  </section>
-                ) : (
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    {rows.map((r) => (
-                      <button
-                        key={r.id}
-                        className={
-                          panel +
-                          ' text-left hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059]'
-                        }
-                        onClick={() => navigate(r.id)}
-                      >
-                        <h3 className="font-bold">{r.name}</h3>
-                        <p className="mt-1 text-xs">
-                          {r.public_code} ·{' '}
-                          {r.is_published ? 'Published' : 'Draft'}
-                        </p>
-                        <p className="my-4 font-semibold text-[#9E7B35] dark:text-[#C5A059]">
+                <section className={panel + ' admin-detail-intro'}>
+                  <h3 className="text-xl font-bold">
+                    {detail.restaurant.name}
+                  </h3>
+                  <a
+                    className="mt-2 inline-flex min-h-11 items-center text-sm underline"
+                    href={
+                      '/m/' + encodeURIComponent(detail.restaurant.public_code)
+                    }
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Open public menu ↗
+                  </a>
+                  <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <dt>Menu code</dt>
+                      <dd>{detail.restaurant.public_code}</dd>
+                    </div>
+                    <div>
+                      <dt>Publication</dt>
+                      <dd>
+                        {detail.restaurant.is_published ? 'Published' : 'Draft'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Package</dt>
+                      <dd>
+                        {detail.plan
+                          ? `${detail.plan.name} · v${detail.plan.version}`
+                          : 'Unassigned — no agreement created'}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Renewal</dt>
+                      <dd>
+                        {detail.subscription?.paid_until
+                          ? new Date(
+                              detail.subscription.paid_until,
+                            ).toLocaleDateString('en-PK', {
+                              timeZone: 'Asia/Karachi',
+                            })
+                          : 'Not recorded'}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+                <AdminBilling
+                  key={selected}
+                  restaurant={selected}
+                  plans={plans}
+                  onChanged={() => setRetry((x) => x + 1)}
+                  onAccessLost={check}
+                />
+              </>
+            )
+          ) : (
+            <>
+              {!rows.length ? (
+                <section className={panel}>
+                  <div className="admin-empty">
+                    <Store size={32} />
+                    <h3 className="font-semibold">No restaurants found</h3>
+                    <p>Try another name or change your filters.</p>
+                    <button
+                      className="mt-4 min-h-11 underline"
+                      onClick={() => {
+                        setSearch('');
+                        changeControls({
+                          search: '',
+                          publication: 'all',
+                          status: 'all',
+                        });
+                      }}
+                    >
+                      Clear search and filters
+                    </button>
+                  </div>
+                </section>
+              ) : (
+                <div className="admin-list">
+                  <div className="admin-list-heading" aria-hidden="true">
+                    <span>Restaurant</span>
+                    <span>Agreement</span>
+                    <span>Capacity</span>
+                    <span>Access</span>
+                    <span>Manage</span>
+                  </div>
+                  {rows.map((r) => (
+                    <article key={r.id} className="admin-restaurant-row">
+                      <div className="admin-restaurant-identity">
+                        <span className="admin-avatar" aria-hidden="true">
+                          {r.name.slice(0, 1).toUpperCase()}
+                        </span>
+                        <div className="min-w-0">
+                          <button
+                            className="admin-restaurant-name"
+                            onClick={() => navigate(r.id)}
+                          >
+                            {r.name}
+                          </button>
+                          <p className="admin-row-sub">
+                            {r.public_code} ·{' '}
+                            {r.is_published ? 'Published' : 'Draft'}
+                          </p>
+                        </div>
+                      </div>
+                      <div>
+                        <span className="admin-mobile-label">Agreement</span>
+                        <span
+                          className="admin-badge"
+                          data-state={r.status ?? 'unassigned'}
+                        >
+                          {r.status ?? 'Unassigned'}
+                        </span>
+                        <p className="admin-row-sub">
                           {r.plan_name
-                            ? `${r.plan_name} · v${r.plan_version}`
-                            : 'Package unassigned'}
+                            ? r.plan_name + ' · v' + r.plan_version
+                            : 'No package assigned'}
                         </p>
-                        <p className="text-sm">
-                          Dishes {r.active_dishes}
-                          {r.dish_limit != null ? ` / ${r.dish_limit}` : ''} ·
-                          AR {r.active_ar}
-                          {r.ar_limit != null ? ` / ${r.ar_limit}` : ''}
+                      </div>
+                      <div className="admin-row-capacity">
+                        <span className="admin-mobile-label">Capacity</span>
+                        <p className="admin-usage">
+                          {r.active_dishes}
+                          {r.dish_limit != null
+                            ? ' / ' + r.dish_limit
+                            : ''}{' '}
+                          dishes · {r.active_ar}
+                          {r.ar_limit != null ? ' / ' + r.ar_limit : ''} AR
                         </p>
-                        <p className="mt-2 text-xs">
-                          Effective subscription:{' '}
-                          {r.status ?? 'No subscription agreement'}
-                        </p>
-                        <p className="mt-2 text-xs opacity-75">
+                        {r.dish_limit != null && r.dish_limit > 0 && (
+                          <div className="admin-usage-track" aria-hidden="true">
+                            <span
+                              style={{
+                                width:
+                                  Math.min(
+                                    100,
+                                    (r.active_dishes / r.dish_limit) * 100,
+                                  ) + '%',
+                              }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <span className="admin-mobile-label">Access</span>
+                        <p className="admin-usage">
                           Menu{' '}
                           {r.is_published && r.effective_menu
                             ? 'live'
                             : 'not live'}{' '}
-                          · AR{' '}
-                          {r.is_published && r.effective_ar
-                            ? 'available'
-                            : 'off'}
+                          · AR {r.is_published && r.effective_ar ? 'on' : 'off'}
                         </p>
-                        {r.paid_until && (
-                          <p className="mt-2 text-xs opacity-75">
-                            Paid through{' '}
-                            {new Date(r.paid_until).toLocaleDateString(
-                              'en-PK',
-                              { timeZone: 'Asia/Karachi' },
-                            )}
-                          </p>
-                        )}
+                        <p className="admin-row-sub">
+                          {r.paid_until
+                            ? 'Until ' +
+                              new Date(r.paid_until).toLocaleDateString(
+                                'en-PK',
+                                { timeZone: 'Asia/Karachi' },
+                              )
+                            : 'No renewal recorded'}
+                        </p>
+                      </div>
+                      <button
+                        className="admin-row-action"
+                        aria-label={'Manage ' + r.name}
+                        onClick={() => navigate(r.id)}
+                      >
+                        Manage <ArrowUpRight size={12} className="inline" />
                       </button>
-                    ))}
-                  </div>
-                )}
-                <nav
-                  aria-label="Restaurant pages"
-                  className="flex items-center gap-4"
+                    </article>
+                  ))}
+                </div>
+              )}
+              <nav
+                aria-label="Restaurant pages"
+                className="flex items-center gap-4"
+              >
+                <button
+                  className={button}
+                  disabled={offset === 0}
+                  onClick={() =>
+                    navigate(null, false, search, Math.max(0, offset - 25))
+                  }
                 >
-                  <button
-                    className={button}
-                    disabled={offset === 0}
-                    onClick={() =>
-                      navigate(null, false, search, Math.max(0, offset - 25))
-                    }
-                  >
-                    Previous
-                  </button>
-                  <span className="text-sm">
-                    {total
-                      ? `${offset + 1}–${Math.min(offset + 25, total)} of ${total}`
-                      : '0 restaurants'}
-                  </span>
-                  <button
-                    className={button}
-                    disabled={offset + 25 >= total}
-                    onClick={() => navigate(null, false, search, offset + 25)}
-                  >
-                    Next
-                  </button>
-                </nav>
-              </>
-            )}
-            <section className={panel}>
-              <h3 className="font-bold">Versioned packages</h3>
-              <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                {plans.map((p) => (
-                  <div key={p.id}>
-                    <h4 className="font-semibold">
-                      {p.name} · v{p.version}
-                    </h4>
-                    <p>{operatorMoney(p.monthly_price_paisa)}/month</p>
-                    <p className="text-sm">
-                      {p.dish_limit} active dishes · {p.ar_limit} AR
-                    </p>
-                    <p className="mt-2 text-xs">
-                      Optional setup: {operatorMoney(p.setup_price_paisa)}
-                      <br />
-                      Approved standard model:{' '}
-                      {operatorMoney(p.standard_model_price_paisa)} separately
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <p className="mt-4 text-sm">
-                Setup and approved standard model creation are separate charges
-                at the displayed package version’s rates. Photography is quoted
-                separately. Ordering is not enabled.
-              </p>
-            </section>
-          </>
-        )}
-      </div>
-    </main>
+                  Previous
+                </button>
+                <span className="text-sm">
+                  {total
+                    ? `${offset + 1}–${Math.min(offset + 25, total)} of ${total}`
+                    : '0 restaurants'}
+                </span>
+                <button
+                  className={button}
+                  disabled={offset + 25 >= total}
+                  onClick={() => navigate(null, false, search, offset + 25)}
+                >
+                  Next
+                </button>
+              </nav>
+            </>
+          )}
+          <section className={panel}>
+            <h3 className="font-bold">Versioned packages</h3>
+            <div className="mt-5 admin-package-grid">
+              {plans.map((p) => (
+                <div key={p.id} className="admin-package">
+                  <h4 className="font-semibold">
+                    {p.name} · v{p.version}
+                  </h4>
+                  <p>{operatorMoney(p.monthly_price_paisa)}/month</p>
+                  <p className="text-sm">
+                    {p.dish_limit} active dishes · {p.ar_limit} AR
+                  </p>
+                  <p className="mt-2 text-xs">
+                    Optional setup: {operatorMoney(p.setup_price_paisa)}
+                    <br />
+                    Approved standard model:{' '}
+                    {operatorMoney(p.standard_model_price_paisa)} separately
+                  </p>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-sm">
+              Setup and approved standard model creation are separate charges at
+              the displayed package version’s rates. Photography is quoted
+              separately. Ordering is not enabled.
+            </p>
+          </section>
+        </>
+      )}
+    </AdminShell>
   );
 }

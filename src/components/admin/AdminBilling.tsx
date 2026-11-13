@@ -50,6 +50,7 @@ export default function AdminBilling({
   onChanged: () => void;
   onAccessLost: () => void;
 }) {
+  const [tab, setTab] = useState(0);
   const [data, setData] = useState<any>(null),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -282,7 +283,8 @@ export default function AdminBilling({
       </section>
       <nav
         aria-label="Restaurant detail sections"
-        className="flex flex-wrap gap-2"
+        role="tablist"
+        className="admin-detail-tabs"
       >
         {[
           'Subscription',
@@ -293,18 +295,43 @@ export default function AdminBilling({
           <button
             key={label}
             type="button"
+            aria-selected={tab === index}
+            tabIndex={tab === index ? 0 : -1}
+            role="tab"
+            id={'detail-tab-' + index}
+            aria-controls={'billing-panel-' + index}
+            disabled={!!action || busy}
             className="min-h-11 rounded-xl border border-[#C5A059]/40 px-4 text-sm"
-            onClick={() =>
-              document
-                .getElementById('billing-section-' + index)
-                ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-            }
+            onClick={() => setTab(index)}
+            onKeyDown={(event) => {
+              if (action || busy) return;
+              const next =
+                event.key === 'ArrowRight'
+                  ? (index + 1) % 4
+                  : event.key === 'ArrowLeft'
+                    ? (index + 3) % 4
+                    : event.key === 'Home'
+                      ? 0
+                      : event.key === 'End'
+                        ? 3
+                        : null;
+              if (next === null) return;
+              event.preventDefault();
+              setTab(next);
+              document.getElementById('detail-tab-' + next)?.focus();
+            }}
           >
             {label}
           </button>
         ))}
       </nav>
-      <section id="billing-section-0" className={panel + ' scroll-mt-4'}>
+      <section
+        hidden={tab !== 0}
+        role="tabpanel"
+        id="billing-panel-0"
+        aria-labelledby="detail-tab-0"
+        className={panel + ' scroll-mt-4'}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="font-bold">Subscription · {data.effective.status}</h3>
           <button
@@ -735,7 +762,13 @@ export default function AdminBilling({
           </form>
         </section>
       )}
-      <section className={panel}>
+      <section
+        hidden={tab !== 1}
+        role="tabpanel"
+        id="billing-panel-1"
+        aria-labelledby="detail-tab-1"
+        className={panel}
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 id="billing-section-1" className="scroll-mt-8 font-bold">
             Charges and renewals
@@ -800,7 +833,13 @@ export default function AdminBilling({
           </ul>
         )}
       </section>
-      <section className={panel}>
+      <section
+        hidden={tab !== 2}
+        role="tabpanel"
+        id="billing-panel-2"
+        aria-labelledby="detail-tab-2"
+        className={panel}
+      >
         <h3 id="billing-section-2" className="scroll-mt-8 font-bold">
           Payment history
         </h3>
@@ -849,7 +888,13 @@ export default function AdminBilling({
           </ul>
         )}
       </section>
-      <section className={panel}>
+      <section
+        hidden={tab !== 3}
+        role="tabpanel"
+        id="billing-panel-3"
+        aria-labelledby="detail-tab-3"
+        className={panel}
+      >
         <h3 id="billing-section-3" className="scroll-mt-8 font-bold">
           Privileged action history
         </h3>
