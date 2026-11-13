@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { validateNewPassword } from '../../lib/recovery';
 import { ThemeToggle } from '../ThemeToggle';
+import { recoveryMfa, updateRecoveredPassword } from '../../lib/recoveryMfa';
 
 interface Props {
   checking: boolean;
@@ -17,6 +18,16 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
+  const [mfa,setMfa]=useState<'checking'|'required'|'ready'|'error'>('checking');
+  const [code,setCode]=useState('');
+  const [mfaRetry,setMfaRetry]=useState(0);
+  useEffect(()=>{
+    if(checking||!hasSession||callbackError||!supabase)return;
+    let stale=false;setMfa('checking');
+    recoveryMfa(supabase.auth).then(result=>{if(!stale)setMfa(result.required?'required':'ready');})
+      .catch(e=>{if(!stale){setMfa('error');setError(e.message);}});
+    return()=>{stale=true;};
+  },[checking,hasSession,callbackError,mfaRetry]);
 
   const finish = async () => {
     setBusy(true);
@@ -41,13 +52,14 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
     setBusy(true);
     setError(null);
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password });
-      if (updateError) { setError(updateError.message); return; }
+      await updateRecoveredPassword(supabase.auth,password,code);
+      setCode('');
       setPassword('');
       setConfirmation('');
       setSaved(true);
-    } catch {
-      setError('Unable to update your password. Please check your connection and try again.');
+    } catch (e) {
+      setCode('');
+      setError(e instanceof Error?e.message:'Unable to update your password. Please check your connection and try again.');
     } finally {
       setBusy(false);
     }
@@ -91,6 +103,13 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
           <form onSubmit={submit} className="space-y-4">
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Choose a password with at least 8 characters.</p>
             {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+            {mfa==='checking'&&<p role="status" className="text-sm">Checking authenticator requirements…</p>}
+            {mfa==='error'&&<button type="button" className="min-h-11 underline" onClick={()=>setMfaRetry(x=>x+1)}>Retry authenticator check</button>}
+            {mfa==='required'&&<div className="space-y-2 rounded-xl border border-[#C5A059]/50 p-3">
+              <label htmlFor="recovery-authenticator" className="block text-sm font-semibold">Authenticator code</label>
+              <p className="text-xs">Use the existing Zaqoota code in your authenticator app. Verification is required before changing this account’s password.</p>
+              <input id="recovery-authenticator" className="w-full min-h-12 rounded-xl border border-[#C5A059]/50 bg-transparent px-3" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required disabled={busy}/>
+            </div>}
             <div>
               <label className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1" htmlFor="new-password">New password</label>
               <input
@@ -120,7 +139,7 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
             </div>
             <button
               type="submit"
-              disabled={busy}
+              disabled={busy||mfa==='checking'||mfa==='error'}
               className="w-full min-h-[48px] rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
             >
               {busy ? 'Saving…' : 'Save new password'}
