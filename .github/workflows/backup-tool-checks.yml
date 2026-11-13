@@ -13,4 +13,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
-      - run: node --test scripts/backup/backup.test.mjs scripts/backup/platform.test.mjs
+      - run: node --test scripts/backup/*.test.mjs
