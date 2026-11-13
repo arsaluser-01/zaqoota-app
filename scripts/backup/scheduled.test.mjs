@@ -25,28 +25,21 @@ const env = {
   ZAQOOTA_ALERT_WEBHOOK: 'https://alerts.example.invalid',
   ZAQOOTA_ALERT_ORIGIN: 'https://alerts.example.invalid',
 };
-test('temporary CLI credentials require separate approval and stay off command arguments', async () => {
+test('unattended CLI login creation is blocked even with the legacy approval flags', async () => {
   const e = {
     ...env,
     ZAQOOTA_USE_TEMPORARY_CLI_LOGIN: 'YES',
     ZAQOOTA_CLI_EXPORT_APPROVED: 'YES',
     SUPABASE_ACCESS_TOKEN: 'synthetic-pat',
   };
-  await assert.rejects(
-    () => temporaryExportEnvironment({ ...e, ZAQOOTA_CLI_EXPORT_APPROVED: '' }),
-    /approval/,
-  );
-  const fresh = await temporaryExportEnvironment(e, async (_binary, args) => {
-    assert(!args.join(' ').includes('synthetic-pat'));
-    return `export PGHOST="db.${ref}.supabase.co"\nexport PGPORT="5432"\nexport PGUSER="cli_login_postgres"\nexport PGPASSWORD="synthetic-password"\nexport PGDATABASE="postgres"`;
-  });
-  assert.equal(fresh.PGUSER, 'cli_login_postgres');
-  assert.equal(fresh.PGSSLMODE, 'require');
-  assert.equal(fresh.PGCONNECT_TIMEOUT, '15');
-  await assert.rejects(
-    () => temporaryExportEnvironment(e, async () => 'malformed'),
-    /unavailable/,
-  );
+  let invoked = false;
+  await assert.rejects(() => temporaryExportEnvironment(e, async () => {
+    invoked = true;
+    throw Error('Must never acquire a credential');
+  }), /write-capable CLI login creation is disabled/);
+  assert.equal(invoked, false);
+  const supplied = { PGUSER: 'approved-exporter' };
+  assert.equal(await temporaryExportEnvironment(supplied), supplied);
 });
 test('schedule requires explicit approval, expected R2 account and private destination', () => {
   for (const patch of [

@@ -1,0 +1,85 @@
+# Backup access and recovery verification — 14 November 2026 (Pakistan)
+
+## Completed execution
+
+Worktree: `D:/zaqoota/zaqoota-app/.model-artifacts/backup-readonly-sprint`, branch `fix/backup-readonly-validation`, based on integrated main `7c9aee4e4a997b6bbcf0435bebe46917a1a55ad5`. Root working changes preserved. No merges, pushes, production credentials, deployments, migrations or schedules changed.
+
+- Disabled automatic CLI credential creation in the backup runner. Legacy approval flags now fail before a command can mint credentials. Updated the inactive workflow example to accept separately approved export credentials instead of an account management token.
+- 29 backup tests passed, including wrong keys, altered ciphertext, authenticated manifests, failed capture/upload/readback, immutable checkpoints, overlap locks, fixed alert envelopes and heartbeat guards. Failure injection is not proof of external alert delivery or a real interrupted network transfer.
+- Hosted staging rerun: all 12 checks passed, including two owner logins, cross-tenant rows/analytics/update/signing denials, anonymous privileged RPC denial, 40 real clients sharing one egress authorizing models/gallery, concurrent event replay recording once, payload changes rejected, invalid/foreign sessions denied, per-client 429 without blocking other clients/gallery, and direct public model denial. New evidence: hosted-results-new.json. Only synthetic staging fixtures were used; no production traffic or content writes.
+- 208 application tests passed (36 files); TypeScript passed. Combined release production build passed using staging public configuration; output scanning found no production project reference or privileged browser credentials. Build warning: main JS chunk remains approximately 1.84 MB minified. No unrelated performance change made.
+- Fresh synthetic backup: `2026-11-13T19-10-35-200Z-86c7dc59681ce47d`; capture 3.282 seconds, three Storage files / 524 bytes plus database and Auth archives. Independent LOCAL encrypted copy authenticated and restored into a fresh loopback-bound Supabase stack on ports 61321/61322. This fixture duration is not a production backup or recovery-time target.
+- Restore included five synthetic Auth users, analytics event, 31 RLS tables and 145 constraints (source/target aggregate counts matched). Two owner password logins succeeded; foreign reads and updates were denied; owner private GLB signing succeeded, foreign signing and anonymous public GLB retrieval failed. Anonymous menu RPC returned the actual synthetic dish. All three Storage hashes verified by the restore tool. Synthetic GLB header verified. MFA portability, outbound email and physical AR were not established by these checks.
+- Wrong key rejected. A separately damaged real encrypted synthetic database archive was rejected without publishing its plaintext database file.
+- Native-login tests measured direct INSERT/UPDATE/DELETE/DDL denial, failed SET ROLE postgres, expired-password denial, NOLOGIN denial and complete synthetic role/schema cleanup. A granted SECURITY DEFINER function still wrote, while RLS rows were omitted by pg_read_all_data. Hosted staging transactional probe independently confirmed those permission limitations and rolled back its role/schema.
+- Historical R2 snapshot independently downloaded and authenticated again: `2026-11-12T19-52-28-368Z-e366295bbe13dae8`, source `abgyyzuhsupcsvroxpfs`, 52 Storage files / 326,323,107 bytes; encrypted database/Auth/Storage archive bytes 326,458,101 (excludes small manifest/pointer overhead). This is OLD real-source recovery evidence, not a fresh production backup. Existing USB recovery-key custody is preserved; founder previously confirmed independent recovery-key verification. No replacement or deletion.
+
+Detailed current results are in `.model-artifacts/major-readiness-20261113/`: capture-results.json, restore-results.json, application-results.json, native-permissions-results.json, corruption-results.json, historical-r2-recheck.json and current-migration-checksums.json. Private credentials/dumps remain under restricted local private directories, excluded from Git.
+
+## Backup access decision (maximum three methods)
+
+| Method | Finding | Decision |
+|---|---|---|
+| Existing native database credential, reviewed complete exporter | No credential/role refresh; read-only export sessions; full schema/Auth/application coverage plus service-key Storage downloads. Database password is currently unavailable. Storage service key is privileged, not read-only. | Preferred whenever an existing securely held credential becomes available. Never reset it merely for backup. |
+| Short-lived provider CLI export identity | CLI 3.0.0 requests `read_only:false`, even on dry-run. Existing cli_login_postgres has SET membership in postgres. Session read-only mode does not remove that underlying capability. Expiry blocks new logins, not already connected sessions. | Practical primary recovery route when no existing password is available, but only after explicit narrow approval, recorded grants/expiry, bounded duration and tested cleanup. Automatic minting is now blocked. |
+| Custom pg_read_all_data role / beta read_only API | Native tests prove RLS incompleteness and callable-definer writes. Beta management API exposes read_only:true but its actual hosted grants/export completeness/revocation have NOT been established. | Not an activation-ready workaround. Do not add complex role machinery or claim it is database-enforced safe. |
+
+Primary for the present password-unavailable situation: one supervised, separately approved short-lived privileged export. Fallback: preserve/use the already verified historical R2 recovery point until approved fresh access is available; it has increasing data-loss exposure and is not an acceptable substitute for a fresh release backup. Provider-managed database backups are a paid operational alternative, not a Storage-file backup.
+
+Production read-only inspection still shows 22 migration entries, no new traffic/billing schemas, and cli_login_postgres expired at 2026-11-12T20:01:34.151469Z with zero sessions. No role refresh was performed. Existing grants should be checked immediately before any future approval is used.
+
+Official references: [CLI implementation](https://github.com/supabase/cli/blob/v3.0.0/apps/cli/src/command-internal/db-config.layer.ts), [login-role API](https://supabase.com/docs/reference/api/v1-create-login-role), [temporary-access distinction](https://supabase.com/docs/guides/platform/temporary-access). Do not enable project-wide JIT access to bypass this gate.
+
+## Backup automation decision — prepared, inactive
+
+Choose the existing isolated private operations-repository runner + encrypted R2 Standard + external Healthchecks monitor. This separates the offline decryption key from the runner; the runner still has privileged source-reading and signing capabilities. An attacker controlling it could steal current source data or sign a malicious new snapshot, so keep historical immutable points, restrict repository writers, pin tools/actions and renew credentials deliberately. No plaintext/artifact uploads, public trigger, pull-request secret execution or decryption key in CI.
+
+Monday/Thursday 07:17 Pakistan time is the initial proposed schedule: maximum nominal data loss four days, longer after failures until alerts are acted on. GitHub scheduling is best-effort; external missed-run monitoring and actual notification receipt are mandatory. Test failure, missed-run and recovery notifications before activation. No live monitor or secret store was created.
+
+Current official prices: [GitHub](https://docs.github.com/en/billing/concepts/product-billing/github-actions) Free includes $12/month SHARED compute, equivalent to 2,000 standard Linux minutes only if no other shared usage; Linux 2-core $0.006/minute. [R2](https://developers.cloudflare.com/r2/pricing/) Standard includes 10 GB-month, one million Class A and ten million Class B operations; excess storage $0.015/GB-month, A $4.50/million, B $0.36/million, no egress fee. [Healthchecks](https://healthchecks.io/pricing/) Hobbyist $0, 20 jobs / 100 log entries. Actual email/integration delivery remains unverified. [Supabase](https://supabase.com/pricing) Free: 1 GB Storage, 5 GB uncached egress; Pro from $25/month first project, additional project from $10/month, 100 GB Storage / 250 GB egress included. No purchases made.
+
+Illustration only: current 0.326 GB Storage; assume 0.109 GB/restaurant, nine full captures/month, twelve retained full recovery points, unchanged file sizes. Database overhead, customer traffic, existing R2 objects and future growth add usage. No deletion/retention lifecycle activated.
+
+| Scale | Source media GB | Backup source egress GB/month | Retained R2 GB | Approx incremental R2 storage/month | Practical platform implication |
+|---|---:|---:|---:|---:|---|
+| Current snapshot | 0.326 | 2.94 | 3.92 | $0 within remaining account allowance | Customer traffic shares remaining Supabase allowance |
+| 5 restaurants | 0.545 | 4.91 | 6.54 | $0 within remaining account allowance | Almost no Free egress headroom; budget Pro for paid operation |
+| 20 restaurants | 2.18 | 19.62 | 26.16 | ~$0.26 | Free Storage capacity exceeded; Pro baseline $25, staging may add $10 |
+| 50 restaurants | 5.45 | 49.05 | 65.40 | ~$0.84 | Pro baseline plus any actual workload/egress excess |
+
+GitHub examples: nine 10-minute runs consume $0.54 of shared allowance; actual hosted full-run duration has not been measured. New small local fixture capture took 3.282 seconds and cannot predict hosted costs. Cheapest incremental backup bill can be $0 at current usage, conditional on remaining quotas. A dependable paid pilot should budget at least $25/month Supabase (potentially $35 with separately billed staging), plus small R2 growth. This is not authorization to upgrade. Daily sealed runs are full captures; no cross-run incremental claim. Daily current-size media alone would consume about 9.79 GB/month source egress. Local persistent same-key object reuse is not equivalent to safe hosted daily incremental backups.
+
+Activation gates: approved private repository and credential lifecycle, production export access, protected signer/public-recipient fingerprints, new scoped renewable R2 access (existing temporary token expires November 20), budget controls, external monitor and founder-confirmed alert delivery, fresh readback/restore and approved retention. Production scheduler remains OFF.
+
+## Release engineering and pilot gates
+
+GitHub main freshly rechecked: `7c9aee4e4a997b6bbcf0435bebe46917a1a55ad5`; CI run 43457375872 completed successfully. No source-merging work repeated. CI only installs, type-checks, tests and builds; no SQL/Edge/deployment workflow added.
+
+Production remains on the old database/Edge behavior. Five pending files, canonical checksums saved with this sprint, retain this order:
+1. 20261112103744 traffic ingestion.
+2. 20261112104646 media authorization fairness.
+3. 20261112161559 Admin foundation.
+4. 20261112172019 subscriptions.
+5. 20261113042317 operations reporting.
+
+Use the reviewed production historical baseline and preserve all 22 hosted entries; do not replay init migrations, reset, blindly push or repair history. Existing reconciliation and source-versus-staging comparisons in controlled-release-20261113 remain the detailed prerequisites. This sprint restored the integrated synthetic schema and reran combined tests; it did NOT replay all five candidates from a fresh copy of production schema in a new hosted project. That release-order rehearsal remains a gate, not a claimed pass.
+
+Required three compatible functions: public-traffic, public-model-urls, public-gallery-urls. Traffic must precede strict media activation. HMAC secret and trusted ingress header belong only in server configuration; staging ingress validation does not prove production ingress. New frontend + old media is transition-compatible at source level; old cached clients + strict new media can fail. Plan a controlled reload/retry window. Never activate Admin or subscriptions by frontend promotion alone.
+
+Subscriptions preserve pre-existing restaurants through legacy-access snapshots; new unassigned restaurants cannot publish. First explicit assignment moves a restaurant under package rules. Do not assign real packages, verify payments or suspend restaurants as a deployment smoke test. Payment recording remains distinct from authorized verification. Operator registry plus AAL2 is required; create no production operator in this sprint.
+
+Hosting: prior verified Vercel zaqoota-app hold was “Don't build anything”; Cloudflare zaqoota-app production automatic deployments disabled and previews None. Current browser dashboard navigation and DOM inspection timed out; holds and serving IDs were NOT freshly reconfirmed in this sprint. Last recorded Vercel serving ID HRx1JrYjvBkTqZukc11ukCZGUAc5, source35f561354ed943842ec5d4c6c9f2aedf48c7f958; Cloudflare952359ba, sourceb8268883d195c3739d87332516e698fc6af3055c. HTTP status is not version evidence. Manual/API deploy paths bypass automatic holds. No hosting setting changed.
+
+Release window must stop until: provider holds/identities freshly verified; fresh real-source encrypted backup readback and restore complete; exact migrations and grants approved; trusted production ingress and three Edge configurations reviewed; staged compatibility smoke test passes. Then obtain separate coordinated rollout approval. Apply SQL one candidate at a time with verification; deploy traffic then matching media functions; promote exact tested frontend to Cloudflare; keep Vercel last known version as fallback while accounting for shared-backend compatibility. Do not restore automatic builds as part of deployment unless separately approved.
+
+Rollback: before backend activation, frontend rollback is simple. After subscription/billing writes, do not drop billing schemas, replay old backups over live data or restore old media functions that bypass entitlements. Prefer reviewed forward correction; pause rollout and preserve new financial/audit records. Existing signed URLs may remain valid up to 900 seconds. Keep old Edge source/config references, migration checkpoints and deployment IDs. Restore into disposable resources first; any production restore requires its own explicit approval.
+
+Pilot acceptance: local restored owner login, real menu RPC, price persistence, tenant denials and private GLB are newly verified here. Existing staging reports cover MFA, billing/quota/concurrency, suspension/restoration and mobile UI, but are historical evidence unless rerun. Browser staging Admin/QR/refresh/photos/inline rendering checks are blocked by the unresponsive browser; do not claim them from HTTP/API tests. Android success is founder-reported on https://zaqoota-prelaunch-20261112.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4; physical placement/relaunch/denial details and iPhone Quick Look still need explicit acceptance for the final release. No ordering, delivery, POS or payment-gateway promises.
+
+Founder device checklist: scan final QR, refresh menu and detail, confirm real prices/photos, inline 3D then table placement, exit/relaunch, deny camera then recover; repeat Quick Look on iPhone where supported. Confirm owner upload/category/publish workflow and Admin MFA/search/package/payment-record-versus-verification/suspend/restore on synthetic staging records before real onboarding.
+
+## Status and one next production approval (not executed)
+
+Not ready to declare a paid launch safe: fresh production recovery and hosting verification remain blockers. Free supervised pilot may continue on already serving deployments with explicit operational limits, without implying the unreleased Admin/subscription/security backend is active.
+
+The next production action to consider is ONLY a supervised fresh backup of project `abgyyzuhsupcsvroxpfs` using the existing provider CLI role. Approval must explicitly permit its password/expiry refresh and existing postgres SET capability, bounded to one export window; application export sessions remain read-only. Record original grants/login/expiry, reject unexpected grant or JIT changes, cap access duration, then terminate only export-role sessions and restore the previous expired validity/grants/login state on success OR failure. Old password cannot be recovered after provider rotation; this limitation must be accepted, and cleanup must be demonstrated in staging first. If that provider-specific cleanup cannot be verified, stop without touching production and request a narrower supported route. Verify zero active export sessions and expired/new-login rejection. Export/encrypt database, Auth and Storage, new immutable R2 destination, independent readback and new disposable restore only. Explicitly exclude primary-password reset, schema/data/RLS/migration/Auth changes, deployments, schedules, billing and DNS/SMTP. No blanket rollout approval is requested.

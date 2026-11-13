@@ -45,9 +45,14 @@ jobs:
           ZAQOOTA_RECIPIENT_SHA256: ${{ vars.ZAQOOTA_RECIPIENT_SHA256 }}
           ZAQOOTA_SIGNER_PRIVATE_KEY: ${{ secrets.ZAQOOTA_SIGNER_PRIVATE_KEY }}
           ZAQOOTA_BACKUP_MAX_SOURCE_BYTES: "500000000"
-          ZAQOOTA_USE_TEMPORARY_CLI_LOGIN: "YES"
-          ZAQOOTA_CLI_EXPORT_APPROVED: ${{ vars.ZAQOOTA_CLI_EXPORT_APPROVED }}
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.ZAQOOTA_BACKUP_SUPABASE_TOKEN }}
+          # Externally provisioned, separately approved export identity only.
+          # CLI 3.0.0 mints write-capable credentials; unattended minting is blocked.
+          PGHOST: ${{ vars.ZAQOOTA_EXPORT_PGHOST }}
+          PGPORT: "5432"
+          PGDATABASE: postgres
+          PGUSER: ${{ vars.ZAQOOTA_EXPORT_PGUSER }}
+          PGPASSWORD: ${{ secrets.ZAQOOTA_EXPORT_PGPASSWORD }}
+          PGSSLMODE: require
           ZAQOOTA_BACKUP_SERVICE_KEY: ${{ secrets.ZAQOOTA_BACKUP_SERVICE_KEY }}
           ZAQOOTA_R2_ACCOUNT_ID: ${{ vars.ZAQOOTA_R2_ACCOUNT_ID }}
           RCLONE_CONFIG_BACKUP_TYPE: s3
