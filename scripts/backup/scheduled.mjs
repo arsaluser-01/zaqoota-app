@@ -3,46 +3,15 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { command } from './backup.mjs';
 import { runBackup, backupHealth, notifyBackup } from './operations.mjs';
-import { safeSnapshotId, validateSourceDatabase } from './safety.mjs';
+import { safeSnapshotId } from './safety.mjs';
 
 export async function temporaryExportEnvironment(env, run = command) {
   if (env.ZAQOOTA_USE_TEMPORARY_CLI_LOGIN !== 'YES') return env;
-  if (env.ZAQOOTA_CLI_EXPORT_APPROVED !== 'YES' || !env.SUPABASE_ACCESS_TOKEN)
-    throw Error(
-      'Temporary CLI role activation and protected account credential require approval',
-    );
-  const output = await run(
-    env.ZAQOOTA_SUPABASE_CLI ?? 'supabase',
-    [
-      'db',
-      'dump',
-      '--remote=' + env.ZAQOOTA_SOURCE_PROJECT_REF,
-      '--dry-run',
-      '--agent',
-      'yes',
-      '--output-format',
-      'json',
-    ],
-    env,
-  );
-  const next = { ...env, PGSSLMODE: 'require', PGCONNECT_TIMEOUT: '15' };
-  for (const name of [
-    'PGHOST',
-    'PGPORT',
-    'PGUSER',
-    'PGPASSWORD',
-    'PGDATABASE',
-  ]) {
-    const match = output.match(
-      new RegExp('export ' + name + '="([^"\\r\\n]+)"'),
-    );
-    if (!match) throw Error('Temporary source credentials unavailable');
-    next[name] = match[1];
-  }
-  if (!/^cli_login_postgres(?:\.[a-z]+)?$/.test(next.PGUSER))
-    throw Error('Unexpected temporary source identity');
-  validateSourceDatabase(next);
-  return next;
+  // CLI 3.0.0 requests read_only:false, independently of pg_dump's session
+  // settings. Do not mint a broad credential in an unattended backup. A
+  // reviewed external provisioner must supply and revoke export credentials.
+  throw Error('Automatic write-capable CLI login creation is disabled; supply separately approved export credentials');
+
 }
 
 export function scheduledConfiguration(env) {

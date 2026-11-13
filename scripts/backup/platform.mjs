@@ -63,7 +63,7 @@ export async function capturePlatform(repo, id, key, env) {
  'policies',(select coalesce(json_agg(row_to_json(p)),'[]') from pg_policies p where schemaname='storage' and tablename in ('objects','buckets')),
  'auth_triggers',(select coalesce(json_agg(pg_get_triggerdef(t.oid)),'[]') from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc f on f.oid=t.tgfoid join pg_namespace fn on fn.oid=f.pronamespace where n.nspname='auth' and fn.nspname in ('public','zaqoota_analytics') and not t.tgisinternal),
  'objects',(select coalesce(json_agg(json_build_object('bucket',bucket_id,'name',name,'owner_id',owner_id)),'[]') from storage.objects),
- 'custom_roles',(select coalesce(json_agg(rolname),'[]') from pg_roles where rolname !~ '^(pg_|supabase_|postgres$|authenticator$|anon$|authenticated$|service_role$|dashboard_user$|pgbouncer$|cli_login_postgres$)'),
+ 'custom_roles',(select coalesce(json_agg(rolname),'[]') from pg_roles where rolname !~ '^(pg_|supabase_|postgres$|authenticator$|anon$|authenticated$|service_role$|dashboard_user$|pgbouncer$|cli_login_postgres$|cli_login_supabase_read_only_user$)'),
  'auth_schema_versions',(select coalesce(json_agg(version),'[]') from auth.schema_migrations))`,
       env,
     ),

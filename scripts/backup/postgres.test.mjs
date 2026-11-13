@@ -44,3 +44,20 @@ test('temporary CLI credentials cannot be used by the restore or local fixture t
   }));
   assert.equal(postgresInvocation('psql', [], { PGUSER: 'postgres', PGOPTIONS: 'unchanged' }).env.PGOPTIONS, 'unchanged');
 });
+
+test('provider read-only exports select their fixed role explicitly without postgres escalation', () => {
+  for (const PGUSER of ['cli_login_supabase_read_only_user', 'cli_login_supabase_read_only_user.project']) {
+    const env = { PGUSER, PGOPTIONS: '-c role=postgres -c default_transaction_read_only=off' };
+    const dump = postgresInvocation('pg_dump', ['--format=custom'], env);
+    assert.deepEqual(dump.args, ['--role=supabase_read_only_user', '--format=custom']);
+    assert.equal(dump.env.PGOPTIONS, '-c default_transaction_read_only=on');
+    const args = ['-X', '-At', '-c', 'select current_user'];
+    const query = postgresInvocation('psql', args, env);
+    assert.equal(query.args[0], '--quiet');
+    assert.equal(query.args.at(-1), 'SET ROLE supabase_read_only_user; SET default_transaction_read_only=on; select current_user');
+    assert.equal(args.at(-1), 'select current_user');
+    assert.throws(() => postgresInvocation('psql', [], env));
+    assert.throws(() => postgresInvocation('pg_restore', [], env));
+    assert.throws(() => postgresInvocation('psql', ['-c', 'select 1'], {...env, ZAQOOTA_DOCKER_DB_CONTAINER:'supabase_db_zaqoota_recovery_target'}));
+  }
+});
