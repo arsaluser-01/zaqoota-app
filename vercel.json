@@ -8,6 +8,11 @@
   ],
   "git": {
     "deploymentEnabled": {
+      "fix/backup-restore-readiness": false,
+      "feature/admin-portal-foundation": false,
+      "feature/admin-subscriptions": false,
+      "fix/admin-navigation": false,
+      "feature/admin-operations-upgrade": false,
       "fix/mfa-password-recovery": false
     }
   }
