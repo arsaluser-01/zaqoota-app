@@ -1,6 +1,6 @@
 # INACTIVE TEMPLATE. Requires explicit approval, protected credentials and offline key custody.
-# Install on the DEFAULT branch of the approved repository only after staging rehearsal.
-# Protect workflow/tool changes with required review. Never use pull_request_target here.
+# Install on the DEFAULT branch of a founder-only PRIVATE operations repository.
+# Approve repository/credential setup first. No app-hosting integration. No PR triggers.
 name: Zaqoota sealed recovery backup
 on:
   workflow_dispatch:
@@ -15,10 +15,12 @@ concurrency:
   cancel-in-progress: false
 jobs:
   backup:
-    if: vars.ZAQOOTA_BACKUPS_APPROVED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.event.repository.private == true && vars.ZAQOOTA_BACKUPS_APPROVED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
-    environment: zaqoota-backup-approved
+    # Repository-level secrets in the isolated founder-only operations repo work on Free.
+    # Optional protected environment requires a supporting plan; never assume Free private
+    # environments/reviewers exist. This approval flag is not a security boundary.
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:

@@ -74,3 +74,7 @@ jobs:
       - name: Report operational failure without backup content
         if: failure()
         run: node scripts/backup/cli.mjs notify backup_failed
+
+# SUPERSEDED: Do not activate this historical symmetric-key template on GitHub.
+# Use sealed-backup-workflow.yml.example and backup-runner-decision.md instead.
+# The established historical recovery key must stay off hosted runners.
