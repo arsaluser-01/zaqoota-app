@@ -1,0 +1,65 @@
+# INACTIVE TEMPLATE. Requires explicit approval, protected credentials and offline key custody.
+# Install on the DEFAULT branch of the approved repository only after staging rehearsal.
+# Protect workflow/tool changes with required review. Never use pull_request_target here.
+name: Zaqoota sealed recovery backup
+on:
+  workflow_dispatch:
+  schedule:
+    # Cheapest initial cadence: Monday/Thursday 07:17 Pakistan time. Maximum RPO 4 days.
+    # Daily 17 2 * * * needs a separately approved source-egress budget.
+    - cron: "17 2 * * 1,4"
+permissions:
+  contents: read
+concurrency:
+  group: zaqoota-sealed-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    if: vars.ZAQOOTA_BACKUPS_APPROVED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: zaqoota-backup-approved
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22.23.4"
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: "3.0.0"
+      - name: Install read-only export tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-client-17 rclone
+          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+          /usr/lib/postgresql/17/bin/pg_dump --version
+          rclone version
+      - name: Capture, seal and verify off-site bytes
+        # Secrets are scoped to this step, not installers, PR tests or artifacts.
+        env:
+          ZAQOOTA_SEALED_SCHEDULE_APPROVED: ${{ vars.ZAQOOTA_SEALED_SCHEDULE_APPROVED }}
+          ZAQOOTA_SOURCE_PROJECT_REF: ${{ vars.ZAQOOTA_SOURCE_PROJECT_REF }}
+          ZAQOOTA_SOURCE_URL: ${{ vars.ZAQOOTA_SOURCE_URL }}
+          ZAQOOTA_RECIPIENT_PUBLIC_KEY: ${{ vars.ZAQOOTA_RECIPIENT_PUBLIC_KEY }}
+          ZAQOOTA_RECIPIENT_SHA256: ${{ vars.ZAQOOTA_RECIPIENT_SHA256 }}
+          ZAQOOTA_SIGNER_PRIVATE_KEY: ${{ secrets.ZAQOOTA_SIGNER_PRIVATE_KEY }}
+          ZAQOOTA_BACKUP_MAX_SOURCE_BYTES: "500000000"
+          ZAQOOTA_USE_TEMPORARY_CLI_LOGIN: "YES"
+          ZAQOOTA_CLI_EXPORT_APPROVED: ${{ vars.ZAQOOTA_CLI_EXPORT_APPROVED }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.ZAQOOTA_BACKUP_SUPABASE_TOKEN }}
+          ZAQOOTA_BACKUP_SERVICE_KEY: ${{ secrets.ZAQOOTA_BACKUP_SERVICE_KEY }}
+          ZAQOOTA_R2_ACCOUNT_ID: ${{ vars.ZAQOOTA_R2_ACCOUNT_ID }}
+          RCLONE_CONFIG_BACKUP_TYPE: s3
+          RCLONE_CONFIG_BACKUP_PROVIDER: Cloudflare
+          RCLONE_CONFIG_BACKUP_ENDPOINT: ${{ vars.ZAQOOTA_R2_ENDPOINT }}
+          RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${{ secrets.ZAQOOTA_R2_ACCESS_KEY_ID }}
+          RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.ZAQOOTA_R2_SECRET_ACCESS_KEY }}
+          ZAQOOTA_MONITOR_APPROVED: ${{ vars.ZAQOOTA_MONITOR_APPROVED }}
+          ZAQOOTA_MONITOR_URL: ${{ secrets.ZAQOOTA_MONITOR_URL }}
+        run: node scripts/backup/sealed.mjs "$RUNNER_TEMP/zaqoota-sealed-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      # Never upload-artifact/cache the repository, runner env, dumps or recovery keys.
+      # Fresh hosted runner is discarded by GitHub. Independent dead-man monitor covers
+      # installer failure, cancelled/disabled/dropped jobs, expired credentials and no start.
