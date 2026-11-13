@@ -1,0 +1,35 @@
+name: Backup tool safety checks
+on:
+  pull_request:
+    paths: ['scripts/backup/**', '.github/workflows/backup-tool-checks.yml']
+permissions:
+  contents: read
+jobs:
+  safety:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: node --test scripts/backup/*.test.mjs
+  runner-prerequisites:
+    # Synthetic/no credentials. Rehearse the actual selected Linux toolchain only.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.4'
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb
+        with:
+          version: '3.0.0'
+      - run: |
+          set -euo pipefail
+          bash scripts/backup/install-linux-tools.sh
+          supabase --version
+          node --test scripts/backup/sealed.test.mjs
