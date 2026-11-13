@@ -32,11 +32,7 @@ jobs:
       - name: Install read-only export tools
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-client-17 rclone
-          echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
-          /usr/lib/postgresql/17/bin/pg_dump --version
-          rclone version
+          bash scripts/backup/install-linux-tools.sh
       - name: Capture, seal and verify off-site bytes
         # Secrets are scoped to this step, not installers, PR tests or artifacts.
         env:

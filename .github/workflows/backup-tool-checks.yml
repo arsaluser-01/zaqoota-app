@@ -30,9 +30,6 @@ jobs:
           version: '3.0.0'
       - run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y postgresql-client-17 rclone
-          /usr/lib/postgresql/17/bin/pg_dump --version
-          rclone version
+          bash scripts/backup/install-linux-tools.sh
           supabase --version
           node --test scripts/backup/sealed.test.mjs
