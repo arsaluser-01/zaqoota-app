@@ -2,7 +2,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 const productionRef='abgyyzuhsupcsvroxpfs';
 const stagingRef='xhmjsqpegnmexqasjuvr';
-export const protectedBranches=['fix/backup-restore-readiness','feature/admin-portal-foundation','feature/admin-subscriptions'];
+export const protectedBranches=['fix/backup-restore-readiness','feature/admin-portal-foundation','feature/admin-subscriptions','fix/admin-navigation','feature/admin-operations-upgrade','fix/mfa-password-recovery'];
 function jwt(value){try{return JSON.parse(Buffer.from(value.split('.')[1],'base64url').toString());}catch{return null;}}
 export function previewBuild(env){return env.ZAQOOTA_BUILD_TARGET==='preview'||env.VERCEL_ENV==='preview'||env.CF_PAGES==='1'&&env.CF_PAGES_BRANCH!=='production';}
 export function validateBuildEnvironment(env){
@@ -33,3 +33,4 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
   console.log('Browser build safety checks passed.');
  }catch{console.error('Build blocked: unsafe preview/backend or browser credential configuration. No values disclosed.');process.exitCode=1;}
 }
+
