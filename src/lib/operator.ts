@@ -22,7 +22,11 @@ export type OperatorRestaurant = {
 };
 export async function operatorReport(
   client: RpcClient,
-  name: 'get_operator_restaurants' | 'get_operator_restaurant' | 'get_operator_plans',
+  name:
+    | 'get_operator_restaurants'
+    | 'get_operator_restaurant'
+    | 'get_operator_plans'
+    | 'get_operator_billing',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
