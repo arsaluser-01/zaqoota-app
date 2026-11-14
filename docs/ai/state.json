@@ -1,14 +1,16 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-14T02:55:26.515Z",
+  "updatedAt": "2026-11-14T08:09:25.028Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "PR44 source-only normal merge verified. Frozen application candidate remains93db1a9. Requested post-merge handoff records are on fix/post-merge-project-state, not merged into main."
   },
   "release": {
     "candidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
-    "status": "awaiting_approval",
-    "approval": "not_granted"
+    "status": "blocked",
+    "approval": "granted",
+    "blocker": "Deployment-tool authentication unavailable; no production mutation. Full manual two-host completion path must be confirmed first.",
+    "executedProductionSteps": 0
   },
   "backup": {
     "recovery": "verified",
@@ -20,7 +22,10 @@
     "docs/ai/evidence/2026-11-14-recovery.json",
     "docs/ai/evidence/2026-11-14-preflight.json",
     "docs/ai/evidence/2026-11-14-continuity-review.json",
-    "docs/ai/evidence/2026-11-14-pr44-merge.json"
+    "docs/ai/evidence/2026-11-14-pr44-merge.json",
+    "docs/ai/evidence/2026-11-14-release-access-gate.json",
+    "docs/ai/evidence/2026-11-14-release-backup-readback.json",
+    "docs/ai/evidence/2026-11-14-frozen-release-inputs.json"
   ],
   "environments": [
     {
@@ -30,8 +35,8 @@
       "commit": null,
       "releaseMigrationsApplied": 0,
       "hostedMigrationCount": 22,
-      "verifiedAt": "2026-11-14T02:55:26.515Z",
-      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
+      "verifiedAt": "2026-11-14T08:09:25.028Z",
+      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
     },
     {
       "id": "staging-supabase",
@@ -39,8 +44,8 @@
       "project": "xhmjsqpegnmexqasjuvr",
       "commit": null,
       "releaseMigrationsApplied": 5,
-      "verifiedAt": "2026-11-14T02:55:26.515Z",
-      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
+      "verifiedAt": "2026-11-14T08:09:25.028Z",
+      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
     },
     {
       "id": "vercel-production",
@@ -48,8 +53,8 @@
       "commit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
       "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:55:26.515Z",
-      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
+      "verifiedAt": "2026-11-14T08:09:25.028Z",
+      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
     },
     {
       "id": "cloudflare-production",
@@ -57,8 +62,8 @@
       "commit": "b8268883d195c3739d87332516e698fc6af3055c",
       "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:55:26.515Z",
-      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
+      "verifiedAt": "2026-11-14T08:09:25.028Z",
+      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
     }
   ],
   "capabilities": [
