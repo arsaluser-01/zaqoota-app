@@ -1,4 +1,6 @@
-# Remaining application roadmap — November14 after PR44
+# Remaining roadmap — historical after-PR44 checklist, superseded release status
+
+**Update after authorized execution:** [production release result](PRODUCTION_RELEASE_RESULT.md) and [NEXT_STEPS](NEXT_STEPS.md) supersede pending deployment/authentication statements below. All5 SQL,3 functions and2 frontends are now deployed/technically verified;0 operators/agreements/payments. Existing backup remains verified pre-release; recurring scheduling inactive. Remaining gates: Cloudflare authenticated owner, final physical devices, named operator/MFA, safe real write/billing acceptance, backup/alerts and commercial readiness. Historical checklist preserved to retain the full approval sequence; do not repeat completed rollout work.
 
 This is evidence and sequencing, **not authorization**. Source main is ca415ee4ae656cb0ad5e131d3de39ea56920102d; frozen application release remains93db1a96f19299166d65208a110f16e446d99558. Only PR44 source merging was executed this session. [Merge evidence](evidence/2026-11-14-pr44-merge.json), [recovery evidence](evidence/2026-11-14-recovery.json), [preflight](evidence/2026-11-14-preflight.json).
 

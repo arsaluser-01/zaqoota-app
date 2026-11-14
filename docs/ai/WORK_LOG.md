@@ -77,3 +77,69 @@ Current production22 historical entries/galleryv3/modelv1/no traffic, zero helpe
 Major preflight gate: official Vercel65.16.0 whoami reports logged out; Wrangler4.162.0 unauthenticated. Existing browser dashboard sessions are not CLI credentials. Vercel creation form inspected/cancelled without submission; safe production-targeted frozen path not proven. Cloudflare documented held Git-project direct-upload route requires authenticated Wrangler. No complete safe two-host window confirmed, so stopped BEFORE SQL or settings. No temporary provider accounts, broad grants, borrowed R2 access or hold changes used. Additional founder-reviewed narrow deployment authentication is needed; the release scope itself remains approved and routine steps must not be re-requested.
 
 [Durable release report](TECHNICAL_RELEASE_STATUS.md) and sanitized portable evidence preserve passed/blocked/unverified distinctions. Root unrelated drafts intact. Next: hosting access/consent only, then recheck preflight and resume approved stages if safe. Physical candidate AR, production owner/tenant/media acceptance and commercial gates remain unverified/deferred.
+
+
+## November14: deployment authentication approved and preflight passed
+
+Founder personally completed Cloudflare/Vercel login. Correct Cloudflare account and Vercel project/scope confirmed; Vercel no-upload production dry inspection passed on frozen93db1a9. Narrow Cloudflare Pages/account/user scope retained; default unrelated scopes deliberately absent. Keyring helper installation fixed; optional reauthentication timed out; original session remains in Windows-user-only protected profile outside Git, with cleanup planned. Vercel uses a dedicated protected external profile. No credentials recorded.
+
+Fresh R2 full ciphertext comparison/manifest/key check passed,14 material comparisons match, Auth34-column comparison differs only updated_at, schema16 tables/17 functions/16 policies/66 constraints match baseline, production history22 retained, source/SQL/function/artifact hashes match, no active business writes observed. Both serving menus/holds/IDs verified. Complete supported manual paths confirmed: Wrangler upload to existing production branch; Vercel existing project production deployment, optional skip-domain then promote. No source change, new hosting purchase or hold change. Approved release is now in progress; zero SQL applied at this checkpoint.
+
+
+### Release checkpoint 2026-11-14T12:21:21.554Z
+Traffic migration1 applied transactionally; five new tables have RLS, ingress RPCs service-only, legacy writers retired, minute17 hourly ephemeral maintenance confirmed. Existing business data/history preserved. First provider confirmation expired without SQL; identical retry succeeded. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count1/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T12:22:22.736Z
+Media admission migration2 verified: new RPC service-only, existing owner/business data and22 old migration entries preserved. Strict media endpoints not yet deployed. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count2/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T12:23:16.721Z
+Admin foundation verified: six billing tables with RLS, three reviewed plan versions, zero operators/subscriptions/payments/charges; MFA requirement and anonymous reporting denial confirmed. No production operator created. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count3/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T12:57:25.787Z
+Subscription safeguards verified: all3 existing restaurants in legacy access, menu/AR allowed for all3, all8 dishes retain AR switch, all published menu hashes identical, no assignments/payments/charges. Unknown/unassigned entitlement denied. Provider confirmation expired before SQL once; identical retry applied and verified. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count4/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T12:59:00.192Z
+Fifth reporting migration verified: dashboard/page/financial reporters guard is_admin/MFA, anonymous/service direct reporting denied, ordinary authenticated entry still guarded. No operators/subscriptions/payments. All5 SQL transactions recorded, original22 history entries and business invariants preserved. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:06:41.334Z
+configuration Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count0/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:06:41.542Z
+Traffic endpoint v1 verified: session200, trusted-header spoof403, untrusted-header hash unchanged, event recorded once, replayduplicate, altered replay400, invalid session401. Local verification profile-path mismatch corrected; only read-only verification was retried. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count1/3; promoted hosts0/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:10:57.475Z
+Cloudflare production manual upload287e6eaa verified: all6 static hashes match frozen artifact, menu/dish/owner/Admin deep routes return correct entrypoint, actual menu/prices/branding/photos render. Git production branch not advanced; holds unchanged. Wrangler warned about unrelated root working changes, but upload was only the six frozen clean-worktree dist files. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count1/3; promoted hosts1/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:25:57.113Z
+Vercel approved frozen source built READY, previewed through existing SSO, manually promoted. Canonical domain resource and project production target both confirm dpl_5qEv... source93. All6 actual files hashed; public key/backend correct; browser-secret scan and4 deep routes pass; live menu renders. Provider-generated filenames differ from local Windows artifact; both manifests retained. Empty deprecated deployment alias list resolved using authoritative mapping; no hold or protection setting change. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count1/3; promoted hosts2/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:30:33.132Z
+Strict model signer activated only after both hosts verified. Normal signed GLB authorized/downloaded with valid magic/hash; missing/invalid sessions401, unknown dish404, unsigned private-model access400. Actual provider version3 recorded, not inferred from old active version1. No physical placement claimed. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count2/3; promoted hosts2/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:35:34.067Z
+Strict gallery v5 verified from reviewed bundle: valid session200, missing401, unsigned private photo400; downloaded2 photos match preserved backup hashes. Actual foreign-dish model/gallery404 and wrong restaurant session401. Bounded13-model burst gave12 successes/1 rate limit; same diner's gallery and second diner's model still200. No model bulk download or physical AR claim. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count3/3; promoted hosts2/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:43:02.120Z
+Production role-context assertions passed for the existing owner and separate registered nonmember; private data/Storage/reporting isolation holds. Initial custom-GUC binding attempt failed before assertions; same-statement binding correction passed with no DML. Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count3/3; promoted hosts2/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Release checkpoint 2026-11-14T13:59:43.257Z
+acceptance Source 93db1a96f19299166d65208a110f16e446d99558; production Supabaseabgyyzuhsupcsvroxpfs; actual migration count5/5; approved function deploy count3/3; promoted hosts2/2. Holds active. Evidence: [release ledger](evidence/2026-11-14-production-release.json). No authorization expansion.
+
+
+### Coordinated technical release completed 2026-11-14T14:01:16.489Z
+Founder-approved frozen93 release executed:5 transactional migrations, named server-only traffic config, public-traffic1/model3/gallery5, Cloudflare287e6eaa and Verceldpl_5qEvRhhfctGx69sJjG7GXAtq4KAh. All3 published menu hashes unchanged; legacy menu/AR access preserved; operator/agreement/payment/charge counts0. Actual elapsed token/link expiry denied and fresh reauthorization passed; private hashes, replay/spoof/rate/tenant checks passed. Real authenticated Vercel owner7/30day analytics/edit form read-only and ordinary-owner Admin denial verified; inline3D rendered on both hosts. Cloudflare owner/physical devices still incomplete. Original22 migration records preserved;27 total. Both holds verified, source mainca/production Gitb826 unchanged; temporary Wrangler/Vercel CLI sessions officially logged out and checked. No rollback or observed menu outage; native confirmation expiry before SQL1/4 retried identically, local verification path/GUC/alias assertions corrected without production changes. Existing Nov14 pre-release backup/keys retained, not a new post-release capture. No production operator, billing/content/Auth/DNS/SMTP/backup scheduling change. Technical deployment complete does not imply commercial readiness. [Full report](TECHNICAL_RELEASE_STATUS.md), [portable ledger](evidence/2026-11-14-production-release.json).
+
+### Final durable handoff validation
+Project-state render/check and all six continuity test groups passed after final records. Frozen source worktree remains clean at93db1a96f19299166d65208a110f16e446d99558. Only tracked documentation/evidence is committed on fix/post-merge-project-state; no new main merge or application source change. Cloudflare owner private sign-in and physical device response remain pending; handoff browser tabs retained. Root unrelated PROJECT_STATE.md, restaurant-pilot-handoff.md and business/SRS drafts remain uncommitted and untouched. Current report: docs/ai/PRODUCTION_RELEASE_RESULT.md.

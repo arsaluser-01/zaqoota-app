@@ -1,4 +1,6 @@
-# Technical release — approved, stopped at preflight
+# Historical preflight stop — superseded by completed release
+
+**Current authority:** [November14 production release result](PRODUCTION_RELEASE_RESULT.md) and [actual execution ledger](evidence/2026-11-14-production-release.json). The historical text below records the earlier access gate; it does not describe current deployment status.
 
 Founder explicitly approved one coordinated window for candidate93db1a96f19299166d65208a110f16e446d99558 / productionabgyyzuhsupcsvroxpfs / both named zaqoota-app hosts. The approval is recorded; routine approved steps do not need another release permission. **No production mutation has occurred.**
 

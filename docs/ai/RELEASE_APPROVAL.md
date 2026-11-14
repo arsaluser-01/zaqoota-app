@@ -1,4 +1,6 @@
-# Next production release approval — proposed, NOT executed
+# Coordinated production release — approved scope, now executed
+
+Founder explicitly approved this exact scope and separate official CLI authentication. It was executed November14; see [verified result](PRODUCTION_RELEASE_RESULT.md). Preserve the hashes and boundaries below as the reviewed authorization reference. Historical proposal wording is not a new request and does not authorize repeating the rollout.
 
 ## Smallest coordinated request
 

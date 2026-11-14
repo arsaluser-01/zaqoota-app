@@ -1,16 +1,27 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-14T08:09:25.028Z",
+  "updatedAt": "2026-11-14T14:01:16.489Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "PR44 source-only normal merge verified. Frozen application candidate remains93db1a9. Requested post-merge handoff records are on fix/post-merge-project-state, not merged into main."
   },
   "release": {
     "candidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
-    "status": "blocked",
+    "status": "verified",
     "approval": "granted",
-    "blocker": "Deployment-tool authentication unavailable; no production mutation. Full manual two-host completion path must be confirmed first.",
-    "executedProductionSteps": 0
+    "executedProductionSteps": 11,
+    "phase": "technical_deployment_verified_acceptance_remaining",
+    "authenticationApproved": true,
+    "technicalDeploymentVerified": true,
+    "fullProductionAcceptanceComplete": false,
+    "remainingAcceptance": [
+      "Cloudflare authenticated owner acceptance awaits founder sign-in",
+      "Final physical Android placement/relaunch/permission denial and iPhone Quick Look unverified",
+      "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
+      "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
+      "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
+    ],
+    "deploymentAuthentication": "Temporary CLI sessions logged out and verified"
   },
   "backup": {
     "recovery": "verified",
@@ -25,7 +36,8 @@
     "docs/ai/evidence/2026-11-14-pr44-merge.json",
     "docs/ai/evidence/2026-11-14-release-access-gate.json",
     "docs/ai/evidence/2026-11-14-release-backup-readback.json",
-    "docs/ai/evidence/2026-11-14-frozen-release-inputs.json"
+    "docs/ai/evidence/2026-11-14-frozen-release-inputs.json",
+    "docs/ai/evidence/2026-11-14-production-release.json"
   ],
   "environments": [
     {
@@ -33,10 +45,10 @@
       "kind": "production",
       "project": "abgyyzuhsupcsvroxpfs",
       "commit": null,
-      "releaseMigrationsApplied": 0,
-      "hostedMigrationCount": 22,
-      "verifiedAt": "2026-11-14T08:09:25.028Z",
-      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
+      "releaseMigrationsApplied": 5,
+      "hostedMigrationCount": 27,
+      "verifiedAt": "2026-11-14T14:01:16.489Z",
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
     },
     {
       "id": "staging-supabase",
@@ -50,20 +62,20 @@
     {
       "id": "vercel-production",
       "kind": "production",
-      "commit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
-      "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
+      "commit": "93db1a96f19299166d65208a110f16e446d99558",
+      "deployment": "dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T08:09:25.028Z",
-      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
+      "verifiedAt": "2026-11-14T14:01:16.489Z",
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
     },
     {
       "id": "cloudflare-production",
       "kind": "production",
-      "commit": "b8268883d195c3739d87332516e698fc6af3055c",
-      "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
+      "commit": "93db1a96f19299166d65208a110f16e446d99558",
+      "deployment": "287e6eaa-38d5-4656-8f94-5bd77e11ff2d",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T08:09:25.028Z",
-      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
+      "verifiedAt": "2026-11-14T14:01:16.489Z",
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
     }
   ],
   "capabilities": [
@@ -74,25 +86,26 @@
       "staging": "historical",
       "production": "passed",
       "active": true,
-      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
     },
     {
       "id": "protected-traffic-and-shared-ip-media",
       "source": "implemented",
       "local": "passed",
       "staging": "passed",
-      "production": "not_deployed",
-      "active": false,
-      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+      "production": "passed",
+      "active": true,
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
     },
     {
       "id": "admin-and-subscription-entitlements",
       "source": "implemented",
       "local": "passed",
       "staging": "passed",
-      "production": "not_deployed",
-      "active": false,
-      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+      "production": "passed",
+      "active": true,
+      "evidence": "docs/ai/evidence/2026-11-14-production-release.json",
+      "scope": "Backend and route deployed; legacy access verified; no operator or paid agreements activated"
     },
     {
       "id": "encrypted-offsite-disposable-recovery",

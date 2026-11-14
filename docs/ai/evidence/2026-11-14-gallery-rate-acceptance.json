@@ -1,0 +1,29 @@
+{
+  "verifiedAt": "2026-11-14T13:33:09.084Z",
+  "galleryStatus": 200,
+  "missingSession": 401,
+  "privateUnsignedAccess": 400,
+  "photos": [
+    {
+      "bytes": 130315,
+      "sha256": "cb26485d57ffe546ae2be3ff388acde44dc3c3645023e74b190436832653b10d",
+      "backupHashMatched": true
+    },
+    {
+      "bytes": 136976,
+      "sha256": "386604b5d27ab2db2ea5afd2f9af82a1a267c794fc5ca85f3f29472b4a198516",
+      "backupHashMatched": true
+    }
+  ],
+  "foreignModel": 404,
+  "foreignGallery": 404,
+  "wrongRestaurantSession": 401,
+  "modelBurst": {
+    "requests": 13,
+    "allowed": 12,
+    "limited": 1
+  },
+  "sameDinerGalleryStillAllowed": 200,
+  "secondDinerSameNetworkModelAllowed": 200,
+  "scope": "Bounded hosted functional check, not peak-load capacity or physical AR; signed URLs omitted"
+}

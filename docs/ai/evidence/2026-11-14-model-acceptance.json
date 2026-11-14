@@ -1,0 +1,14 @@
+{
+  "verifiedAt": "2026-11-14T13:28:10.483Z",
+  "modelStatus": 200,
+  "missingSession": 401,
+  "invalidSession": 401,
+  "unknownDish": 404,
+  "unsignedPublicAccess": 400,
+  "downloadStatus": 200,
+  "bytes": 8500524,
+  "sha256": "de480fe78b28e10edf9deba5b418485dd5f4d81158e1203cec9723e562c62281",
+  "glbMagicValid": true,
+  "signedUrlsStoredOnlyInProtectedExternalProfile": true,
+  "physicalPlacementTested": false
+}
