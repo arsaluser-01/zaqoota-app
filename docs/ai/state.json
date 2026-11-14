@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-14T02:36:36.0131868Z",
+  "updatedAt": "2026-11-14T02:55:26.515Z",
   "source": {
-    "commit": "93db1a96f19299166d65208a110f16e446d99558",
-    "description": "Reviewed integrated release baseline; continuity branch is pending review, not this candidate."
+    "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+    "description": "PR44 source-only normal merge verified. Frozen application candidate remains93db1a9. Requested post-merge handoff records are on fix/post-merge-project-state, not merged into main."
   },
   "release": {
     "candidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
@@ -19,7 +19,8 @@
     "docs/ai/evidence/2026-11-14-baseline.json",
     "docs/ai/evidence/2026-11-14-recovery.json",
     "docs/ai/evidence/2026-11-14-preflight.json",
-    "docs/ai/evidence/2026-11-14-continuity-review.json"
+    "docs/ai/evidence/2026-11-14-continuity-review.json",
+    "docs/ai/evidence/2026-11-14-pr44-merge.json"
   ],
   "environments": [
     {
@@ -29,8 +30,8 @@
       "commit": null,
       "releaseMigrationsApplied": 0,
       "hostedMigrationCount": 22,
-      "verifiedAt": "2026-11-14T01:57:42.178Z",
-      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+      "verifiedAt": "2026-11-14T02:55:26.515Z",
+      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
     },
     {
       "id": "staging-supabase",
@@ -38,8 +39,8 @@
       "project": "xhmjsqpegnmexqasjuvr",
       "commit": null,
       "releaseMigrationsApplied": 5,
-      "verifiedAt": "2026-11-14T01:57:42.178Z",
-      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+      "verifiedAt": "2026-11-14T02:55:26.515Z",
+      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
     },
     {
       "id": "vercel-production",
@@ -47,8 +48,8 @@
       "commit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
       "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:36:36.0131868Z",
-      "evidence": "docs/ai/evidence/2026-11-14-continuity-review.json"
+      "verifiedAt": "2026-11-14T02:55:26.515Z",
+      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
     },
     {
       "id": "cloudflare-production",
@@ -56,8 +57,8 @@
       "commit": "b8268883d195c3739d87332516e698fc6af3055c",
       "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:36:36.0131868Z",
-      "evidence": "docs/ai/evidence/2026-11-14-continuity-review.json"
+      "verifiedAt": "2026-11-14T02:55:26.515Z",
+      "evidence": "docs/ai/evidence/2026-11-14-pr44-merge.json"
     }
   ],
   "capabilities": [
@@ -106,5 +107,15 @@
       "active": false,
       "evidence": "docs/ai/evidence/2026-11-14-recovery.json"
     }
-  ]
+  ],
+  "continuity": {
+    "repositoryStatus": "merged",
+    "pr": 44,
+    "head": "1361921ceaefc814a5dbaeaee3e48cc4b2677e2c",
+    "merge": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+    "mainCI": "passed",
+    "mandatoryServerBlocking": false,
+    "fallback": "Read-only CI plus visible PR/manual merge gate",
+    "postMergeRecordsBranch": "fix/post-merge-project-state"
+  }
 }
