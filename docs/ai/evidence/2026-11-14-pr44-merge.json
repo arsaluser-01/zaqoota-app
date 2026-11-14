@@ -1,0 +1,159 @@
+{
+  "verifiedAt": "2026-11-14T02:53:06.880Z",
+  "pr44": {
+    "head": "1361921ceaefc814a5dbaeaee3e48cc4b2677e2c",
+    "merge": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+    "parents": [
+      "93db1a96f19299166d65208a110f16e446d99558",
+      "1361921ceaefc814a5dbaeaee3e48cc4b2677e2c"
+    ],
+    "method": "merge",
+    "files": 23,
+    "approval": "Explicit founder source-only approval this session",
+    "ci": [
+      {
+        "id": 43548477562,
+        "name": "Project state and handoff",
+        "status": "completed",
+        "conclusion": "success",
+        "event": "push"
+      },
+      {
+        "id": 43548477445,
+        "name": "Application checks",
+        "status": "completed",
+        "conclusion": "success",
+        "event": "push"
+      }
+    ],
+    "runtimeChanged": false
+  },
+  "frozenApplicationCandidate": "93db1a96f19299166d65208a110f16e446d99558",
+  "production": {
+    "project": "abgyyzuhsupcsvroxpfs",
+    "migrationCount": 22,
+    "newReleaseCandidatesApplied": 0,
+    "functions": [
+      {
+        "name": "public-gallery-urls",
+        "version": 3,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 1,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "stage1-isolated-fixtures",
+        "version": 4,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "pilot-model-staging",
+        "version": 3,
+        "status": "ACTIVE"
+      }
+    ]
+  },
+  "staging": {
+    "project": "xhmjsqpegnmexqasjuvr",
+    "migrations": [
+      {
+        "version": "20261112113526",
+        "name": "staging_current_schema_baseline"
+      },
+      {
+        "version": "20261112113705",
+        "name": "staging_enable_pg_cron"
+      },
+      {
+        "version": "20261112113732",
+        "name": "traffic_ingestion"
+      },
+      {
+        "version": "20261112113839",
+        "name": "media_authorization_fairness"
+      },
+      {
+        "version": "20261112174331",
+        "name": "admin_portal_foundation"
+      },
+      {
+        "version": "20261112174345",
+        "name": "admin_subscriptions"
+      },
+      {
+        "version": "20261113043911",
+        "name": "admin_operations_reporting"
+      }
+    ],
+    "functions": [
+      {
+        "name": "staging-ingress-check",
+        "version": 4,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-traffic",
+        "version": 1,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 3,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-gallery-urls",
+        "version": 3,
+        "status": "ACTIVE"
+      }
+    ],
+    "tests": "Earlier staged workflow/security tests reused; current catalog/function identities freshly read, not a full workflow retest"
+  },
+  "hosting": {
+    "vercel": {
+      "project": "arsaluser01-6925/zaqoota-app",
+      "hold": "Don’t build anything",
+      "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
+      "source": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
+      "menuRendered": true
+    },
+    "cloudflare": {
+      "project": "zaqoota-app",
+      "productionAutomatic": false,
+      "previewBranches": "none",
+      "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
+      "source": "b8268883d195c3739d87332516e698fc6af3055c",
+      "heldMainEntry": "ca415ee / No deployment available",
+      "menuRendered": true
+    },
+    "settingsChanged": false
+  },
+  "automation": {
+    "onlyMainPushRuns": [
+      "Application checks",
+      "Project state and handoff"
+    ],
+    "productionDeploymentObserved": false,
+    "privilegedJobObserved": false,
+    "scheduling": "inactive"
+  },
+  "pr43": {
+    "alreadyMerged": true,
+    "head": "318da4cc25f95a2260fde41b7c8217978073a078",
+    "merge": "93db1a96f19299166d65208a110f16e446d99558",
+    "changedThisSession": false
+  },
+  "productionRelease": {
+    "approval": "not_granted",
+    "executed": false
+  },
+  "limits": [
+    "No full authenticated owner/Admin/AR retest this source-only session",
+    "Earlier recovery evidence reused; no new export/readback/restore",
+    "Both hosting holds suppress automatic Git builds; approved manual/API paths remain possible",
+    "Mandatory server continuity check unavailable on current private plan"
+  ]
+}

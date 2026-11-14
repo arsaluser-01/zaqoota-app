@@ -1,0 +1,226 @@
+{
+  "checkedAt": "2026-11-14T08:07:20.205Z",
+  "candidate": "93db1a96f19299166d65208a110f16e446d99558",
+  "approved": true,
+  "status": "blocked_before_production_mutation",
+  "source": {
+    "ciRun": 43530880692,
+    "ci": "success",
+    "migrationHashesMatch": true,
+    "functionHashesMatch": true,
+    "frozenArtifactHashesMatch": true,
+    "sourceModified": false
+  },
+  "productionGuard": {
+    "restaurants": 3,
+    "history_count": 22,
+    "storage_files": 52,
+    "backup_helpers": 0,
+    "billing_schema": false,
+    "traffic_schema": false,
+    "write_sessions": 0,
+    "new_auth_users_since_backup": 0,
+    "storage_changed_since_backup": 0
+  },
+  "materialDataComparisons": [
+    {
+      "name": "auth.identities",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "auth.mfa_factors",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.categories",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.dining_tables",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.item_photos",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.menu_items",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.model_jobs",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.models",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.platform_admins",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.promotions",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.restaurant_members",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "public.restaurants",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "zaqoota_analytics.retention_boundary",
+      "count_matches": true,
+      "content_matches": true
+    },
+    {
+      "name": "zaqoota_analytics.settings",
+      "count_matches": true,
+      "content_matches": true
+    }
+  ],
+  "authComparison": {
+    "usersCountMatches": true,
+    "securityFieldsMatch": true,
+    "columnsCompared": 34,
+    "changedColumns": [
+      "updated_at"
+    ],
+    "interpretation": "Only Auth updated_at differs; compared account contents/security fields unchanged. Session/analytics operational churn not claimed identical."
+  },
+  "hosting": {
+    "vercel": {
+      "project": "arsaluser01-6925/zaqoota-app",
+      "hold": "Don’t build anything",
+      "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
+      "source": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
+      "menuRendered": true,
+      "manualDashboardForm": "Create Deployment exists; production-targeted frozen-artifact route not yet verified",
+      "cli": {
+        "version": "65.16.0",
+        "authenticated": false
+      }
+    },
+    "cloudflare": {
+      "project": "zaqoota-app",
+      "productionAutomatic": false,
+      "previewBranches": "none",
+      "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
+      "source": "b8268883d195c3739d87332516e698fc6af3055c",
+      "menuRendered": true,
+      "cli": {
+        "version": "4.162.0",
+        "authenticated": false
+      },
+      "supportedHeldProjectRoute": "Wrangler direct upload for existing Git-integrated Pages project; requires authorized deployment authentication"
+    },
+    "settingsChanged": false
+  },
+  "execution": {
+    "migrationsApplied": [],
+    "functionsDeployed": [],
+    "serverSettingsChanged": [],
+    "frontendsDeployed": [],
+    "newDatabaseCredentials": 0,
+    "rollbackExecuted": false,
+    "productionBusinessRecordsModifiedByAgent": 0,
+    "normalTraffic": "Bounded normal menu verification may append existing analytics/rate counters; no manual business/content/security mutation."
+  },
+  "oldFunctions": [
+    {
+      "name": "public-model-urls",
+      "version": 1,
+      "sha256": "00e73e9538fd213c874b4a3d1b0dee9816f140de13cf0e9e34e9efbaab6149c8"
+    },
+    {
+      "name": "public-gallery-urls",
+      "version": 3,
+      "sha256": "0f8893b9ab76063a9226643b52d7de4b302f72da6b0fc3c19f1c146b21edf734"
+    }
+  ],
+  "recoveryPreservation": {
+    "oldFunctionDefinitions": "Saved in protected ignored local recovery directory; values not exposed",
+    "oldFrontend": "HTML/direct first-party assets preserved with hashes; not a complete provider rollback package or all lazy chunks",
+    "existingProviderDeployments": "Retained unchanged",
+    "backup": "Fresh encrypted R2 download comparison and manifest authentication passed; previous full disposable recovery reused; no new export"
+  },
+  "failedOrRecoveredChecks": [
+    "Initial local R2 helper path missing; corrected before authentication retry; no remote write",
+    "Default/full Auth row drift investigated with hash-only per-column comparison: only updated_at changed",
+    "Both official CLI identity checks report signed out; no deployment authentication created"
+  ],
+  "nextAction": "Obtain narrowly reviewed temporary deployment-tool authentication; no need to reapprove already-authorized routine release steps. Recheck preflight and complete manual paths for both hosts before any SQL. Do not use temporary/claimable provider accounts, reopen holds or grant broad default scopes.",
+  "productionAcceptance": "Not started for candidate. Current menus rendered; final owner/tenant/media/physical AR acceptance not claimed.",
+  "scheduling": "inactive",
+  "staging": {
+    "project": "xhmjsqpegnmexqasjuvr",
+    "migrations": [
+      {
+        "version": "20261112113526",
+        "name": "staging_current_schema_baseline"
+      },
+      {
+        "version": "20261112113705",
+        "name": "staging_enable_pg_cron"
+      },
+      {
+        "version": "20261112113732",
+        "name": "traffic_ingestion"
+      },
+      {
+        "version": "20261112113839",
+        "name": "media_authorization_fairness"
+      },
+      {
+        "version": "20261112174331",
+        "name": "admin_portal_foundation"
+      },
+      {
+        "version": "20261112174345",
+        "name": "admin_subscriptions"
+      },
+      {
+        "version": "20261113043911",
+        "name": "admin_operations_reporting"
+      }
+    ],
+    "functions": [
+      {
+        "name": "staging-ingress-check",
+        "version": 4,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-traffic",
+        "version": 1,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 3,
+        "status": "ACTIVE"
+      },
+      {
+        "name": "public-gallery-urls",
+        "version": 3,
+        "status": "ACTIVE"
+      }
+    ],
+    "scope": "Fresh catalog identities only; historical staged functional tests reused"
+  }
+}

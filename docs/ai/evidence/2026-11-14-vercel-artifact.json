@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2026-11-14T13:21:14.856Z",
+  "origin": "https://zaqoota-app.vercel.app",
+  "candidate": "93db1a96f19299166d65208a110f16e446d99558",
+  "productionBackendVerified": true,
+  "noPrivilegedBrowserCredentials": true,
+  "browserEnvNames": [
+    "VITE_SUPABASE_ANON_KEY",
+    "VITE_SUPABASE_URL"
+  ],
+  "files": [
+    {
+      "file": "index.html",
+      "bytes": 1342,
+      "sha256": "9b8fa78b08e79f04e7f61b117e29882dabf7cd560749cd7be841fbbb44a13dfb"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+    },
+    {
+      "file": "assets/index-CYPAZbaV.js",
+      "bytes": 1835604,
+      "sha256": "58a8b39306e456cce8173572f24bf284ef003c279ae45702e712f0091537269d"
+    },
+    {
+      "file": "assets/index-BVAxK8Gd.css",
+      "bytes": 89724,
+      "sha256": "9a0bba8a8d5bf6afe1184b64b978e25eaf9a0c63b9ff08e57479600eaa4b2fc8"
+    },
+    {
+      "file": "assets/AdminPortal-Dmfj4qgN.js",
+      "bytes": 46701,
+      "sha256": "2da5341d12a22ca0e2d15b6f7e74d1946701e3a77712ab075cb43eac5732e005"
+    },
+    {
+      "file": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+    }
+  ],
+  "routes": [
+    {
+      "path": "/m/6182f307",
+      "status": 200
+    },
+    {
+      "path": "/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "status": 200
+    },
+    {
+      "path": "/owner",
+      "status": 200
+    },
+    {
+      "path": "/admin",
+      "status": 200
+    }
+  ],
+  "notes": "Provider-built Linux artifact has distinct generated filenames/hashes from local Windows build. Both actual manifests retained; source and deployment metadata verified independently."
+}
