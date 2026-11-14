@@ -248,9 +248,43 @@
       "newSignedDownload": 206,
       "glbMagicValid": true,
       "scope": "Actual elapsed expiry and server reauthorization; not a forced frontend recovery or physical AR test"
+    },
+    {
+      "verifiedAt": "2026-11-14T17:08:32.172Z",
+      "environment": "production",
+      "project": "abgyyzuhsupcsvroxpfs",
+      "migrationFour": {
+        "sourceFile": "20261112172019_admin_subscriptions.sql",
+        "hostedVersion": "20261114125619",
+        "hostedName": "admin_subscriptions",
+        "recordExists": true,
+        "allFiveReleaseRecordsPresent": true,
+        "reexecuted": false,
+        "approvalPromptReopened": false
+      },
+      "cloudflareOwner": {
+        "url": "https://zaqoota-app.pages.dev/owner",
+        "founderReportedSignIn": true,
+        "authenticatedDashboardObserved": true,
+        "restaurantAndMembershipControlsRendered": true,
+        "analytics7DayReportLoaded": true,
+        "contentSaved": false
+      },
+      "android": {
+        "source": "founder report",
+        "response": "test is done",
+        "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+        "status": "reported test completion; per-check outcome awaiting clarification",
+        "placement": null,
+        "scale": null,
+        "exitRelaunch": null,
+        "permissionDenialRecovery": null,
+        "independentlyVerified": false
+      },
+      "productionMutationsThisFollowup": 0
     }
   ],
-  "updatedAt": "2026-11-14T14:01:16.489Z",
+  "updatedAt": "2026-11-14T17:08:32.172Z",
   "technicalDeploymentVerified": true,
   "fullProductionAcceptanceComplete": false,
   "finalBackend": {
@@ -364,17 +398,18 @@
       "ordinaryOwnerAdminDenied": true
     },
     "cloudflareOwner": {
-      "authenticatedAcceptance": "pending founder sign-in",
-      "signInFormRendered": true
+      "authenticatedAcceptance": "passed: founder sign-in and independently observed dashboard/7-day report",
+      "signInFormRendered": true,
+      "verifiedAt": "2026-11-14T17:08:32.172Z",
+      "contentSaved": false
     },
-    "physicalAndroid": "unverified on final release; previous older prelaunch success is user-reported",
+    "physicalAndroid": "Founder reports test is done on final URL; individual outcomes await clarification, not independently verified",
     "iPhoneQuickLook": "unverified; representative burger has no USDZ",
     "writeAcceptance": "not performed; real content/billing/operator changes excluded",
     "scope": "Desktop browser observations, not physical AR or fresh-password-login evidence"
   },
   "remaining": [
-    "Cloudflare authenticated owner acceptance awaits founder sign-in",
-    "Final physical Android placement/relaunch/permission denial and iPhone Quick Look unverified",
+    "Founder reports final Android test completion; placement/scale/relaunch/denial outcomes not yet specified; iPhone Quick Look unverified",
     "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
     "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
     "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"

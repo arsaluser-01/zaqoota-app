@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-14T14:01:16.489Z",
+  "updatedAt": "2026-11-14T17:08:32.172Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "PR44 source-only normal merge verified. Frozen application candidate remains93db1a9. Requested post-merge handoff records are on fix/post-merge-project-state, not merged into main."
@@ -15,8 +15,7 @@
     "technicalDeploymentVerified": true,
     "fullProductionAcceptanceComplete": false,
     "remainingAcceptance": [
-      "Cloudflare authenticated owner acceptance awaits founder sign-in",
-      "Final physical Android placement/relaunch/permission denial and iPhone Quick Look unverified",
+      "Founder reports final Android test completion; placement/scale/relaunch/denial outcomes not yet specified; iPhone Quick Look unverified",
       "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
       "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
       "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
@@ -37,7 +36,8 @@
     "docs/ai/evidence/2026-11-14-release-access-gate.json",
     "docs/ai/evidence/2026-11-14-release-backup-readback.json",
     "docs/ai/evidence/2026-11-14-frozen-release-inputs.json",
-    "docs/ai/evidence/2026-11-14-production-release.json"
+    "docs/ai/evidence/2026-11-14-production-release.json",
+    "docs/ai/evidence/2026-11-14-acceptance-followup.json"
   ],
   "environments": [
     {

@@ -44,7 +44,7 @@ Wrangler limited OAuth account/user read + Pages write + provider-added offline 
 | Check | Result / limitation |
 |---|---|
 | Customer | Actual menus, branding, prices, photos, dish and SPA deep links on both hosts pass. All3 menu hashes unchanged |
-| Owner | Real existing authenticated Vercel session loads7/30day analytics and edit form with approved model/photos; cancelled without saving. Cloudflare authenticated check awaits founder sign-in; login form renders. Not fresh-password/recovery-email proof |
+| Owner | Real existing authenticated Vercel session loads7/30day analytics and edit form with approved model/photos; cancelled without saving. Cloudflare founder sign-in completed; authenticated dashboard and7-day analytics independently observed. Not fresh-password/recovery-email proof |
 | 3D/photo | Actual textured burger renders inline on both hosts; automatic preparation ready; Cloudflare back-to-photos works. No camera launch |
 | Traffic | Valid session200, forged trusted header403, untrusted header cannot change bound IP hash; labelled event and receipt exactly1; replay duplicate; altered replay400; invalid session401 |
 | Private media | GLB and2 photos match preserved backup hashes; unsigned access400, missing/invalid token401; foreign dish404/wrong restaurant session401 |
@@ -55,7 +55,7 @@ Wrangler limited OAuth account/user read + Pages write + provider-added offline 
 
 [Full execution ledger](evidence/2026-11-14-production-release.json), [traffic](evidence/2026-11-14-traffic-acceptance.json), [model](evidence/2026-11-14-model-acceptance.json), [gallery/rates](evidence/2026-11-14-gallery-rate-acceptance.json), [authorization](evidence/2026-11-14-authorization-acceptance.json), [expiration](evidence/2026-11-14-expiry-acceptance.json). Initial smoke notes awaited DB checks; ledger includes the final one-event/one-receipt result.
 
-Unverified: final physical Android placement/size/exit/relaunch/permission denial/network interruption, iPhone Quick Look, Cloudflare authenticated owner, fresh login/reset, live editing/uploads/removal, privileged Admin/billing acceptance. Older Android pass is founder-reported on an older prelaunch URL. Representative burger has no USDZ. Do not advertise verified iPhone AR. No operator created.
+Unverified: final physical Android placement/size/exit/relaunch/permission denial/network interruption, iPhone Quick Look, fresh login/reset, live editing/uploads/removal, privileged Admin/billing acceptance. Older Android pass is founder-reported on an older prelaunch URL. Representative burger has no USDZ. Do not advertise verified iPhone AR. No operator created.
 
 ## Failures and recovery boundaries
 
@@ -67,8 +67,10 @@ Old provider deployments and Edge definitions retained. Do not revert to incompa
 
 ## Next safe step and exclusions
 
-Finish founder Cloudflare owner sign-in and physical-device acceptance. Then obtain **named dedicated production operator bootstrap, founder email/MFA and read-only Admin acceptance** approval. No repeat authorization for already completed technical release. Billing/content changes require exact separately approved safe cases.
+Cloudflare owner acceptance completed. Founder reports final Android test done; clarify per-check outcomes before marking physical-device acceptance passed. Then obtain **named dedicated production operator bootstrap, founder email/MFA and read-only Admin acceptance** approval. No repeat authorization for already completed technical release. Billing/content changes require exact separately approved safe cases.
 
 Before paid onboarding: recurring backups/alerts and post-release capture, incident ownership, eligible commercial hosting (Vercel remains Hobby), final brand/domain/email/callbacks, actual first-restaurant agreement/payment/content acceptance. No purchases, Auth/DNS/SMTP/billing changes, asset deletion or backup scheduling occurred. Technical release does not mean commercial readiness.
 
 Handoff records on fix/post-merge-project-state, not implicitly merged. [Next steps](NEXT_STEPS.md), [roadmap](REMAINING_ROADMAP.md), [history](WORK_LOG.md). Root unrelated edits preserved.
+
+Follow-up: [dated acceptance evidence](evidence/2026-11-14-acceptance-followup.json). Read-only hosted history reconfirmed migration4 already exists as20261114125619; no second execution or prompt. Founder reports Android test completion only; individual placement/scale/relaunch/permission outcomes await clarification. Cloudflare authenticated owner dashboard and real7-day analytics independently observed; no content saved.
