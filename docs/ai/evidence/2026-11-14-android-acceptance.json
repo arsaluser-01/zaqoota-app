@@ -1,0 +1,17 @@
+{
+  "recordedAt": "2026-11-14T17:10:59.887Z",
+  "source": "founder-reported physical Android test",
+  "environment": "Cloudflare production frozen93",
+  "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+  "placement": "passed",
+  "inline3D": "passed",
+  "exitRelaunch": "passed",
+  "correctScale": "failed",
+  "permissionDenialRecovery": "unverified: founder does not know",
+  "independentlyVerified": false,
+  "phoneModelThisRun": "not specified",
+  "affectedDish": "awaiting confirmation; requested test URL is burger",
+  "scaleDirectionAndTargetDimensions": "awaiting clarification",
+  "productionChanges": 0,
+  "next": "Determine affected dish and actual/intended dimensions; prepare isolated scale correction and private device preview before any separately approved publication."
+}

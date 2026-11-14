@@ -147,3 +147,7 @@ Project-state render/check and all six continuity test groups passed after final
 
 ### Acceptance follow-up 2026-11-14T17:08:32.172Z
 Late provider-confirmation reply reconciled read-only: all5 release migrations recorded, migration4 admin_subscriptions hosted20261114125619; never reapplied or reopened approval. Founder Cloudflare sign-in completed; actual authenticated dashboard/memberships and7-day analytics observed. No real content edits. Founder says Android final-URL test is done; individual checks not specified and clarification requested; no independent device claim. Evidence: [acceptance follow-up](evidence/2026-11-14-acceptance-followup.json). No production mutations, deployment, credentials, new source or merge. Next: receive precise Android outcomes; named operator/MFA still separate approval.
+
+
+### Android acceptance clarification 2026-11-14T17:10:59.887Z
+Founder reports placement, inline3D and exit/relaunch pass; correct size FAIL; permission-denial recovery unknown. No independent physical verification. Tracked acceptance remains incomplete, despite technical deployment completion. Asked dish, too large/small and intended dimensions. No model/source/production change; no publish approval inferred. Evidence: [Android acceptance](evidence/2026-11-14-android-acceptance.json). Next: determine dimensions and prepare isolated correction before separately approved publication.

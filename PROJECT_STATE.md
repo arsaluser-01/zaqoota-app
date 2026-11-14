@@ -3,7 +3,7 @@
 Current verified handoff; [structured facts](docs/ai/state.json) and [release evidence](docs/ai/evidence/2026-11-14-production-release.json) distinguish deployment from acceptance and commercial activation.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-14T17:08:32.172Z
+- Verified state date: 2026-11-14T17:10:59.887Z
 - Reviewed source baseline: ca415ee4ae656cb0ad5e131d3de39ea56920102d
 - Production release: verified
 - Release approval: granted
@@ -17,7 +17,7 @@ Current verified handoff; [structured facts](docs/ai/state.json) and [release ev
 | Production backend | Five reviewed migrations applied transactionally;27 total hosted records, original22 preserved. public-traffic v1, public-model-urls v3, public-gallery-urls v5 |
 | Restaurant continuity | All3 existing restaurants retain legacy menu/AR access; all3 published menu hashes unchanged;8 dishes,16 models,52 Storage files |
 | Admin/subscriptions | Backend and UI deployed; ordinary owner denied Admin. Zero operators, agreements, payments or charges; no commercial billing activation |
-| Acceptance | Menus/photos/deep links/inline3D, analytics7/30days, read-only owner form and role-context isolation passed. Cloudflare authenticated owner/dashboard/analytics verified; founder reports Android test done, individual outcomes unspecified; iPhone unverified |
+| Acceptance | Menus/photos/deep links/inline3D, analytics7/30days, read-only owner form and role-context isolation passed. Cloudflare authenticated owner/dashboard/analytics verified; founder reports Android placement/inline/relaunch pass, size FAIL; permission recovery and iPhone unverified |
 | Hosting safety | Vercel exit0 hold and Cloudflare productionDisabled/previewsNone verified; temporary local deployment CLI sessions signed out. Manual authorized routes still possible |
 | Recovery/operations | Existing November14 encrypted R2 backup/readback/recovery retained, fresh preflight readback passed. This is a pre-release snapshot. Scheduler/alerts inactive; keys unchanged |
 | Continuity | These handoff records are on fix/post-merge-project-state, not implicitly merged. Current private GitHub plan cannot enforce required checks; read-only CI/manual review fallback |

@@ -74,3 +74,7 @@ Before paid onboarding: recurring backups/alerts and post-release capture, incid
 Handoff records on fix/post-merge-project-state, not implicitly merged. [Next steps](NEXT_STEPS.md), [roadmap](REMAINING_ROADMAP.md), [history](WORK_LOG.md). Root unrelated edits preserved.
 
 Follow-up: [dated acceptance evidence](evidence/2026-11-14-acceptance-followup.json). Read-only hosted history reconfirmed migration4 already exists as20261114125619; no second execution or prompt. Founder reports Android test completion only; individual placement/scale/relaunch/permission outcomes await clarification. Cloudflare authenticated owner dashboard and real7-day analytics independently observed; no content saved.
+
+## Android acceptance correction — founder-reported
+
+[Specific device feedback](evidence/2026-11-14-android-acceptance.json) supersedes the earlier unspecified test report: table placement, inline3D and exit/relaunch PASSED; correct size FAILED; permission-denial recovery UNKNOWN. No independent device verification. Determine dish, scale direction and intended dimensions before an isolated correction; do not guess or silently republish a model. Technical components remain deployed; full AR acceptance is not passed. No production change made for this report.

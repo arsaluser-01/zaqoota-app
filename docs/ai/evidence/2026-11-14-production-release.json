@@ -282,9 +282,26 @@
         "independentlyVerified": false
       },
       "productionMutationsThisFollowup": 0
+    },
+    {
+      "recordedAt": "2026-11-14T17:10:59.887Z",
+      "source": "founder-reported physical Android test",
+      "environment": "Cloudflare production frozen93",
+      "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "placement": "passed",
+      "inline3D": "passed",
+      "exitRelaunch": "passed",
+      "correctScale": "failed",
+      "permissionDenialRecovery": "unverified: founder does not know",
+      "independentlyVerified": false,
+      "phoneModelThisRun": "not specified",
+      "affectedDish": "awaiting confirmation; requested test URL is burger",
+      "scaleDirectionAndTargetDimensions": "awaiting clarification",
+      "productionChanges": 0,
+      "next": "Determine affected dish and actual/intended dimensions; prepare isolated scale correction and private device preview before any separately approved publication."
     }
   ],
-  "updatedAt": "2026-11-14T17:08:32.172Z",
+  "updatedAt": "2026-11-14T17:10:59.887Z",
   "technicalDeploymentVerified": true,
   "fullProductionAcceptanceComplete": false,
   "finalBackend": {
@@ -403,13 +420,13 @@
       "verifiedAt": "2026-11-14T17:08:32.172Z",
       "contentSaved": false
     },
-    "physicalAndroid": "Founder reports test is done on final URL; individual outcomes await clarification, not independently verified",
+    "physicalAndroid": "Founder-reported placement, inline3D and exit/relaunch passed; correct size failed; permission-denial recovery unverified",
     "iPhoneQuickLook": "unverified; representative burger has no USDZ",
     "writeAcceptance": "not performed; real content/billing/operator changes excluded",
     "scope": "Desktop browser observations, not physical AR or fresh-password-login evidence"
   },
   "remaining": [
-    "Founder reports final Android test completion; placement/scale/relaunch/denial outcomes not yet specified; iPhone Quick Look unverified",
+    "Android correct size FAILED (founder-reported); affected dish/scale direction/target measurements need clarification; permission-denial recovery and iPhone remain unverified",
     "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
     "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
     "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
