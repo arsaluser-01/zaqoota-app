@@ -1,0 +1,15 @@
+{
+  "verifiedAt": "2026-11-14T13:03:26.992Z",
+  "project": "abgyyzuhsupcsvroxpfs",
+  "normalSession": 200,
+  "forgedTrustedHeader": 403,
+  "untrustedHeader": 200,
+  "event": "recorded",
+  "replay": "duplicate",
+  "mutatedReplay": 400,
+  "unknownSession": 401,
+  "cameraLaunched": false,
+  "sessionDataStoredProtectedOutsideRepository": true,
+  "eventLabel": "release-20261114-606f0744",
+  "notes": "One labelled item_view event added; no AR placement implied. Await DB verification of untrusted-header hash and exactly-one event."
+}

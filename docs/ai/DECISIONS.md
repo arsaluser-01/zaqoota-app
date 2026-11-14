@@ -16,3 +16,5 @@
 Versioned working prices: Basic Rs1,990/40 dishes/0 AR; AR Starter Rs2,990/80/5; AR Premium Rs4,490/150/15. Optional setup Rs3,500/6,500/11,500; standard approved AR production Rs3,000/model; photography separate. Receipt recording is not payment verification. No live agreement implied.
 
 Hosted optimization is deferred; originals preserved; browser optimization is only a future feasibility task. Brand/domain/SMTP and backup activation remain separate decisions.
+
+November15: Corporate Lemon live POS is strictly read-only. UI/hidden templates and internal routes are not vendor API contracts. No documented interface verified: build only a separate standard-library synthetic mock, never browser-submit live orders. Require vendor contract/sandbox and restaurant/founder permissions before any connector. Prefer official API; staff-confirmed manual handoff is fallback only after operational approval. Prototype costs $0 incremental services; all vendor/production usage fees unknown.

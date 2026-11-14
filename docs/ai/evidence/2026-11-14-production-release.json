@@ -1,0 +1,434 @@
+{
+  "startedAt": "2026-11-14T11:37:31.297Z",
+  "candidate": "93db1a96f19299166d65208a110f16e446d99558",
+  "status": "verified",
+  "phase": "technical_deployment_verified_acceptance_remaining",
+  "migrations": [
+    {
+      "phase": "migration_1_verified",
+      "file": "20261112103744_traffic_ingestion.sql",
+      "sha256LF": "b357e1c1c18bdeb0cbb692b0871bab2234b71f9ebcdd9beb98f87645254a24c6",
+      "hostedVersion": "20261114121807",
+      "hostedName": "traffic_ingestion",
+      "verifiedAt": "2026-11-14T12:21:00.803Z",
+      "verified": true,
+      "businessInvariant": true,
+      "historyPreserved": true,
+      "summary": "Traffic migration1 applied transactionally; five new tables have RLS, ingress RPCs service-only, legacy writers retired, minute17 hourly ephemeral maintenance confirmed. Existing business data/history preserved. First provider confirmation expired without SQL; identical retry succeeded."
+    },
+    {
+      "phase": "migration_2_verified",
+      "file": "20261112104646_media_authorization_fairness.sql",
+      "sha256LF": "21cbc78af16d5516c16c20c0b1ca22e5bb3cecd235924e0cd3c966016199e823",
+      "hostedVersion": "20261114122130",
+      "hostedName": "media_authorization_fairness",
+      "verifiedAt": "2026-11-14T12:22:20.778Z",
+      "verified": true,
+      "businessInvariant": true,
+      "historyPreserved": true,
+      "summary": "Media admission migration2 verified: new RPC service-only, existing owner/business data and22 old migration entries preserved. Strict media endpoints not yet deployed."
+    },
+    {
+      "phase": "migration_3_verified",
+      "file": "20261112161559_admin_portal_foundation.sql",
+      "sha256LF": "5e3ac00009fd9ffa9f1b91d3f3c65d012783afd47890a327255d506009369c77",
+      "hostedVersion": "20261114122233",
+      "hostedName": "admin_portal_foundation",
+      "verifiedAt": "2026-11-14T12:23:14.714Z",
+      "verified": true,
+      "businessInvariant": true,
+      "historyPreserved": true,
+      "summary": "Admin foundation verified: six billing tables with RLS, three reviewed plan versions, zero operators/subscriptions/payments/charges; MFA requirement and anonymous reporting denial confirmed. No production operator created."
+    },
+    {
+      "phase": "migration_4_verified",
+      "file": "20261112172019_admin_subscriptions.sql",
+      "sha256LF": "31140fa5008097a6217cd2ae8c969eef8a8d05a9d75f7e6b8c18d1dd0163b008",
+      "hostedVersion": "20261114125619",
+      "hostedName": "admin_subscriptions",
+      "verifiedAt": "2026-11-14T12:57:23.746Z",
+      "verified": true,
+      "businessInvariant": true,
+      "historyPreserved": true,
+      "legacyCount": 3,
+      "allPublishedMenusIdentical": true,
+      "summary": "Subscription safeguards verified: all3 existing restaurants in legacy access, menu/AR allowed for all3, all8 dishes retain AR switch, all published menu hashes identical, no assignments/payments/charges. Unknown/unassigned entitlement denied. Provider confirmation expired before SQL once; identical retry applied and verified."
+    },
+    {
+      "phase": "all_5_migrations_verified",
+      "file": "20261113042317_admin_operations_reporting.sql",
+      "sha256LF": "e3e1765a2208c7691f31b1b3188a301c5833cabf0d32e1a6638b646ff9d99ba8",
+      "hostedVersion": "20261114125735",
+      "hostedName": "admin_operations_reporting",
+      "verifiedAt": "2026-11-14T12:58:58.218Z",
+      "verified": true,
+      "businessInvariant": true,
+      "historyPreserved": true,
+      "summary": "Fifth reporting migration verified: dashboard/page/financial reporters guard is_admin/MFA, anonymous/service direct reporting denied, ordinary authenticated entry still guarded. No operators/subscriptions/payments. All5 SQL transactions recorded, original22 history entries and business invariants preserved."
+    }
+  ],
+  "functions": [
+    {
+      "phase": "public_traffic_verified",
+      "name": "public-traffic",
+      "version": 1,
+      "bundleSha256": "a8ed86d515d5ee591ebefde9f9f657ea64dc8866b0b4873ad7969c284ad7ab26",
+      "sourceCommit": "93db1a96f19299166d65208a110f16e446d99558",
+      "sourceHashes": [
+        {
+          "file": "supabase/functions/public-traffic/index.ts",
+          "sha256LF": "d7f2472b8806cd56fa3a0a51612f001491cb58ff2c06e92bfbcc735e62421edc"
+        },
+        {
+          "file": "supabase/functions/public-traffic/handler.ts",
+          "sha256LF": "36ca14bc47d9a7f0b608de49c1beb63f6dab318c4db30bdd90fa8ffbe52dc605"
+        },
+        {
+          "file": "supabase/functions/_shared/traffic.ts",
+          "sha256LF": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6"
+        }
+      ],
+      "verifiedAt": "2026-11-14T13:06:39.403Z",
+      "verifyJwt": false,
+      "checks": {
+        "normal_sessions": 2,
+        "ip_hashes": 1,
+        "spoof_sessions": 0,
+        "recorded_events": 1,
+        "false_ar_events": 0,
+        "receipts": 1
+      },
+      "summary": "Traffic endpoint v1 verified: session200, trusted-header spoof403, untrusted-header hash unchanged, event recorded once, replayduplicate, altered replay400, invalid session401. Local verification profile-path mismatch corrected; only read-only verification was retried."
+    },
+    {
+      "phase": "strict_model_verified",
+      "name": "public-model-urls",
+      "version": 3,
+      "bundleSha256": "1b8777f2a4f9435bec32683a56d8b4122abbbdbb83b672b52af32fbd7a87ecf6",
+      "sourceCommit": "93db1a96f19299166d65208a110f16e446d99558",
+      "sourceHashes": [
+        {
+          "file": "supabase/functions/public-model-urls/index.ts",
+          "sha256LF": "0fa4242734f633682e6ec9adc13a2f65690255f25c48e09b2aba20e7c8ed62a7"
+        },
+        {
+          "file": "supabase/functions/public-model-urls/handler.ts",
+          "sha256LF": "bd9be72fa818fd68aa2b526ff8a9b66e529a0371cee791f3152156bed625e726"
+        },
+        {
+          "file": "supabase/functions/_shared/traffic.ts",
+          "sha256LF": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6"
+        },
+        {
+          "file": "supabase/functions/_shared/mediaAdmission.ts",
+          "sha256LF": "a42fe017ffefc253e1b82dc120b8c1f122b470bab56cf54550da2deb904e5687"
+        }
+      ],
+      "verifiedAt": "2026-11-14T13:30:31.121Z",
+      "verifyJwt": false,
+      "summary": "Strict model signer activated only after both hosts verified. Normal signed GLB authorized/downloaded with valid magic/hash; missing/invalid sessions401, unknown dish404, unsigned private-model access400. Actual provider version3 recorded, not inferred from old active version1. No physical placement claimed."
+    },
+    {
+      "phase": "all_components_deployed_media_verified",
+      "name": "public-gallery-urls",
+      "version": 5,
+      "bundleSha256": "816cc953f517e96a3a1b143380ffa6b7a84675fb33504270db6b49cc4954d65e",
+      "sourceCommit": "93db1a96f19299166d65208a110f16e446d99558",
+      "sourceHashes": [
+        {
+          "file": "supabase/functions/public-gallery-urls/index.ts",
+          "sha256LF": "8bdfcc5d9b7d92d67f5d9a5396c8292507399c3f5fcb8d8403cfd3ace3262958"
+        },
+        {
+          "file": "supabase/functions/public-gallery-urls/handler.ts",
+          "sha256LF": "fff8841088fbde3773507ddb2ae0f6fa7638934b56b4d5c2114da68bf1a30628"
+        },
+        {
+          "file": "supabase/functions/_shared/traffic.ts",
+          "sha256LF": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6"
+        },
+        {
+          "file": "supabase/functions/_shared/mediaAdmission.ts",
+          "sha256LF": "a42fe017ffefc253e1b82dc120b8c1f122b470bab56cf54550da2deb904e5687"
+        }
+      ],
+      "verifiedAt": "2026-11-14T13:35:32.149Z",
+      "verifyJwt": false,
+      "summary": "Strict gallery v5 verified from reviewed bundle: valid session200, missing401, unsigned private photo400; downloaded2 photos match preserved backup hashes. Actual foreign-dish model/gallery404 and wrong restaurant session401. Bounded13-model burst gave12 successes/1 rate limit; same diner's gallery and second diner's model still200. No model bulk download or physical AR claim."
+    }
+  ],
+  "frontends": [
+    {
+      "phase": "cloudflare_frontend_verified",
+      "host": "cloudflare",
+      "deploymentId": "287e6eaa-38d5-4656-8f94-5bd77e11ff2d",
+      "sourceCommit": "93db1a96f19299166d65208a110f16e446d99558",
+      "url": "https://zaqoota-app.pages.dev",
+      "uniqueUrl": "https://287e6eaa.zaqoota-app.pages.dev",
+      "promoted": true,
+      "verifiedAt": "2026-11-14T13:10:55.491Z",
+      "artifactHashesMatch": true,
+      "staticFiles": 6,
+      "deepLinks": 4,
+      "menuRendered": true,
+      "summary": "Cloudflare production manual upload287e6eaa verified: all6 static hashes match frozen artifact, menu/dish/owner/Admin deep routes return correct entrypoint, actual menu/prices/branding/photos render. Git production branch not advanced; holds unchanged. Wrangler warned about unrelated root working changes, but upload was only the six frozen clean-worktree dist files."
+    },
+    {
+      "phase": "both_frontends_verified_before_strict_media",
+      "host": "vercel",
+      "deploymentId": "dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh",
+      "sourceCommit": "93db1a96f19299166d65208a110f16e446d99558",
+      "url": "https://zaqoota-app.vercel.app",
+      "uniqueUrl": "https://zaqoota-ng7dt0mx9-arsaluser01-6925.vercel.app",
+      "promoted": true,
+      "verifiedAt": "2026-11-14T13:25:54.897Z",
+      "productionBackendVerified": true,
+      "noPrivilegedBrowserCredentials": true,
+      "staticFiles": 6,
+      "deepLinks": 4,
+      "menuRendered": true,
+      "buildRuntime": "Vercel Node26.x production build",
+      "artifactManifest": "vercel-static-verification.json",
+      "summary": "Vercel approved frozen source built READY, previewed through existing SSO, manually promoted. Canonical domain resource and project production target both confirm dpl_5qEv... source93. All6 actual files hashed; public key/backend correct; browser-secret scan and4 deep routes pass; live menu renders. Provider-generated filenames differ from local Windows artifact; both manifests retained. Empty deprecated deployment alias list resolved using authoritative mapping; no hold or protection setting change."
+    }
+  ],
+  "serverConfiguration": {
+    "checkedAt": "2026-11-14T13:00:28.6861479Z",
+    "project": "abgyyzuhsupcsvroxpfs",
+    "configuredNames": [
+      "ZAQOOTA_TRAFFIC_SECRET",
+      "ZAQOOTA_TRUSTED_IP_HEADER"
+    ],
+    "trustedHeader": "cf-connecting-ip",
+    "managedValuesUnchanged": true,
+    "secretStoredProtectedOutsideRepository": true,
+    "valuesDisclosed": false
+  },
+  "approval": "granted",
+  "holds": {
+    "verifiedAt": "2026-11-14T13:57:04.2837597Z",
+    "vercel": "exit 0 / Don’t build anything",
+    "cloudflareProductionAutomatic": false,
+    "cloudflarePreviews": "None",
+    "remainingRoutes": "Authenticated manual CLI/API/dashboard routes remain possible; holds prevent automatic Git builds, not authorized manual releases"
+  },
+  "acceptance": [
+    {
+      "phase": "read_only_authorization_verified",
+      "verifiedAt": "2026-11-14T13:42:59.929Z",
+      "membershipOwnersTested": 1,
+      "registeredNonmembersTested": 1,
+      "ownerClaimAssertionsPassed": true,
+      "nonmemberPrivateTablesStorageDenied": true,
+      "nonmemberOwnerAnalyticsDenied": true,
+      "ordinaryOwnerAdminDenied": true,
+      "mfaWithoutOperatorRegistryDenied": true,
+      "method": "Read-only database role/JWT-claim simulation with rollback; actual browser owner sessions checked separately",
+      "limitations": "One distinct membership-bearing production owner exists; this is not a two-owner live-token test. No production update attempts, operator creation or financial actions.",
+      "summary": "Production role-context assertions passed for the existing owner and separate registered nonmember; private data/Storage/reporting isolation holds. Initial custom-GUC binding attempt failed before assertions; same-statement binding correction passed with no DML."
+    },
+    {
+      "verifiedAt": "2026-11-14T13:49:53.097Z",
+      "oldSessionExpiredByClock": true,
+      "oldModelLinkExpiredByClock": true,
+      "expiredSessionStatus": 401,
+      "expiredSignedLinkStatus": 400,
+      "newSessionAuthorization": 200,
+      "newSignedDownload": 206,
+      "glbMagicValid": true,
+      "scope": "Actual elapsed expiry and server reauthorization; not a forced frontend recovery or physical AR test"
+    },
+    {
+      "verifiedAt": "2026-11-14T13:49:53.097Z",
+      "oldSessionExpiredByClock": true,
+      "oldModelLinkExpiredByClock": true,
+      "expiredSessionStatus": 401,
+      "expiredSignedLinkStatus": 400,
+      "newSessionAuthorization": 200,
+      "newSignedDownload": 206,
+      "glbMagicValid": true,
+      "scope": "Actual elapsed expiry and server reauthorization; not a forced frontend recovery or physical AR test"
+    },
+    {
+      "verifiedAt": "2026-11-14T17:08:32.172Z",
+      "environment": "production",
+      "project": "abgyyzuhsupcsvroxpfs",
+      "migrationFour": {
+        "sourceFile": "20261112172019_admin_subscriptions.sql",
+        "hostedVersion": "20261114125619",
+        "hostedName": "admin_subscriptions",
+        "recordExists": true,
+        "allFiveReleaseRecordsPresent": true,
+        "reexecuted": false,
+        "approvalPromptReopened": false
+      },
+      "cloudflareOwner": {
+        "url": "https://zaqoota-app.pages.dev/owner",
+        "founderReportedSignIn": true,
+        "authenticatedDashboardObserved": true,
+        "restaurantAndMembershipControlsRendered": true,
+        "analytics7DayReportLoaded": true,
+        "contentSaved": false
+      },
+      "android": {
+        "source": "founder report",
+        "response": "test is done",
+        "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+        "status": "reported test completion; per-check outcome awaiting clarification",
+        "placement": null,
+        "scale": null,
+        "exitRelaunch": null,
+        "permissionDenialRecovery": null,
+        "independentlyVerified": false
+      },
+      "productionMutationsThisFollowup": 0
+    },
+    {
+      "recordedAt": "2026-11-14T17:10:59.887Z",
+      "source": "founder-reported physical Android test",
+      "environment": "Cloudflare production frozen93",
+      "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "placement": "passed",
+      "inline3D": "passed",
+      "exitRelaunch": "passed",
+      "correctScale": "failed",
+      "permissionDenialRecovery": "unverified: founder does not know",
+      "independentlyVerified": false,
+      "phoneModelThisRun": "not specified",
+      "affectedDish": "awaiting confirmation; requested test URL is burger",
+      "scaleDirectionAndTargetDimensions": "awaiting clarification",
+      "productionChanges": 0,
+      "next": "Determine affected dish and actual/intended dimensions; prepare isolated scale correction and private device preview before any separately approved publication."
+    }
+  ],
+  "updatedAt": "2026-11-14T17:10:59.887Z",
+  "technicalDeploymentVerified": true,
+  "fullProductionAcceptanceComplete": false,
+  "finalBackend": {
+    "verifiedAt": "2026-11-14T13:59:41.252Z",
+    "checks": {
+      "dishes": 8,
+      "models": 16,
+      "photos": 4,
+      "charges": 0,
+      "history": 27,
+      "payments": 0,
+      "operators": 0,
+      "agreements": 0,
+      "helperRoles": 0,
+      "maintenance": [
+        {
+          "name": "zaqoota-traffic-maintenance",
+          "active": true,
+          "schedule": "17 * * * *"
+        }
+      ],
+      "restaurants": 3,
+      "storageFiles": 52,
+      "publishedMenus": [
+        {
+          "code": "3096c02b",
+          "hash": "0c08883f579199850a719966e13816f1"
+        },
+        {
+          "code": "6182f307",
+          "hash": "841876e0fd7205d8d7730852c1a88a70"
+        },
+        {
+          "code": "demo0001",
+          "hash": "3775e34cf527fc0ff035c22b88cf2551"
+        }
+      ],
+      "legacyRestaurants": 3,
+      "legacyIdentityMatches": true,
+      "allExistingMenuArAllowed": true
+    },
+    "functions": [
+      {
+        "name": "public-gallery-urls",
+        "version": 5,
+        "status": "ACTIVE",
+        "bundleSha256": "816cc953f517e96a3a1b143380ffa6b7a84675fb33504270db6b49cc4954d65e"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 3,
+        "status": "ACTIVE",
+        "bundleSha256": "1b8777f2a4f9435bec32683a56d8b4122abbbdbb83b672b52af32fbd7a87ecf6"
+      },
+      {
+        "name": "public-traffic",
+        "version": 1,
+        "status": "ACTIVE",
+        "bundleSha256": "a8ed86d515d5ee591ebefde9f9f657ea64dc8866b0b4873ad7969c284ad7ab26"
+      }
+    ],
+    "backupSessions": 0,
+    "sourceMain": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+    "productionGitBranch": "b8268883d195c3739d87332516e698fc6af3055c",
+    "summary": "Final read-only catalog confirms27 migrations, unchanged3 published menu hashes,3 legacy restaurants allowed menu/AR,8 dishes/16models/52 Storage files, no operator/agreement/payment/charge/helper role/session. Both reviewed serving identities confirmed, deployment auth logged out."
+  },
+  "providerIdentities": {
+    "verifiedAt": "2026-11-14T13:57:04.2837597Z",
+    "vercel": {
+      "deploymentId": "dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh",
+      "commit": "93db1a96f19299166d65208a110f16e446d99558",
+      "ignoredBuild": "exit 0"
+    },
+    "cloudflare": {
+      "Id": "287e6eaa-38d5-4656-8f94-5bd77e11ff2d",
+      "Environment": "Production",
+      "Branch": "production",
+      "Source": "93db1a9",
+      "Deployment": "https://287e6eaa.zaqoota-app.pages.dev",
+      "Status": "49 minutes ago",
+      "Build": "https://dash.cloudflare.com/d9f7cd9840534316e5c087f82e685ff3/pages/view/zaqoota-app/287e6eaa-38d5-4656-8f94-5bd77e11ff2d"
+    }
+  },
+  "authenticationCleanup": {
+    "verifiedAt": "2026-11-14T13:59:05.6010203Z",
+    "wranglerLogoutExit": 0,
+    "vercelLogoutExit": 0,
+    "wranglerLoggedOut": true,
+    "vercelLoggedOut": true,
+    "secretValuesReported": false,
+    "backupKeysUntouched": true
+  },
+  "browserAcceptance": {
+    "verifiedAt": "2026-11-14T14:01:16.489Z",
+    "hosts": [
+      "cloudflare",
+      "vercel"
+    ],
+    "customerMenusRendered": true,
+    "pricesAndBrandingPreserved": true,
+    "dishPhotosRendered": true,
+    "automaticModelPreparation": true,
+    "inline3DRenderedBothHosts": true,
+    "backToPhotosCloudflare": true,
+    "cameraNotLaunched": true,
+    "vercelOwner": {
+      "existingAuthenticatedSession": true,
+      "analytics7And30Days": true,
+      "editFormAndApprovedModelLoaded": true,
+      "editCancelledWithoutSaving": true,
+      "ordinaryOwnerAdminDenied": true
+    },
+    "cloudflareOwner": {
+      "authenticatedAcceptance": "passed: founder sign-in and independently observed dashboard/7-day report",
+      "signInFormRendered": true,
+      "verifiedAt": "2026-11-14T17:08:32.172Z",
+      "contentSaved": false
+    },
+    "physicalAndroid": "Founder-reported placement, inline3D and exit/relaunch passed; correct size failed; permission-denial recovery unverified",
+    "iPhoneQuickLook": "unverified; representative burger has no USDZ",
+    "writeAcceptance": "not performed; real content/billing/operator changes excluded",
+    "scope": "Desktop browser observations, not physical AR or fresh-password-login evidence"
+  },
+  "remaining": [
+    "Android correct size FAILED (founder-reported); affected dish/scale direction/target measurements need clarification; permission-denial recovery and iPhone remain unverified",
+    "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
+    "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
+    "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
+  ]
+}

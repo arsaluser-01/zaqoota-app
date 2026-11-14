@@ -1,0 +1,34 @@
+{
+  "verifiedAt": "2026-11-14T17:08:32.172Z",
+  "environment": "production",
+  "project": "abgyyzuhsupcsvroxpfs",
+  "migrationFour": {
+    "sourceFile": "20261112172019_admin_subscriptions.sql",
+    "hostedVersion": "20261114125619",
+    "hostedName": "admin_subscriptions",
+    "recordExists": true,
+    "allFiveReleaseRecordsPresent": true,
+    "reexecuted": false,
+    "approvalPromptReopened": false
+  },
+  "cloudflareOwner": {
+    "url": "https://zaqoota-app.pages.dev/owner",
+    "founderReportedSignIn": true,
+    "authenticatedDashboardObserved": true,
+    "restaurantAndMembershipControlsRendered": true,
+    "analytics7DayReportLoaded": true,
+    "contentSaved": false
+  },
+  "android": {
+    "source": "founder report",
+    "response": "test is done",
+    "url": "https://zaqoota-app.pages.dev/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+    "status": "reported test completion; per-check outcome awaiting clarification",
+    "placement": null,
+    "scale": null,
+    "exitRelaunch": null,
+    "permissionDenialRecovery": null,
+    "independentlyVerified": false
+  },
+  "productionMutationsThisFollowup": 0
+}

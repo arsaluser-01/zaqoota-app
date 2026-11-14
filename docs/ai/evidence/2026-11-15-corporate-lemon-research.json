@@ -1,0 +1,60 @@
+{
+  "recordedAt": "2026-11-14T22:11:46.183Z",
+  "scope": "Corporate Lemon read-only research and synthetic local prototype",
+  "branch": "feature/corporate-lemon-order-prototype",
+  "baseMain": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+  "continuityBaseline": "24d615c",
+  "vendor": {
+    "page": "https://shahryars.corporatelemon.com/Sale/POS/47/1.html",
+    "passiveInspection": true,
+    "controlsActivated": 0,
+    "requestsReplayed": 0,
+    "credentialsExtracted": false,
+    "privateBusinessRecordsPersisted": false,
+    "apiContract": "not verified",
+    "sandbox": "not verified",
+    "pricing": "quote required",
+    "contacted": false
+  },
+  "zaqoota": {
+    "sourceCartRead": true,
+    "productionCatalogReadOnly": true,
+    "ordersTablesFound": false,
+    "productionWrites": 0,
+    "applicationRuntimeChanged": false,
+    "databaseMigrations": false,
+    "edgeDeployments": false
+  },
+  "prototype": {
+    "location": "prototypes/corporate-lemon",
+    "outboundIntegration": "none",
+    "data": "synthetic",
+    "storage": "in-memory; reset on restart",
+    "testsPassed": 12,
+    "testsFailed": 0,
+    "concurrentReplayRequests": 20,
+    "receiverCallsForReplay": 1,
+    "browser": "local timeout→receipt lookup→explicit mock acceptance passed",
+    "desktop": "light visually inspected",
+    "mobile": "dark390px; scrollWidth390; no horizontal overflow",
+    "physicalDevicesTested": false,
+    "newServiceCostUSD": 0,
+    "productionFeasibility": "blocked on official vendor contract/permissions"
+  },
+  "holds": {
+    "verifiedAt": "2026-11-14T22:11:46.183Z",
+    "vercel": "Don’t build anything",
+    "cloudflareProductionAutomatic": false,
+    "cloudflarePreviews": "None",
+    "settingsChanged": false
+  },
+  "nextApproval": "Send sanitized inquiry only after founder provides verified vendor recipient; no order submission, integration enabling or account change.",
+  "draftPR": {
+    "number": 45,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/45",
+    "base": "main",
+    "initialImplementationCommit": "8704dfa45f682e85536c86ac57b7a152ab9e9552",
+    "status": "draft_not_merged",
+    "scopeNote": "Includes prior already-pushed sanitized continuity documentation from24d615c because main records predate release; no production runtime/config files changed."
+  }
+}
