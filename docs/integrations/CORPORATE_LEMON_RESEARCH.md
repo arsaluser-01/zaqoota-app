@@ -66,3 +66,5 @@ Publication holds rechecked read-only before branch publication: Vercel Don't bu
 ## Next gate
 
 [Technical inquiry](CORPORATE_LEMON_VENDOR_INQUIRY.md) is prepared, not sent. Smallest next approval: authorize that sanitized inquiry to a **founder-verified vendor support/partner contact**. Share no restaurant/private records or credentials. Restaurant authorization for integration, official sandbox credentials through secure storage and a separately approved acceptance plan must precede any real submission. [Acceptance plan](CORPORATE_LEMON_ACCEPTANCE.md).
+
+Review publication: [draft PR45](https://github.com/arsaluser-01/zaqoota-app/pull/45), not merged or deployed. Prototype [desktop screenshot](screenshots/corporate-lemon-mock-desktop.png), [mobile dark screenshot](screenshots/corporate-lemon-mock-mobile-dark.png). All screenshot data is synthetic. Initial implementation8704dfa; final branch head should be read from PR rather than inferred from this historical reference.

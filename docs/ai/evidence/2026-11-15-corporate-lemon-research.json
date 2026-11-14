@@ -48,5 +48,13 @@
     "cloudflarePreviews": "None",
     "settingsChanged": false
   },
-  "nextApproval": "Send sanitized inquiry only after founder provides verified vendor recipient; no order submission, integration enabling or account change."
+  "nextApproval": "Send sanitized inquiry only after founder provides verified vendor recipient; no order submission, integration enabling or account change.",
+  "draftPR": {
+    "number": 45,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/45",
+    "base": "main",
+    "initialImplementationCommit": "8704dfa45f682e85536c86ac57b7a152ab9e9552",
+    "status": "draft_not_merged",
+    "scopeNote": "Includes prior already-pushed sanitized continuity documentation from24d615c because main records predate release; no production runtime/config files changed."
+  }
 }
