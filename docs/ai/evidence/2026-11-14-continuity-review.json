@@ -1,0 +1,58 @@
+{
+  "checkedAt": "2026-11-14T02:36:34.736Z",
+  "reviewedPR": 44,
+  "reviewedHead": "1e01909cdc9076e1eb728fd3b516cf1871ce80f1",
+  "base": "93db1a96f19299166d65208a110f16e446d99558",
+  "reviewedHeadCI": {
+    "continuity": "success",
+    "verify": "success"
+  },
+  "reviewedFiles": 20,
+  "runtimeDiff": false,
+  "repository": {
+    "visibility": "private",
+    "mainProtected": false,
+    "rulesets": {
+      "status": 403,
+      "message": "Upgrade to GitHub Pro or make this repository public to enable this feature."
+    },
+    "classicProtection": {
+      "status": 403,
+      "message": "Resource not accessible by integration"
+    },
+    "actualRequiredContexts": [
+      "continuity",
+      "verify"
+    ],
+    "appId": 15368,
+    "mandatoryRuleActive": false,
+    "settingsChanged": false
+  },
+  "hosting": {
+    "vercelHold": "Don’t build anything",
+    "cloudflareProductionAutomatic": false,
+    "cloudflarePreviews": "none",
+    "vercelDeployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
+    "vercelCommit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
+    "cloudflareDeployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
+    "cloudflareCommit": "b8268883d195c3739d87332516e698fc6af3055c",
+    "settingsChanged": false
+  },
+  "tests": {
+    "nodeGroups": 6,
+    "allPassed": true,
+    "missingHandoff": true,
+    "invalidState": true,
+    "contradictoryHosts": true,
+    "docsOnly": true,
+    "visibleJustifiedException": true,
+    "partialFailureRecordable": true
+  },
+  "execution": {
+    "merged": false,
+    "productionMutations": false,
+    "sourceMergeApproval": false,
+    "productionReleaseApproval": false
+  },
+  "scopeChanges": "Same PR: duplicate-host validation, edited-body exception rerun, visible PR/manual gate, enforcement documentation. Replaces reviewed head only after publication; no runtime change."
+}

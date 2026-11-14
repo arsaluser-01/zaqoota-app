@@ -1,0 +1,18 @@
+# Decisions
+
+| Date | Decision and reason |
+|---|---|
+| November2026 | Focused fix/... or feature/... branches from updated main, preserving local work; reuse related branches, no codex prefix |
+| November12 | Independent staging Supabase Auth/Storage/data/credentials; no production reset |
+| November13 | Hold both hosting automation paths so source merges cannot produce a half-compatible release; manual deployments still need approval |
+| November14 | Block CLI default automatic credential minting; tested provider read_only:true helper instead, 300-second TTL, OID/backend cleanup; read-only transaction alone is not a permission boundary |
+| November14 | Preserve 22 hosted provenance entries and apply only five exact new candidates; no blind push/repair/reset |
+| November14 | Keep every pre-cutover restaurant under legacy access until deliberate package assignment; no automatic financial obligation/suspension |
+| November14 | Both hosts need session-compatible frontend before strict media; an old-client fallback is not safe AR rollback |
+| November14 | One complete approval then scoped consecutive execution; ask only for new risks/scope/access/cost/configuration or failed major gates |
+| November14 | Canonical tracked handoff and sanitized portable evidence; ignored reports/chat memory cannot be the only truth |
+| November14 | CI supports human review; cannot prove prose/live state/approval or control assistants outside the repository |
+
+Versioned working prices: Basic Rs1,990/40 dishes/0 AR; AR Starter Rs2,990/80/5; AR Premium Rs4,490/150/15. Optional setup Rs3,500/6,500/11,500; standard approved AR production Rs3,000/model; photography separate. Receipt recording is not payment verification. No live agreement implied.
+
+Hosted optimization is deferred; originals preserved; browser optimization is only a future feasibility task. Brand/domain/SMTP and backup activation remain separate decisions.

@@ -1,0 +1,253 @@
+{
+  "verifiedAt": "2026-11-14T01:57:42.178Z",
+  "source": {
+    "main": "93db1a96f19299166d65208a110f16e446d99558",
+    "mainCI": 43530880692,
+    "ciResult": "success",
+    "mergedPRs": [
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ]
+  },
+  "production": {
+    "database": {
+      "history": [
+        {
+          "version": "20261011165242",
+          "name": "zaqoota_0001_init"
+        },
+        {
+          "version": "20261011165337",
+          "name": "zaqoota_0002_lock_helper_functions"
+        },
+        {
+          "version": "20261013024950",
+          "name": "zaqoota_0003_storage_fixes"
+        },
+        {
+          "version": "20261013225637",
+          "name": "public_menu_gallery_metadata"
+        },
+        {
+          "version": "20261013231454",
+          "name": "gallery_endpoint_rate_limit"
+        },
+        {
+          "version": "20261014000941",
+          "name": "transactional_dish_photo_reconciliation"
+        },
+        {
+          "version": "20261014200822",
+          "name": "owner_admin_manual_3d_model_upload_and_publish"
+        },
+        {
+          "version": "20261014215613",
+          "name": "fix_models_storage_policy_qualified_object_path"
+        },
+        {
+          "version": "20261017223014",
+          "name": "zaqoota_stage1a_rollback_rehearsal"
+        },
+        {
+          "version": "20261017223032",
+          "name": "zaqoota_stage1a_tenant_model_security"
+        },
+        {
+          "version": "20261017223436",
+          "name": "zaqoota_stage1a_verify_rollback_preserve_security"
+        },
+        {
+          "version": "20261020105327",
+          "name": "stage3_branding_menu_details_promotions"
+        },
+        {
+          "version": "20261020105435",
+          "name": "promotions_restaurant_scoped_image_paths"
+        },
+        {
+          "version": "20261022100350",
+          "name": "grant_menu_items_new_editor_columns"
+        },
+        {
+          "version": "20261107212212",
+          "name": "branding_upload_limit"
+        },
+        {
+          "version": "20261107212531",
+          "name": "owner_model_signed_inspection_policy"
+        },
+        {
+          "version": "20261107213245",
+          "name": "backend_helper_execute_grants"
+        },
+        {
+          "version": "20261107213354",
+          "name": "private_model_delivery"
+        },
+        {
+          "version": "20261107213624",
+          "name": "table_context_analytics"
+        },
+        {
+          "version": "20261107214030",
+          "name": "immutable_restaurant_public_codes"
+        },
+        {
+          "version": "20261108134102",
+          "name": "analytics_retention_rate_limits"
+        },
+        {
+          "version": "20261111013708",
+          "name": "owner_analytics"
+        }
+      ],
+      "candidate_objects": {
+        "traffic_schema": false,
+        "billing_schema": false,
+        "admission": false,
+        "ar_enabled_column": false
+      },
+      "restaurants": 3,
+      "cli_roles": 0,
+      "cron_extension": true
+    },
+    "prerequisites": {
+      "buckets": {
+        "posters": true,
+        "item-photos": false,
+        "menu-assets": true,
+        "branding": true,
+        "models": false
+      },
+      "function_prerequisites": [
+        {
+          "name": "get_public_menu(text)",
+          "security_definer": true
+        },
+        {
+          "name": "is_admin()",
+          "security_definer": true
+        },
+        {
+          "name": "log_menu_event(text,text,text,uuid)",
+          "security_definer": true
+        },
+        {
+          "name": "publish_dish_model(uuid,uuid,text,text)",
+          "security_definer": true
+        },
+        {
+          "name": "review_model(uuid,boolean)",
+          "security_definer": true
+        }
+      ],
+      "operator_count": 0
+    },
+    "functions": [
+      {
+        "name": "public-gallery-urls",
+        "version": 3,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "0f8893b9ab76063a9226643b52d7de4b302f72da6b0fc3c19f1c146b21edf734"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 1,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "00e73e9538fd213c874b4a3d1b0dee9816f140de13cf0e9e34e9efbaab6149c8"
+      },
+      {
+        "name": "stage1-isolated-fixtures",
+        "version": 4,
+        "status": "ACTIVE",
+        "verifyJwt": true,
+        "sha256": "45e5cc70a1595d47fbe4b2988227257906150692995d71d5402e9aa63c5fdac8"
+      },
+      {
+        "name": "pilot-model-staging",
+        "version": 3,
+        "status": "ACTIVE",
+        "verifyJwt": true,
+        "sha256": "2ae06d3fff5912f11b449310fc1d725a4ff4c25d8483d89fb251f1bf41f18dbd"
+      }
+    ]
+  },
+  "staging": {
+    "project": "xhmjsqpegnmexqasjuvr",
+    "migrations": [
+      {
+        "version": "20261112113526",
+        "name": "staging_current_schema_baseline"
+      },
+      {
+        "version": "20261112113705",
+        "name": "staging_enable_pg_cron"
+      },
+      {
+        "version": "20261112113732",
+        "name": "traffic_ingestion"
+      },
+      {
+        "version": "20261112113839",
+        "name": "media_authorization_fairness"
+      },
+      {
+        "version": "20261112174331",
+        "name": "admin_portal_foundation"
+      },
+      {
+        "version": "20261112174345",
+        "name": "admin_subscriptions"
+      },
+      {
+        "version": "20261113043911",
+        "name": "admin_operations_reporting"
+      }
+    ],
+    "functions": [
+      {
+        "name": "staging-ingress-check",
+        "version": 4,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "39d3915872865674351ff362c3344a8dba5cb9ca45800df9b9a52b923ab8af70"
+      },
+      {
+        "name": "public-traffic",
+        "version": 1,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "a8ed86d515d5ee591ebefde9f9f657ea64dc8866b0b4873ad7969c284ad7ab26"
+      },
+      {
+        "name": "public-model-urls",
+        "version": 3,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "1b8777f2a4f9435bec32683a56d8b4122abbbdbb83b672b52af32fbd7a87ecf6"
+      },
+      {
+        "name": "public-gallery-urls",
+        "version": 3,
+        "status": "ACTIVE",
+        "verifyJwt": false,
+        "sha256": "816cc953f517e96a3a1b143380ffa6b7a84675fb33504270db6b49cc4954d65e"
+      }
+    ]
+  },
+  "limits": [
+    "Function/list/catalog observations do not independently prove all RLS semantics.",
+    "Staging security/UI/device results are prior dated evidence, not rerun by this inventory.",
+    "Main is merged source; the five release migrations and matching frontend/Edge set are not production deployed."
+  ]
+}
