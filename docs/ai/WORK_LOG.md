@@ -43,3 +43,7 @@ GitHub read-only observations: main93db1a9 protected=false; private rulesets403 
 Minimal review fixes in the same PR: reject duplicate environment identities and require each host for verified release; test partial blocked releases with actual applied counts. Added edited-event revalidation for changed exceptions and a PR template with a fenced (inactive) example. Six checker groups pass, covering missing handoff, invalid state, contradictions, docs-only and visible exceptions. Existing runtime unchanged. Head advances only for these scoped fixes/records; new exact-head merge approval will be requested.
 
 Both hosting dashboards reloaded: Vercel Don't build anything, CF production disabled/previews checked; serving identities unchanged. No production SQL/function/frontend/Auth/billing/backup operation. Next: exact-head source-only approval; later one complete technical-release approval in RELEASE_APPROVAL.md. No source merge or rollout inferred from this task.
+
+## November14: clean-clone portability regression
+
+A tracked-tree archive without ignored artifacts initially failed because Git's Windows CRLF conversion differed from the generated LF summary. This was a validator portability defect, not inaccurate state. Normalized only comparison line endings and added CRLF regression coverage; stale summaries still fail. No application runtime change. Record fresh tracked-tree result and final publication/CI before handoff; this failure is preserved rather than hidden.

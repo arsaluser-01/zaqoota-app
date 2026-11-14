@@ -77,7 +77,7 @@ export async function checkRepository(root){
       if(typeof ref!=='string'||!ref.startsWith('docs/ai/evidence/')){errors.push('Evidence must be a portable docs/ai/evidence file.');continue;}
       try{const target=localTarget(root,'README.md',ref);await fs.access(target);}catch{errors.push('Missing or unsafe evidence: '+ref);}
     }
-    try{const text=await fs.readFile(path.join(root,'PROJECT_STATE.md'),'utf8');if(!text.includes(stateSummary(state)))errors.push('PROJECT_STATE summary differs from state.json; run node scripts/project-state.mjs render.');}catch{}
+    try{const text=(await fs.readFile(path.join(root,'PROJECT_STATE.md'),'utf8')).replace(/\r\n/g,'\n');if(!text.includes(stateSummary(state)))errors.push('PROJECT_STATE summary differs from state.json; run node scripts/project-state.mjs render.');}catch{}
   }
   const docs=requiredFiles.filter(f=>f.endsWith('.md'));
   async function aiDocs(dir){try{for(const e of await fs.readdir(path.join(root,dir),{withFileTypes:true})){const p=dir+'/'+e.name;if(e.isDirectory())await aiDocs(p);else if(p.endsWith('.md')&&!docs.includes(p))docs.push(p);}}catch{}}
