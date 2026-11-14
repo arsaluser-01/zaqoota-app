@@ -47,3 +47,11 @@ Both hosting dashboards reloaded: Vercel Don't build anything, CF production dis
 ## November14: clean-clone portability regression
 
 A tracked-tree archive without ignored artifacts initially failed because Git's Windows CRLF conversion differed from the generated LF summary. This was a validator portability defect, not inaccurate state. Normalized only comparison line endings and added CRLF regression coverage; stale summaries still fail. No application runtime change. Record fresh tracked-tree result and final publication/CI before handoff; this failure is preserved rather than hidden.
+
+## November14: clean tracked-tree verification passed
+
+After the CRLF comparison correction, tracked archive80c6cb63b92a001df2c6e8c9b7160d3e04c9ad9b passed the state checker and all six regression groups without .git, node_modules, ignored reports or chat memory. Tests cover missing handoff, malformed state, contradictory/duplicate hosts, documentation-only edits, visible/hidden exceptions, CRLF portability and partial failed-release records. The normal worktree's actual Git-base coverage also passed.
+
+Git object identities for src, supabase, package.json, bun.lock, vercel.json and scripts/build-safety.mjs exactly match frozen candidate93db1a96f19299166d65208a110f16e446d99558. Continuity changes cannot alter that candidate's runtime artifacts. No app rebuild/device retest is needed for this documentation/validator merge; actual future rollout checks remain gated in RELEASE_APPROVAL.md.
+
+PR44 remains draft/main/mergeable; latest publication replaces1e01909 for future exact-head approval. Mandatory protection is not active; existing CI/manual gate is the fallback. Both hosting holds and serving identities were reverified without changes. No source merge, production migration/function/frontend change, credential creation, billing/SMTP/DNS/Auth change or backup activation. Source-only approval is the next action; the complete production scope remains prepared but unapproved. Current review branch has no uncommitted changes after publication; unrelated root drafts remain untouched. Final exact PR head/CI can be read directly from PR44, not inferred from a documentation self-hash.
