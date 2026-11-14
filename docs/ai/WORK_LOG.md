@@ -1,0 +1,29 @@
+# Work log
+
+Append history; current authority is PROJECT_STATE.md.
+
+## November6–13: product and staging work
+Customer/owner/analytics/private-media/AR improvements, Admin/MFA/manual billing/subscription controls and redesign were implemented and staged. Historical evidence includes 208 app tests, operational tests, eight local Auth/TOTP groups and hosted replay/shared-IP/tenant checks. These are prior passes, not all rerun by the checker. [Tracked historical snapshot](history/PROJECT_STATE-pre-continuity.md) preserves the earlier document.
+
+## November13–14: integration and recovery
+PRs #36, #37, #34, #35, #38, #39, #40, #41, #42, #43 merged normally under exact approvals. Baseline main 93db1a96f19299166d65208a110f16e446d99558, main CI passed. Hosts remained held on old versions; SQL/new matching endpoints were not activated. [Baseline](evidence/2026-11-14-baseline.json).
+
+The November14 backup used one 300-second read_only:true helper. Encryption/new private R2 upload/readback/disposable restore passed 42 table fingerprints and 52 Storage hashes. Auth/tenant/private-model checks passed within explicit limits; helpers cleaned up, scheduling inactive. [Recovery evidence](evidence/2026-11-14-recovery.json).
+
+## November14: continuity and release preflight — in progress
+Branch feature/project-state-continuity from updated main93db1a9. Root unrelated work is untouched. Added canonical AI/contributor documents, sanitized portable evidence, checker/tests and a read-only CI job. No product feature or live configuration change. Exact commit/PR/CI and preflight outcomes will be appended before handoff.
+
+Fresh read-only checks: 22 hosted migrations; new traffic/billing/admission/ar_enabled objects absent; three restaurants; private models/item-photos; no CLI helpers. Staging retains five candidates and newer endpoints. No production release approval is granted for this session.
+
+## November14: independent preflight completed
+
+Clean frozen Node26.13.1/Bun1.4.4 build/browser scan passed; existing large-bundle warning remains. Main CI43530880692 freshly confirmed successful. Three Git baseline SQL definitions freshly match hosted statements;22 history records preserved/zero new candidates applied. Two new traffic-setting names are absent; no values retrieved or changed.
+
+Reloaded provider controls/serving IDs and both rendered menus verified unchanged. R2 inventory31 files/265,387,070 bytes matches; fresh encrypted manifest authenticated52 Storage entries with the existing key. Full restoration results reuse the verified November14 rehearsal; no new export/restore was run.
+
+Exact old-production media bundles temporarily aliased only in staging; new session payload authorized and downloaded GLB/gallery. Aliases removed and absence verified. No production roles/SQL/settings/deployments. Native-process isolation resolved local preflight launch restrictions; no permanent execution-policy change.
+
+[Portable evidence](evidence/2026-11-14-preflight.json), [one complete approval](RELEASE_APPROVAL.md), [operations gates](OPERATIONS_CHECKLIST.md). Five continuity test groups and file/link/state checks passed. Publication commit/PR/CI will be recorded after publication; no merge authorized. Next: explicit complete production scope approval.
+
+## Future entry format
+Timezone-aware date; task/branch/base/head/PR; changed files; source versus local/staging/production status; actual tests/evidence; approval used/excluded; failures/limits; one next action. For read-only/uncommitted work, state durable report location and whether repository state was updated. Never invent a self-referential documentation commit hash.

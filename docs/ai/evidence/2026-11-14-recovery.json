@@ -1,0 +1,57 @@
+{
+  "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548",
+  "source": "abgyyzuhsupcsvroxpfs",
+  "capturedAt": "2026-11-13T22:52:47.383Z",
+  "storageFiles": 52,
+  "logicalStorageBytes": 326323107,
+  "applicationTables": 16,
+  "authTables": 26,
+  "authUsers": 2,
+  "encryptedBundleBytes": 265387070,
+  "r2Prefix": "production-abgyyzuhsupcsvroxpfs/approved-2026-11-13T22-51-40-064Z-e79157cc28480548",
+  "restore": {
+    "at": "2026-11-13T22:58:16.394Z",
+    "database_restored": true,
+    "auth_data_restored": true,
+    "storage_files_verified": 52,
+    "migration_history_archived": 22,
+    "cron_and_outbound_providers_enabled": false,
+    "localOnly": true
+  },
+  "databaseIntegrity": {
+    "at": "2026-11-13T22:59:21.364Z",
+    "tablesVerified": 42,
+    "allCountsAndRowFingerprintsMatched": true,
+    "beforeAuthTestWrites": true
+  },
+  "accessTests": {
+    "restoredDatabaseFingerprintsMatched": true,
+    "ownerPrivateModelSignedAndDownloaded": true,
+    "modelHashMatched": true,
+    "foreignPrivateSigningDenied": true,
+    "cronJobsInactive": true,
+    "restored_account_local_magiclink_logins": 1,
+    "original_password_signin_tested": false,
+    "synthetic_local_password_login_passed": true,
+    "ordinary_owner_foreign_model_read_denials": 2,
+    "ordinary_owner_foreign_restaurant_write_denials": 2,
+    "anonymous_private_storage_denied": true,
+    "public_menu_rpc_passed": true,
+    "integrity": {
+      "rls_tables": 16,
+      "validated_constraints": 66,
+      "invalid_constraints": 0
+    },
+    "local_only": true,
+    "external_google_provider_tested": false
+  },
+  "limitations": [
+    "Backend ledger is not exhaustive; final helper-role/session counts were zero.",
+    "Same-host disposable recovery, not replacement-machine recovery.",
+    "Original password/OAuth/MFA/physical AR not tested in recovery.",
+    "Operational key used; USB custody previously verified but not re-imported.",
+    "Separate DB/Auth/Storage captures passed quiet-window checks, not atomic PITR."
+  ],
+  "keyCustody": "Windows-user-protected operational copy; offline encrypted USB plus separately held password-manager passphrase; no secrets in repository",
+  "scheduling": "inactive"
+}

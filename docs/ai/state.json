@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-11-14T02:15:54.564Z",
+  "source": {
+    "commit": "93db1a96f19299166d65208a110f16e446d99558",
+    "description": "Reviewed integrated release baseline; continuity branch is pending review, not this candidate."
+  },
+  "release": {
+    "candidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
+    "status": "awaiting_approval",
+    "approval": "not_granted"
+  },
+  "backup": {
+    "recovery": "verified",
+    "scheduling": "inactive",
+    "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548"
+  },
+  "evidence": [
+    "docs/ai/evidence/2026-11-14-baseline.json",
+    "docs/ai/evidence/2026-11-14-recovery.json",
+    "docs/ai/evidence/2026-11-14-preflight.json"
+  ],
+  "environments": [
+    {
+      "id": "production-supabase",
+      "kind": "production",
+      "project": "abgyyzuhsupcsvroxpfs",
+      "commit": null,
+      "releaseMigrationsApplied": 0,
+      "hostedMigrationCount": 22,
+      "verifiedAt": "2026-11-14T01:57:42.178Z",
+      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+    },
+    {
+      "id": "staging-supabase",
+      "kind": "staging",
+      "project": "xhmjsqpegnmexqasjuvr",
+      "commit": null,
+      "releaseMigrationsApplied": 5,
+      "verifiedAt": "2026-11-14T01:57:42.178Z",
+      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+    },
+    {
+      "id": "vercel-production",
+      "kind": "production",
+      "commit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
+      "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
+      "automaticDeployments": "held",
+      "verifiedAt": "2026-11-14T02:15:54.564Z",
+      "evidence": "docs/ai/evidence/2026-11-14-preflight.json"
+    },
+    {
+      "id": "cloudflare-production",
+      "kind": "production",
+      "commit": "b8268883d195c3739d87332516e698fc6af3055c",
+      "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
+      "automaticDeployments": "held",
+      "verifiedAt": "2026-11-14T02:15:54.564Z",
+      "evidence": "docs/ai/evidence/2026-11-14-preflight.json"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "existing-customer-menu-owner-private-models",
+      "source": "implemented",
+      "local": "historical",
+      "staging": "historical",
+      "production": "passed",
+      "active": true,
+      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+    },
+    {
+      "id": "protected-traffic-and-shared-ip-media",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "passed",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+    },
+    {
+      "id": "admin-and-subscription-entitlements",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "passed",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-14-baseline.json"
+    },
+    {
+      "id": "encrypted-offsite-disposable-recovery",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "historical",
+      "production": "passed",
+      "active": true,
+      "evidence": "docs/ai/evidence/2026-11-14-recovery.json"
+    },
+    {
+      "id": "automatic-backup-scheduler",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "not_verified",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-14-recovery.json"
+    }
+  ]
+}
