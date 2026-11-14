@@ -14,7 +14,7 @@ Checklist, not permission. The [single complete approval](RELEASE_APPROVAL.md) d
 - Separately approve a named production operator; founder verifies email and enrolls MFA privately. Registry plus AAL2 required. SQL creates no operator automatically.
 - Review each package/versioned price/start/expiry/custom limits and separate setup/model/photography charges. Receipt entry is not verification; authorized operator verifies explicitly. No automatic paid assignment/suspension.
 - Approve restaurant content/prices, QR and owner-update workflow. New restaurants need deliberate entitlement; legacy access stays until assignment.
-- Cloudflare owner-confirmation callback, dependable email and commercial hosting eligibility remain commercial gates. Domain/brand/SMTP deferred; no implicit Auth/DNS change.
+- Cloudflare owner-confirmation callback and dependable email remain commercial gates. Vercel is currently Hobby, restricted to [non-commercial personal use](https://vercel.com/docs/plans/hobby); do not use it as a paying-restaurant fallback without a commercially eligible arrangement. No plan purchase or host removal here. Domain/brand/SMTP deferred; no implicit Auth/DNS change.
 
 ## Separate backup activation
 

@@ -25,5 +25,11 @@ Exact old-production media bundles temporarily aliased only in staging; new sess
 
 [Portable evidence](evidence/2026-11-14-preflight.json), [one complete approval](RELEASE_APPROVAL.md), [operations gates](OPERATIONS_CHECKLIST.md). Five continuity test groups and file/link/state checks passed. Publication commit/PR/CI will be recorded after publication; no merge authorized. Next: explicit complete production scope approval.
 
+## November14: continuity publication
+
+Published commitfc63b0670366b5ee6f22f0a132a873b55fd73c2d on feature/project-state-continuity as [draft PR44](https://github.com/arsaluser-01/zaqoota-app/pull/44), base93db1a9. Both GitHub checks passed: [Application checks43545562829](https://github.com/arsaluser-01/zaqoota-app/actions/runs/43545562829), [Project state and handoff43545563034](https://github.com/arsaluser-01/zaqoota-app/actions/runs/43545563034). No merge, production or backup activation. Read-only workflow has no secrets/deploy actions; required branch-rule enforcement needs separate approval. Subsequent documentation-only evidence clarification does not change application candidate.
+
+Vercel dashboard shows Hobby; official non-commercial restriction recorded as a paid-onboarding gate, not silently resolved through billing. Technical release approval remains pending. Root unrelated local work is unchanged.
+
 ## Future entry format
 Timezone-aware date; task/branch/base/head/PR; changed files; source versus local/staging/production status; actual tests/evidence; approval used/excluded; failures/limits; one next action. For read-only/uncommitted work, state durable report location and whether repository state was updated. Never invent a self-referential documentation commit hash.

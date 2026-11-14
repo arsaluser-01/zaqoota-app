@@ -68,6 +68,8 @@ This proposed scope includes a small number of normal menu/session/event/media v
 
 Auth/domain/SMTP settings stay unchanged. The read-only callback inspection confirmed Cloudflare `/reset-password` already exists; Cloudflare `/owner` confirmation callback is not listed. New Cloudflare owner signup/confirmation, email deliverability and onboarding therefore remain gated for a separate exact callback/provider decision. Do not silently add callbacks or treat the technical release as commercial-launch acceptance.
 
+The Vercel dashboard currently identifies the account as **Hobby**. [Vercel's published plan restriction](https://vercel.com/docs/plans/hobby) permits personal, non-commercial use. This scope is technical cutover/verification only; it does not approve serving paying restaurants on Vercel Hobby or purchasing Pro. A commercially eligible fallback/hosting decision remains necessary before paid onboarding. Preserve the existing deployment; do not silently change billing or remove a host.
+
 ## Acceptance and rollback conditions
 
 After each phase check both hosts: real menu/prices/photos and deep-link refresh; owner sign-in and own-data/foreign-data isolation; restaurant analytics/replay/drop behavior; private model/gallery URLs and expired-link recovery. Test ordinary-owner Admin denial; use prior isolated AAL2/billing/quota/concurrency/suspension evidence for privileged positives rather than mutating production billing.
