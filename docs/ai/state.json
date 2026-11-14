@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-14T02:15:54.564Z",
+  "updatedAt": "2026-11-14T02:36:36.0131868Z",
   "source": {
     "commit": "93db1a96f19299166d65208a110f16e446d99558",
     "description": "Reviewed integrated release baseline; continuity branch is pending review, not this candidate."
@@ -18,7 +18,8 @@
   "evidence": [
     "docs/ai/evidence/2026-11-14-baseline.json",
     "docs/ai/evidence/2026-11-14-recovery.json",
-    "docs/ai/evidence/2026-11-14-preflight.json"
+    "docs/ai/evidence/2026-11-14-preflight.json",
+    "docs/ai/evidence/2026-11-14-continuity-review.json"
   ],
   "environments": [
     {
@@ -46,8 +47,8 @@
       "commit": "35f561354ed943842ec5d4c6c9f2aedf48c7f958",
       "deployment": "HRx1JrYjvBkTqZukc11ukCZGUAc5",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:15:54.564Z",
-      "evidence": "docs/ai/evidence/2026-11-14-preflight.json"
+      "verifiedAt": "2026-11-14T02:36:36.0131868Z",
+      "evidence": "docs/ai/evidence/2026-11-14-continuity-review.json"
     },
     {
       "id": "cloudflare-production",
@@ -55,8 +56,8 @@
       "commit": "b8268883d195c3739d87332516e698fc6af3055c",
       "deployment": "952359ba-f518-49a9-b658-afaa2bde01dc",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T02:15:54.564Z",
-      "evidence": "docs/ai/evidence/2026-11-14-preflight.json"
+      "verifiedAt": "2026-11-14T02:36:36.0131868Z",
+      "evidence": "docs/ai/evidence/2026-11-14-continuity-review.json"
     }
   ],
   "capabilities": [

@@ -3,7 +3,7 @@
 Current handoff summary; [structured facts](docs/ai/state.json) drive the checked summary. Historical documents are not current authority.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-14T02:15:54.564Z
+- Verified state date: 2026-11-14T02:36:36.0131868Z
 - Reviewed source baseline: 93db1a96f19299166d65208a110f16e446d99558
 - Production release: awaiting_approval
 - Release approval: not_granted
@@ -31,3 +31,5 @@ Fresh checks: [preflight evidence](docs/ai/evidence/2026-11-14-preflight.json). 
 Portable evidence: [baseline](docs/ai/evidence/2026-11-14-baseline.json), [recovery](docs/ai/evidence/2026-11-14-recovery.json). Prior test results are dated observations, not reruns. Android success is founder-reported on an older prelaunch deployment; final-host Android placement/relaunch/permission recovery and iPhone Quick Look remain unverified.
 
 History: [WORK_LOG](docs/ai/WORK_LOG.md) and [archived tracked state](docs/ai/history/PROJECT_STATE-pre-continuity.md). Old public-model-bucket claims are superseded: current models and item-photos are private. Root unrelated local drafts were preserved, not silently incorporated into this branch.
+
+Continuity activation review: required-check rulesets are unavailable on this private repository's current plan; main is unprotected. Tested CI plus a visible PR/manual merge checklist is the fallback, not mandatory server enforcement. [Exact configuration and limits](docs/ai/ENFORCEMENT.md). PR44 remains draft pending exact-head source-merge approval; frozen runtime candidate stays93db1a9.

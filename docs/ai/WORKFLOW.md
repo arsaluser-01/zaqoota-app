@@ -24,3 +24,5 @@ Local commands: `node --test scripts/project-state.test.mjs`; `node scripts/proj
 Repository admin must separately approve a branch rule requiring `Project state and handoff / continuity` (confirm emitted check name on its first PR), alongside existing checks. Without that setting the check is advisory. Do not modify branch protection/permissions/billing implicitly; verify private-plan feature availability first.
 
 CI cannot prove narrative accuracy, external freshness/deployment, founder permission, complete hidden logs or compliance outside the repository. It does not update state automatically after releases; the executing assistant/operator records actual outcomes. Link checks verify files, not remote websites or Markdown anchor semantics.
+
+Current account limitation, exact emitted check names, prepared rule and visible manual fallback: [enforcement](ENFORCEMENT.md). No mandatory server rule is active. Each production checkpoint, including a partial failure, must update state/evidence/NEXT_STEPS before handoff.

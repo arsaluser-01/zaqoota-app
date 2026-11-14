@@ -33,3 +33,13 @@ Vercel dashboard shows Hobby; official non-commercial restriction recorded as a 
 
 ## Future entry format
 Timezone-aware date; task/branch/base/head/PR; changed files; source versus local/staging/production status; actual tests/evidence; approval used/excluded; failures/limits; one next action. For read-only/uncommitted work, state durable report location and whether repository state was updated. Never invent a self-referential documentation commit hash.
+
+## November14: permanent continuity activation review (not merged)
+
+Reverified PR44 approved-for-review head1e01909cdc9076e1eb728fd3b516cf1871ce80f1: draft/main/mergeable,20 files; both current-head CI checks success, no app/SQL/runtime configuration diff. Existing state accurately distinguishes source/staging/live/activation. Reviewed startup, history, environment evidence and access boundaries; fresh clone does not require chat or ignored artifacts.
+
+GitHub read-only observations: main93db1a9 protected=false; private rulesets403 explicitly requires Pro/public visibility; classic protection403 connector administration limitation. Actual status contexts continuity and verify from GitHub Actions app15368. No settings, billing or visibility change. Prepared exact future configuration and current manual CI/PR-template fallback; mandatory server enforcement remains unavailable.
+
+Minimal review fixes in the same PR: reject duplicate environment identities and require each host for verified release; test partial blocked releases with actual applied counts. Added edited-event revalidation for changed exceptions and a PR template with a fenced (inactive) example. Six checker groups pass, covering missing handoff, invalid state, contradictions, docs-only and visible exceptions. Existing runtime unchanged. Head advances only for these scoped fixes/records; new exact-head merge approval will be requested.
+
+Both hosting dashboards reloaded: Vercel Don't build anything, CF production disabled/previews checked; serving identities unchanged. No production SQL/function/frontend/Auth/billing/backup operation. Next: exact-head source-only approval; later one complete technical-release approval in RELEASE_APPROVAL.md. No source merge or rollout inferred from this task.

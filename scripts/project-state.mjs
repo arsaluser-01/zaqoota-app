@@ -30,6 +30,8 @@ export function validateState(s){
   check(['inactive','active'].includes(s.backup?.scheduling),'Invalid backup scheduling status.');
   check(['verified','unverified','failed'].includes(s.backup?.recovery),'Invalid backup recovery status.');
   check(Array.isArray(s.evidence)&&s.evidence.length>0,'State requires portable evidence references.');
+  const environmentIds=(s.environments??[]).map(e=>e.id);
+  check(environmentIds.every(id=>typeof id==='string'&&id.length>0)&&new Set(environmentIds).size===environmentIds.length,'Environment identities must be present and unique.');
   for(const e of s.environments??[]){
     check(['production','staging','local'].includes(e.kind),'Invalid environment kind: '+e.id);
     check(timestamp(e.verifiedAt),'Environment verification requires timestamp: '+e.id);
@@ -46,7 +48,7 @@ export function validateState(s){
   if(['in_progress','verified'].includes(s.release?.status))check(s.release.approval==='granted','Executing/released state requires recorded approval status.');
   if(s.release?.status==='verified'){
     check(db?.releaseMigrationsApplied===5,'Verified release requires all five production migrations.');
-    check((s.environments??[]).filter(e=>['vercel-production','cloudflare-production'].includes(e.id)).length===2,'Verified release requires both frontend records.');
+    check(['vercel-production','cloudflare-production'].every(id=>environmentIds.includes(id)),'Verified release requires both frontend records.');
     check((s.environments??[]).filter(e=>['vercel-production','cloudflare-production'].includes(e.id)).every(e=>e.commit===s.release.candidateCommit),'Verified release must serve candidate on both hosts.');
   }
   for(const c of s.capabilities??[]){
