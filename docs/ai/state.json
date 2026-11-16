@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-16T20:30:35.235Z",
+  "updatedAt": "2026-11-16T20:36:50.978Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "Main base ca415ee; performance source is unmerged on fix/media-performance-staging. Live runtime remains93db1a9."
@@ -153,6 +153,9 @@
     "productionDeployed": false,
     "frontendHosted": false,
     "functions": "staging model5/gallery5",
-    "remaining": "Residual admission latency; authenticated and physical-device frontend checks; publication approval"
+    "remaining": "Residual admission latency; authenticated and physical-device frontend checks; publication approval",
+    "pr": 46,
+    "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
+    "ci": "Implementation commit application and continuity passed; documentation follow-up recorded separately"
   }
 }

@@ -1325,5 +1325,17 @@
       "passed": 6,
       "checker": "passed after restoring linked historical evidence"
     }
+  },
+  "publication": {
+    "pr": 46,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/46",
+    "draft": true,
+    "merged": false,
+    "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
+    "implementationCI": {
+      "application": 43951283811,
+      "continuity": 43951283773,
+      "result": "both passed"
+    }
   }
 }
