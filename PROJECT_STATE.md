@@ -1,35 +1,17 @@
 # Zaqoota — current project state
 
-Current handoff summary; [structured facts](docs/ai/state.json) drive the checked summary. Historical documents are not current authority.
-
 <!-- state-summary:start -->
-- Verified state date: 2026-11-14T02:36:36.0131868Z
-- Reviewed source baseline: 93db1a96f19299166d65208a110f16e446d99558
-- Production release: awaiting_approval
-- Release approval: not_granted
+- Verified state date: 2026-11-16T20:30:35.235Z
+- Reviewed source baseline: ca415ee4ae656cb0ad5e131d3de39ea56920102d
+- Production release: verified
+- Release approval: granted
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
-| Layer | Actual state |
-|---|---|
-| Integrated source | Ten PRs #34–#43 merged; reviewed baseline main 93db1a96f19299166d65208a110f16e446d99558; CI 43530880692 passed |
-| Existing production | Customer/owner/analytics/private-model functionality runs on previous frontends and media functions; menus rendered on both hosts |
-| New release | Five SQL candidates, public-traffic, matching strict media and compatible frontends: not production applied/deployed or approved |
-| Admin/subscriptions | Implemented and tested locally/staging; not production activated; no operator or paid agreements created by this work |
-| Recovery | November14 production-source encrypted R2/readback/disposable restore passed: 42 tables, 52 logical Storage files; helpers cleaned up |
-| Operations | Backup scheduler/alerts inactive; brand/domain/SMTP deferred; paid onboarding conditional |
-| Continuity | Separate feature/project-state-continuity review branch; not part of the frozen application candidate |
+The November14 coordinated technical release is complete. Frozen live runtime remains `93db1a96f19299166d65208a110f16e446d99558`; current main base is `ca415ee4ae656cb0ad5e131d3de39ea56920102d`. Five migrations and three compatible functions were released; existing restaurant legacy access remains recorded in the [release ledger](docs/ai/evidence/2026-11-14-production-release.json). Do not repeat the release.
 
-Production Supabase abgyyzuhsupcsvroxpfs has 22 hosted migration records and zero of the five new release candidates. Isolated staging xhmjsqpegnmexqasjuvr has its independent baseline plus all five. Never reset/repair production history or replay a staging baseline.
+November17 performance changes are unmerged on `fix/media-performance-staging`, from fetched main. Approved staging-only model/gallery functions v5 were deployed and tested; frontend code splitting is built and browser-checked locally against staging, not hosted or deployed to production. Original media remains preserved; optimized image and lossless GLB copies are local and unpublished. [Sprint report](docs/performance/PERFORMANCE_SPRINT_2026-11-17.md), [evidence](docs/ai/evidence/2026-11-17-performance.json), [November16 audit](docs/performance/HOSTING_AUDIT_2026-11-16.md).
 
-Vercel serves 35f561354ed943842ec5d4c6c9f2aedf48c7f958; Cloudflare serves b8268883d195c3739d87332516e698fc6af3055c. Automatic-build holds stay active. [Environment inventory](docs/ai/ENVIRONMENTS.md) records IDs, timestamps and verification limits.
+Both automatic hosting holds were rechecked unchanged. No production settings, SQL, credentials, media, source deployment or billing changed. Android scale remains failed from prior founder feedback; no scale correction in this sprint. iPhone/permission recovery, production operator, commercial email/hosting eligibility and scheduled backup activation remain pending their separate approvals. Prior R2 backup/recovery keys preserved.
 
-Resume via [NEXT_STEPS](docs/ai/NEXT_STEPS.md), [DECISIONS](docs/ai/DECISIONS.md) and [ACCESS_GUIDE](docs/ai/ACCESS_GUIDE.md). Preflight is complete: obtain [one comprehensive release approval](docs/ai/RELEASE_APPROVAL.md). Previous backup/source-only approvals are not rollout authorization.
-
-Fresh checks: [preflight evidence](docs/ai/evidence/2026-11-14-preflight.json). Onboarding, MFA and inactive backup activation: [operations checklist](docs/ai/OPERATIONS_CHECKLIST.md).
-
-Portable evidence: [baseline](docs/ai/evidence/2026-11-14-baseline.json), [recovery](docs/ai/evidence/2026-11-14-recovery.json). Prior test results are dated observations, not reruns. Android success is founder-reported on an older prelaunch deployment; final-host Android placement/relaunch/permission recovery and iPhone Quick Look remain unverified.
-
-History: [WORK_LOG](docs/ai/WORK_LOG.md) and [archived tracked state](docs/ai/history/PROJECT_STATE-pre-continuity.md). Old public-model-bucket claims are superseded: current models and item-photos are private. Root unrelated local drafts were preserved, not silently incorporated into this branch.
-
-Continuity activation review: required-check rulesets are unavailable on this private repository's current plan; main is unprotected. Tested CI plus a visible PR/manual merge checklist is the fallback, not mandatory server enforcement. [Exact configuration and limits](docs/ai/ENFORCEMENT.md). PR44 remains draft pending exact-head source-merge approval; frozen runtime candidate stays93db1a9.
+Follow [NEXT_STEPS](docs/ai/NEXT_STEPS.md), [WORK_LOG](docs/ai/WORK_LOG.md), [environment inventory](docs/ai/ENVIRONMENTS.md) and [access boundaries](docs/ai/ACCESS_GUIDE.md). Historical preflight prose in older work-log entries is not current deployment status. Root unrelated edits and Corporate Lemon branch remain untouched.

@@ -1,5 +1,4 @@
 import { createRoot } from 'react-dom/client';
-import '@google/model-viewer';
 import App from './App.tsx';
 import { ThemeProvider } from './lib/theme';
 import './index.css';

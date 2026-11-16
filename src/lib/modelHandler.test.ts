@@ -14,8 +14,10 @@ function setup(overrides: { published?: boolean; available?: boolean; archived?:
   });
   const db = { rpc: vi.fn().mockResolvedValue({ data: { status: 'allowed' } }), storage: { from: vi.fn().mockReturnValue({ createSignedUrls: sign }) },
     from: (table: string) => {
-      let filtered = rows[table];
-      const query = { select: () => query, eq: (key: string, value: unknown) => { filtered = filtered.filter(row => row[key] === value); return query; },
+      let filtered = rows[table].map(row => table === 'menu_items' ? { ...row,
+        restaurant: rows.restaurants.find(r => r.id === row.restaurant_id),
+        model: rows.models.find(m => m.id === row.active_model_id && m.restaurant_id === row.restaurant_id && m.item_id === row.id) } : row);
+      const query = { select: () => query, eq: (key: string, value: unknown) => { filtered = filtered.filter(row => key.split('.').reduce((v, k) => v?.[k], row) === value); return query; },
         maybeSingle: async () => ({ data: filtered[0] ?? null, error: null }) };
       return query;
     } };

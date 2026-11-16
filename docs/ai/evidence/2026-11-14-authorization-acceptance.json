@@ -1,0 +1,14 @@
+{
+  "phase": "read_only_authorization_verified",
+  "verifiedAt": "2026-11-14T13:42:59.929Z",
+  "membershipOwnersTested": 1,
+  "registeredNonmembersTested": 1,
+  "ownerClaimAssertionsPassed": true,
+  "nonmemberPrivateTablesStorageDenied": true,
+  "nonmemberOwnerAnalyticsDenied": true,
+  "ordinaryOwnerAdminDenied": true,
+  "mfaWithoutOperatorRegistryDenied": true,
+  "method": "Read-only database role/JWT-claim simulation with rollback; actual browser owner sessions checked separately",
+  "limitations": "One distinct membership-bearing production owner exists; this is not a two-owner live-token test. No production update attempts, operator creation or financial actions.",
+  "summary": "Production role-context assertions passed for the existing owner and separate registered nonmember; private data/Storage/reporting isolation holds. Initial custom-GUC binding attempt failed before assertions; same-statement binding correction passed with no DML."
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase, getGlbUrl, getUsdzUrl } from './supabase';
 import { ModelUrls, modelUrlsAreFresh, requestModelUrls } from './modelDelivery';
+import { loadModelViewer } from './modelViewerLoader';
 
 export function useModelDelivery(code: string, itemId: string | number, requested: boolean,
   glbPath: string | null, usdzPath: string | null, pauseRefresh: () => boolean) {
@@ -23,6 +24,8 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
     const job = Promise.resolve().then(async () => {
       const started = performance.now();
       try {
+        let authorizationDuration = 0;
+        const [next] = await Promise.all([(async () => {
         let next: ModelUrls;
         if (code.toLowerCase() === 'demo') {
           const glbUrl = getGlbUrl(glbPath);
@@ -32,15 +35,18 @@ export function useModelDelivery(code: string, itemId: string | number, requeste
           if (!supabase) throw new Error('Model access is not configured.');
           next = await requestModelUrls(supabase, import.meta.env.VITE_SUPABASE_URL, code, itemId, abort.signal);
         }
+        authorizationDuration = performance.now() - started;
+        return next;
+        })(), loadModelViewer()]);
         if (id === generation.current && !abort.signal.aborted) {
-          setAuthorizationMs(Math.round(performance.now() - started));
-          performance.measure('zaqoota-model-authorization', { start: started, end: performance.now() });
+          setAuthorizationMs(Math.round(authorizationDuration));
+          performance.measure('zaqoota-model-authorization', { start: started, end: started + authorizationDuration });
           setUrls(next);
         }
       } catch {
         if (id === generation.current && !abort.signal.aborted) {
           setUrls(null);
-          setError('We could not authorize this model. Try again or use the photos.');
+          setError('We could not prepare this model. Try again or use the photos.');
         }
       } finally {
         if (id === generation.current) { setLoading(false); pending.current = null; }
