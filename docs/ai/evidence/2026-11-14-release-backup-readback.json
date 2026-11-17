@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-11-14T07:58:20.6872569Z",
+  "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548",
+  "r2InventoryFiles": 31,
+  "encryptedBytes": 265387070,
+  "inventoryMatches": true,
+  "freshAllCiphertextDownloadComparison": true,
+  "manifestFreshReadbackAuthenticated": true,
+  "previousFullReadbackAndRecovery": "passed; reused",
+  "remoteWrites": false,
+  "newCapture": false
+}

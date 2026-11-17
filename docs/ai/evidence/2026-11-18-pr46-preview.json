@@ -1,0 +1,1013 @@
+{
+  "recordedClientDate": "2026-11-18",
+  "timezone": "Asia/Karachi",
+  "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+  "pr": 46,
+  "merged": false,
+  "mainAtPreviewPreflight": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+  "productionRuntime": "93db1a96f19299166d65208a110f16e446d99558",
+  "productionChanged": false,
+  "approval": "Founder approved one isolated staging frontend preview and normal authorized staging tests; no production approval",
+  "project": "zaqoota-staging-20261112",
+  "account": "d9f7cd9840534316e5c087f82e685ff3",
+  "branch": "pr46-performance",
+  "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
+  "environment": "Preview",
+  "url": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
+  "immutableUrl": "https://4877ccf3.zaqoota-staging-20261112.pages.dev",
+  "supabase": "xhmjsqpegnmexqasjuvr",
+  "initialRevision": {
+    "deployment": "9fb21152-017c-4d68-8721-e5765149c15b",
+    "reasonSuperseded": "Missing VITE_PUBLIC_MENU_ORIGIN caused owner/QR links to default to production frontend. Corrected only the supported public staging build variable; same source and preview branch; no production navigation performed."
+  },
+  "artifact": {
+    "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+    "backend": "xhmjsqpegnmexqasjuvr",
+    "publicMenuOrigin": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
+    "files": [
+      {
+        "path": "assets/AdminPortal-CMAfd7KW.css",
+        "bytes": 10720,
+        "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+      },
+      {
+        "path": "assets/AdminPortal-CTbMaMAG.js",
+        "bytes": 46772,
+        "sha256": "d057d17d358202a83b11a3e47545883e9b0ad2be8f56785d89b95f63b0d7778a"
+      },
+      {
+        "path": "assets/circle-check-a7Tp7peo.js",
+        "bytes": 167,
+        "sha256": "f7a23b1d4cb690075aa332cd46f75aa9853c2a7bbaded797ed2b6ad4bae211a5"
+      },
+      {
+        "path": "assets/index-BPCgeEMa.css",
+        "bytes": 87680,
+        "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+      },
+      {
+        "path": "assets/index-C_JLjwOX.js",
+        "bytes": 304459,
+        "sha256": "72e6890f7aaa431eee9c1768e81196a4af54a922fb5cbdabcec6c2fd2ed9f90e"
+      },
+      {
+        "path": "assets/jsx-runtime-CkfnYE9_.js",
+        "bytes": 236547,
+        "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac"
+      },
+      {
+        "path": "assets/mail-DLbxz1mR.js",
+        "bytes": 355,
+        "sha256": "c73129dca1c812cf146c76a02b023d97225dd8f34664d70dcb75f60fe7aeca3b"
+      },
+      {
+        "path": "assets/model-viewer-BuyW87oh.js",
+        "bytes": 1024192,
+        "sha256": "46b7d7777e4df29fe5575c1b81162311dfae103eaf4849fe9d28cd1ec65be888"
+      },
+      {
+        "path": "assets/OwnerDashboard-DRNkFqvX.js",
+        "bytes": 238893,
+        "sha256": "b716b56baaee89503a03b8df3728940c4a3705ab130ad2b477aa75dcee8d2b15"
+      },
+      {
+        "path": "assets/OwnerLogin-597aVEPm.js",
+        "bytes": 10385,
+        "sha256": "4cf46328ab55fb8f1e0b1f286d1e14bbf7dc355013957ae09ad514e66eae0fd9"
+      },
+      {
+        "path": "assets/OwnerSignup-Bc3D2Noo.js",
+        "bytes": 8382,
+        "sha256": "b7a3ad369671b3206691050fc0ad4571b22cec55cfb5afd89180e462c63ddc60"
+      },
+      {
+        "path": "assets/PilotModelPreview-BESGT3tT.js",
+        "bytes": 6049,
+        "sha256": "38a1c01670219da581ae91c5d05eefe764942e8f50af37dd8dea6a38caa4c836"
+      },
+      {
+        "path": "assets/ResetPassword-BnR5H7rm.js",
+        "bytes": 6945,
+        "sha256": "bee5a150f6db3210720cbc920cdda8fc40265f04561f92bcdb843c4deb8e9613"
+      },
+      {
+        "path": "assets/store-DJpnd1pg.js",
+        "bytes": 1219,
+        "sha256": "9d1750790847512bd4ace375133dfead0932036c2981f27824332d6fa1d55b61"
+      },
+      {
+        "path": "favicon.svg",
+        "bytes": 365,
+        "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+      },
+      {
+        "path": "index.html",
+        "bytes": 1424,
+        "sha256": "f38efa7218e4baee22b980209000e070814ffae6f276deac9b62dd37f5eb2335"
+      }
+    ]
+  },
+  "staticVerification": {
+    "at": "2026-11-16T23:56:38.656Z",
+    "origin": "https://4877ccf3.zaqoota-staging-20261112.pages.dev",
+    "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+    "files": [
+      {
+        "path": "assets/AdminPortal-CMAfd7KW.css",
+        "bytes": 10720,
+        "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/AdminPortal-CTbMaMAG.js",
+        "bytes": 46772,
+        "sha256": "d057d17d358202a83b11a3e47545883e9b0ad2be8f56785d89b95f63b0d7778a",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/circle-check-a7Tp7peo.js",
+        "bytes": 167,
+        "sha256": "f7a23b1d4cb690075aa332cd46f75aa9853c2a7bbaded797ed2b6ad4bae211a5",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/index-BPCgeEMa.css",
+        "bytes": 87680,
+        "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/index-C_JLjwOX.js",
+        "bytes": 304459,
+        "sha256": "72e6890f7aaa431eee9c1768e81196a4af54a922fb5cbdabcec6c2fd2ed9f90e",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/jsx-runtime-CkfnYE9_.js",
+        "bytes": 236547,
+        "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/mail-DLbxz1mR.js",
+        "bytes": 355,
+        "sha256": "c73129dca1c812cf146c76a02b023d97225dd8f34664d70dcb75f60fe7aeca3b",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/model-viewer-BuyW87oh.js",
+        "bytes": 1024192,
+        "sha256": "46b7d7777e4df29fe5575c1b81162311dfae103eaf4849fe9d28cd1ec65be888",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/OwnerDashboard-DRNkFqvX.js",
+        "bytes": 238893,
+        "sha256": "b716b56baaee89503a03b8df3728940c4a3705ab130ad2b477aa75dcee8d2b15",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/OwnerLogin-597aVEPm.js",
+        "bytes": 10385,
+        "sha256": "4cf46328ab55fb8f1e0b1f286d1e14bbf7dc355013957ae09ad514e66eae0fd9",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/OwnerSignup-Bc3D2Noo.js",
+        "bytes": 8382,
+        "sha256": "b7a3ad369671b3206691050fc0ad4571b22cec55cfb5afd89180e462c63ddc60",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/PilotModelPreview-BESGT3tT.js",
+        "bytes": 6049,
+        "sha256": "38a1c01670219da581ae91c5d05eefe764942e8f50af37dd8dea6a38caa4c836",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/ResetPassword-BnR5H7rm.js",
+        "bytes": 6945,
+        "sha256": "bee5a150f6db3210720cbc920cdda8fc40265f04561f92bcdb843c4deb8e9613",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "assets/store-DJpnd1pg.js",
+        "bytes": 1219,
+        "sha256": "9d1750790847512bd4ace375133dfead0932036c2981f27824332d6fa1d55b61",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "favicon.svg",
+        "bytes": 365,
+        "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      },
+      {
+        "path": "index.html",
+        "bytes": 1424,
+        "sha256": "f38efa7218e4baee22b980209000e070814ffae6f276deac9b62dd37f5eb2335",
+        "cacheControl": "public, max-age=0, must-revalidate",
+        "cacheStatus": null,
+        "pass": true
+      }
+    ],
+    "routes": [
+      {
+        "route": "/m/stage-a",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "route": "/m/stage-a/item/20000000-0000-4000-8000-000000000001",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "route": "/owner",
+        "status": 200,
+        "pass": true
+      },
+      {
+        "route": "/admin",
+        "status": 200,
+        "pass": true
+      }
+    ]
+  },
+  "runtimeSources": [
+    {
+      "path": "src/main.tsx",
+      "sha256": "0c94b34fce336ca66c7d70500fd8a8899a32b697fb4edf76b0d8ce249684d44b",
+      "normalizedLFsha256": "49888de6ee535bab7e3d0646ff959cfd3e1c8822672d476c6d4b397c405c060e"
+    },
+    {
+      "path": "src/App.tsx",
+      "sha256": "85d2d84235ac9bdde1ce95fd0c745bfbb7e14c0001919d40322fb226c3f82680",
+      "normalizedLFsha256": "78275329d3c3acf1efa258eaf53342b0c49fa37dcf369875aee9156a38486d86"
+    },
+    {
+      "path": "src/components/PilotModelPreview.tsx",
+      "sha256": "e44641248855feb0ac5cfe554eab53e232af45656398e9913befa564bff565a2",
+      "normalizedLFsha256": "40a45df95501fe2ec0845083b79f5d289fe019565362cb96033911faac237600"
+    },
+    {
+      "path": "src/lib/useModelDelivery.ts",
+      "sha256": "3fd813276620296b48588667825aeac0952f9c45bcd2d4822ef73a8091c4f253",
+      "normalizedLFsha256": "852d509a2e5ee47fce61a39f8ffc2b021b432274a57255f5a9c6601d7b77f7de"
+    },
+    {
+      "path": "src/lib/modelViewerLoader.ts",
+      "sha256": "8d994d6ba7b291cb8d2a6ed70d96ece0fee3fa94f9f6e5070764bdc1b5d0dadd",
+      "normalizedLFsha256": "53676e21ab98751b44466d58f6ca81ad734212f3f111f5e3f0810d49cbcb6c38"
+    },
+    {
+      "path": "supabase/functions/public-model-urls/index.ts",
+      "sha256": "c010da6d7126bace82d3df2675cb38c90a13745d6ee0d14cfd6027325a5a1b53",
+      "normalizedLFsha256": "94516c4946120e7a943368a643d37275cd0635250c946d5bb22af8a061403cb7"
+    },
+    {
+      "path": "supabase/functions/public-model-urls/handler.ts",
+      "sha256": "8d6b8aa81651c836265899fafc3339a8bfae07e57b381730d501ae588b09e213",
+      "normalizedLFsha256": "aafb6e876468244f70736eead8465af5c95544ab23661e9f4d0588a4742aacec"
+    },
+    {
+      "path": "supabase/functions/public-gallery-urls/index.ts",
+      "sha256": "f4a8df3527a9a1077480b3c9f8fe9349d242a86d3f7994ac86aef3fe59307b4a",
+      "normalizedLFsha256": "657d5dd4f1613b648f7eed9455698846c84308f138dfd68f00d9455a3779cbde"
+    },
+    {
+      "path": "supabase/functions/public-gallery-urls/handler.ts",
+      "sha256": "fa433cbdc66810ca0c4d17f4cb4f6907847b6115f57ca4f685bb3dff07fd9bc4",
+      "normalizedLFsha256": "e4be9e51cbfbfa64e76eb503dc0d9474401b5e8e6f01de3841da2a2964832376"
+    },
+    {
+      "path": "supabase/functions/_shared/mediaTiming.ts",
+      "sha256": "d78bbfb37189cd6e7d547a1a1aa056456f4cfdb3c862a7c0aed2f1724bfd31c8",
+      "normalizedLFsha256": "75bbb5ddb8307cd0b3ea29e7dc79a59e9a6d10593c5ff9aa75a3c74d12dbeb74"
+    },
+    {
+      "path": "supabase/functions/_shared/mediaAdmission.ts",
+      "sha256": "ceb26214af55513b903712e9919a3bd989baffd3cc4af1e598f85fd2e01a1e08",
+      "normalizedLFsha256": "a42fe017ffefc253e1b82dc120b8c1f122b470bab56cf54550da2deb904e5687"
+    },
+    {
+      "path": "supabase/functions/_shared/traffic.ts",
+      "sha256": "da06476adb84fcdab588b43c12a8e278fa77834bf4d4daaa1b931dde06ac84c9",
+      "normalizedLFsha256": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6"
+    }
+  ],
+  "performance": {
+    "rows": [
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 0,
+        "fetchTime": "2026-11-16T23:46:36.699Z",
+        "version": "12.8.2",
+        "LcpMs": 4019.656,
+        "FcpMs": 1269.43,
+        "TbtMs": 10.604000000000042,
+        "Cls": 0,
+        "transferBytes": 649532,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 0,
+        "fetchTime": "2026-11-16T23:47:06.785Z",
+        "version": "12.8.2",
+        "LcpMs": 2232.26,
+        "FcpMs": 1248.619,
+        "TbtMs": 29.121000000000095,
+        "Cls": 0,
+        "transferBytes": 296956,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 1,
+        "fetchTime": "2026-11-16T23:47:34.684Z",
+        "version": "12.8.2",
+        "LcpMs": 2145.993,
+        "FcpMs": 1062.6,
+        "TbtMs": 0,
+        "Cls": 0,
+        "transferBytes": 296212,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 1,
+        "fetchTime": "2026-11-16T23:48:02.535Z",
+        "version": "12.8.2",
+        "LcpMs": 2311.39,
+        "FcpMs": 1077.961,
+        "TbtMs": 0,
+        "Cls": 0,
+        "transferBytes": 649446,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 2,
+        "fetchTime": "2026-11-16T23:48:32.558Z",
+        "version": "12.8.2",
+        "LcpMs": 2069.141,
+        "FcpMs": 1152.571,
+        "TbtMs": 24.299000000000206,
+        "Cls": 0,
+        "transferBytes": 649566,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 2,
+        "fetchTime": "2026-11-16T23:49:00.754Z",
+        "version": "12.8.2",
+        "LcpMs": 2227.191,
+        "FcpMs": 1127.062,
+        "TbtMs": 0,
+        "Cls": 0,
+        "transferBytes": 296693,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 0,
+        "fetchTime": "2026-11-16T23:49:28.453Z",
+        "version": "12.8.2",
+        "LcpMs": 5833.47682,
+        "FcpMs": 3958.517,
+        "TbtMs": 331.97991,
+        "Cls": 0,
+        "transferBytes": 649268,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 0,
+        "fetchTime": "2026-11-16T23:49:47.679Z",
+        "version": "12.8.2",
+        "LcpMs": 3363.9703900000004,
+        "FcpMs": 2305.7290000000003,
+        "TbtMs": 106.5,
+        "Cls": 0,
+        "transferBytes": 296250,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 1,
+        "fetchTime": "2026-11-16T23:50:06.367Z",
+        "version": "12.8.2",
+        "LcpMs": 3861.4734,
+        "FcpMs": 2290.309,
+        "TbtMs": 102,
+        "Cls": 0,
+        "transferBytes": 296223,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 1,
+        "fetchTime": "2026-11-16T23:50:25.451Z",
+        "version": "12.8.2",
+        "LcpMs": 5170.99225,
+        "FcpMs": 3962.689,
+        "TbtMs": 208.65162499999997,
+        "Cls": 0,
+        "transferBytes": 649206,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 2,
+        "fetchTime": "2026-11-16T23:50:44.801Z",
+        "version": "12.8.2",
+        "LcpMs": 5758.59534,
+        "FcpMs": 3952.315,
+        "TbtMs": 424,
+        "Cls": 0,
+        "transferBytes": 649281,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 2,
+        "fetchTime": "2026-11-16T23:51:04.369Z",
+        "version": "12.8.2",
+        "LcpMs": 3411.71436,
+        "FcpMs": 2462.1223600000003,
+        "TbtMs": 80,
+        "Cls": 0,
+        "transferBytes": 296757,
+        "analyticsBlocked": true,
+        "scope": "Same synthetic menu/backend; n3 per mode; simulated mobile, not physical Pakistan cellular or field INP"
+      }
+    ],
+    "summary": [
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "n": 3,
+        "lcpMedianMs": 2311.39,
+        "lcpRangeMs": [
+          2069.141,
+          4019.656
+        ],
+        "fcpMedianMs": 1152.571,
+        "tbtMedianMs": 10.604000000000042,
+        "clsMedian": 0,
+        "transferMedianBytes": 649532
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "n": 3,
+        "lcpMedianMs": 5758.59534,
+        "lcpRangeMs": [
+          5170.99225,
+          5833.47682
+        ],
+        "fcpMedianMs": 3958.517,
+        "tbtMedianMs": 331.97991,
+        "clsMedian": 0,
+        "transferMedianBytes": 649268
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "n": 3,
+        "lcpMedianMs": 2227.191,
+        "lcpRangeMs": [
+          2145.993,
+          2232.26
+        ],
+        "fcpMedianMs": 1127.062,
+        "tbtMedianMs": 0,
+        "clsMedian": 0,
+        "transferMedianBytes": 296693
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "n": 3,
+        "lcpMedianMs": 3411.71436,
+        "lcpRangeMs": [
+          3363.9703900000004,
+          3861.4734
+        ],
+        "fcpMedianMs": 2305.7290000000003,
+        "tbtMedianMs": 102,
+        "clsMedian": 0,
+        "transferMedianBytes": 296250
+      }
+    ],
+    "network": [
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 0,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505669
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 0,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90816
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 62233
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 1,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90644
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 61979
+          }
+        ]
+      },
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 1,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505697
+          }
+        ]
+      },
+      {
+        "host": "baseline",
+        "mode": "desktop",
+        "iteration": 2,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505665
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "desktop",
+        "iteration": 2,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90833
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 62162
+          }
+        ]
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 0,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505610
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 0,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90686
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 62000
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 1,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90637
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 61955
+          }
+        ]
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 1,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505626
+          }
+        ]
+      },
+      {
+        "host": "baseline",
+        "mode": "mobile",
+        "iteration": 2,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-CaLKXfZK.js",
+            "transferBytes": 505640
+          }
+        ]
+      },
+      {
+        "host": "optimized",
+        "mode": "mobile",
+        "iteration": 2,
+        "failures": [
+          {
+            "host": "fonts.googleapis.com",
+            "path": "/css2",
+            "status": -1,
+            "expected": false
+          },
+          {
+            "host": "xhmjsqpegnmexqasjuvr.supabase.co",
+            "path": "/functions/v1/public-traffic",
+            "status": -1,
+            "expected": true
+          }
+        ],
+        "scripts": [
+          {
+            "file": "index-DJDd4Cu1.js",
+            "transferBytes": 90815
+          },
+          {
+            "file": "jsx-runtime-CkfnYE9_.js",
+            "transferBytes": 62165
+          }
+        ]
+      }
+    ],
+    "scope": "Three desktop actual-network and three simulated150ms/1.6Mbps/4xCPU runs per version, same synthetic menu and staging backend, fresh isolated profiles, analytics blocked. Faisalabad StormFiber user-reported location; not real cellular or field INP.",
+    "revision": "Timing samples use initial9fb21152; final4877 differs only in supported public-menu-origin build setting. Final hashes and authenticated/QR UI checked; full timing suite not rerun after config-only correction."
+  },
+  "ownerIsolation": {
+    "at": "2026-11-16T23:53:39.681Z",
+    "project": "xhmjsqpegnmexqasjuvr",
+    "checks": [
+      {
+        "name": "own dish visible",
+        "pass": true,
+        "count": 1
+      },
+      {
+        "name": "foreign menu_items hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign restaurant_members hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign models hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign item_photos hidden",
+        "pass": true
+      },
+      {
+        "name": "ordinary owner not operator",
+        "pass": true
+      },
+      {
+        "name": "operator dashboard denied server-side",
+        "pass": true
+      }
+    ],
+    "scope": "Read-only synthetic owner checks; normal Auth session creation only; no tenant writes or production requests"
+  },
+  "browser": {
+    "passed": [
+      "Initial preview menu/category/details/private synthetic gallery/inline3D ready",
+      "Initial desktop AR tap displayed unsupported-device message; photos/inline remained usable",
+      "Final preview authenticated synthetic-owner dashboard,7-day analytics,menu list and edit form opened/cancelled without saving",
+      "Final owner View Live Menu/QR destination use staging origin",
+      "Final ordinary owner Admin page denied; separate founder Admin session remained MFA verified",
+      "Final Admin overview,restaurant list/details,subscription and read-only charges/payment/audit tabs navigated"
+    ],
+    "limited": [
+      "Single synthetic category; no real meal poster fixture; tiny synthetic gallery/model, not burger visual/scale acceptance",
+      "30-day filter toggled but report completion not independently captured",
+      "No hosted write/upload/billing actions tested"
+    ],
+    "blocked": "Last attempt to re-open final-config customer dish and return owner page was not executed: browser automatic approval review failed due usage limit. No workaround attempted.",
+    "physicalAndroid": "Founder explicitly deferred device test",
+    "iPhone": "unverified",
+    "camera": "No automatic camera; desktop unsupported fallback tested only",
+    "console": "No error/warn entries in inspected customer/Admin samples; not a complete authenticated HAR"
+  },
+  "security": "Existing traffic/session/replay/rate/RLS/MFA/private-media controls unchanged; staging Edge model5/gallery5 unchanged; public traffic1",
+  "holds": {
+    "vercel": "Reloaded dashboard: Don’t build anything / exit0",
+    "cloudflare": "Reloaded production dashboard: automatic production disabled; previewNone last verified November17 prior phase; no settings changed. Fresh final full hold reload not completed after browser gate."
+  },
+  "temporaryAccess": {
+    "method": "Official account:read,user:read,pages:write plus standard offline_access OAuth; Windows keyring",
+    "cleanup": "wrangler logout succeeded; subsequent whoami not authenticated; no temporary account/token fallback used",
+    "browserSessions": "Founder-managed staging browser login preserved; no password/MFA recorded"
+  },
+  "rollbackFunctionMetadata": [
+    {
+      "name": "public-model-urls",
+      "productionVersion": 3,
+      "verifyJwt": false,
+      "bundleSha256": "1b8777f2a4f9435bec32683a56d8b4122abbbdbb83b672b52af32fbd7a87ecf6",
+      "files": [
+        {
+          "path": "public-model-urls/index.ts",
+          "normalizedLFsha256": "0fa4242734f633682e6ec9adc13a2f65690255f25c48e09b2aba20e7c8ed62a7",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "public-model-urls/handler.ts",
+          "normalizedLFsha256": "bd9be72fa818fd68aa2b526ff8a9b66e529a0371cee791f3152156bed625e726",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "_shared/mediaAdmission.ts",
+          "normalizedLFsha256": "a42fe017ffefc253e1b82dc120b8c1f122b470bab56cf54550da2deb904e5687",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "_shared/traffic.ts",
+          "normalizedLFsha256": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6",
+          "matchesFrozen93": true
+        }
+      ]
+    },
+    {
+      "name": "public-gallery-urls",
+      "productionVersion": 5,
+      "verifyJwt": false,
+      "bundleSha256": "816cc953f517e96a3a1b143380ffa6b7a84675fb33504270db6b49cc4954d65e",
+      "files": [
+        {
+          "path": "public-gallery-urls/index.ts",
+          "normalizedLFsha256": "8bdfcc5d9b7d92d67f5d9a5396c8292507399c3f5fcb8d8403cfd3ace3262958",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "public-gallery-urls/handler.ts",
+          "normalizedLFsha256": "fff8841088fbde3773507ddb2ae0f6fa7638934b56b4d5c2114da68bf1a30628",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "_shared/mediaAdmission.ts",
+          "normalizedLFsha256": "a42fe017ffefc253e1b82dc120b8c1f122b470bab56cf54550da2deb904e5687",
+          "matchesFrozen93": true
+        },
+        {
+          "path": "_shared/traffic.ts",
+          "normalizedLFsha256": "fdc9e49f3b02ce6e8e946bd55946c4f8c1a59d81668961d92d29944f23319cd6",
+          "matchesFrozen93": true
+        }
+      ]
+    }
+  ],
+  "releaseProposal": "Prepared only; pending remaining device/final-browser acceptance and separate exact merge+release authorization",
+  "docReview": "Reconciled main preflight claims with historical completed release evidence; clarified historical approval wording and current staging versions. No runtime edits after reviewed source."
+}

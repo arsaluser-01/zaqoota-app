@@ -18,16 +18,16 @@ import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
 import { CartFloatingBar } from './components/CartFloatingBar';
-import { OwnerLogin } from './components/owner/OwnerLogin';
-import { OwnerSignup } from './components/owner/OwnerSignup';
-import { OwnerDashboard } from './components/owner/OwnerDashboard';
-import { ResetPassword } from './components/owner/ResetPassword';
-import { PilotModelPreview } from './components/PilotModelPreview';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
+const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => ({ default: m.OwnerLogin })));
+const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
+const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').then(m => ({ default: m.OwnerDashboard })));
+const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then(m => ({ default: m.ResetPassword })));
+const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface RouteInfo {
   type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
@@ -106,6 +106,10 @@ function parseCurrentRoute(): RouteInfo {
 }
 
 export default function App() {
+  return <Suspense fallback={<p role="status" className="p-6">Loading…</p>}><Application /></Suspense>;
+}
+
+function Application() {
   const [route, setRoute] = useState<RouteInfo>(() =>
     initialRecoveryRedirect.requested || initialRecoveryRedirect.error
       ? { type: 'reset', code: '', tableId: null }

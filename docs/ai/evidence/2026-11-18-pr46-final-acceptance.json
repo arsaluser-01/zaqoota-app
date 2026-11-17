@@ -1,0 +1,219 @@
+{
+  "recordedAt": "2026-11-17T22:07:58.853Z",
+  "clientDate": "2026-11-18",
+  "timezone": "Asia/Karachi",
+  "pr": 46,
+  "base": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
+  "headBeforeAcceptanceHandoff": "51657dbd53266e3d0201828b4133269c451e11f3",
+  "runtimeSource": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+  "preview": {
+    "url": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
+    "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
+    "backend": "xhmjsqpegnmexqasjuvr"
+  },
+  "android": {
+    "source": "Founder-reported physical testing, not independent agent device verification",
+    "exactTestTime": "not supplied",
+    "phoneModel": "not supplied for this acceptance",
+    "menu": "passed",
+    "photos": "passed",
+    "inline3D": "passed",
+    "tablePlacement": "passed",
+    "exitReopen": "passed",
+    "repeatedCamera": "passed",
+    "cameraErrorsReported": false,
+    "permissionDenialRecovery": "not_tested",
+    "sizing": "separate deferred known issue",
+    "iPhoneQuickLook": "not_tested"
+  },
+  "browser": {
+    "accessRestored": true,
+    "finalDishReload": "passed",
+    "automaticPreparation": "ready",
+    "photo": "synthetic private gallery photo visible",
+    "inline3D": "rendered control",
+    "arAction": "enabled; desktop unsupported-device fallback observed",
+    "returnToPhotosAndMenu": "passed",
+    "owner": "authenticated dashboard retained; staging View Live Menu and QR encoded destinations verified",
+    "admin": "founder MFA-verified restaurant details retained; ordinary-owner denial retained",
+    "consoleErrorWarnSample": [],
+    "scope": "Synthetic fixture only; no camera permission deliberately denied; no real-food fidelity or model-scale approval"
+  },
+  "isolation": {
+    "at": "2026-11-17T22:01:06.546Z",
+    "project": "xhmjsqpegnmexqasjuvr",
+    "checks": [
+      {
+        "name": "own dish visible",
+        "pass": true,
+        "count": 1
+      },
+      {
+        "name": "foreign menu_items hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign restaurant_members hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign models hidden",
+        "pass": true
+      },
+      {
+        "name": "foreign item_photos hidden",
+        "pass": true
+      },
+      {
+        "name": "ordinary owner not operator",
+        "pass": true
+      },
+      {
+        "name": "operator dashboard denied server-side",
+        "pass": true
+      }
+    ],
+    "scope": "Read-only synthetic owner checks; normal Auth session creation only; no tenant writes or production requests"
+  },
+  "holds": {
+    "vercel": "Dashboard reloaded: Don’t build anything / exit0",
+    "cloudflare": "Production automatic checkbox0 and previewNone radio1; editor cancelled without saving"
+  },
+  "serving": {
+    "cloudflare": "287e6eaa-38d5-4656-8f94-5bd77e11ff2d",
+    "cloudflareSource": "93db1a96f19299166d65208a110f16e446d99558",
+    "vercel": "dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh",
+    "vercelScope": "Current production-list first serving deployment matches prior93 release ID"
+  },
+  "functions": {
+    "staging": {
+      "traffic": 1,
+      "model": 5,
+      "gallery": 5
+    },
+    "production": {
+      "traffic": 1,
+      "model": 3,
+      "gallery": 5
+    },
+    "changedDuringAcceptance": false
+  },
+  "ciBeforeHandoff": {
+    "head": "51657dbd53266e3d0201828b4133269c451e11f3",
+    "application": {
+      "run": 44174086292,
+      "result": "success"
+    },
+    "continuity": {
+      "run": 44174086276,
+      "result": "success"
+    }
+  },
+  "productionArtifact": {
+    "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+    "backend": "abgyyzuhsupcsvroxpfs",
+    "publicMenuOrigin": "https://zaqoota-app.vercel.app",
+    "node": "v26.13.1",
+    "buildOnly": true,
+    "deployed": false,
+    "files": [
+      {
+        "path": "assets/AdminPortal-2SyHM6Bx.js",
+        "bytes": 46772,
+        "sha256": "4caa86801159b5c96d0f732cafaa1b1bcc6ee8407780163c9d59de1492fb6438"
+      },
+      {
+        "path": "assets/AdminPortal-CMAfd7KW.css",
+        "bytes": 10720,
+        "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+      },
+      {
+        "path": "assets/circle-check-Bp6tcYp_.js",
+        "bytes": 167,
+        "sha256": "ca9dd528b62af08105d83e044230a975187b078d23be501c3a3a784771cb0568"
+      },
+      {
+        "path": "assets/index-BPCgeEMa.css",
+        "bytes": 87680,
+        "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+      },
+      {
+        "path": "assets/index-CaFqpfNE.js",
+        "bytes": 304459,
+        "sha256": "1dc9fa28c5325461d59951b5ca14cb33254fa55ee3823ea759633e34770bc8cf"
+      },
+      {
+        "path": "assets/jsx-runtime-YrxYNZtX.js",
+        "bytes": 236547,
+        "sha256": "c551ad3c232753003865c194c1f92ebffc53d7e3ecb2d36093652bce3b9acb3e"
+      },
+      {
+        "path": "assets/mail-mHqlnfkc.js",
+        "bytes": 355,
+        "sha256": "041fb8baf9b11342e6a3173687e3138a8c0c9a5b225cc1e59a00934e22e6e2cd"
+      },
+      {
+        "path": "assets/model-viewer-Ono-lMpE.js",
+        "bytes": 1024192,
+        "sha256": "7a81c514ada64bc38c56dada1aba2ad2d44298dd4dde8815ce55661886d4f327"
+      },
+      {
+        "path": "assets/OwnerDashboard-C9IZJecw.js",
+        "bytes": 238835,
+        "sha256": "69ca38ab5fa524db15468c06e8fa7293d657843438cab50c41714f969ef45a04"
+      },
+      {
+        "path": "assets/OwnerLogin-oZhmNaSD.js",
+        "bytes": 10385,
+        "sha256": "62f85e1ce5fafcfc36e591ca0931cce4a8db6db3f152fc08610bedf415eb8179"
+      },
+      {
+        "path": "assets/OwnerSignup-BRsihJX2.js",
+        "bytes": 8382,
+        "sha256": "d2fa79f9f3dc646014984d3c5154c05e7bff68ad7e327bd75c6fedf918896ddc"
+      },
+      {
+        "path": "assets/PilotModelPreview-Dr5rT5Kh.js",
+        "bytes": 6049,
+        "sha256": "708906176c4ba6da8c6f4b9d9d7d8c555d3c62cdd884fed8172c270a31cb90a1"
+      },
+      {
+        "path": "assets/ResetPassword-BH2RUXRx.js",
+        "bytes": 6945,
+        "sha256": "e815c5302bc8e7ddb9b644ed875c7bdfd43b1940a927c01a17daa4cd2ec03a51"
+      },
+      {
+        "path": "assets/store-bOAQlw7P.js",
+        "bytes": 1219,
+        "sha256": "7e96da488e7a907c10abcbdea898b71c0a83f63dcfb989622d35b771b23cec52"
+      },
+      {
+        "path": "favicon.svg",
+        "bytes": 365,
+        "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+      },
+      {
+        "path": "index.html",
+        "bytes": 1424,
+        "sha256": "24b1a8590f8e3c1ad5ecf39285f51f3f0dabd3046590449eac8825bd142da91e"
+      }
+    ]
+  },
+  "scope": {
+    "merged": false,
+    "productionDeployed": false,
+    "productionDataChanged": false,
+    "storageReplaced": false,
+    "authOrBillingChanged": false,
+    "benchmarksRepeated": false,
+    "productionAuthorization": "not_granted"
+  },
+  "limits": [
+    "Permission-denial recovery not tested, not failed",
+    "Known AR sizing issue deferred and unchanged",
+    "iPhone not tested; no verified iPhone claim",
+    "Residual50-visitor authorization latency remains; no1000-capacity guarantee",
+    "Production credentials need fresh official login during a future approved release; no new login in this task"
+  ],
+  "proposal": "docs/performance/PR46_PRODUCTION_RELEASE_PROPOSAL.md"
+}

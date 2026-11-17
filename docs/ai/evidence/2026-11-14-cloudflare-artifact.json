@@ -1,0 +1,57 @@
+{
+  "verifiedAt": "2026-11-14T13:09:32.982Z",
+  "origin": "https://zaqoota-app.pages.dev",
+  "candidate": "93db1a96f19299166d65208a110f16e446d99558",
+  "allStaticHashesMatch": true,
+  "files": [
+    {
+      "file": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+    },
+    {
+      "file": "assets/AdminPortal-XF1owzII.js",
+      "bytes": 46701,
+      "sha256": "ce7b7b2448a3406e68205a74ec5a06753258b50e79f2628d5d2beb6f4a627080"
+    },
+    {
+      "file": "assets/index-BPCgeEMa.css",
+      "bytes": 87680,
+      "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+    },
+    {
+      "file": "assets/index-CT7bEauo.js",
+      "bytes": 1835604,
+      "sha256": "22c53a46304a98f730271a2cc802d618afa17f2090781f52b1c8bbe64812ecb1"
+    },
+    {
+      "file": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+    },
+    {
+      "file": "index.html",
+      "bytes": 1342,
+      "sha256": "332567b0438dac2879bf5368e9fa9aef2de6c5b111b903dee2506bbc726a00ff"
+    }
+  ],
+  "routes": [
+    {
+      "path": "/m/6182f307",
+      "status": 200
+    },
+    {
+      "path": "/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "status": 200
+    },
+    {
+      "path": "/owner",
+      "status": 200
+    },
+    {
+      "path": "/admin",
+      "status": 200
+    }
+  ],
+  "scope": "Exact public static files and SPA fallback; rendered/authenticated/device tests are separate"
+}

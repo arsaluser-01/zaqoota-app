@@ -27,15 +27,14 @@ export function createGalleryHandler(db: Database, config: TrafficConfig = {}) {
       }
       const admission = await admitMedia(db, req, config, body, 'gallery');
       if (admission) return admission;
-      const { data: restaurant, error: restaurantError } = await db.from('restaurants').select('id')
-        .eq('public_code', code).eq('is_published', true).maybeSingle();
-      if (restaurantError) return response(500, { error: 'Restaurant lookup failed' });
-      if (!restaurant) return response(404, { error: 'Menu not found' });
-      const { data: item, error: itemError } = await db.from('menu_items').select('id')
-        .eq('id', itemId).eq('restaurant_id', restaurant.id)
-        .eq('is_available', true).eq('is_archived', false).maybeSingle();
+      const { data: item, error: itemError } = await db.from('menu_items')
+        .select('id,restaurant_id,restaurant:restaurants!menu_items_restaurant_id_fkey!inner(id)')
+        .eq('id', itemId).eq('is_available', true).eq('is_archived', false)
+        .eq('restaurant.public_code', code).eq('restaurant.is_published', true).maybeSingle();
       if (itemError) return response(500, { error: 'Dish lookup failed' });
       if (!item) return response(404, { error: 'Dish not found' });
+      const restaurant = item.restaurant;
+      if (!restaurant || restaurant.id !== item.restaurant_id) return response(404, { error: 'Dish not found' });
       const { data: photos, error: photosError } = await db.from('item_photos').select('id,storage_path,sort_order')
         .eq('restaurant_id', restaurant.id).eq('item_id', item.id).order('sort_order').limit(10);
       if (photosError) return response(500, { error: 'Gallery lookup failed' });

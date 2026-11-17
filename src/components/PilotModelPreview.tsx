@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import '@google/model-viewer';
 import { readPilotPreview } from '../lib/pilotPreview';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';
 import { supabase } from '../lib/supabase';

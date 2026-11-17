@@ -21,19 +21,17 @@ export function createModelHandler(db: Database, config: TrafficConfig = {}) {
       }
       const admission = await admitMedia(db, req, config, body, 'model');
       if (admission) return admission;
-      const { data: restaurant, error: re } = await db.from('restaurants').select('id')
-        .eq('public_code', code).eq('is_published', true).maybeSingle();
-      if (re) return reply(503, { error: 'Menu lookup failed' });
-      if (!restaurant) return reply(404, { error: 'Menu not found' });
-      const { data: dish, error: de } = await db.from('menu_items').select('id,active_model_id')
-        .eq('restaurant_id', restaurant.id).eq('id', itemId).eq('is_available', true).eq('is_archived', false).maybeSingle();
+      // Composite active-model FK binds restaurant + dish + model in one SQL
+      // snapshot. Admission still runs first, with unchanged session/IP limits.
+      const { data: dish, error: de } = await db.from('menu_items')
+        .select('id,restaurant_id,active_model_id,restaurant:restaurants!menu_items_restaurant_id_fkey!inner(id),model:models!menu_items_active_model_fk!inner(glb_path,usdz_path)')
+        .eq('id', itemId).eq('is_available', true).eq('is_archived', false)
+        .eq('restaurant.public_code', code).eq('restaurant.is_published', true)
+        .eq('model.review_status', 'approved').maybeSingle();
       if (de) return reply(503, { error: 'Dish lookup failed' });
       if (!dish?.active_model_id) return reply(404, { error: 'Model not found' });
-      const { data: model, error: me } = await db.from('models').select('glb_path,usdz_path')
-        .eq('restaurant_id', restaurant.id).eq('item_id', dish.id).eq('id', dish.active_model_id)
-        .eq('review_status', 'approved').maybeSingle();
-      if (me) return reply(503, { error: 'Model lookup failed' });
-      if (!model) return reply(404, { error: 'Model not found' });
+      const restaurant = dish.restaurant, model = dish.model;
+      if (!restaurant || restaurant.id !== dish.restaurant_id || !model) return reply(404, { error: 'Model not found' });
       const prefix = `${restaurant.id}/${dish.id}/`;
       const validPath = (path: unknown, extension: string) => typeof path === 'string' && path.startsWith(prefix) &&
         path.toLowerCase().endsWith(extension) && path.slice(prefix.length).length > extension.length &&

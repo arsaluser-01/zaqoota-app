@@ -1,4 +1,6 @@
-# Next production release approval — proposed, NOT executed
+# Coordinated production release — approved scope, now executed
+
+Founder explicitly approved this exact scope and separate official CLI authentication. It was executed November14; see [verified result](PRODUCTION_RELEASE_RESULT.md). Preserve the hashes and boundaries below as the reviewed authorization reference. Historical proposal wording is not a new request and does not authorize repeating the rollout.
 
 ## Smallest coordinated request
 
@@ -6,7 +8,7 @@ Approve **one controlled release window** for Supabase project `abgyyzuhsupcsvro
 
 Scope: the five exact SQL candidates below, the three matching Edge functions, their minimum server configuration, and manual promotion of a compatible frontend to **Cloudflare Pages and Vercel**. This is one coordinated technical release because strict media authorization cannot safely be switched while an advertised fallback still serves an old client without visitor sessions. Keep automatic deployment holds active throughout.
 
-It is not approval for paid-restaurant onboarding, operator creation, package assignment, payment verification, suspension, Auth settings, domains/SMTP, asset deletion or backup scheduling. None of these proposed release actions has been executed.
+It is not approval for paid-restaurant onboarding, operator creation, package assignment, payment verification, suspension, Auth settings, domains/SMTP, asset deletion or backup scheduling. At the historical proposal checkpoint these release actions were unexecuted; the authorized November14 technical scope was subsequently completed. This paragraph is not current deployment status or approval to repeat it.
 
 ## Mandatory preflight / stop gates
 
@@ -95,6 +97,6 @@ Manual hosting actions affect only the two named zaqoota-app projects. Use an ex
 
 ## Final preflight status
 
-See [portable evidence](evidence/2026-11-14-preflight.json). Both holds/serving IDs and both rendered menus confirmed; production still22 historical records/zero candidates; three Git baselines freshly match hosted statements; manual encrypted R2 backup remains available with fresh authenticated manifest. Production is missing only the two new traffic configuration names (managed values exist); values were not retrieved. Configure them only under this approval. No production change has been made. Continuity PR remains a separate source review and does not change candidate93db1a9.
+See [portable evidence](evidence/2026-11-14-preflight.json). Both holds/serving IDs and both rendered menus confirmed; production still22 historical records/zero candidates; three Git baselines freshly match hosted statements; manual encrypted R2 backup remains available with fresh authenticated manifest. Production is missing only the two new traffic configuration names (managed values exist); values were not retrieved. Configure them only under this approval. No production change has been made. Continuity PR44 merged as ca415ee4ae656cb0ad5e131d3de39ea56920102d; its application/SQL/runtime configuration objects are identical, and candidate93db1a9 remains frozen. Source-only approval did not approve this rollout.
 
 Respond with explicit approval of this complete coordinated release scope if accepted. Do not interpret acknowledgment, approval of documentation, or previous source/backup approvals as production authorization.
