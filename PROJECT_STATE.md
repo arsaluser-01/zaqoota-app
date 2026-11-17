@@ -1,7 +1,7 @@
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-17T20:51:28.993Z
+- Verified state date: 2026-11-17T22:07:58.853Z
 - Reviewed source baseline: ca415ee4ae656cb0ad5e131d3de39ea56920102d
 - Production release: verified
 - Release approval: granted
@@ -17,3 +17,5 @@ Both automatic hosting holds were rechecked unchanged. No production settings, S
 Follow [NEXT_STEPS](docs/ai/NEXT_STEPS.md), [WORK_LOG](docs/ai/WORK_LOG.md), [environment inventory](docs/ai/ENVIRONMENTS.md) and [access boundaries](docs/ai/ACCESS_GUIDE.md). Historical preflight prose in older work-log entries is not current deployment status. Root unrelated edits and Corporate Lemon branch remain untouched.
 
 November18 continuation: [hosted staging verification](docs/performance/PR46_STAGING_VERIFICATION_2026-11-18.md), [portable evidence](docs/ai/evidence/2026-11-18-pr46-preview.json). Final preview4877ccf3/source0dc4e5f; authenticated owner/Admin and isolation checks passed within recorded scope. Android deferred; final customer recheck blocked by browser approval usage limit. CLI login officially revoked and logout verified. No production release approval requested while acceptance gaps remain.
+
+November18 final acceptance supersedes the earlier deferred/blocked checks: founder reports menu/photos/inline3D/table placement/exit-reopen/repeated camera passed with no camera errors. Permission-denial recovery remains NOT TESTED; sizing remains separately deferred; iPhone unverified. Browser access restored and final4877 dish/photo/preparation/inline/desktop fallback/return, staging QR/share destinations, authenticated owner/Admin and scoped isolation rechecked. Both hosting holds verified; production unchanged. Local-only production artifact prepared from frozen runtime0dc4e5f. [Final acceptance](docs/ai/evidence/2026-11-18-pr46-final-acceptance.json), [single coordinated proposal](docs/performance/PR46_PRODUCTION_RELEASE_PROPOSAL.md). Await explicit approval; no source merge/deployment authorized.

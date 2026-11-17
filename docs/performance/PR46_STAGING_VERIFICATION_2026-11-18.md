@@ -66,3 +66,6 @@ Documentation review against mainca415ee: PR46 correctly brings forward complete
 Finish the deferred Android checks and the blocked final-config customer browser recheck. Then freeze PR46's exact final head/CI and prepare production public-config artifacts for explicit review. [Coordinated production proposal](PR46_PRODUCTION_RELEASE_PROPOSAL.md) is conditional and **not execution approval or ready-to-release certification**.
 
 ![Final staging owner QR destination](evidence/pr46-staging-owner-qr.jpg)
+
+## Final acceptance update
+The earlier deferred/blocked entries above are historical. [Final acceptance evidence](../ai/evidence/2026-11-18-pr46-final-acceptance.json) supersedes them: founder Android menu/photos/inline/placement/repeated camera/exit-reopen pass, no camera errors; permission-denial recovery NOT TESTED; sizing deferred. The final browser recheck is now complete and both production holds were freshly verified. The production proposal is ready for one explicit technical-release approval; no production action executed.

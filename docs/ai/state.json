@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-17T20:51:28.993Z",
+  "updatedAt": "2026-11-17T22:07:58.853Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "Main base ca415ee; performance source is unmerged on fix/media-performance-staging. Live runtime remains93db1a9."
@@ -42,7 +42,8 @@
     "docs/ai/evidence/2026-11-14-android-acceptance.json",
     "docs/ai/evidence/2026-11-16-hosting-audit.json",
     "docs/ai/evidence/2026-11-17-performance.json",
-    "docs/ai/evidence/2026-11-18-pr46-preview.json"
+    "docs/ai/evidence/2026-11-18-pr46-preview.json",
+    "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json"
   ],
   "environments": [
     {
@@ -158,12 +159,12 @@
     "productionChanged": false
   },
   "performanceSprint": {
-    "status": "staging_preview_verified_with_acceptance_gaps",
+    "status": "final_staging_acceptance_recorded_awaiting_production_approval",
     "evidence": "docs/ai/evidence/2026-11-17-performance.json",
     "productionDeployed": false,
     "frontendHosted": true,
     "functions": "staging model5/gallery5",
-    "remaining": "Android deferred; final post-config customer browser recheck blocked by usage gate; real poster/AR-size/iPhone unverified; no production authorization",
+    "remaining": "One coordinated merge/release approval and fresh preflight; permission-denial/iPhone unverified; AR size deferred",
     "pr": 46,
     "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
     "ci": "Implementation commit application and continuity passed; documentation follow-up recorded separately",
@@ -172,6 +173,10 @@
     "previewUrl": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
     "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
     "previewSource": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
-    "previewEvidence": "docs/ai/evidence/2026-11-18-pr46-preview.json"
+    "previewEvidence": "docs/ai/evidence/2026-11-18-pr46-preview.json",
+    "acceptanceEvidence": "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json",
+    "android": "founder_pass_menu_photos_inline_placement_relaunch_repeated_camera",
+    "permissionDenialRecovery": "not_tested",
+    "productionArtifactManifest": "docs/performance/PR46_PRODUCTION_ARTIFACT_MANIFEST.json"
   }
 }
