@@ -7,7 +7,7 @@ Timestamped facts: [state.json](state.json), [baseline](evidence/2026-11-14-base
 | Integrated main | ca415ee4ae656cb0ad5e131d3de39ea56920102d; PR44 merged, both main CI checks passed; continuity source active; frozen runtime93 now deployed |
 | Frozen application candidate | 93db1a96f19299166d65208a110f16e446d99558; runtime trees/configuration unchanged by continuity merge |
 | Production Supabase | abgyyzuhsupcsvroxpfs; 27 hosted migrations (22 preserved +5 release), traffic v1/model v3/gallery v5; private models/item-photos |
-| Staging Supabase | xhmjsqpegnmexqasjuvr; independent history, five candidates; traffic v1, model/gallery v3; synthetic restaurant data |
+| Staging Supabase | xhmjsqpegnmexqasjuvr; independent history, five candidates; traffic v1, model/gallery v5 (November17 optimization); synthetic restaurant data |
 | Vercel production | arsaluser01-6925/zaqoota-app; dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh; source93db1a96f19299166d65208a110f16e446d99558; Don't build anything |
 | Cloudflare production | accountd9f7cd9840534316e5c087f82e685ff3 Pageszaqoota-app; 287e6eaa-38d5-4656-8f94-5bd77e11ff2d; source93db1a96f19299166d65208a110f16e446d99558; production branch production automaticDisabled, previewsNone |
 | Admin staging | admin-sprint.zaqoota-staging-20261112.pages.dev; isolated backend; founder may need to sign in/MFA privately |
@@ -16,7 +16,7 @@ Timestamped facts: [state.json](state.json), [baseline](evidence/2026-11-14-base
 
 Both production menus use /m/6182f307. Verify serving ID, commit and rendered behavior; HTTP200 alone is not version proof. Read fully loaded provider controls, not loading placeholders.
 
-Frontend: only public VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY. Production points to production; previews only staging. Server-only Edge: managed service access, ZAQOOTA_TRAFFIC_SECRET and verified ZAQOOTA_TRUSTED_IP_HEADER; never in VITE output.
+Frontend: public VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY plus supported VITE_PUBLIC_MENU_ORIGIN for share/QR destinations. Production points to production; previews only staging. Server-only Edge: managed service access, ZAQOOTA_TRAFFIC_SECRET and verified ZAQOOTA_TRUSTED_IP_HEADER; never in VITE output.
 
 Vercel target Node26.x; Cloudflare Node22.23.4/Bun1.4.4. A Node24 pass alone is not provider verification. Record exact source/artifact/function/SQL versions after future approved promotion.
 
@@ -25,3 +25,5 @@ Auth Site URL remains Vercel. Both stable /reset-password callbacks were read-on
 Latest identity/hold/catalog observations: [PR44 merge evidence](evidence/2026-11-14-pr44-merge.json). Staging catalogs/functions freshly read; earlier full workflow/device tests are not rerun by this source-only verification.
 
 November14 coordinated release supersedes old production IDs: [actual ledger](evidence/2026-11-14-production-release.json). Holds reloaded and verified; production Git ref staysb8268883. Both temporary CLI sessions logged out. No operator exists. Auth/callback settings unchanged.
+
+PR46 isolated preview (November18 handoff): https://pr46-performance.zaqoota-staging-20261112.pages.dev ; deployment4877ccf3-392c-47cc-b9e2-ba396232838a, reviewed source0dc4e5fb229caf4ecd5789dde9e62e4262801003, backendxhmjsqpegnmexqasjuvr, explicit staging menu origin. Same-source initial9fb21152 is superseded. Founder MFA/operator and synthetic-owner checks observed on final preview; no production operator created. Temporary preview Wrangler login logged out and verified. [Evidence](evidence/2026-11-18-pr46-preview.json).

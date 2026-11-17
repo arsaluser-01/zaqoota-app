@@ -8,7 +8,7 @@ Approve **one controlled release window** for Supabase project `abgyyzuhsupcsvro
 
 Scope: the five exact SQL candidates below, the three matching Edge functions, their minimum server configuration, and manual promotion of a compatible frontend to **Cloudflare Pages and Vercel**. This is one coordinated technical release because strict media authorization cannot safely be switched while an advertised fallback still serves an old client without visitor sessions. Keep automatic deployment holds active throughout.
 
-It is not approval for paid-restaurant onboarding, operator creation, package assignment, payment verification, suspension, Auth settings, domains/SMTP, asset deletion or backup scheduling. None of these proposed release actions has been executed.
+It is not approval for paid-restaurant onboarding, operator creation, package assignment, payment verification, suspension, Auth settings, domains/SMTP, asset deletion or backup scheduling. At the historical proposal checkpoint these release actions were unexecuted; the authorized November14 technical scope was subsequently completed. This paragraph is not current deployment status or approval to repeat it.
 
 ## Mandatory preflight / stop gates
 

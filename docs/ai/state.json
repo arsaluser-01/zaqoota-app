@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-16T20:36:50.978Z",
+  "updatedAt": "2026-11-17T20:51:28.993Z",
   "source": {
     "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
     "description": "Main base ca415ee; performance source is unmerged on fix/media-performance-staging. Live runtime remains93db1a9."
@@ -41,7 +41,8 @@
     "docs/ai/evidence/2026-11-14-acceptance-followup.json",
     "docs/ai/evidence/2026-11-14-android-acceptance.json",
     "docs/ai/evidence/2026-11-16-hosting-audit.json",
-    "docs/ai/evidence/2026-11-17-performance.json"
+    "docs/ai/evidence/2026-11-17-performance.json",
+    "docs/ai/evidence/2026-11-18-pr46-preview.json"
   ],
   "environments": [
     {
@@ -80,6 +81,15 @@
       "automaticDeployments": "held",
       "verifiedAt": "2026-11-14T14:01:16.489Z",
       "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
+    },
+    {
+      "id": "cloudflare-pr46-preview",
+      "kind": "staging",
+      "project": "zaqoota-staging-20261112",
+      "commit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+      "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
+      "verifiedAt": "2026-11-17T20:51:28.993Z",
+      "evidence": "docs/ai/evidence/2026-11-18-pr46-preview.json"
     }
   ],
   "capabilities": [
@@ -148,14 +158,20 @@
     "productionChanged": false
   },
   "performanceSprint": {
-    "status": "implemented_staging_backend_tested_frontend_local_only",
+    "status": "staging_preview_verified_with_acceptance_gaps",
     "evidence": "docs/ai/evidence/2026-11-17-performance.json",
     "productionDeployed": false,
-    "frontendHosted": false,
+    "frontendHosted": true,
     "functions": "staging model5/gallery5",
-    "remaining": "Residual admission latency; authenticated and physical-device frontend checks; publication approval",
+    "remaining": "Android deferred; final post-config customer browser recheck blocked by usage gate; real poster/AR-size/iPhone unverified; no production authorization",
     "pr": 46,
     "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
-    "ci": "Implementation commit application and continuity passed; documentation follow-up recorded separately"
+    "ci": "Implementation commit application and continuity passed; documentation follow-up recorded separately",
+    "previewApproval": "granted",
+    "productionApproval": "not_granted",
+    "previewUrl": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
+    "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
+    "previewSource": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+    "previewEvidence": "docs/ai/evidence/2026-11-18-pr46-preview.json"
   }
 }
