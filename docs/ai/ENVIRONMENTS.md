@@ -1,4 +1,21 @@
-# Environments
+# Current verified environments — PR46 release
+
+Verified 2026-11-17T23:52:08.868Z. This block supersedes historical identities below.
+
+| Environment | Actual state |
+|---|---|
+| Main source | 29e4c76a3f17ffded62ee96beb3785d7cd452fd6; both CI checks passed |
+| Reviewed production runtime | 0dc4e5fb229caf4ecd5789dde9e62e4262801003 |
+| Cloudflare production | 66151621-5838-4ff7-a9e7-6577c490fb17; production branch remains production; automatic disabled, previews None |
+| Vercel production | dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn; Don’t build anything / exit0 |
+| Production Supabase | abgyyzuhsupcsvroxpfs;27 migrations unchanged; traffic1/model4/gallery6 |
+| Staging | unchanged by production rollout; isolated xhmjsqpegnmexqasjuvr |
+| Temporary deployment CLI sessions | Both logged out, verified |
+
+[Actual execution evidence](evidence/2026-11-18-pr46-production-release.json). No production operator, agreement, billing, Auth, DNS, backup or media publication changes.
+
+## Historical environment records
+
 
 Timestamped facts: [state.json](state.json), [baseline](evidence/2026-11-14-baseline.json). Refresh before mutation; a report is not a live guarantee.
 

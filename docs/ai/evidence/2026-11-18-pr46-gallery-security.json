@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-17T23:02:01.271Z",
+  "kind": "gallery",
+  "project": "abgyyzuhsupcsvroxpfs",
+  "calls": 6,
+  "results": [
+    {
+      "test": "missing session",
+      "status": 401
+    },
+    {
+      "test": "invalid session",
+      "status": 401
+    },
+    {
+      "test": "foreign dish",
+      "status": 404
+    },
+    {
+      "test": "wrong restaurant",
+      "status": 401
+    },
+    {
+      "test": "own visible dish",
+      "status": 200,
+      "signedCount": 2,
+      "urlsVerified": true
+    }
+  ],
+  "glbDownloads": 0,
+  "noTimingInProduction": true,
+  "scope": "Normal session/admission counters only; no menu/content/auth-setting changes; URLs/tokens omitted"
+}

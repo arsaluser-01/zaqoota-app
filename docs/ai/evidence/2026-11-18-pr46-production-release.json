@@ -1,0 +1,155 @@
+{
+  "clientDate": "2026-11-18",
+  "timezone": "Asia/Karachi",
+  "approval": "Founder explicitly approved exact PR46 coordinated technical performance release",
+  "approvedHead": "2bf67d91bb5428c9973291265a4c76d8ffa2ffde",
+  "runtimeSource": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+  "merge": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+  "project": "abgyyzuhsupcsvroxpfs",
+  "stages": [
+    {
+      "stage": "merge_verified",
+      "at": "2026-11-17T22:59:01.393Z"
+    },
+    {
+      "stage": "model_deployed_verified",
+      "at": "2026-11-17T23:01:04.942Z"
+    },
+    {
+      "stage": "gallery_deployed_verified",
+      "at": "2026-11-17T23:02:01.445Z"
+    },
+    {
+      "stage": "cloudflare_deployed_verified",
+      "at": "2026-11-17T23:04:03.024Z"
+    },
+    {
+      "stage": "vercel_build_started_no_alias",
+      "at": "2026-11-17T23:06:14.903Z"
+    },
+    {
+      "stage": "vercel_promoted_pending_public_verification",
+      "at": "2026-11-17T23:42:16.485Z"
+    },
+    {
+      "stage": "both_frontends_verified_sessions_logged_out",
+      "at": "2026-11-17T23:52:08.868Z"
+    }
+  ],
+  "exclusions": "No SQL/media/scale/billing/subscription/Auth/DNS/SMTP/backup/purchase changes",
+  "physicalAcceptance": "Prior staging founder-reported pass; permission-denial/iPhone not tested, AR scale deferred",
+  "updatedAt": "2026-11-17T23:52:08.868Z",
+  "status": "technical_deployment_verified_acceptance_remaining",
+  "mainCI": [
+    {
+      "id": 44195081676,
+      "name": "Project state and handoff",
+      "conclusion": "success"
+    },
+    {
+      "id": 44195081738,
+      "name": "Application checks",
+      "conclusion": "success"
+    }
+  ],
+  "functions": {
+    "public-model-urls": {
+      "version": 4,
+      "sha256": "445e9ea36cf9423d81fda8e8b0c1155ad40504778f29be00c5a86e170bb0f961"
+    },
+    "public-gallery-urls": {
+      "version": 6,
+      "sha256": "4cdf3690c05df0008fb905dae6aaef21d89c4f1d73c9ae961fd921c94cb87f3e"
+    },
+    "public-traffic": {
+      "version": 1,
+      "unchanged": true
+    }
+  },
+  "frontends": {
+    "cloudflare": {
+      "deployment": "66151621-5838-4ff7-a9e7-6577c490fb17",
+      "url": "https://zaqoota-app.pages.dev",
+      "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+      "filesVerified": 16,
+      "verification": "Unique and stable URLs: exact local production manifest; four SPA routes each; provider serving identity observed."
+    },
+    "vercel": {
+      "deployment": "dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn",
+      "url": "https://zaqoota-app.vercel.app",
+      "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+      "filesVerified": 16,
+      "verification": "Authenticated compiled Output capture and secret scan before promotion; strict public comparison after promotion; source/project metadata, stable serving identity and four SPA routes verified."
+    }
+  },
+  "database": {
+    "migrations": 27,
+    "restaurants": 3,
+    "dishes": 8,
+    "models": 16,
+    "storageObjects": 52,
+    "countsUnchanged": true,
+    "migrationsAppliedInThisRelease": 0
+  },
+  "holds": {
+    "vercel": "Reloaded dashboard: Don’t build anything / exit 0",
+    "cloudflare": "Reloaded dashboard: production branch production, automatic production disabled, preview branches None; editor cancelled without save"
+  },
+  "temporarySessions": {
+    "wrangler": "Logged out; whoami reports not authenticated",
+    "vercel": "Logged out; whoami reports logged out"
+  },
+  "acceptance": {
+    "bothCustomerMenus": "passed: published branding, dish prices, photos, automatic preparation, inline model readiness, AR action ready, SPA deep routes",
+    "cloudflareOwner": "Founder signed in privately; overview, analytics, menu and read-only dish editor opened; cancelled without saving",
+    "cloudflareAdmin": "ordinary authenticated owner denied: Operator access required",
+    "vercelOwner": "route and compiled owner code verified; separate authenticated Vercel owner session not re-tested",
+    "mediaTenantIsolation": "model/gallery: missing and invalid session401, foreign dish404, wrong restaurant401, own visible dish200 with private signed paths",
+    "expiredLinks": "expired session401, expired signed model URL400, fresh session signing200; no extra GLB download",
+    "browserConsole": "0 captured errors in final Cloudflare customer/owner and Vercel customer tabs",
+    "physicalDevices": "Prior founder-reported PR46 staging Android menu/photos/inline/placement/relaunch/repeated camera PASS. Fresh production physical placement not independently tested. Permission denial and iPhone NOT TESTED; known size issue deferred.",
+    "writeAcceptance": "No menu/billing/Auth/Storage mutation performed; saving owner edits and positive production operator workflows not tested"
+  },
+  "verificationIssues": [
+    {
+      "issue": "Initial local Vercel helper expected public key in entry rather than shared chunk",
+      "resolution": "Guard stopped before upload; operation-only helper corrected; runtime source unchanged"
+    },
+    {
+      "issue": "Protected Vercel build prevented direct pre-promotion artifact fetch",
+      "resolution": "Used official authenticated Output UI downloads and complete rendered small-file exports; no bypass secret/protection change"
+    },
+    {
+      "issue": "Provider text/download exports omitted terminal LF; HTML/SVG viewer normalized CR/LF",
+      "resolution": "Initial strict comparisons stopped. Final comparison uses exact downloaded/script bytes or only one terminal LF; HTML exact preserved approved bytes with two generated filenames substituted; icon exact preserved approved bytes. Broad empty-line comparison was rejected and never used to pass verification."
+    },
+    {
+      "issue": "One dashboard navigation batch rejected for stale accessibility index",
+      "resolution": "Refreshed DOM and selected read-only Deployments tab; no settings saved"
+    }
+  ],
+  "remaining": [
+    "Physical post-release Android confirmation; known scale correction is separate",
+    "Permission-denial recovery and iPhone Quick Look unverified",
+    "Production dedicated operator/MFA and safe write/billing acceptance require separate authorization",
+    "Commercial Vercel eligibility, domain/email readiness and recurring backups/alerts remain separate gates",
+    "No optimized media copy was published; originals remain unchanged"
+  ],
+  "rollback": {
+    "used": false,
+    "preserved": "Previous Cloudflare287e6eaa and Vercel5qEvRhh deployments plus strict model3/gallery5 source snapshots preserved; contract remains compatible; no database restore required"
+  },
+  "trafficBudget": {
+    "scriptedMediaEdgeCalls": 15,
+    "successfulGLBDownloads": 2,
+    "downloadScope": "one automatic dish preparation on each stable host; no GLB download in smoke/expiry scripts",
+    "loadTest": false
+  },
+  "handoffValidation": {
+    "render": "passed",
+    "checker": "passed",
+    "tests": 6,
+    "failures": 0,
+    "runtimeSourceChanges": false
+  }
+}

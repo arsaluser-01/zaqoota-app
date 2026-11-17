@@ -77,3 +77,18 @@ November18 final local handoff validation: project-state render/check passed; al
 Read current records, clean related branch, fetched mainca415ee; PR46 head51657db draft/unmerged/mergeable with application44174086292 and continuity44174086276 green. Runtime diff versus0dc4e5f remains empty. Founder supplies Android menu/photos/inline/placement/exit-reopen/repeated camera PASS, explicitly no camera errors; deliberately denied permission NOT TESTED; sizing remains separate. Browser access restored through the same approved browser tool (no bypass); fresh final4877 dish reload/preparation/photo/inline3D/desktop unsupported AR fallback/return to photos/menu passed. Retained MFA Admin and synthetic owner dashboard/QR/share links rechecked;7 read-only isolation assertions passed. A browser return-link click failed with a shadow-root targeting error; direct navigation to its already-observed owner href succeeded without changing app source. Both holds freshly read (Cloudflare editor cancelled), serving IDs unchanged, staging5/5 and production3/5 functions verified read-only. No credentials minted or deployments performed. Prepared local-only production build from exact0dc source with existing public production configuration, Node26.13.1/Bun1.4.4, browser safety and no-staging-reference scan passed;16-file manifest recorded. Existing deferred-viewer chunk warning remains. No repeated load/Lighthouse benchmark. [Final evidence](evidence/2026-11-18-pr46-final-acceptance.json). Source/docs publication and CI follow; awaiting one comprehensive release approval.
 
 Final acceptance handoff validation: project-state render/check and6 continuity groups passed; runtime trees unchanged versus0dc4e5f. Only records and a local-only production artifact manifest are being published. Full application checks will run automatically on the final documentation head; no benchmarks repeated.
+
+PR46 release checkpoint 2026-11-17T22:59:01.393Z: merge_verified. {}
+
+PR46 release checkpoint 2026-11-17T23:01:04.942Z: model_deployed_verified. {}
+
+PR46 release checkpoint 2026-11-17T23:02:01.445Z: gallery_deployed_verified. {}
+
+PR46 release checkpoint 2026-11-17T23:04:03.024Z: cloudflare_deployed_verified. {}
+
+PR46 release checkpoint 2026-11-17T23:06:14.903Z: vercel_build_started_no_alias. {}
+
+PR46 release checkpoint 2026-11-17T23:42:16.485Z: vercel_promoted_pending_public_verification. {}
+
+## PR46 coordinated performance release — 2026-11-17T23:52:08.868Z
+Approved head2bf67d91bb5428c9973291265a4c76d8ffa2ffde normal-merged as 29e4c76a3f17ffded62ee96beb3785d7cd452fd6; main CI44195081676/44195081738 passed. Model4 then gallery6 deployed, traffic1 unchanged. CF66151621 and Vercel77FitWWyT now serve frozen0dc4e5f. Both actual16-file artifacts scanned/verified; four deep routes per stable host. CF owner privately signed in: analytics and cancelled read-only editor passed; owner Admin denied. Both inline models ready; expired/session/foreign-restaurant media checks passed. No SQL, content/asset/billing/Auth changes. Provider export formatting and one blocked navigation safely resolved as documented; no security controls weakened. Both holds reloaded; both CLI logouts verified. Physical device and scoped write acceptance remain explicitly incomplete. [Ledger](evidence/2026-11-18-pr46-production-release.json).

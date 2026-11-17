@@ -1,0 +1,125 @@
+{
+  "at": "2026-11-17T23:46:28.242Z",
+  "origin": "https://zaqoota-app.vercel.app",
+  "deployment": "dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn",
+  "source": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+  "files": [
+    {
+      "path": "assets/AdminPortal-C7xX4tvC.js",
+      "bytes": 46772,
+      "sha256": "ea675bb81c62e706dfd43a8bef2ff66051033bfec1c2ca81e3701c5544d2388d",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0",
+      "prepromotionMatch": "exact displayed code plus one terminal LF"
+    },
+    {
+      "path": "assets/circle-check-CbYhjhmJ.js",
+      "bytes": 167,
+      "sha256": "a67c92fced33a6587ecf4571542f13578cd756738ca298e500340defafed1371",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/index-BVAxK8Gd.css",
+      "bytes": 89724,
+      "sha256": "9a0bba8a8d5bf6afe1184b64b978e25eaf9a0c63b9ff08e57479600eaa4b2fc8",
+      "prepromotionMatch": "exact displayed code plus one terminal LF"
+    },
+    {
+      "path": "assets/index-ptIsVO4c.js",
+      "bytes": 304459,
+      "sha256": "3638730a90d0a1c293620195213fee5763608519ffe871df66c0e60ec75cd8a7",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/jsx-runtime-YrxYNZtX.js",
+      "bytes": 236547,
+      "sha256": "c551ad3c232753003865c194c1f92ebffc53d7e3ecb2d36093652bce3b9acb3e",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/mail-BWwzJt_d.js",
+      "bytes": 355,
+      "sha256": "ae95fc6c3846a921e491b301913593ae5f48223756a9cf29d7b00f15e75ba6dc",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/model-viewer-BavPWKJ6.js",
+      "bytes": 1024192,
+      "sha256": "e30453e4e4a59458967110aab080535042cb36e10e7d6214d766122c2a6fcd75",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/OwnerDashboard-Dc2iBFS6.js",
+      "bytes": 238835,
+      "sha256": "eec8ec30d93f51b54c2969d1caa8d03124fac159da401a6921158730f2555c00",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/OwnerLogin-7KdPL4jA.js",
+      "bytes": 10385,
+      "sha256": "aff41bb9ee50365499292770b8ffeca3a213b5cc885e41d29eb5b32afedd07ba",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/OwnerSignup-DCUcKbur.js",
+      "bytes": 8382,
+      "sha256": "37762f4359e85f3520ff605689d92e87754ffbf102a83915d00723c9840354b3",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/PilotModelPreview-DiVmlS8H.js",
+      "bytes": 6049,
+      "sha256": "d8e48eb1132afb04e1783d6e483351e116ed7e860d7999e24025876164bbc9aa",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/ResetPassword-BUbFcDoI.js",
+      "bytes": 6945,
+      "sha256": "499aec47a0f1fe0d20425191c08cca4543f76cfe0e7e04921504a245c83d8383",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "assets/store-C8eiRBsQ.js",
+      "bytes": 1219,
+      "sha256": "5e9ae0150b01e8afd6d5217836cbc2d4edf1ed92d2316c122f03295f20cd57bb",
+      "prepromotionMatch": "exact"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637",
+      "prepromotionMatch": "exact preserved approved favicon bytes"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1424,
+      "sha256": "bc8cc0897d909b97a7b01d7fd09ca0c2c38093656f7a2d0f29e33b4b848611d8",
+      "prepromotionMatch": "exact preserved approved HTML bytes with two observed generated asset filenames substituted"
+    }
+  ],
+  "routes": [
+    {
+      "route": "/m/6182f307",
+      "status": 200
+    },
+    {
+      "route": "/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "status": 200
+    },
+    {
+      "route": "/owner",
+      "status": 200
+    },
+    {
+      "route": "/admin",
+      "status": 200
+    }
+  ],
+  "browserSafety": true,
+  "prepromotionContentVerified": true,
+  "comparisonNote": "Actual public byte hashes retained for16 files. Captured compiled content matches byte-for-byte or with only one terminal LF added by serving. HTML is byte-exact against preserved approved build with two observed generated asset filenames substituted; favicon byte-exact against preserved approved file. No empty-line removal used."
+}
