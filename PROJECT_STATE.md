@@ -1,8 +1,8 @@
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-17T22:07:58.853Z
-- Reviewed source baseline: ca415ee4ae656cb0ad5e131d3de39ea56920102d
+- Verified state date: 2026-11-17T23:52:08.868Z
+- Reviewed source baseline: 29e4c76a3f17ffded62ee96beb3785d7cd452fd6
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive
@@ -19,3 +19,18 @@ Follow [NEXT_STEPS](docs/ai/NEXT_STEPS.md), [WORK_LOG](docs/ai/WORK_LOG.md), [en
 November18 continuation: [hosted staging verification](docs/performance/PR46_STAGING_VERIFICATION_2026-11-18.md), [portable evidence](docs/ai/evidence/2026-11-18-pr46-preview.json). Final preview4877ccf3/source0dc4e5f; authenticated owner/Admin and isolation checks passed within recorded scope. Android deferred; final customer recheck blocked by browser approval usage limit. CLI login officially revoked and logout verified. No production release approval requested while acceptance gaps remain.
 
 November18 final acceptance supersedes the earlier deferred/blocked checks: founder reports menu/photos/inline3D/table placement/exit-reopen/repeated camera passed with no camera errors. Permission-denial recovery remains NOT TESTED; sizing remains separately deferred; iPhone unverified. Browser access restored and final4877 dish/photo/preparation/inline/desktop fallback/return, staging QR/share destinations, authenticated owner/Admin and scoped isolation rechecked. Both hosting holds verified; production unchanged. Local-only production artifact prepared from frozen runtime0dc4e5f. [Final acceptance](docs/ai/evidence/2026-11-18-pr46-final-acceptance.json), [single coordinated proposal](docs/performance/PR46_PRODUCTION_RELEASE_PROPOSAL.md). Await explicit approval; no source merge/deployment authorized.
+
+PR46 approved release checkpoint 2026-11-17T22:59:01.393Z: merge_verified; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+PR46 approved release checkpoint 2026-11-17T23:01:04.942Z: model_deployed_verified; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+PR46 approved release checkpoint 2026-11-17T23:02:01.445Z: gallery_deployed_verified; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+PR46 approved release checkpoint 2026-11-17T23:04:03.024Z: cloudflare_deployed_verified; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+PR46 approved release checkpoint 2026-11-17T23:06:14.903Z: vercel_build_started_no_alias; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+PR46 approved release checkpoint 2026-11-17T23:42:16.485Z: vercel_promoted_pending_public_verification; [actual execution ledger](docs/ai/evidence/2026-11-18-pr46-production-release.json). This checkpoint supersedes earlier awaiting-approval prose; no additional scope implied.
+
+## PR46 final verified production update — 2026-11-17T23:52:08.868Z
+Normal merge29e4c76a3f17ffded62ee96beb3785d7cd452fd6; main CI both passed. Cloudflare66151621 and Vercel77FitWWyT now serve reviewed0dc4e5f. Model4/gallery6 deployed; traffic1 and27 migration records unchanged. Holds active; temporary CLI sessions logged out. Menus/photos/inline/deep links and CF authenticated owner analytics/read-only editor passed; owner Admin denied; media tenant/session/expiry checks passed. Physical device/write/operator acceptance remains limited. No assets published or scale fix. [Actual results](docs/ai/evidence/2026-11-18-pr46-production-release.json); [next steps](docs/ai/NEXT_STEPS.md). Final handoff branch: fix/media-performance-staging; separate documentation integration into main remains unmerged.
