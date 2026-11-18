@@ -43,3 +43,5 @@ Approve **one isolated Cloudflare staging frontend preview only**, from this fix
 Once staged, founder retests on Android: deny → tap again; if browser blocks re-prompt, follow settings guidance → return/retry; grant → place; exit/relaunch; photos/inline remain usable. Record prompt behavior separately from app recovery. iPhone remains unverified. Only after staging/physical acceptance prepare a separate production merge/release approval.
 
 Branch starts from fetched main29e4c76. The prior release-only handoffccaca6f was carried as211b86f so this branch includes current serving identities rather than stale main prose. That documentation carry-forward adds no runtime feature. Root unrelated work and other worktrees are preserved.
+
+Review: [draft PR47](https://github.com/arsaluser-01/zaqoota-app/pull/47), implementationf55576a. Read the current full PR head and CI before approving staging deployment. No merge or hosted preview has occurred.

@@ -209,6 +209,8 @@
     "branch": "fix/android-ar-permission-recovery",
     "productionDeployed": false,
     "previewDeployed": false,
-    "physicalRetest": "pending"
+    "physicalRetest": "pending",
+    "pr": 47,
+    "review": "draft; unmerged; deployment not approved"
   }
 }

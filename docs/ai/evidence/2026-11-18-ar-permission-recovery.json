@@ -76,5 +76,13 @@
     "localServer": "stopped"
   },
   "nextApproval": "one isolated staging frontend preview and bounded synthetic verification; no production release",
-  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
+  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555",
+  "review": {
+    "pr": 47,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/47",
+    "draft": true,
+    "merged": false,
+    "ci": "pending; read current GitHub checks before deployment approval",
+    "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
+  }
 }
