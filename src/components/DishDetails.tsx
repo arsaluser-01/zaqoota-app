@@ -9,6 +9,7 @@ import {
 } from '../lib/supabase';
 import { useModelDelivery } from '../lib/useModelDelivery';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';
+import { arAccessDeniedGuidance, isArAccessDenied } from '../lib/arPermissionRecovery';
 import { modelReadinessTiming, ModelReadinessTiming } from '../lib/modelTimings';
 import {
   Box,
@@ -61,6 +62,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const [arUnsupported, setArUnsupported] = useState(false);
   const [isArLaunching, setIsArLaunching] = useState(false);
   const [arLaunchFailed, setArLaunchFailed] = useState(false);
+  const [arAccessDenied, setArAccessDenied] = useState(false);
   const [readinessTiming, setReadinessTiming] = useState<ModelReadinessTiming | null>(null);
   const showTimings = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('diagnostics') === '1';
 
@@ -476,6 +478,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
     arLaunchPendingRef.current = false;
     arSessionActiveRef.current = false;
     setArLaunchFailed(true);
+    setArAccessDenied(isArAccessDenied(error));
     if (!arFailureLoggedRef.current) {
       arFailureLoggedRef.current = true;
       logEvent(code, 'ar_failed', tableId, item.id);
@@ -561,6 +564,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
           );
         }
       } else if (status === 'not-presenting') {
+        // model-viewer cleans up a denied request before rejecting activateAR().
+        // Keep this attempt current so its rejection can show permission guidance.
+        if (arLaunchPendingRef.current && !arSessionActiveRef.current) return;
         arLaunchGuard.current.reset();
         if (arLaunchTimeoutRef.current) { clearTimeout(arLaunchTimeoutRef.current); arLaunchTimeoutRef.current = null; }
         setIsArLaunching(false);
@@ -696,6 +702,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
     setIsArLaunching(true);
     setArUnsupported(false);
     setArLaunchFailed(false);
+    setArAccessDenied(false);
 
     // Requirement: Make viewer visible and hide photos layer synchronously before activateAR within same tap gesture
     if (viewMode === 'photos') {
@@ -1140,10 +1147,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
             {/* AR Launch failure feedback with retry */}
             {arLaunchFailed && (
-              <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
+              <div role="alert" className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
                 <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
                 <div className="flex-1 flex items-center justify-between gap-3">
-                  <p>Couldn’t open AR. Use the table preview button below to try again.</p>
+                  <p>{arAccessDenied ? arAccessDeniedGuidance : 'Couldn’t open AR. Use the table preview button below to try again.'}</p>
 
                 </div>
               </div>

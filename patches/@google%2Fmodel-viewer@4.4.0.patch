@@ -1,0 +1,17 @@
+diff --git a/lib/features/ar.js b/lib/features/ar.js
+index 6a44360fb6e3634a98e3378097e8404e38b85150..0aba697ad0e76ec45a53507b77b6f85efd971b06 100644
+--- a/lib/features/ar.js
++++ b/lib/features/ar.js
+@@ -221,6 +221,12 @@ configuration or device capabilities');
+                 console.warn('Error while trying to present in AR with WebXR');
+                 console.error(error);
+                 await this[$renderer].arRenderer.stopPresenting();
++                // Permission/policy denial is not a permanent capability failure.
++                // Return it to the caller; retry only on a later user gesture.
++                if (error != null &&
++                    (error.name === 'NotAllowedError' || error.name === 'SecurityError')) {
++                    throw error;
++                }
+                 isWebXRBlocked = true;
+                 console.warn('Falling back to next ar-mode');
+                 await this[$selectARMode]();

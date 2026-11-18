@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-17T23:52:08.868Z",
+  "updatedAt": "2026-11-18T00:56:15.711Z",
   "source": {
     "commit": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
-    "description": "PR46 normal merge verified; both production frontends serve reviewed runtime0dc4e5f; final operational records on fix/media-performance-staging."
+    "description": "Main29e4c76 deployed runtime0dc4e5f preserved; unmerged Android permission recovery fix on fix/android-ar-permission-recovery."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -15,13 +15,13 @@
     "technicalDeploymentVerified": true,
     "fullProductionAcceptanceComplete": false,
     "remainingAcceptance": [
-      "Android correct size FAILED (founder-reported); affected dish/scale direction/target measurements need clarification; permission-denial recovery and iPhone remain unverified",
-      "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
-      "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
-      "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
+      "Android permission-denial recovery FAILED by founder production test; fixed build needs hosted staging/physical retest",
+      "Known AR scale correction remains separate/deferred; iPhone Quick Look unverified",
+      "Dedicated production operator/MFA and safe write/billing acceptance need separate approval",
+      "Commercial hosting, brand/domain/email and recurring backup/alerts remain separate gates"
     ],
     "deploymentAuthentication": "Temporary Wrangler and Vercel CLI sessions logged out and verified",
-    "acceptanceStatus": "incomplete: known scale issue, permission-denial/iPhone and scoped write/operator acceptance remain",
+    "acceptanceStatus": "incomplete: production Android permission-denial recovery FAILED; scale deferred; iPhone unverified",
     "previousCandidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
     "productionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json",
     "releaseMerge": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
@@ -53,7 +53,9 @@
     "docs/ai/evidence/2026-11-18-pr46-vercel-artifacts.json",
     "docs/ai/evidence/2026-11-18-pr46-model-security.json",
     "docs/ai/evidence/2026-11-18-pr46-gallery-security.json",
-    "docs/ai/evidence/2026-11-18-pr46-expiry.json"
+    "docs/ai/evidence/2026-11-18-pr46-expiry.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-preview-artifact.json"
   ],
   "environments": [
     {
@@ -149,6 +151,15 @@
       "production": "not_deployed",
       "active": false,
       "evidence": "docs/ai/evidence/2026-11-14-recovery.json"
+    },
+    {
+      "id": "android-ar-permission-recovery",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "not_deployed",
+      "production": "failed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json"
     }
   ],
   "continuity": {
@@ -159,7 +170,7 @@
     "mainCI": "passed",
     "mandatoryServerBlocking": false,
     "fallback": "Read-only CI plus visible PR/manual merge gate",
-    "postMergeRecordsBranch": "fix/media-performance-staging"
+    "postMergeRecordsBranch": "fix/android-ar-permission-recovery"
   },
   "hostingAudit": {
     "status": "completed_with_limits",
@@ -174,7 +185,7 @@
     "productionDeployed": true,
     "frontendHosted": true,
     "functions": "production model4/gallery6; traffic1 unchanged",
-    "remaining": "Physical post-release Android confirmation; known scale correction is separate; Permission-denial recovery and iPhone Quick Look unverified; Production dedicated operator/MFA and safe write/billing acceptance require separate authorization; Commercial Vercel eligibility, domain/email readiness and recurring backups/alerts remain separate gates; No optimized media copy was published; originals remain unchanged",
+    "remaining": "Android permission-denial recovery FAILED by founder production test; fixed build needs hosted staging/physical retest; Known AR scale correction remains separate/deferred; iPhone Quick Look unverified; Dedicated production operator/MFA and safe write/billing acceptance need separate approval; Commercial hosting, brand/domain/email and recurring backup/alerts remain separate gates",
     "pr": 46,
     "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
     "ci": "Approved head and merged main application/continuity checks passed",
@@ -186,10 +197,18 @@
     "previewEvidence": "docs/ai/evidence/2026-11-18-pr46-preview.json",
     "acceptanceEvidence": "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json",
     "android": "founder_pass_menu_photos_inline_placement_relaunch_repeated_camera",
-    "permissionDenialRecovery": "not_tested",
+    "permissionDenialRecovery": "failed_founder_production_test",
     "productionArtifactManifest": "docs/performance/PR46_PRODUCTION_ARTIFACT_MANIFEST.json",
     "releaseMerge": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
     "executionStage": "both_frontends_verified_sessions_logged_out",
     "executionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
+  },
+  "androidArPermissionRecovery": {
+    "status": "implemented_local_tests_passed_awaiting_staging_approval",
+    "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
+    "branch": "fix/android-ar-permission-recovery",
+    "productionDeployed": false,
+    "previewDeployed": false,
+    "physicalRetest": "pending"
   }
 }

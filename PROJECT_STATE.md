@@ -1,7 +1,17 @@
+# Current update — Android permission recovery
+
+Founder physical production test: permission-denial recovery **FAILED**. Menu/photos, inline3D, placement and normal exit/relaunch **PASSED**. AR scale stays separately deferred; iPhone unverified. [Evidence](docs/ai/evidence/2026-11-18-ar-permission-recovery.json); [cause/fix/tests](docs/AR_PERMISSION_RECOVERY_2026-11-18.md).
+
+Fix implemented on fix/android-ar-permission-recovery from updated main29e4c76, with prior verified release handoff carried forward.229 tests/typecheck/build pass; real-library simulated denial and actual-component browser fixture pass. Staging artifact prepared; no preview deployed, merge or production change. Both hosting holds reverified active. Next approval: isolated Cloudflare staging preview only, then physical Android retest.
+
+Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, model4/gallery6/traffic1;27 migrations unchanged. No new backend/media/scale/Auth/billing action.
+
+## Historical records — superseded where the current update differs
+
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-17T23:52:08.868Z
+- Verified state date: 2026-11-18T00:56:15.711Z
 - Reviewed source baseline: 29e4c76a3f17ffded62ee96beb3785d7cd452fd6
 - Production release: verified
 - Release approval: granted
