@@ -1,3 +1,9 @@
+# Next action — final Android acceptance, then stop or release approval
+
+November19: approved PR47 sourcec9c24c97ff0847b580fe6a451c567bc110da11f6 published; application/continuity CI passed. One isolated Previewb178c40b-35e2-44fb-9821-1e1d192faeea deployed on staging backendxhmjsqpegnmexqasjuvr.16 immutable+alias artifact hashes and4 routes each passed; real synthetic menu/photo/inline/desktop AR fallback, authenticated owner/MFA Admin and17 scoped tenant/media assertions passed. Local390×844 denial warning/reload tested; actual hosted Android denial/restoration/placement is awaiting founder, not claimed passed. Both production holds reloaded active; CF production66151621 unchanged; no production/backend/media/scale changes. Wrangler logout verified. Final planned iteration: if physical retest fails, record and STOP for founder prioritization; no automatic patch cycle. [Evidence](evidence/2026-11-19-pr47-final-preview.json). [Exact Android dish](https://b178c40b.zaqoota-staging-20261112.pages.dev/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4).
+
+## Earlier records — superseded where inconsistent
+
 # Next action — authorize tested staging correction
 
 November19: reproduced clipped denial alert in actual DishDetails at390×844. Moved feedback into AR footer with explicit same-context reload and concise Chrome settings guidance; model-viewer patch unchanged. Added opt-in local/exact-staging sanitized traces.232 tests/typecheck/build/frozen install and6 continuity tests passed; browser real-component/modal simulations passed. Genuine phone event timeline remains unverified. Old9007826a guidance FAILED; manual permission restore+reload PASSED by founder. New source is local, unmerged, undeployed; next staging deployment needs separate exact-head approval. Production unchanged; holds not freshly provider-rechecked this local session. [Evidence](evidence/2026-11-19-pr47-guidance-local.json).

@@ -1,0 +1,99 @@
+{
+  "verifiedAt": "2026-11-18T19:48:32.875Z",
+  "project": "xhmjsqpegnmexqasjuvr",
+  "ownerChecks": [
+    {
+      "name": "own dish visible",
+      "pass": true
+    },
+    {
+      "name": "foreign menu_items hidden",
+      "pass": true
+    },
+    {
+      "name": "foreign restaurant_members hidden",
+      "pass": true
+    },
+    {
+      "name": "foreign models hidden",
+      "pass": true
+    },
+    {
+      "name": "foreign item_photos hidden",
+      "pass": true
+    },
+    {
+      "name": "ordinary owner not operator",
+      "pass": true
+    },
+    {
+      "name": "operator dashboard denied",
+      "pass": true
+    }
+  ],
+  "mediaChecks": [
+    {
+      "function": "public-model-urls",
+      "test": "missing session",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-model-urls",
+      "test": "invalid session",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-model-urls",
+      "test": "foreign dish",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "function": "public-model-urls",
+      "test": "wrong restaurant",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-model-urls",
+      "test": "own dish",
+      "status": 200,
+      "pass": true
+    },
+    {
+      "function": "public-gallery-urls",
+      "test": "missing session",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-gallery-urls",
+      "test": "invalid session",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-gallery-urls",
+      "test": "foreign dish",
+      "status": 404,
+      "pass": true
+    },
+    {
+      "function": "public-gallery-urls",
+      "test": "wrong restaurant",
+      "status": 401,
+      "pass": true
+    },
+    {
+      "function": "public-gallery-urls",
+      "test": "own dish",
+      "status": 200,
+      "pass": true
+    }
+  ],
+  "edgeCalls": 11,
+  "glbDownloads": 0,
+  "scope": "Read-only tenant assertions with existing synthetic owner; normal Auth/session/admission telemetry only; no content/configuration changes; credentials/URLs omitted"
+}

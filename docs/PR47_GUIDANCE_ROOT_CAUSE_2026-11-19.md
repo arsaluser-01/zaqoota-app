@@ -43,3 +43,9 @@ Founder controls phone consent: USB debugging on a trusted personal computer onl
 ## Release gate
 
 No merge or production deployment. Production remains0dc4e5f; both holds remain recorded unchanged, not freshly provider-reverified in this local-only session. Existing staging9007826a remains failed for guidance. Next approval is one replacement isolated staging preview of the new exact tested head, with real-menu/auth/security checks and physical retest. Production authorization comes only after acceptance. No model size/media/backend/billing/Auth/DNS/email/backup changes.
+
+## Approved staging execution — 2026-11-18T19:51:14.618Z
+
+November19: approved PR47 sourcec9c24c97ff0847b580fe6a451c567bc110da11f6 published; application/continuity CI passed. One isolated Previewb178c40b-35e2-44fb-9821-1e1d192faeea deployed on staging backendxhmjsqpegnmexqasjuvr.16 immutable+alias artifact hashes and4 routes each passed; real synthetic menu/photo/inline/desktop AR fallback, authenticated owner/MFA Admin and17 scoped tenant/media assertions passed. Local390×844 denial warning/reload tested; actual hosted Android denial/restoration/placement is awaiting founder, not claimed passed. Both production holds reloaded active; CF production66151621 unchanged; no production/backend/media/scale changes. Wrangler logout verified. Final planned iteration: if physical retest fails, record and STOP for founder prioritization; no automatic patch cycle.
+
+[Full ledger](ai/evidence/2026-11-19-pr47-final-preview.json). Deployment source remainsc9c24c97ff0847b580fe6a451c567bc110da11f6 even if later evidence-only commits advance PR head. [Final physical dish](https://b178c40b.zaqoota-staging-20261112.pages.dev/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4). Reset only this new test origin's Camera/AR permission if a clean prompt is needed. No production proposal is actionable before physical acceptance and separate approval.

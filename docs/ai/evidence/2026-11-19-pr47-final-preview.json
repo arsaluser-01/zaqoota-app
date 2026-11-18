@@ -1,0 +1,99 @@
+{
+  "recordedAt": "2026-11-18T19:51:14.618Z",
+  "clientDate": "2026-11-19",
+  "approval": {
+    "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "scope": "Publish existing PR47; one isolated staging preview after exact-head CI/config checks; no merge or production",
+    "efficiency": "Final planned iteration. If physical test fails record and stop for founder prioritization; do not automatically patch again."
+  },
+  "publication": {
+    "pr": 47,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/47",
+    "head": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "push": "passed normal fast-forward",
+    "draft": true,
+    "merged": false,
+    "ci": {
+      "application": {
+        "run": 44383604697,
+        "result": "success"
+      },
+      "continuity": {
+        "run": 44383604571,
+        "result": "success"
+      }
+    }
+  },
+  "deployment": {
+    "id": "b178c40b-35e2-44fb-9821-1e1d192faeea",
+    "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "providerSourceDisplayed": "c9c24c9",
+    "project": "zaqoota-staging-20261112",
+    "account": "d9f7cd9840534316e5c087f82e685ff3",
+    "environment": "Preview",
+    "branch": "ar-permission-recovery",
+    "immutable": "https://b178c40b.zaqoota-staging-20261112.pages.dev",
+    "alias": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "backend": "xhmjsqpegnmexqasjuvr",
+    "dishUrl": "https://b178c40b.zaqoota-staging-20261112.pages.dev/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4",
+    "previousDeploymentsPreserved": [
+      "9007826a-da8d-4914-a0d8-3159b1684159",
+      "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91"
+    ]
+  },
+  "checks": {
+    "sourceAndArtifactHashes": "all match approved local manifest",
+    "hostedArtifact": "16 file hashes and4 deep routes passed on both immutable and alias",
+    "stagingIsolation": "staging public config only; production backend/privileged browser credentials/test fixture absent",
+    "menu": "actual synthetic restaurant/category/dish price111, modal close/reopen and deep context passed",
+    "photos": "private1px synthetic gallery loaded; not real food quality acceptance",
+    "inline3D": "actual private synthetic model loads and inline mode returns to photos",
+    "desktopAR": "explicit action shows unsupported notice; not camera/placement proof",
+    "owner": "authenticated existing staging owner; dashboard and QR screen passed, links remain staging",
+    "admin": "retained MFA-verified staging operator; overview and4-restaurant list passed read-only",
+    "security": "7 synthetic owner isolation/Admin-denial plus10 media/session assertions passed;11 Edge calls,0 scripted GLB downloads",
+    "browserErrors": {
+      "customer": 0,
+      "owner": 0,
+      "admin": 0
+    },
+    "denialWarning": "local real-component/modal390x844 fully visible and hosted source hashes match; actual Android denial pending",
+    "recoveryInstructionsAndReload": "local real-component button reload preserves current URL/query; deployed bytes match; actual settings restoration/reload on new hosted build pending"
+  },
+  "physicalAndroid": {
+    "status": "awaiting_founder_final_test",
+    "guidanceAfterDenial": "not_reported_on_new_build",
+    "repeatedTap": "not_reported_on_new_build",
+    "permissionRestoration": "not_reported_on_new_build",
+    "placement": "not_reported_on_new_build",
+    "exitRelaunch": "not_reported_on_new_build",
+    "photosInline": "not_reported_on_new_build",
+    "independentDeviceVerification": false
+  },
+  "historicalDeviceResult": {
+    "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+    "deployment": "9007826a-da8d-4914-a0d8-3159b1684159",
+    "guidance": "FAILED",
+    "manualPermissionsPlusReload": "PASSED founder-reported",
+    "evidence": "docs/ai/evidence/2026-11-19-pr47-retest.json"
+  },
+  "production": {
+    "changed": false,
+    "cloudflareServingVerified": {
+      "id": "66151621-5838-4ff7-a9e7-6577c490fb17",
+      "source": "0dc4e5f"
+    },
+    "vercelServingIdentity": "historical dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn; identity not freshly queried this task",
+    "holds": {
+      "vercel": "dashboard reloaded: Don’t build anything / exit0",
+      "cloudflare": "dashboard reloaded: production automatic disabled; preview None; editor Cancel without save"
+    }
+  },
+  "cleanup": {
+    "wrangler": "official limited OAuth; encrypted Windows keyring; logout succeeded; whoami unauthenticated",
+    "backendChanges": false,
+    "mediaChanges": false,
+    "scaleChanges": false
+  },
+  "nextAction": "Founder tests exact immutable dish URL; record each result. On failure stop for prioritization, no automatic new patch. Production requires separate approval after acceptance."
+}
