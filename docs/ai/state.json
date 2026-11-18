@@ -1,27 +1,31 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-17T22:07:58.853Z",
+  "updatedAt": "2026-11-18T20:37:32.987Z",
   "source": {
-    "commit": "ca415ee4ae656cb0ad5e131d3de39ea56920102d",
-    "description": "Main base ca415ee; performance source is unmerged on fix/media-performance-staging. Live runtime remains93db1a9."
+    "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+    "description": "Exact approved PR47 source56d74cb deployed to isolated staging9007826a. Physical Android acceptance pending; production remains0dc4e5f."
   },
   "release": {
-    "candidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
+    "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
     "status": "verified",
     "approval": "granted",
-    "executedProductionSteps": 11,
-    "phase": "technical_deployment_verified_acceptance_remaining",
+    "executedProductionSteps": 5,
+    "phase": "performance_technical_deployment_verified_acceptance_remaining",
     "authenticationApproved": true,
     "technicalDeploymentVerified": true,
     "fullProductionAcceptanceComplete": false,
     "remainingAcceptance": [
-      "Android correct size FAILED (founder-reported); affected dish/scale direction/target measurements need clarification; permission-denial recovery and iPhone remain unverified",
-      "Dedicated production operator/MFA and safe real billing/content acceptance require separate approval",
-      "Backup scheduling/alerts inactive; post-release backup recommended before financial activation",
-      "Commercial hosting eligibility, branding/domain/email and callback readiness deferred"
+      "Android permission-denial recovery FAILED by founder production test; fixed build needs hosted staging/physical retest",
+      "Known AR scale correction remains separate/deferred; iPhone Quick Look unverified",
+      "Dedicated production operator/MFA and safe write/billing acceptance need separate approval",
+      "Commercial hosting, brand/domain/email and recurring backup/alerts remain separate gates"
     ],
-    "deploymentAuthentication": "Temporary CLI sessions logged out and verified",
-    "acceptanceStatus": "incomplete: Android scale failure"
+    "deploymentAuthentication": "Temporary Wrangler and Vercel CLI sessions logged out and verified",
+    "acceptanceStatus": "incomplete: production Android permission-denial recovery FAILED; scale deferred; iPhone unverified",
+    "previousCandidateCommit": "93db1a96f19299166d65208a110f16e446d99558",
+    "productionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json",
+    "releaseMerge": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+    "executionScope": "PR46 normal merge, model4, gallery6, Cloudflare frontend, Vercel frontend; no SQL migration"
   },
   "backup": {
     "recovery": "verified",
@@ -43,7 +47,22 @@
     "docs/ai/evidence/2026-11-16-hosting-audit.json",
     "docs/ai/evidence/2026-11-17-performance.json",
     "docs/ai/evidence/2026-11-18-pr46-preview.json",
-    "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json"
+    "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json",
+    "docs/ai/evidence/2026-11-18-pr46-production-release.json",
+    "docs/ai/evidence/2026-11-18-pr46-cloudflare-artifacts.json",
+    "docs/ai/evidence/2026-11-18-pr46-vercel-artifacts.json",
+    "docs/ai/evidence/2026-11-18-pr46-model-security.json",
+    "docs/ai/evidence/2026-11-18-pr46-gallery-security.json",
+    "docs/ai/evidence/2026-11-18-pr46-expiry.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-preview-artifact.json",
+    "docs/ai/evidence/2026-11-18-pr47-staging.json",
+    "docs/ai/evidence/2026-11-18-pr47-static-verification.json",
+    "docs/ai/evidence/2026-11-18-pr47-security-verification.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-resume-candidate-artifact.json",
+    "docs/ai/evidence/2026-11-19-pr47-retest.json",
+    "docs/ai/evidence/2026-11-19-pr47-static-verification.json",
+    "docs/ai/evidence/2026-11-19-pr47-security-verification.json"
   ],
   "environments": [
     {
@@ -53,8 +72,8 @@
       "commit": null,
       "releaseMigrationsApplied": 5,
       "hostedMigrationCount": 27,
-      "verifiedAt": "2026-11-14T14:01:16.489Z",
-      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
+      "verifiedAt": "2026-11-17T23:52:08.868Z",
+      "evidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
     },
     {
       "id": "staging-supabase",
@@ -68,20 +87,20 @@
     {
       "id": "vercel-production",
       "kind": "production",
-      "commit": "93db1a96f19299166d65208a110f16e446d99558",
-      "deployment": "dpl_5qEvRhhfctGx69sJjG7GXAtq4KAh",
+      "commit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+      "deployment": "dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T14:01:16.489Z",
-      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
+      "verifiedAt": "2026-11-17T23:52:08.868Z",
+      "evidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
     },
     {
       "id": "cloudflare-production",
       "kind": "production",
-      "commit": "93db1a96f19299166d65208a110f16e446d99558",
-      "deployment": "287e6eaa-38d5-4656-8f94-5bd77e11ff2d",
+      "commit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+      "deployment": "66151621-5838-4ff7-a9e7-6577c490fb17",
       "automaticDeployments": "held",
-      "verifiedAt": "2026-11-14T14:01:16.489Z",
-      "evidence": "docs/ai/evidence/2026-11-14-production-release.json"
+      "verifiedAt": "2026-11-17T23:52:08.868Z",
+      "evidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
     },
     {
       "id": "cloudflare-pr46-preview",
@@ -91,6 +110,16 @@
       "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
       "verifiedAt": "2026-11-17T20:51:28.993Z",
       "evidence": "docs/ai/evidence/2026-11-18-pr46-preview.json"
+    },
+    {
+      "id": "pr47-cloudflare-preview",
+      "kind": "staging",
+      "project": "zaqoota-staging-20261112",
+      "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+      "deployment": "9007826a-da8d-4914-a0d8-3159b1684159",
+      "automaticDeployments": "manual preview only",
+      "verifiedAt": "2026-11-18T19:09:32.032Z",
+      "evidence": "docs/ai/evidence/2026-11-19-pr47-retest.json"
     }
   ],
   "capabilities": [
@@ -139,6 +168,15 @@
       "production": "not_deployed",
       "active": false,
       "evidence": "docs/ai/evidence/2026-11-14-recovery.json"
+    },
+    {
+      "id": "android-ar-permission-recovery",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "not_verified",
+      "production": "failed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-19-pr47-retest.json"
     }
   ],
   "continuity": {
@@ -149,7 +187,7 @@
     "mainCI": "passed",
     "mandatoryServerBlocking": false,
     "fallback": "Read-only CI plus visible PR/manual merge gate",
-    "postMergeRecordsBranch": "fix/post-merge-project-state"
+    "postMergeRecordsBranch": "fix/android-ar-permission-recovery"
   },
   "hostingAudit": {
     "status": "completed_with_limits",
@@ -159,24 +197,52 @@
     "productionChanged": false
   },
   "performanceSprint": {
-    "status": "final_staging_acceptance_recorded_awaiting_production_approval",
+    "status": "released_technical_verification_passed_acceptance_limits_remain",
     "evidence": "docs/ai/evidence/2026-11-17-performance.json",
-    "productionDeployed": false,
+    "productionDeployed": true,
     "frontendHosted": true,
-    "functions": "staging model5/gallery5",
-    "remaining": "One coordinated merge/release approval and fresh preflight; permission-denial/iPhone unverified; AR size deferred",
+    "functions": "production model4/gallery6; traffic1 unchanged",
+    "remaining": "Android permission-denial recovery FAILED by founder production test; fixed build needs hosted staging/physical retest; Known AR scale correction remains separate/deferred; iPhone Quick Look unverified; Dedicated production operator/MFA and safe write/billing acceptance need separate approval; Commercial hosting, brand/domain/email and recurring backup/alerts remain separate gates",
     "pr": 46,
     "implementationCommit": "82225809f32040cfd154c88bbca93f3d4f0c6baf",
-    "ci": "Implementation commit application and continuity passed; documentation follow-up recorded separately",
+    "ci": "Approved head and merged main application/continuity checks passed",
     "previewApproval": "granted",
-    "productionApproval": "not_granted",
+    "productionApproval": "granted",
     "previewUrl": "https://pr46-performance.zaqoota-staging-20261112.pages.dev",
     "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
     "previewSource": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
     "previewEvidence": "docs/ai/evidence/2026-11-18-pr46-preview.json",
     "acceptanceEvidence": "docs/ai/evidence/2026-11-18-pr46-final-acceptance.json",
     "android": "founder_pass_menu_photos_inline_placement_relaunch_repeated_camera",
-    "permissionDenialRecovery": "not_tested",
-    "productionArtifactManifest": "docs/performance/PR46_PRODUCTION_ARTIFACT_MANIFEST.json"
+    "permissionDenialRecovery": "failed_founder_production_test",
+    "productionArtifactManifest": "docs/performance/PR46_PRODUCTION_ARTIFACT_MANIFEST.json",
+    "releaseMerge": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+    "executionStage": "both_frontends_verified_sessions_logged_out",
+    "executionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
+  },
+  "androidArPermissionRecovery": {
+    "status": "production_authorized_preflight_verified_not_deployed",
+    "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
+    "branch": "fix/android-ar-permission-recovery",
+    "productionDeployed": false,
+    "previewDeployed": true,
+    "physicalRetest": "Founder passed guidance/reload/manual permission restoration/placement/exit-relaunch on b178c40b; persistent Blocked no prompt expected",
+    "pr": 47,
+    "review": "draft/unmerged; approved corrected source deployed only to staging",
+    "previewSource": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "deployment": "b178c40b-35e2-44fb-9821-1e1d192faeea",
+    "url": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "stagingEvidence": "docs/ai/evidence/2026-11-19-pr47-final-preview.json",
+    "nextApproval": "No new staging approval needed; physical acceptance then separate production scope only if prioritised",
+    "device": {
+      "model": "Techno Camon 30s (founder-reported)",
+      "browser": "Chrome",
+      "version": "157.0.8103.78 (founder-reported)",
+      "androidVersion": "not supplied"
+    },
+    "nextAction": "Verify latest head and CI, normal merge, main CI, CF then Vercel no-alias scan/promote; stop on critical failures",
+    "pendingLocalEvidence": "docs/ai/evidence/2026-11-19-pr47-guidance-local.json",
+    "productionApproval": "granted_conditional_gates_now_passed",
+    "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   }
 }

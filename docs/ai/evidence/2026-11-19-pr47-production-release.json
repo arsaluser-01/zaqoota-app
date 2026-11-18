@@ -1,0 +1,50 @@
+{
+  "clientDate": "2026-11-19",
+  "timezone": "Asia/Karachi",
+  "updatedAt": "2026-11-18T20:37:32.987Z",
+  "runtimeSource": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+  "pr": 47,
+  "approval": "Founder conditional complete frontend-only release authorization; required Android placement/reopening now expressly passed",
+  "status": "preflight_passed_pending_source_merge",
+  "stages": [
+    {
+      "stage": "preflight_verified",
+      "at": "2026-11-18T20:37:32.987Z"
+    }
+  ],
+  "physicalEvidence": "docs/ai/evidence/2026-11-19-pr47-final-preview.json",
+  "before": {
+    "cloudflare": "66151621-5838-4ff7-a9e7-6577c490fb17",
+    "vercel": "dpl_77FitWWyTKtKFW8NK1JhC7MRDfDn",
+    "runtime": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
+    "restaurants": 3,
+    "dishes": 8,
+    "storageObjects": 52,
+    "migrationRecords": 27,
+    "functions": {
+      "model": 4,
+      "gallery": 6,
+      "traffic": 1
+    }
+  },
+  "rollback": "32 serving asset hashes independently verified and preserved locally; previous deployment IDs retained; compatible old frontend availability rollback only",
+  "holds": "Vercel reloaded Dont build anything/exit0; Cloudflare production automatic disabled and preview None inspected; editor cancelled",
+  "productionChanged": false,
+  "exclusions": "No SQL/Edge/media/scale/Auth/DNS/email/billing/backups/purchases; no automatic-build restoration",
+  "budgets": {
+    "maxMenuDishVisits": 10,
+    "maxEdgeRequests": 30,
+    "maxModelDownloads": 2
+  },
+  "counts": {
+    "scriptedEdgeRequests": 0,
+    "browserOpenedDishes": 0,
+    "scriptedModelDownloads": 0
+  },
+  "limitations": [
+    "Physical checks founder-reported, not agent-observed",
+    "iPhone and known scale separate",
+    "Production operator not created; ordinary-owner Admin denial must remain"
+  ],
+  "nextAction": "Verify latest head and CI, normal merge, main CI, CF then Vercel no-alias scan/promote; stop on critical failures"
+}

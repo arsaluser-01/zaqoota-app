@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-17T23:47:31.714Z",
+  "expiredSessionStatus": 401,
+  "expiredSignedLinkStatus": 400,
+  "newSessionAuthorization": 200,
+  "edgeRequests": 3,
+  "successfulGLBDownloads": 0,
+  "scope": "Server expiry rejection and new-session signing; no physical AR or forced frontend error-recovery claim. No tokens/URLs persisted."
+}

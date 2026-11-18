@@ -1,0 +1,285 @@
+{
+  "recordedAt": "2026-11-18T19:41:03.340Z",
+  "kind": "local component and simulated device boundary; NOT physical Android",
+  "report": "docs/PR47_GUIDANCE_ROOT_CAUSE_2026-11-19.md",
+  "sourceInputs": [
+    {
+      "path": "src/components/DishDetails.tsx",
+      "sha256": "a4735df48c90e7c1d847dc4736f336eb481a3d4c89e2e6dbc2d6beafa831450b"
+    },
+    {
+      "path": "src/lib/arPermissionRecovery.ts",
+      "sha256": "0d3b34a673fe505de1bda62a24107558b6d020c5e13bd48150794d882207bd66"
+    },
+    {
+      "path": "src/lib/arDiagnostics.ts",
+      "sha256": "02bd3b9bff999c221f1de6be8d17805f199f9588a82157093929203144f73f76"
+    },
+    {
+      "path": "src/lib/arLaunchGuard.ts",
+      "sha256": "4e577efdfbf4c58970d4454230ab3ee85e82a64f0b240116cd75c58dacad90d0"
+    },
+    {
+      "path": "patches/@google%2Fmodel-viewer@4.4.0.patch",
+      "sha256": "c4b53d1b49a6a01bd0eafd5146182df0491fc867fee17af1024fe2c698ee6c25"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "b93421c975297016b3afbbeec52f4ef2de39de8eba8d53f4b62416f8b9a4eff5"
+    },
+    {
+      "path": "package.json",
+      "sha256": "d95002a5a06b210956334caffb5e334e27349fc1549a803498a42e6e1eb8c2ac"
+    }
+  ],
+  "localStagingArtifact": [
+    {
+      "path": "assets/AdminPortal-Bq8yo2I1.js",
+      "bytes": 46772,
+      "sha256": "868cf04aeb0eb352d9f7b3885afc2b37853fae1cd2f88bf4089d0674464437f5"
+    },
+    {
+      "path": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+    },
+    {
+      "path": "assets/circle-check-BLHyPpog.js",
+      "bytes": 167,
+      "sha256": "28f2483b123ae9beacdad8eed46e439dce08d12359414f3e75d9f5260b33c958"
+    },
+    {
+      "path": "assets/index-B3SEdim6.js",
+      "bytes": 307279,
+      "sha256": "b92e11fb9ee2f3d2091261b95a9372d80f01e5f41d46a23386b7c1c03984aeef"
+    },
+    {
+      "path": "assets/index-BPCgeEMa.css",
+      "bytes": 87680,
+      "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+    },
+    {
+      "path": "assets/jsx-runtime-CkfnYE9_.js",
+      "bytes": 236547,
+      "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac"
+    },
+    {
+      "path": "assets/mail-DnIyZM-a.js",
+      "bytes": 355,
+      "sha256": "70c5a91ea9589498eeb56ea7a566702ad37a44cb34313d6e18984a59e12c123d"
+    },
+    {
+      "path": "assets/model-viewer-DXCCT2xF.js",
+      "bytes": 1024267,
+      "sha256": "081c27f096e2d0a1f890fd684594485601308e7cee7b818f2ab1f1088a15b4d3"
+    },
+    {
+      "path": "assets/OwnerDashboard-B5TXqSnQ.js",
+      "bytes": 238905,
+      "sha256": "775d3ede119e5976107db6b35a21af99e10599f912d69242b3028eca178261a7"
+    },
+    {
+      "path": "assets/OwnerLogin-BnsAi6rl.js",
+      "bytes": 10385,
+      "sha256": "3a1865b251a95cbade227e4526d1183cbf9e8189864a68f9cd93a2c45a5f042b"
+    },
+    {
+      "path": "assets/OwnerSignup-mOZ2CtSu.js",
+      "bytes": 8382,
+      "sha256": "d3721f560d159dc5129b4709c21b65b1521abd6ba0a75072988d6089a08e8b31"
+    },
+    {
+      "path": "assets/PilotModelPreview-n_fU0rqi.js",
+      "bytes": 6049,
+      "sha256": "fc9a7432a9f06a5c0465388a9c01dc0c3be6d978dfd8a686aaeb0f37644bba96"
+    },
+    {
+      "path": "assets/ResetPassword-yy6pXdgU.js",
+      "bytes": 6945,
+      "sha256": "970604b22ea507364ddbb590a3009a47543b6bd5914f04e43108c4f382ee96fc"
+    },
+    {
+      "path": "assets/store-BjcvAuWZ.js",
+      "bytes": 1219,
+      "sha256": "ccf16dfb46814cf766f8f1c6bfbd27859e844532f0d2b4a568ca6851e30c694c"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1424,
+      "sha256": "18fb64c7ead6ad042ec6e10c3760416b2b519063ad83a5f545fe27bc20436139"
+    }
+  ],
+  "source": {
+    "branch": "fix/android-ar-permission-recovery",
+    "base": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+    "remotePRHeadAtStart": "31ea6da4a0006a11b36b7058c08ce38a2791cf2c",
+    "modelViewerPatchChanged": false
+  },
+  "rootCause": {
+    "confirmed": "Alert clipped in scrolling details, separate footer remains visible",
+    "before": {
+      "viewport": [
+        390,
+        844
+      ],
+      "alertTop": 679.5,
+      "alertBottom": 869.5,
+      "scrollParentBottom": 732
+    },
+    "after": {
+      "realDishModal": true,
+      "viewport": [
+        390,
+        844
+      ],
+      "alertTop": 492.5,
+      "alertBottom": 711,
+      "fullyVisible": true
+    },
+    "deviceEventSequence": "not captured; no claim local cause is the complete device cause"
+  },
+  "tests": {
+    "vitest": {
+      "files": 42,
+      "passed": 232
+    },
+    "typecheck": "passed",
+    "continuityTests": 6,
+    "frozenInstall": "Bun1.4.4 no changes; existing patched4.4.0 installed",
+    "build": "passed isolated staging config and browser-safety scans; historical large viewer chunk warning",
+    "browser": [
+      "first grant after new-dish mount",
+      "denial",
+      "repeated denial/no-prompt equivalent",
+      "SecurityError policy denial from prior real-library tests",
+      "390x844 alert no-scroll real modal",
+      "simulated restored grant without reload",
+      "explicit reload preserves URL/query",
+      "exit/relaunch",
+      "photos/inline remain usable",
+      "rapid double tap locked",
+      "visibilitychange and persisted pageshow races",
+      "unmount/remount invalidates delayed callback",
+      "generic non-permission error distinct",
+      "15s no-response timeout unlocks and shows generic recovery"
+    ],
+    "physicalPermissionChange": "founder passed on OLD9007826a with reload; not verified new code",
+    "ownerAdminTenant": "unchanged source paths; historical hosted checks, not reverified new build"
+  },
+  "simulatedTrace": [
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":138,\"event\":\"activateAR-rejected\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"generic\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":138,\"event\":\"launch-failed\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"generic\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":144,\"event\":\"feedback-rendered\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"generic\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":445,\"event\":\"attempt-created\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":true,\"alertVisible\":true}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":446,\"event\":\"activateAR-invoked\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":true,\"alertVisible\":true}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":1457,\"event\":\"activateAR-rejected\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":false,\"alertVisible\":false,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":10891,\"event\":\"attempt-created\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":10892,\"event\":\"ar-status\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"session-started\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":10892,\"event\":\"activateAR-invoked\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":11194,\"event\":\"ar-status\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"not-presenting\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":105,\"event\":\"attempt-created\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":106,\"event\":\"activateAR-invoked\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":112,\"event\":\"ar-status\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"not-presenting\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":113,\"event\":\"activateAR-rejected\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":113,\"event\":\"launch-failed\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":119,\"event\":\"feedback-rendered\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":21556,\"event\":\"feedback-rendered\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":22334,\"event\":\"feedback-rendered\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":122,\"event\":\"attempt-created\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":123,\"event\":\"activateAR-invoked\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":127,\"event\":\"ar-status\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"not-presenting\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":128,\"event\":\"activateAR-rejected\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"NotAllowedError\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":128,\"event\":\"launch-failed\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":133,\"event\":\"feedback-rendered\",\"attempt\":1,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":400,\"event\":\"attempt-created\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":true,\"alertVisible\":true}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":400,\"event\":\"activateAR-invoked\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":true,\"alertVisible\":true}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":405,\"event\":\"ar-status\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"not-presenting\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":405,\"event\":\"activateAR-rejected\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"NotAllowedError\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":405,\"event\":\"launch-failed\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":true,\"alertExists\":false,\"alertVisible\":false,\"category\":\"permission\"}"
+    },
+    {
+      "message": "[Zaqoota AR trace] {\"ms\":410,\"event\":\"feedback-rendered\",\"attempt\":3,\"visibility\":\"visible\",\"guardActive\":false,\"alertExists\":true,\"alertVisible\":true,\"category\":\"permission\"}"
+    }
+  ],
+  "staging": {
+    "newDeployment": false,
+    "currentFailedPreview": "9007826a-da8d-4914-a0d8-3159b1684159",
+    "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+    "backend": "xhmjsqpegnmexqasjuvr",
+    "newDeploymentId": null
+  },
+  "production": {
+    "changed": false,
+    "merged": false,
+    "holds": "unchanged recorded settings; not provider-reverified in this local-only session"
+  },
+  "nextApproval": "One replacement isolated staging preview of new tested exact head; no merge/production/backend changes",
+  "limitations": [
+    "No genuine Android event trace",
+    "No physical acceptance of new source",
+    "No new hosted owner/Admin check",
+    "If next physical test fails, collect actual device trace and stop speculative patches"
+  ]
+}

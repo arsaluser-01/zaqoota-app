@@ -1,0 +1,88 @@
+{
+  "recordedAt": "2026-11-18T00:56:15.711Z",
+  "clientDate": "2026-11-18",
+  "branch": "fix/android-ar-permission-recovery",
+  "base": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+  "carriedReleaseHandoff": "211b86f",
+  "physicalProduction": {
+    "source": "founder_report",
+    "host": "not specified in latest report",
+    "phoneAndBrowserVersion": "not supplied",
+    "permissionDenialRecovery": "FAILED",
+    "reproduction": [
+      "Open dish, select table AR",
+      "Deny camera permission",
+      "Select table AR again",
+      "No new prompt or recovery until application reload"
+    ],
+    "menuPhotos": "PASSED",
+    "inline3D": "PASSED",
+    "tablePlacement": "PASSED",
+    "normalExitRelaunch": "PASSED",
+    "arScale": "separate deferred correction"
+  },
+  "rootCause": {
+    "verifiedSource": "model-viewer4.4.0 globally blocks WebXR after a presentation exception; app receives generic failed/unsupported instead of permission-specific rejection",
+    "deviceTrace": "not captured; exact exception on founder phone unverified",
+    "browserPolicy": "may independently suppress re-prompt; app cannot override"
+  },
+  "implementation": {
+    "package": "@google/model-viewer4.4.0 exact version + six-line Bun patch",
+    "application": "Preserve pending attempt through pre-session cleanup; classify permission/policy denial; accessible settings/retry alert",
+    "camera": "only final explicit user tap, never automatic",
+    "scope": "no scale/assets/backend/authorization change"
+  },
+  "tests": {
+    "librarySimulation": 5,
+    "guidance": 2,
+    "existingLockPreparation": 6,
+    "fullSuite": {
+      "files": 41,
+      "passed": 229,
+      "failed": 0
+    },
+    "typecheck": "passed",
+    "productionBuild": "passed; existing large lazy viewer chunk warning",
+    "frozenInstall": "passed",
+    "browserFixture": {
+      "environment": "loopback-only synthetic device boundaries; real DishDetails; no Supabase or camera",
+      "deniedTwiceThenGrantedWithoutReload": "passed",
+      "launchLock": "passed",
+      "exitRelaunch": "passed",
+      "policyGuidance": "passed",
+      "photosAfterDenial": "passed",
+      "anotherDish": "passed",
+      "attempts": 6,
+      "failures": 3,
+      "starts": 3,
+      "mobileViewport": "390x844 browser simulation",
+      "screenshot": "docs/ai/evidence/2026-11-18-ar-permission-mobile.jpg"
+    },
+    "hostedStaging": "not_deployed_pending_approval",
+    "physicalFixedBuild": "not_tested"
+  },
+  "deployment": {
+    "productionChanged": false,
+    "merged": false,
+    "previewDeployed": false,
+    "stagingProject": "xhmjsqpegnmexqasjuvr",
+    "previewAlias": "ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "aliasStatus": "proposed_not_live",
+    "holds": {
+      "vercel": "reloaded: Don’t build anything / exit0",
+      "cloudflare": "reloaded: production automatic disabled; preview None; editor cancelled without saving"
+    },
+    "cliAuthentication": "not requested or performed",
+    "localServer": "stopped"
+  },
+  "nextApproval": "one isolated staging frontend preview and bounded synthetic verification; no production release",
+  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555",
+  "review": {
+    "pr": 47,
+    "url": "https://github.com/arsaluser-01/zaqoota-app/pull/47",
+    "draft": true,
+    "merged": false,
+    "ci": "pending; read current GitHub checks before deployment approval",
+    "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
+  }
+}

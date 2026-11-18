@@ -1,0 +1,115 @@
+{
+  "preparedAt": "2026-11-18T00:58:40.664Z",
+  "status": "built_not_deployed",
+  "branch": "fix/android-ar-permission-recovery",
+  "sourceBase": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
+  "backend": "xhmjsqpegnmexqasjuvr",
+  "proposedMenuOrigin": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+  "productionBackendAbsent": true,
+  "testHarnessAbsent": true,
+  "files": [
+    {
+      "path": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+    },
+    {
+      "path": "assets/AdminPortal-qT9oPDdk.js",
+      "bytes": 46772,
+      "sha256": "538a6603fe3318acea91bf0889d13de9146d90b18441901007fb9fd787610a8e"
+    },
+    {
+      "path": "assets/circle-check-DpA6rD-k.js",
+      "bytes": 167,
+      "sha256": "f1cef67e25a0175c7725b9f708a99a1c9713f0722406b14d559cfd27bb000021"
+    },
+    {
+      "path": "assets/index-BPCgeEMa.css",
+      "bytes": 87680,
+      "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+    },
+    {
+      "path": "assets/index-DpeJycgw.js",
+      "bytes": 305119,
+      "sha256": "5df1e77193344838ae5d1d024293aa832d11c828c9dc0b64226ea802058739a1"
+    },
+    {
+      "path": "assets/jsx-runtime-CkfnYE9_.js",
+      "bytes": 236547,
+      "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac"
+    },
+    {
+      "path": "assets/mail-D-9ES0xg.js",
+      "bytes": 355,
+      "sha256": "ed4ca30e606b603aab56128a337d09b23a4c400d8ffe9357114688c4d0c2cf0f"
+    },
+    {
+      "path": "assets/model-viewer-4FwcRioI.js",
+      "bytes": 1024267,
+      "sha256": "d1f770278e8434b4abccf70b87e4a53bf8356289257cf1ff6671c1a8c7c30d98"
+    },
+    {
+      "path": "assets/OwnerDashboard-DuTone-u.js",
+      "bytes": 238905,
+      "sha256": "db387f9cfcb337ed09d4a11ecfaa71367e601fc1c28d44fedf896df0391e2a4b"
+    },
+    {
+      "path": "assets/OwnerLogin-TNWl5WJz.js",
+      "bytes": 10385,
+      "sha256": "9e8fbf374cf1a5d66fdbb2cdb370aeaede62665d057eede2af47fe0311ff88fb"
+    },
+    {
+      "path": "assets/OwnerSignup-BOSwxkiX.js",
+      "bytes": 8382,
+      "sha256": "1f79cdf39c6467af473505c6a48b2b0ab5860e330b153d310ec60981de7001b5"
+    },
+    {
+      "path": "assets/PilotModelPreview-DOm34-1e.js",
+      "bytes": 6049,
+      "sha256": "04fe7e0f0ee16ba2fbaf2a26d422d8e4c65be7cd0939552ba803de58e4ba2b3b"
+    },
+    {
+      "path": "assets/ResetPassword-DYKwevkp.js",
+      "bytes": 6945,
+      "sha256": "c3fe3cd1b5de11cdec20721afa767d95259e2055c4eb8540adc8ddde3b98baa1"
+    },
+    {
+      "path": "assets/store-BF2qFVE-.js",
+      "bytes": 1219,
+      "sha256": "5de9e459c730d82b990a968d3e2c4fcc667e607892051ed6d2a046eb3710dac9"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1424,
+      "sha256": "92c786225c19ae51275d278fee3d1b0f802ea88dc5648f5e62ed72a6b727fdee"
+    }
+  ],
+  "normalizedLFInputs": [
+    {
+      "path": "src/components/DishDetails.tsx",
+      "sha256": "8b5f16116ca39b6b2c3105bfa5dd1ba20e896ef1e055b41536d4db6c0ffe4e51"
+    },
+    {
+      "path": "src/lib/arPermissionRecovery.ts",
+      "sha256": "359c0df752d0c2ceacff90a3754758305daa3175b0e48942842d96f591278cc2"
+    },
+    {
+      "path": "package.json",
+      "sha256": "d95002a5a06b210956334caffb5e334e27349fc1549a803498a42e6e1eb8c2ac"
+    },
+    {
+      "path": "bun.lock",
+      "sha256": "b93421c975297016b3afbbeec52f4ef2de39de8eba8d53f4b62416f8b9a4eff5"
+    },
+    {
+      "path": "patches/@google%2Fmodel-viewer@4.4.0.patch",
+      "sha256": "c4b53d1b49a6a01bd0eafd5146182df0491fc867fee17af1024fe2c698ee6c25"
+    }
+  ],
+  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
+}
