@@ -1,3 +1,9 @@
+# Current device follow-up — investigate before changing code
+
+Founder: Techno Camon30s, Chrome157.0.8103.78. Reported Never allow → repeated taps do not prompt; same-app reload prompts again. Permanent-block-only explanation is insufficient. Current corrected candidate56d74cb is not accepted yet. Ask exact permission dialog, pre-reload Camera/AR Ask/Allow/Block states, exact origin and whether app guidance appears; inspect device-side failure if needed. Do not make another speculative correction, deploy or request production approval. [Latest evidence](evidence/2026-11-19-pr47-retest.json).
+
+## Prior execution handoff
+
 # Next steps — corrected PR47 physical Android gate
 
 1. Read [November19 evidence](evidence/2026-11-19-pr47-retest.json) and [retest report](../PR47_STAGING_RETEST_2026-11-19.md). Approved56d74cb is now deployed to9007826a;16 unique+alias hashes,4 deep routes each, real menu/gallery/inline, owner/MFA Admin/QR and17 scoped security checks passed. No production/backend change.

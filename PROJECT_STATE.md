@@ -1,3 +1,9 @@
+# Current device status — permission retry remains unresolved
+
+November19 founder follow-up: Techno Camon30s / Chrome157.0.8103.78, reported Never allow suppresses prompts on repeated taps, but reloading the web app prompts again. This is **not fully accepted** and cannot be explained solely as a permanent block without actual device evidence. No speculative correction or redeployment. Exact dialog/permission states and app guidance are requested. [Evidence](docs/ai/evidence/2026-11-19-pr47-retest.json); [next steps](docs/ai/NEXT_STEPS.md). Production, staging source56d74cb and hosting holds unchanged.
+
+## Earlier records
+
 # Current update — corrected PR47 staging preview deployed
 
 November19: exact approved56d74cb is deployed only to isolated Cloudflare Preview9007826a, backendxhmjsqpegnmexqasjuvr. Actual customer/gallery/inline, authenticated owner/MFA Admin, QR origin and17 scoped security checks passed. **Physical Android denial/retry/restoration/placement/exit results are pending**; do not infer success from browser/local simulations. The previous54097be/f100b2a9 physical failure remains historical evidence, not the current candidate’s result.
@@ -27,7 +33,7 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T19:09:32.032Z
+- Verified state date: 2026-11-18T19:14:11.973Z
 - Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
 - Production release: verified
 - Release approval: granted

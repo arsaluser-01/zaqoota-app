@@ -51,13 +51,29 @@
     }
   },
   "physicalAndroid": {
-    "status": "awaiting_founder_retest",
-    "guidanceAfterDenial": "not_reported",
-    "repeatedTap": "not_reported",
-    "permissionRestoration": "not_reported",
-    "placement": "not_reported",
-    "exitRelaunch": "not_reported",
-    "independentDeviceVerification": false
+    "status": "unresolved_device_behavior_needs_evidence",
+    "guidanceAfterDenial": "not explicitly confirmed in latest feedback",
+    "repeatedTap": "no permission prompt after reported Never allow",
+    "permissionRestoration": "not reported",
+    "placement": "not separately confirmed on corrected revision",
+    "exitRelaunch": "not separately confirmed on corrected revision",
+    "independentDeviceVerification": false,
+    "device": {
+      "model": "Techno Camon 30s (founder-reported)",
+      "browser": "Chrome",
+      "version": "157.0.8103.78 (founder-reported)",
+      "androidVersion": "not supplied"
+    },
+    "generalFeedback": "Founder says it works good, but no new permission prompt after selecting Never allow and tapping repeatedly.",
+    "reload": "Founder reports reloading the same web app brings the permission prompt back",
+    "classification": "Do not mark fixed or dismiss as permanent blocking. Same-address reload re-prompt means a persistent permission block alone is insufficient; exact prompt/origin/permission states and failed request behavior need inspection.",
+    "nextEvidence": [
+      "exact prompt text/buttons and permission owner (site/Chrome/Google/OS)",
+      "Camera and Augmented reality settings before reload: Ask/Allow/Block",
+      "whether retry/settings guidance appears",
+      "exact origin and behavior after restoring permission",
+      "sanitized device-side exception/event trace if needed"
+    ]
   },
   "previousFailure": {
     "source": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
@@ -84,7 +100,9 @@
     "backendChanges": false,
     "merged": false
   },
-  "releaseGate": "closed_until_physical_Android_acceptance",
+  "releaseGate": "closed_unresolved_device_behavior",
   "onDeviceFailure": "Collect exact phone/Android/browser version, exact origin, denied prompt identity, visible state/timing and where feasible a sanitized device-side trace before further source correction. No speculative patch or redeployment.",
-  "nextStep": "Record founder outcomes separately; only if required physical checks pass present the complete frontend-only production proposal for separate approval."
+  "nextStep": "Record founder outcomes separately; only if required physical checks pass present the complete frontend-only production proposal for separate approval.",
+  "deviceFollowupRecordedAt": "2026-11-18T19:14:11.973Z",
+  "sourceCorrectionAfterFeedback": false
 }
