@@ -1,5 +1,5 @@
 {
-  "preparedAt": "2026-11-18T00:53:54.948Z",
+  "preparedAt": "2026-11-18T00:58:40.664Z",
   "status": "built_not_deployed",
   "branch": "fix/android-ar-permission-recovery",
   "sourceBase": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
@@ -108,7 +108,8 @@
     },
     {
       "path": "patches/@google%2Fmodel-viewer@4.4.0.patch",
-      "sha256": "19a103a7795b4e1af3e0aa4749725c4923645fd12ae8322dbad1cfa14ee9797c"
+      "sha256": "c4b53d1b49a6a01bd0eafd5146182df0491fc867fee17af1024fe2c698ee6c25"
     }
-  ]
+  ],
+  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
 }

@@ -75,5 +75,6 @@
     "cliAuthentication": "not requested or performed",
     "localServer": "stopped"
   },
-  "nextApproval": "one isolated staging frontend preview and bounded synthetic verification; no production release"
+  "nextApproval": "one isolated staging frontend preview and bounded synthetic verification; no production release",
+  "implementationCommit": "f55576a5a9bc3ed3b3d79a8be3d4bdb8d872e555"
 }
