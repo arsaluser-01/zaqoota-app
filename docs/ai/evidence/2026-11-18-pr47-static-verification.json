@@ -1,0 +1,215 @@
+{
+  "verifiedAt": "2026-11-18T18:43:39.214Z",
+  "source": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+  "productionBackendAbsent": true,
+  "noPrivilegedBrowserCredentials": true,
+  "stagingShareOriginVerified": true,
+  "results": [
+    {
+      "origin": "https://f100b2a9.zaqoota-staging-20261112.pages.dev",
+      "files": [
+        {
+          "path": "assets/AdminPortal-CMAfd7KW.css",
+          "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0",
+          "bytes": 10720
+        },
+        {
+          "path": "assets/AdminPortal-qT9oPDdk.js",
+          "sha256": "538a6603fe3318acea91bf0889d13de9146d90b18441901007fb9fd787610a8e",
+          "bytes": 46772
+        },
+        {
+          "path": "assets/circle-check-DpA6rD-k.js",
+          "sha256": "f1cef67e25a0175c7725b9f708a99a1c9713f0722406b14d559cfd27bb000021",
+          "bytes": 167
+        },
+        {
+          "path": "assets/index-BPCgeEMa.css",
+          "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c",
+          "bytes": 87680
+        },
+        {
+          "path": "assets/index-DpeJycgw.js",
+          "sha256": "5df1e77193344838ae5d1d024293aa832d11c828c9dc0b64226ea802058739a1",
+          "bytes": 305119
+        },
+        {
+          "path": "assets/jsx-runtime-CkfnYE9_.js",
+          "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac",
+          "bytes": 236547
+        },
+        {
+          "path": "assets/mail-D-9ES0xg.js",
+          "sha256": "ed4ca30e606b603aab56128a337d09b23a4c400d8ffe9357114688c4d0c2cf0f",
+          "bytes": 355
+        },
+        {
+          "path": "assets/model-viewer-4FwcRioI.js",
+          "sha256": "d1f770278e8434b4abccf70b87e4a53bf8356289257cf1ff6671c1a8c7c30d98",
+          "bytes": 1024267
+        },
+        {
+          "path": "assets/OwnerDashboard-DuTone-u.js",
+          "sha256": "db387f9cfcb337ed09d4a11ecfaa71367e601fc1c28d44fedf896df0391e2a4b",
+          "bytes": 238905
+        },
+        {
+          "path": "assets/OwnerLogin-TNWl5WJz.js",
+          "sha256": "9e8fbf374cf1a5d66fdbb2cdb370aeaede62665d057eede2af47fe0311ff88fb",
+          "bytes": 10385
+        },
+        {
+          "path": "assets/OwnerSignup-BOSwxkiX.js",
+          "sha256": "1f79cdf39c6467af473505c6a48b2b0ab5860e330b153d310ec60981de7001b5",
+          "bytes": 8382
+        },
+        {
+          "path": "assets/PilotModelPreview-DOm34-1e.js",
+          "sha256": "04fe7e0f0ee16ba2fbaf2a26d422d8e4c65be7cd0939552ba803de58e4ba2b3b",
+          "bytes": 6049
+        },
+        {
+          "path": "assets/ResetPassword-DYKwevkp.js",
+          "sha256": "c3fe3cd1b5de11cdec20721afa767d95259e2055c4eb8540adc8ddde3b98baa1",
+          "bytes": 6945
+        },
+        {
+          "path": "assets/store-BF2qFVE-.js",
+          "sha256": "5de9e459c730d82b990a968d3e2c4fcc667e607892051ed6d2a046eb3710dac9",
+          "bytes": 1219
+        },
+        {
+          "path": "favicon.svg",
+          "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637",
+          "bytes": 365
+        },
+        {
+          "path": "index.html",
+          "sha256": "92c786225c19ae51275d278fee3d1b0f802ea88dc5648f5e62ed72a6b727fdee",
+          "bytes": 1424
+        }
+      ],
+      "routes": [
+        {
+          "path": "/m/stage-a",
+          "status": 200
+        },
+        {
+          "path": "/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4",
+          "status": 200
+        },
+        {
+          "path": "/owner",
+          "status": 200
+        },
+        {
+          "path": "/admin",
+          "status": 200
+        }
+      ]
+    },
+    {
+      "origin": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+      "files": [
+        {
+          "path": "assets/AdminPortal-CMAfd7KW.css",
+          "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0",
+          "bytes": 10720
+        },
+        {
+          "path": "assets/AdminPortal-qT9oPDdk.js",
+          "sha256": "538a6603fe3318acea91bf0889d13de9146d90b18441901007fb9fd787610a8e",
+          "bytes": 46772
+        },
+        {
+          "path": "assets/circle-check-DpA6rD-k.js",
+          "sha256": "f1cef67e25a0175c7725b9f708a99a1c9713f0722406b14d559cfd27bb000021",
+          "bytes": 167
+        },
+        {
+          "path": "assets/index-BPCgeEMa.css",
+          "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c",
+          "bytes": 87680
+        },
+        {
+          "path": "assets/index-DpeJycgw.js",
+          "sha256": "5df1e77193344838ae5d1d024293aa832d11c828c9dc0b64226ea802058739a1",
+          "bytes": 305119
+        },
+        {
+          "path": "assets/jsx-runtime-CkfnYE9_.js",
+          "sha256": "65cea3c49e92da4854883302411cb7d98a2af6303d7593f90a897f0dc011c8ac",
+          "bytes": 236547
+        },
+        {
+          "path": "assets/mail-D-9ES0xg.js",
+          "sha256": "ed4ca30e606b603aab56128a337d09b23a4c400d8ffe9357114688c4d0c2cf0f",
+          "bytes": 355
+        },
+        {
+          "path": "assets/model-viewer-4FwcRioI.js",
+          "sha256": "d1f770278e8434b4abccf70b87e4a53bf8356289257cf1ff6671c1a8c7c30d98",
+          "bytes": 1024267
+        },
+        {
+          "path": "assets/OwnerDashboard-DuTone-u.js",
+          "sha256": "db387f9cfcb337ed09d4a11ecfaa71367e601fc1c28d44fedf896df0391e2a4b",
+          "bytes": 238905
+        },
+        {
+          "path": "assets/OwnerLogin-TNWl5WJz.js",
+          "sha256": "9e8fbf374cf1a5d66fdbb2cdb370aeaede62665d057eede2af47fe0311ff88fb",
+          "bytes": 10385
+        },
+        {
+          "path": "assets/OwnerSignup-BOSwxkiX.js",
+          "sha256": "1f79cdf39c6467af473505c6a48b2b0ab5860e330b153d310ec60981de7001b5",
+          "bytes": 8382
+        },
+        {
+          "path": "assets/PilotModelPreview-DOm34-1e.js",
+          "sha256": "04fe7e0f0ee16ba2fbaf2a26d422d8e4c65be7cd0939552ba803de58e4ba2b3b",
+          "bytes": 6049
+        },
+        {
+          "path": "assets/ResetPassword-DYKwevkp.js",
+          "sha256": "c3fe3cd1b5de11cdec20721afa767d95259e2055c4eb8540adc8ddde3b98baa1",
+          "bytes": 6945
+        },
+        {
+          "path": "assets/store-BF2qFVE-.js",
+          "sha256": "5de9e459c730d82b990a968d3e2c4fcc667e607892051ed6d2a046eb3710dac9",
+          "bytes": 1219
+        },
+        {
+          "path": "favicon.svg",
+          "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637",
+          "bytes": 365
+        },
+        {
+          "path": "index.html",
+          "sha256": "92c786225c19ae51275d278fee3d1b0f802ea88dc5648f5e62ed72a6b727fdee",
+          "bytes": 1424
+        }
+      ],
+      "routes": [
+        {
+          "path": "/m/stage-a",
+          "status": 200
+        },
+        {
+          "path": "/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4",
+          "status": 200
+        },
+        {
+          "path": "/owner",
+          "status": 200
+        },
+        {
+          "path": "/admin",
+          "status": 200
+        }
+      ]
+    }
+  ]
+}

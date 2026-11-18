@@ -1,3 +1,11 @@
+# Current update — PR47 staging Android acceptance FAILED
+
+One approved preview of exact54097be is deployed at https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev; deploymentf100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91, isolated staging backend only. Actual customer/menu/model, authenticated owner/MFA Admin and scoped tenant/media checks passed. Founder Android retry guidance did not appear and another tap did nothing: **FAILED**. No production release recommendation/approval follows this failed gate.
+
+A remaining browser-resume race was reproduced locally and a minimal additional source correction prepared/tested:229 tests/typecheck/build pass. It is **not deployed** and needs a new exact-head staging approval. The current preview still serves54097be. [Actual evidence](docs/ai/evidence/2026-11-18-pr47-staging.json); [staging report](docs/PR47_STAGING_ACCEPTANCE_2026-11-18.md). Both production holds active, Wrangler logged out, production unchanged, scale excluded.
+
+## Historical records — superseded by this current update
+
 # Current update — Android permission recovery
 
 Founder physical production test: permission-denial recovery **FAILED**. Menu/photos, inline3D, placement and normal exit/relaunch **PASSED**. AR scale stays separately deferred; iPhone unverified. [Evidence](docs/ai/evidence/2026-11-18-ar-permission-recovery.json); [cause/fix/tests](docs/AR_PERMISSION_RECOVERY_2026-11-18.md).
@@ -11,8 +19,8 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T00:56:15.711Z
-- Reviewed source baseline: 29e4c76a3f17ffded62ee96beb3785d7cd452fd6
+- Verified state date: 2026-11-18T18:57:32.854Z
+- Reviewed source baseline: 54097be90adfb1bcc2bcc4eafa1647405d817efc
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

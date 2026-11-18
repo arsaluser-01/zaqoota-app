@@ -1,7 +1,15 @@
 // Local fixture only: no Supabase connection, network model or camera request.
 // The real DishDetails component runs against deterministic device outcomes.
-export const fixture = { outcome: 'deny' as 'deny' | 'grant' | 'policy', attempts: 0, failures: 0, starts: 0 };
+export const fixture = { outcome: 'deny' as 'deny' | 'grant' | 'policy' | 'deny-after-return', attempts: 0, failures: 0, starts: 0 };
 export function changed() { window.dispatchEvent(new Event('fixture-change')); }
+// Explicit local device-boundary simulation, never imported by the app build.
+export function simulateDialogReturn() {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
+  document.dispatchEvent(new Event('visibilitychange'));
+  Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
+  document.dispatchEvent(new Event('visibilitychange'));
+  delete (document as any).visibilityState;
+}
 export function logEvent(_code: string, kind: string) {
   if (kind === 'ar_failed') fixture.failures++;
   if (kind === 'ar_start') fixture.starts++;
@@ -17,6 +25,7 @@ export class SimulatedViewer extends HTMLElement {
   connectedCallback() { this.textContent = 'Simulated inline 3D — no real camera'; this.style.display = 'block'; setTimeout(() => this.dispatchEvent(new Event('load')), 0); }
   async activateAR() {
     fixture.attempts++; changed();
+    if (fixture.outcome === 'deny-after-return') simulateDialogReturn();
     // Match the real library's cleanup-event-before-rejection ordering.
     if (fixture.outcome !== 'grant') {
       await Promise.resolve();

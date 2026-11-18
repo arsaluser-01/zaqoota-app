@@ -199,11 +199,17 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         canActivateAR: viewer?.canActivateAR,
       });
 
+      // Android permission UI can hide/restore the page before activateAR rejects.
+      // It is not an exited AR session: preserve the attempt and its timeout so
+      // the pending rejection can display guidance. Native external AR still resets.
+      if (arLaunchPendingRef.current && !arSessionActiveRef.current &&
+          viewer?.getAttribute('ar-modes')?.split(/\s+/).includes('webxr')) return;
+
       arLaunchGuard.current.reset();
       setIsArLaunching(false);
       arLaunchPendingRef.current = false;
       arSessionActiveRef.current = false;
-      setArLaunchFailed(false);
+      // Keep failure guidance until an explicit retry or successful session.
 
       // Crucial root cause fix: If model is loaded in memory, ensure modelError is NOT true
       if (viewer?.loaded) {

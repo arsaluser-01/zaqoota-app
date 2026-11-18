@@ -1,0 +1,98 @@
+{
+  "recordedAt": "2026-11-18T18:57:32.854Z",
+  "clientDate": "2026-11-18",
+  "timezone": "Asia/Karachi",
+  "approvedHead": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+  "approval": "One isolated Cloudflare staging preview, normal bounded checks; no production or source merge",
+  "deployment": {
+    "id": "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91",
+    "account": "d9f7cd9840534316e5c087f82e685ff3",
+    "project": "zaqoota-staging-20261112",
+    "environment": "Preview",
+    "branch": "ar-permission-recovery",
+    "url": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "immutableUrl": "https://f100b2a9.zaqoota-staging-20261112.pages.dev",
+    "supabase": "xhmjsqpegnmexqasjuvr",
+    "source": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "providerIdentityVerified": true,
+    "artifactFiles": 16
+  },
+  "ci": {
+    "head": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "application": "passed",
+    "continuity": "passed"
+  },
+  "checks": {
+    "static": "PASS all16 exact files and4 SPA deep routes on immutable and alias; no production backend or privileged browser credentials",
+    "realCustomerWorkflow": "PASS actual menu/category/dish, Rs111 synthetic fixture, private gallery image loaded, automatic model preparation, inline synthetic cube, single AR button, repeated desktop unsupported taps and return to photos",
+    "photoScope": "Menu cover absent by fixture design; private dish-gallery1px image loaded. Not real-food appearance acceptance.",
+    "actualAndroid": {
+      "source": "founder_report_on_this_preview",
+      "permissionDenialRecovery": "FAILED",
+      "retryGuidance": "FAILED: did not appear after denial",
+      "secondTap": "button returns but does nothing",
+      "restoration": "not_reported",
+      "normalPlacement": "not_reported_for_this_revision",
+      "normalExitRelaunch": "not_reported_for_this_revision",
+      "exactExceptionAndDeviceTrace": "not captured"
+    },
+    "ownerUI": "PASS authenticated existing staging owner overview and QR controls; encoded/menu destinations use staging alias; no edits saved",
+    "adminUI": "PASS founder completed MFA privately; overview and restaurant navigation loaded;4 existing staging restaurants observed; no privileged changes",
+    "tenantSecurity": "PASS7 existing synthetic owner isolation/Admin denial assertions and10 media/session assertions",
+    "browserConsole": "0 captured errors in actual menu/owner/Admin tabs",
+    "independentPhysicalDeviceVerification": false
+  },
+  "traffic": {
+    "scriptedEdgeCalls": 11,
+    "scriptedGLBDownloads": 0,
+    "browserGLBPreparations": 1,
+    "loadTest": false,
+    "scope": "normal synthetic Auth/session/analytics/admission telemetry only; no content/configuration changes"
+  },
+  "holds": {
+    "vercel": "reloaded Don’t build anything / exit0",
+    "cloudflare": "reloaded production automatic disabled and preview None; editor cancelled without saving"
+  },
+  "cleanup": {
+    "wrangler": "logged out; whoami confirms not authenticated",
+    "localDiagnosticServer": "stopped",
+    "newCredentialsOrSecrets": "none"
+  },
+  "followup": {
+    "status": "local_source_correction_prepared_not_deployed",
+    "baseDeployedHead": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "reproducedBeforeFix": [
+      "permission failure followed by simulated hidden→visible erased guidance",
+      "simulated hidden→visible before rejection invalidated pending attempt: attempts2/failures1, no guidance"
+    ],
+    "correction": "Keep pending WebXR attempts through permission-UI return; do not clear failure guidance on ordinary browser resume. Native external AR and real ended sessions retain reset behavior.",
+    "localAfterFix": [
+      "denial after simulated return shows guidance",
+      "subsequent simulated return preserves guidance",
+      "repeated denial counted once per attempt",
+      "grant succeeds without reload",
+      "active launch locking preserved",
+      "normal exit/relaunch succeeds"
+    ],
+    "localCounters": {
+      "attempts": 5,
+      "failures": 3,
+      "starts": 2
+    },
+    "tests": {
+      "files": 41,
+      "passed": 229,
+      "failed": 0,
+      "typecheck": "passed",
+      "productionBuild": "passed",
+      "stagingArtifact": "prepared separately, no production backend/test fixture"
+    },
+    "causalLimit": "Visibility race is source-confirmed and locally reproduced, matching the reported symptom; no trace captured on founder phone, so this is not proof of physical recovery.",
+    "newPreviewApprovalRequired": true,
+    "artifact": "docs/ai/evidence/2026-11-18-ar-permission-resume-candidate-artifact.json"
+  },
+  "productionChanged": false,
+  "merged": false,
+  "productionReleaseReadiness": "BLOCKED by actual Android staging failure; no production approval requested",
+  "nextAction": "Review the local resume correction and approve a new exact-commit staging preview replacement; then repeat real Android denial/restoration/placement/relaunch."
+}

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-18T00:56:15.711Z",
+  "updatedAt": "2026-11-18T18:57:32.854Z",
   "source": {
-    "commit": "29e4c76a3f17ffded62ee96beb3785d7cd452fd6",
-    "description": "Main29e4c76 deployed runtime0dc4e5f preserved; unmerged Android permission recovery fix on fix/android-ar-permission-recovery."
+    "commit": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "description": "Approved PR47 source54097be deployed only to isolated staging; Android guidance failed. Additional browser-resume correction locally tested, not deployed; production remains0dc4e5f."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -55,7 +55,11 @@
     "docs/ai/evidence/2026-11-18-pr46-gallery-security.json",
     "docs/ai/evidence/2026-11-18-pr46-expiry.json",
     "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
-    "docs/ai/evidence/2026-11-18-ar-permission-preview-artifact.json"
+    "docs/ai/evidence/2026-11-18-ar-permission-preview-artifact.json",
+    "docs/ai/evidence/2026-11-18-pr47-staging.json",
+    "docs/ai/evidence/2026-11-18-pr47-static-verification.json",
+    "docs/ai/evidence/2026-11-18-pr47-security-verification.json",
+    "docs/ai/evidence/2026-11-18-ar-permission-resume-candidate-artifact.json"
   ],
   "environments": [
     {
@@ -103,6 +107,16 @@
       "deployment": "4877ccf3-392c-47cc-b9e2-ba396232838a",
       "verifiedAt": "2026-11-17T20:51:28.993Z",
       "evidence": "docs/ai/evidence/2026-11-18-pr46-preview.json"
+    },
+    {
+      "id": "pr47-cloudflare-preview",
+      "kind": "staging",
+      "project": "zaqoota-staging-20261112",
+      "commit": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+      "deployment": "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91",
+      "automaticDeployments": "manual preview only",
+      "verifiedAt": "2026-11-18T18:57:32.854Z",
+      "evidence": "docs/ai/evidence/2026-11-18-pr47-staging.json"
     }
   ],
   "capabilities": [
@@ -156,10 +170,10 @@
       "id": "android-ar-permission-recovery",
       "source": "implemented",
       "local": "passed",
-      "staging": "not_deployed",
+      "staging": "failed",
       "production": "failed",
       "active": false,
-      "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json"
+      "evidence": "docs/ai/evidence/2026-11-18-pr47-staging.json"
     }
   ],
   "continuity": {
@@ -204,13 +218,18 @@
     "executionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
   },
   "androidArPermissionRecovery": {
-    "status": "implemented_local_tests_passed_awaiting_staging_approval",
+    "status": "staging_android_failed_local_resume_fix_awaiting_new_preview_approval",
     "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
     "branch": "fix/android-ar-permission-recovery",
     "productionDeployed": false,
-    "previewDeployed": false,
-    "physicalRetest": "pending",
+    "previewDeployed": true,
+    "physicalRetest": "failed_retry_guidance_absent",
     "pr": 47,
-    "review": "draft; unmerged; deployment not approved"
+    "review": "draft; unmerged; current preview is54097be, additional local source NOT approved for deployment",
+    "previewSource": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "deployment": "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91",
+    "url": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "stagingEvidence": "docs/ai/evidence/2026-11-18-pr47-staging.json",
+    "nextApproval": "new exact-head staging preview replacement only"
   }
 }

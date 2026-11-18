@@ -45,3 +45,9 @@ Once staged, founder retests on Android: deny → tap again; if browser blocks r
 Branch starts from fetched main29e4c76. The prior release-only handoffccaca6f was carried as211b86f so this branch includes current serving identities rather than stale main prose. That documentation carry-forward adds no runtime feature. Root unrelated work and other worktrees are preserved.
 
 Review: [draft PR47](https://github.com/arsaluser-01/zaqoota-app/pull/47), implementationf55576a. Read the current full PR head and CI before approving staging deployment. No merge or hosted preview has occurred.
+
+## Approved hosted preview outcome — supersedes earlier pending status
+
+Exact54097be deployed only to isolated staging f100b2a9. Real customer/menu/gallery/inline, authenticated owner/MFA Admin, QR origins and scoped tenant/media checks passed. Founder Android reports **FAILED**: guidance absent, another tap does nothing. Current preview is not acceptable for production. [Latest staging report](PR47_STAGING_ACCEPTANCE_2026-11-18.md).
+
+A second app lifecycle defect is locally reproduced: permission UI hidden/visible return clears the launch generation and resets failure visibility. The additional local correction preserves pending WebXR requests across that return and retains existing guidance; normal native external AR reset stays intact.229 tests/typecheck/build and both event-order browser simulations pass locally. It has **not been deployed**. New exact-source preview approval is needed; no production release request is made.
