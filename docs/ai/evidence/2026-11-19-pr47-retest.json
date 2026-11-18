@@ -1,0 +1,90 @@
+{
+  "recordedAt": "2026-11-18T19:09:32.032Z",
+  "clientDate": "2026-11-19",
+  "timezone": "Asia/Karachi",
+  "approval": {
+    "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+    "scope": "Replace only existing isolated staging preview; verify real customer/auth/security; no merge/production/backend changes",
+    "productionApproved": false
+  },
+  "deployment": {
+    "id": "9007826a-da8d-4914-a0d8-3159b1684159",
+    "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
+    "account": "d9f7cd9840534316e5c087f82e685ff3",
+    "project": "zaqoota-staging-20261112",
+    "environment": "Preview",
+    "branch": "ar-permission-recovery",
+    "alias": "https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev",
+    "immutable": "https://9007826a.zaqoota-staging-20261112.pages.dev",
+    "dishUrl": "https://9007826a.zaqoota-staging-20261112.pages.dev/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4",
+    "backend": "xhmjsqpegnmexqasjuvr",
+    "providerIdentityVerified": true,
+    "previousImmutablePreserved": "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91"
+  },
+  "preflight": {
+    "cleanWorktree": true,
+    "headVerified": true,
+    "ci": {
+      "application": "passed",
+      "continuity": "passed"
+    },
+    "artifactFilesVerified": 16,
+    "reviewedInputHashesVerified": 5,
+    "productionBackendAbsent": true,
+    "noPrivilegedBrowserCredentials": true,
+    "testHarnessAbsent": true
+  },
+  "realApplicationChecks": {
+    "menuAndDish": "passed via real deep link, category/dish content and synthetic price",
+    "privateGallery": "passed: existing1px synthetic gallery image loaded; not food appearance acceptance",
+    "automaticPreparationAndInline3D": "passed: existing private synthetic cube loaded",
+    "desktopAR": "unsupported notice handled; not camera permission/placement proof",
+    "returnToPhotos": "passed",
+    "owner": "passed authenticated existing staging owner",
+    "admin": "passed retained MFA session and restaurant list",
+    "qrAndMenuLinks": "passed: staging alias origin",
+    "tenantAndMediaSecurity": "passed7 owner/Admin assertions and10 media/session assertions",
+    "capturedBrowserErrors": {
+      "customer": 0,
+      "owner": 0,
+      "admin": 0
+    }
+  },
+  "physicalAndroid": {
+    "status": "awaiting_founder_retest",
+    "guidanceAfterDenial": "not_reported",
+    "repeatedTap": "not_reported",
+    "permissionRestoration": "not_reported",
+    "placement": "not_reported",
+    "exitRelaunch": "not_reported",
+    "independentDeviceVerification": false
+  },
+  "previousFailure": {
+    "source": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
+    "deployment": "f100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91",
+    "result": "FAILED by founder: no guidance after denial, repeat tap no-op",
+    "evidence": "docs/ai/evidence/2026-11-18-pr47-staging.json"
+  },
+  "cleanup": {
+    "wrangler": "official scoped OAuth, encrypted Windows keyring; logged out and whoami verified unauthenticated",
+    "temporaryTokensCreated": false
+  },
+  "holds": {
+    "vercel": "reloaded: Don’t build anything / exit0",
+    "cloudflare": "reloaded: production automatic disabled, preview None; editor cancelled without saving"
+  },
+  "scope": {
+    "scriptedEdgeCalls": 11,
+    "scriptedModelDownloads": 0,
+    "browserOpenedDishPreparations": 1,
+    "loadTest": false,
+    "normalStagingTelemetryOnly": true,
+    "sourceChanges": false,
+    "productionChanges": false,
+    "backendChanges": false,
+    "merged": false
+  },
+  "releaseGate": "closed_until_physical_Android_acceptance",
+  "onDeviceFailure": "Collect exact phone/Android/browser version, exact origin, denied prompt identity, visible state/timing and where feasible a sanitized device-side trace before further source correction. No speculative patch or redeployment.",
+  "nextStep": "Record founder outcomes separately; only if required physical checks pass present the complete frontend-only production proposal for separate approval."
+}

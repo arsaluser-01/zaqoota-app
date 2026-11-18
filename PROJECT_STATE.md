@@ -1,3 +1,11 @@
+# Current update — corrected PR47 staging preview deployed
+
+November19: exact approved56d74cb is deployed only to isolated Cloudflare Preview9007826a, backendxhmjsqpegnmexqasjuvr. Actual customer/gallery/inline, authenticated owner/MFA Admin, QR origin and17 scoped security checks passed. **Physical Android denial/retry/restoration/placement/exit results are pending**; do not infer success from browser/local simulations. The previous54097be/f100b2a9 physical failure remains historical evidence, not the current candidate’s result.
+
+[Retest evidence](docs/ai/evidence/2026-11-19-pr47-retest.json); [current report](docs/PR47_STAGING_RETEST_2026-11-19.md). If device recovery fails again, gather actual device/browser behavior before any further source correction. No speculative patch. Production and both automatic-build holds remain unchanged; Wrangler logged out; PR47 unmerged; scale excluded.
+
+## Historical records — superseded where this update differs
+
 # Current update — PR47 staging Android acceptance FAILED
 
 One approved preview of exact54097be is deployed at https://ar-permission-recovery.zaqoota-staging-20261112.pages.dev; deploymentf100b2a9-c9d4-4cb8-bcf0-eb54f4fe3a91, isolated staging backend only. Actual customer/menu/model, authenticated owner/MFA Admin and scoped tenant/media checks passed. Founder Android retry guidance did not appear and another tap did nothing: **FAILED**. No production release recommendation/approval follows this failed gate.
@@ -19,8 +27,8 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T18:57:32.854Z
-- Reviewed source baseline: 54097be90adfb1bcc2bcc4eafa1647405d817efc
+- Verified state date: 2026-11-18T19:09:32.032Z
+- Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive
