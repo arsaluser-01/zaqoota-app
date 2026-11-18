@@ -1,3 +1,9 @@
+# Current Android result — guidance failed, settings restoration passed
+
+November19 founder confirms latest staging shows no retry/settings guidance after denial (FAILED). Manually restoring site permissions and reloading makes AR work (PASSED, founder-reported); recovery without reload is unverified. Persistent Never allow is browser policy, not the guidance defect. Source inspection places the alert inside scrolling details while the AR action is in a separate fixed footer: off-screen feedback is a hypothesis, not a verified cause. No code, deployment, browser-permission or production changes. PR47 remains unmerged and release-gated. [Evidence](docs/ai/evidence/2026-11-19-pr47-retest.json). Next: ask founder whether scrolling above the fixed AR button reveals the message after denial; if absent, obtain a sanitized lifecycle trace before another patch.
+
+## Previous records — superseded where inconsistent
+
 # Current device status — same-origin permission policy clarified
 
 November19 founder clarification: on9007826a, Never allow remains blocked even after reload. Re-prompting after reload occurred on previous/other addresses. The earlier same-address interpretation is superseded; this behavior is consistent with Chrome’s separate site permissions. **App guidance visibility and AR after restoring same-origin permissions remain unverified; full acceptance is not claimed.** Phone/browser: Techno Camon30s / Chrome157.0.8103.78, founder-reported. No new patch/deployment; production and staging source56d74cb unchanged. [Evidence](docs/ai/evidence/2026-11-19-pr47-retest.json); [next steps](docs/ai/NEXT_STEPS.md).
@@ -33,7 +39,7 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T19:17:03.961Z
+- Verified state date: 2026-11-18T19:25:06.815Z
 - Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
 - Production release: verified
 - Release approval: granted

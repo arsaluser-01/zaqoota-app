@@ -1,3 +1,9 @@
+# Next action — inspect missing Android guidance
+
+November19 founder confirms latest staging shows no retry/settings guidance after denial (FAILED). Manually restoring site permissions and reloading makes AR work (PASSED, founder-reported); recovery without reload is unverified. Persistent Never allow is browser policy, not the guidance defect. Source inspection places the alert inside scrolling details while the AR action is in a separate fixed footer: off-screen feedback is a hypothesis, not a verified cause. No code, deployment, browser-permission or production changes. PR47 remains unmerged and release-gated. [Evidence](evidence/2026-11-19-pr47-retest.json). Next: ask founder whether scrolling above the fixed AR button reveals the message after denial; if absent, obtain a sanitized lifecycle trace before another patch.
+
+## Previous records — superseded where inconsistent
+
 # Current device follow-up — verify settings restoration
 
 Founder clarified that9007826a does not prompt again after Never allow, even after reload; other addresses did. The earlier same-origin reload-reprompt claim was an interpretation error, not established device evidence. No further speculative source correction. Confirm whether Zaqoota guidance appears and whether AR works after explicitly allowing Camera/AR in Chrome for9007826a; then record placement/exit-relaunch separately. Production approval remains gated. [Evidence](evidence/2026-11-19-pr47-retest.json).

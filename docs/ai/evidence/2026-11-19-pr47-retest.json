@@ -51,10 +51,10 @@
     }
   },
   "physicalAndroid": {
-    "status": "persistent_denial_consistent_with_site_policy_guidance_restoration_unverified",
-    "guidanceAfterDenial": "not explicitly confirmed in latest feedback",
+    "status": "failed_guidance_visibility_settings_restoration_passed",
+    "guidanceAfterDenial": "FAILED: founder explicitly reports no retry/settings guidance on latest staging",
     "repeatedTap": "no permission prompt after reported Never allow",
-    "permissionRestoration": "not reported",
+    "permissionRestoration": "PASSED founder-reported: manually changed permission settings and reloaded latest staging; AR works",
     "placement": "not separately confirmed on corrected revision",
     "exitRelaunch": "not separately confirmed on corrected revision",
     "independentDeviceVerification": false,
@@ -66,11 +66,10 @@
     },
     "generalFeedback": "Founder says it works good, but no new permission prompt after selecting Never allow and tapping repeatedly.",
     "reload": "Corrected: same9007826a address does NOT re-prompt after reload; other/earlier addresses do",
-    "classification": "Persistent denial on this origin is consistent with Chrome site-permission policy. Other addresses do not establish a failure on this origin. Guidance visibility and recovery after explicit settings restoration remain unverified; no complete acceptance claim.",
+    "classification": "Persistent Never allow is consistent with browser policy. AR works after manual permission restoration plus reload, but missing application guidance is a confirmed acceptance failure. Recovery without reload is not verified.",
     "nextEvidence": [
-      "Does app retry/settings guidance appear after denial on9007826a?",
-      "After explicitly allowing Camera/AR for that same origin, does table AR work?",
-      "Confirm placement and normal exit/relaunch separately"
+      "Check whether guidance exists outside current scroll viewport after denial; if absent, obtain sanitized device lifecycle evidence before another patch",
+      "Normal placement and exit/relaunch remain separately unverified on this revision"
     ],
     "clarification": {
       "recordedAt": "2026-11-18T19:17:03.961Z",
@@ -109,9 +108,13 @@
     "backendChanges": false,
     "merged": false
   },
-  "releaseGate": "closed_pending_guidance_and_permission_restoration_acceptance",
+  "releaseGate": "closed_missing_guidance",
   "onDeviceFailure": "Collect exact phone/Android/browser version, exact origin, denied prompt identity, visible state/timing and where feasible a sanitized device-side trace before further source correction. No speculative patch or redeployment.",
-  "nextStep": "Record founder outcomes separately; only if required physical checks pass present the complete frontend-only production proposal for separate approval.",
-  "deviceFollowupRecordedAt": "2026-11-18T19:17:03.961Z",
-  "sourceCorrectionAfterFeedback": false
+  "nextStep": "Investigate actual guidance visibility/lifecycle on reported device; no speculative patch or deployment",
+  "deviceFollowupRecordedAt": "2026-11-18T19:25:06.815Z",
+  "sourceCorrectionAfterFeedback": false,
+  "sourceInspection": {
+    "guidanceLocation": "src/components/DishDetails.tsx:1155, inside scrolling dish details; AR action is in separate fixed footer",
+    "conclusion": "Possible off-screen feedback; not proven cause without device observation"
+  }
 }

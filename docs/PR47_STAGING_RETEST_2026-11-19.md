@@ -29,3 +29,7 @@ Google documents that blocked site permissions can be changed in Chrome site set
 ## Clarification superseding the prior reload interpretation
 
 The founder clarified that **9007826a does not re-prompt after Never allow, even after reload**. Re-prompting applied to previous/other addresses. Reported choices: allow while using the site, allow this time, never allow. The earlier same-address reload claim must not drive another patch. Chrome’s site-specific saved choice is consistent with this observation; a web app cannot override it to demand a prompt every tap. [Official permission choices and settings](https://support.google.com/chrome/answer/114662?co=GENIE.Platform%3DAndroid&hl=en). App guidance visibility and successful AR after deliberately restoring permissions on the same origin still need confirmation. Full acceptance remains pending; no source change or deployment followed this clarification.
+
+## Latest physical outcome 2026-11-18T19:25:06.815Z
+
+November19 founder confirms latest staging shows no retry/settings guidance after denial (FAILED). Manually restoring site permissions and reloading makes AR work (PASSED, founder-reported); recovery without reload is unverified. Persistent Never allow is browser policy, not the guidance defect. Source inspection places the alert inside scrolling details while the AR action is in a separate fixed footer: off-screen feedback is a hypothesis, not a verified cause. No code, deployment, browser-permission or production changes. PR47 remains unmerged and release-gated.
