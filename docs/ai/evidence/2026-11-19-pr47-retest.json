@@ -51,7 +51,7 @@
     }
   },
   "physicalAndroid": {
-    "status": "unresolved_device_behavior_needs_evidence",
+    "status": "persistent_denial_consistent_with_site_policy_guidance_restoration_unverified",
     "guidanceAfterDenial": "not explicitly confirmed in latest feedback",
     "repeatedTap": "no permission prompt after reported Never allow",
     "permissionRestoration": "not reported",
@@ -65,15 +65,24 @@
       "androidVersion": "not supplied"
     },
     "generalFeedback": "Founder says it works good, but no new permission prompt after selecting Never allow and tapping repeatedly.",
-    "reload": "Founder reports reloading the same web app brings the permission prompt back",
-    "classification": "Do not mark fixed or dismiss as permanent blocking. Same-address reload re-prompt means a persistent permission block alone is insufficient; exact prompt/origin/permission states and failed request behavior need inspection.",
+    "reload": "Corrected: same9007826a address does NOT re-prompt after reload; other/earlier addresses do",
+    "classification": "Persistent denial on this origin is consistent with Chrome site-permission policy. Other addresses do not establish a failure on this origin. Guidance visibility and recovery after explicit settings restoration remain unverified; no complete acceptance claim.",
     "nextEvidence": [
-      "exact prompt text/buttons and permission owner (site/Chrome/Google/OS)",
-      "Camera and Augmented reality settings before reload: Ask/Allow/Block",
-      "whether retry/settings guidance appears",
-      "exact origin and behavior after restoring permission",
-      "sanitized device-side exception/event trace if needed"
-    ]
+      "Does app retry/settings guidance appear after denial on9007826a?",
+      "After explicitly allowing Camera/AR for that same origin, does table AR work?",
+      "Confirm placement and normal exit/relaunch separately"
+    ],
+    "clarification": {
+      "recordedAt": "2026-11-18T19:17:03.961Z",
+      "promptChoicesReported": [
+        "Allow while using this site",
+        "Allow this time",
+        "Never allow"
+      ],
+      "same9007826aOrigin": "No prompt after Never allow, including after reload",
+      "otherAddresses": "Founder says previous/other addresses prompt after reload",
+      "supersedes": "Earlier same-address reload-reprompts interpretation was incorrect; do not use it as evidence of a page-session defect"
+    }
   },
   "previousFailure": {
     "source": "54097be90adfb1bcc2bcc4eafa1647405d817efc",
@@ -100,9 +109,9 @@
     "backendChanges": false,
     "merged": false
   },
-  "releaseGate": "closed_unresolved_device_behavior",
+  "releaseGate": "closed_pending_guidance_and_permission_restoration_acceptance",
   "onDeviceFailure": "Collect exact phone/Android/browser version, exact origin, denied prompt identity, visible state/timing and where feasible a sanitized device-side trace before further source correction. No speculative patch or redeployment.",
   "nextStep": "Record founder outcomes separately; only if required physical checks pass present the complete frontend-only production proposal for separate approval.",
-  "deviceFollowupRecordedAt": "2026-11-18T19:14:11.973Z",
+  "deviceFollowupRecordedAt": "2026-11-18T19:17:03.961Z",
   "sourceCorrectionAfterFeedback": false
 }

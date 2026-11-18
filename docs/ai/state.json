@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-18T19:14:11.973Z",
+  "updatedAt": "2026-11-18T19:17:03.961Z",
   "source": {
     "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
     "description": "Exact approved PR47 source56d74cb deployed to isolated staging9007826a. Physical Android acceptance pending; production remains0dc4e5f."
@@ -221,12 +221,12 @@
     "executionEvidence": "docs/ai/evidence/2026-11-18-pr46-production-release.json"
   },
   "androidArPermissionRecovery": {
-    "status": "unresolved_android_never_allow_then_reload_reprompts",
+    "status": "site_policy_clarified_guidance_and_restoration_pending",
     "evidence": "docs/ai/evidence/2026-11-18-ar-permission-recovery.json",
     "branch": "fix/android-ar-permission-recovery",
     "productionDeployed": false,
     "previewDeployed": true,
-    "physicalRetest": "not_accepted_pending_actual_device_permission_state_and_trace",
+    "physicalRetest": "same_origin_Never_allow_persists_as_expected_other_checks_unverified",
     "pr": 47,
     "review": "draft/unmerged; approved corrected source deployed only to staging",
     "previewSource": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
@@ -240,6 +240,6 @@
       "version": "157.0.8103.78 (founder-reported)",
       "androidVersion": "not supplied"
     },
-    "nextAction": "Collect actual prompt, permission states and failed request evidence; no speculative code correction or deployment"
+    "nextAction": "Confirm visible guidance and AR after manually restoring same-origin permissions; no speculative patch"
   }
 }

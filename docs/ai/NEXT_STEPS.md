@@ -1,6 +1,6 @@
-# Current device follow-up — investigate before changing code
+# Current device follow-up — verify settings restoration
 
-Founder: Techno Camon30s, Chrome157.0.8103.78. Reported Never allow → repeated taps do not prompt; same-app reload prompts again. Permanent-block-only explanation is insufficient. Current corrected candidate56d74cb is not accepted yet. Ask exact permission dialog, pre-reload Camera/AR Ask/Allow/Block states, exact origin and whether app guidance appears; inspect device-side failure if needed. Do not make another speculative correction, deploy or request production approval. [Latest evidence](evidence/2026-11-19-pr47-retest.json).
+Founder clarified that9007826a does not prompt again after Never allow, even after reload; other addresses did. The earlier same-origin reload-reprompt claim was an interpretation error, not established device evidence. No further speculative source correction. Confirm whether Zaqoota guidance appears and whether AR works after explicitly allowing Camera/AR in Chrome for9007826a; then record placement/exit-relaunch separately. Production approval remains gated. [Evidence](evidence/2026-11-19-pr47-retest.json).
 
 ## Prior execution handoff
 

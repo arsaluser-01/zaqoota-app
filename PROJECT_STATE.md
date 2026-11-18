@@ -1,6 +1,6 @@
-# Current device status — permission retry remains unresolved
+# Current device status — same-origin permission policy clarified
 
-November19 founder follow-up: Techno Camon30s / Chrome157.0.8103.78, reported Never allow suppresses prompts on repeated taps, but reloading the web app prompts again. This is **not fully accepted** and cannot be explained solely as a permanent block without actual device evidence. No speculative correction or redeployment. Exact dialog/permission states and app guidance are requested. [Evidence](docs/ai/evidence/2026-11-19-pr47-retest.json); [next steps](docs/ai/NEXT_STEPS.md). Production, staging source56d74cb and hosting holds unchanged.
+November19 founder clarification: on9007826a, Never allow remains blocked even after reload. Re-prompting after reload occurred on previous/other addresses. The earlier same-address interpretation is superseded; this behavior is consistent with Chrome’s separate site permissions. **App guidance visibility and AR after restoring same-origin permissions remain unverified; full acceptance is not claimed.** Phone/browser: Techno Camon30s / Chrome157.0.8103.78, founder-reported. No new patch/deployment; production and staging source56d74cb unchanged. [Evidence](docs/ai/evidence/2026-11-19-pr47-retest.json); [next steps](docs/ai/NEXT_STEPS.md).
 
 ## Earlier records
 
@@ -33,7 +33,7 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T19:14:11.973Z
+- Verified state date: 2026-11-18T19:17:03.961Z
 - Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
 - Production release: verified
 - Release approval: granted
