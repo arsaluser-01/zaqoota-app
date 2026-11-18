@@ -1,3 +1,9 @@
+# Next — manually restore permission before judging recovery
+
+November19 founder final-preview feedback: guidance is visible and Reload this dish reloads the app. Another AR tap does not prompt; founder confirms the same site permission is still Blocked. Record guidance and reload as user-reported PASSED, while recovery after manually allowing permission on b178c40b remains unverified. Reload does not remove Chrome’s saved denial. No new application defect is established by absence of a prompt while Blocked. Placement/exit/relaunch/photos/inline not separately reported on this candidate. No source patch, redeployment, merge or production change; final-iteration stop-for-prioritization rule remains. [Evidence](evidence/2026-11-19-pr47-final-preview.json).
+
+## Earlier records — superseded where inconsistent
+
 # Next action — final Android acceptance, then stop or release approval
 
 November19: approved PR47 sourcec9c24c97ff0847b580fe6a451c567bc110da11f6 published; application/continuity CI passed. One isolated Previewb178c40b-35e2-44fb-9821-1e1d192faeea deployed on staging backendxhmjsqpegnmexqasjuvr.16 immutable+alias artifact hashes and4 routes each passed; real synthetic menu/photo/inline/desktop AR fallback, authenticated owner/MFA Admin and17 scoped tenant/media assertions passed. Local390×844 denial warning/reload tested; actual hosted Android denial/restoration/placement is awaiting founder, not claimed passed. Both production holds reloaded active; CF production66151621 unchanged; no production/backend/media/scale changes. Wrangler logout verified. Final planned iteration: if physical retest fails, record and STOP for founder prioritization; no automatic patch cycle. [Evidence](evidence/2026-11-19-pr47-final-preview.json). [Exact Android dish](https://b178c40b.zaqoota-staging-20261112.pages.dev/m/stage-a/item/20000000-0000-4000-8000-000000000001?t=4).

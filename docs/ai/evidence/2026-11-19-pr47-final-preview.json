@@ -61,14 +61,17 @@
     "recoveryInstructionsAndReload": "local real-component button reload preserves current URL/query; deployed bytes match; actual settings restoration/reload on new hosted build pending"
   },
   "physicalAndroid": {
-    "status": "awaiting_founder_final_test",
-    "guidanceAfterDenial": "not_reported_on_new_build",
-    "repeatedTap": "not_reported_on_new_build",
-    "permissionRestoration": "not_reported_on_new_build",
+    "status": "guidance_and_reload_passed_restoration_pending",
+    "guidanceAfterDenial": "PASSED founder reports guidance showing with Reload text button; no-scroll position not separately restated",
+    "repeatedTap": "No new Chrome permission prompt; founder checked same site settings and found Blocked",
+    "permissionRestoration": "NOT VERIFIED on this build: permissions still Blocked after reload; no report of manually allowing Camera/AR",
     "placement": "not_reported_on_new_build",
     "exitRelaunch": "not_reported_on_new_build",
     "photosInline": "not_reported_on_new_build",
-    "independentDeviceVerification": false
+    "independentDeviceVerification": false,
+    "reloadAction": "PASSED founder clicked it and page reloaded",
+    "interpretation": "Saved Blocked permission persists across reload. No new prompt in this state is consistent with browser policy, not a demonstrated new application defect.",
+    "followupRecordedAt": "2026-11-18T19:54:15.691Z"
   },
   "historicalDeviceResult": {
     "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
@@ -95,5 +98,5 @@
     "mediaChanges": false,
     "scaleChanges": false
   },
-  "nextAction": "Founder tests exact immutable dish URL; record each result. On failure stop for prioritization, no automatic new patch. Production requires separate approval after acceptance."
+  "nextAction": "No automatic patch cycle. Founder may manually allow Camera/AR for b178c40b then retry/reload and report recovery, placement, exit/relaunch and photos/inline. If actual recovery fails, stop for prioritization. No merge/production approval."
 }
