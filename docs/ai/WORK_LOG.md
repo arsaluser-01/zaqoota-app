@@ -115,3 +115,9 @@ November19 clarification 2026-11-18T19:17:03.961Z: founder reports three permiss
 ## Android follow-up 2026-11-18T19:25:06.815Z
 
 November19 founder confirms latest staging shows no retry/settings guidance after denial (FAILED). Manually restoring site permissions and reloading makes AR work (PASSED, founder-reported); recovery without reload is unverified. Persistent Never allow is browser policy, not the guidance defect. Source inspection places the alert inside scrolling details while the AR action is in a separate fixed footer: off-screen feedback is a hypothesis, not a verified cause. No code, deployment, browser-permission or production changes. PR47 remains unmerged and release-gated. Source reviewed only; application tests not repeated because runtime is unchanged.
+
+## PR47 root-cause/local UX correction 2026-11-18T19:41:03.340Z
+
+November19: reproduced clipped denial alert in actual DishDetails at390×844. Moved feedback into AR footer with explicit same-context reload and concise Chrome settings guidance; model-viewer patch unchanged. Added opt-in local/exact-staging sanitized traces.232 tests/typecheck/build/frozen install and6 continuity tests passed; browser real-component/modal simulations passed. Genuine phone event timeline remains unverified. Old9007826a guidance FAILED; manual permission restore+reload PASSED by founder. New source is local, unmerged, undeployed; next staging deployment needs separate exact-head approval. Production unchanged; holds not freshly provider-rechecked this local session.
+
+[Detailed timeline, test limits and staging/device procedure](../PR47_GUIDANCE_ROOT_CAUSE_2026-11-19.md). Remote PR head at start31ea6da, local documentation follow-upf4db3a9; main fetched29e4c76, related branch reused. Root unrelated work preserved. No backend calls, CLI login, hosting/config changes or deployment. Local fixture server stopped; no new paid service.

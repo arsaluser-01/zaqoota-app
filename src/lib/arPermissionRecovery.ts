@@ -6,4 +6,4 @@ export function isArAccessDenied(error: unknown): boolean {
   return name === 'NotAllowedError' || name === 'SecurityError';
 }
 
-export const arAccessDeniedGuidance = 'Camera or AR access wasn’t allowed. Tap “View on your table” to try again. If no permission prompt appears, open Chrome’s site settings for this address and allow Camera and Augmented reality (if listed), then return and try again. If access is still blocked, check Chrome’s camera permission in your phone settings. Your browser may require a reload after permissions change. Photos and inline 3D remain available.';
+export const arAccessDeniedGuidance = 'Camera or AR access wasn’t allowed. Chrome controls permission prompts. “Never allow” may block another prompt. In Chrome, open Site controls → Permissions and allow Camera and Augmented reality (if listed). Return and try again; if still blocked, reload this dish. Photos and inline 3D still work.';

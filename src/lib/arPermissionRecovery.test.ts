@@ -10,9 +10,10 @@ describe('AR permission guidance', () => {
     }
   });
   it('explains explicit retry, browser settings and continued photo/3D access', () => {
-    expect(arAccessDeniedGuidance).toContain('View on your table');
-    expect(arAccessDeniedGuidance).toContain('If no permission prompt appears');
-    expect(arAccessDeniedGuidance).toContain('site settings');
-    expect(arAccessDeniedGuidance).toContain('Photos and inline 3D remain available');
+    expect(arAccessDeniedGuidance).toContain('Chrome controls permission prompts');
+    expect(arAccessDeniedGuidance).toContain('Never allow');
+    expect(arAccessDeniedGuidance).toContain('Site controls → Permissions');
+    expect(arAccessDeniedGuidance).toContain('reload this dish');
+    expect(arAccessDeniedGuidance).toContain('Photos and inline 3D still work');
   });
 });

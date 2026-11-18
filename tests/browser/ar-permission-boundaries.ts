@@ -1,6 +1,6 @@
 // Local fixture only: no Supabase connection, network model or camera request.
 // The real DishDetails component runs against deterministic device outcomes.
-export const fixture = { outcome: 'deny' as 'deny' | 'grant' | 'policy' | 'deny-after-return', attempts: 0, failures: 0, starts: 0 };
+export const fixture = { outcome: 'deny' as 'deny' | 'grant' | 'policy' | 'deny-after-return' | 'generic' | 'pending' | 'hang', attempts: 0, failures: 0, starts: 0 };
 export function changed() { window.dispatchEvent(new Event('fixture-change')); }
 // Explicit local device-boundary simulation, never imported by the app build.
 export function simulateDialogReturn() {
@@ -9,6 +9,7 @@ export function simulateDialogReturn() {
   Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
   document.dispatchEvent(new Event('visibilitychange'));
   delete (document as any).visibilityState;
+  window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
 }
 export function logEvent(_code: string, kind: string) {
   if (kind === 'ar_failed') fixture.failures++;
@@ -25,6 +26,12 @@ export class SimulatedViewer extends HTMLElement {
   connectedCallback() { this.textContent = 'Simulated inline 3D — no real camera'; this.style.display = 'block'; setTimeout(() => this.dispatchEvent(new Event('load')), 0); }
   async activateAR() {
     fixture.attempts++; changed();
+    if (fixture.outcome === 'hang') await new Promise(() => {});
+    if (fixture.outcome === 'pending') {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      throw new DOMException('Synthetic delayed denial', 'NotAllowedError');
+    }
+    if (fixture.outcome === 'generic') throw new Error('Synthetic non-permission failure');
     if (fixture.outcome === 'deny-after-return') simulateDialogReturn();
     // Match the real library's cleanup-event-before-rejection ordering.
     if (fixture.outcome !== 'grant') {

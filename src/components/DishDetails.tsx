@@ -10,6 +10,7 @@ import {
 import { useModelDelivery } from '../lib/useModelDelivery';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';
 import { arAccessDeniedGuidance, isArAccessDenied } from '../lib/arPermissionRecovery';
+import { allowArDiagnostics, alertVisibility, safeArErrorName } from '../lib/arDiagnostics';
 import { modelReadinessTiming, ModelReadinessTiming } from '../lib/modelTimings';
 import {
   Box,
@@ -85,6 +86,29 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const arLaunchTimeoutRef = useRef<any>(null);
   const arSessionActiveRef = useRef<boolean>(false);
   const arFailureLoggedRef = useRef<boolean>(false);
+  const arAttemptRef = useRef<number | null>(null);
+  const arAlertRef = useRef<HTMLDivElement>(null);
+  const diagnosticStartRef = useRef(performance.now());
+  const debugAr = allowArDiagnostics(import.meta.env.DEV, import.meta.env.VITE_SUPABASE_URL, typeof window === 'undefined' ? '' : window.location.search);
+  const traceAr = useCallback((event: string, category?: string) => {
+    if (!debugAr) return;
+    // All arguments at call sites are fixed categories, never arbitrary error messages.
+    console.info('[Zaqoota AR trace]', JSON.stringify({
+      ms: Math.round(performance.now() - diagnosticStartRef.current), event,
+      attempt: arAttemptRef.current, visibility: document.visibilityState,
+      pending: arLaunchPendingRef.current, sessionActive: arSessionActiveRef.current,
+      guardActive: arLaunchGuard.current.isBusy(), ...alertVisibility(arAlertRef.current), category,
+    }));
+  }, [debugAr]);
+  const traceArRef = useRef(traceAr);
+  traceArRef.current = traceAr;
+  useEffect(() => {
+    if (!arLaunchFailed) return;
+    traceAr('feedback-rendered', arAccessDenied ? 'permission' : 'generic');
+    const report = () => traceAr('feedback-viewport');
+    window.addEventListener('resize', report);
+    return () => window.removeEventListener('resize', report);
+  }, [arLaunchFailed, arAccessDenied, traceAr]);
 
   // Performance telemetry refs
   const modelLoadStartTimeRef = useRef<number>(0);
@@ -191,6 +215,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Preserves viewMode without altering it; unlocks AR launch state and clears fallback timers
   useEffect(() => {
     const handleBrowserResume = (eventName: string) => {
+      traceArRef.current('browser-resume', eventName);
       const viewer = modelViewerRef.current;
       logDiagnosticRef.current('BROWSER_RESUME', {
         eventName,
@@ -231,6 +256,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
     let wasHidden = document.visibilityState === 'hidden';
     const handleVisibilityChange = () => {
+      traceArRef.current('visibility-change');
       logDiagnosticRef.current('VISIBILITY_CHANGE', { state: document.visibilityState });
       if (document.visibilityState === 'hidden') wasHidden = true;
       else if (wasHidden) {
@@ -475,6 +501,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   };
 
   const failArLaunch = useCallback((reason: string, error?: unknown) => {
+    traceArRef.current('launch-failed', isArAccessDenied(error) ? 'permission' : reason === 'AR_LAUNCH_TIMEOUT' ? 'timeout' : 'generic');
     arLaunchGuard.current.reset();
     if (arLaunchTimeoutRef.current) {
       clearTimeout(arLaunchTimeoutRef.current);
@@ -516,8 +543,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         });
 
         const activationResult = (viewer as any).activateAR();
+        traceArRef.current('activateAR-invoked');
         if (activationResult && typeof activationResult.then === 'function') {
           Promise.resolve(activationResult).catch((err) => {
+            traceArRef.current('activateAR-rejected', safeArErrorName(err));
             if (arLaunchGuard.current.isCurrent(attempt)) failArLaunch('ACTIVATE_AR_REJECTED', err);
           });
         }
@@ -550,6 +579,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
     const handleArStatus = (event: any) => {
       const status = event?.detail?.status;
+      traceArRef.current('ar-status', ['session-started', 'object-placed', 'not-presenting', 'failed'].includes(status) ? status : 'other');
       logDiagnostic('AR_STATUS_EVENT', { status });
 
       if (status === 'session-started') {
@@ -702,6 +732,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
     const attempt = arLaunchGuard.current.begin();
     if (attempt === null) return;
+    arAttemptRef.current = attempt;
+    traceArRef.current('attempt-created');
     arLaunchPendingRef.current = true;
     arLaunchStartTimeRef.current = performance.now();
     arFailureLoggedRef.current = false;
@@ -1151,17 +1183,6 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               </section>
             )}
 
-            {/* AR Launch failure feedback with retry */}
-            {arLaunchFailed && (
-              <div role="alert" className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C] shadow-xs">
-                <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
-                <div className="flex-1 flex items-center justify-between gap-3">
-                  <p>{arAccessDenied ? arAccessDeniedGuidance : 'Couldn’t open AR. Use the table preview button below to try again.'}</p>
-
-                </div>
-              </div>
-            )}
-
             {/* AR Notice for unsupported devices */}
             {arUnsupported && (
               <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C]">
@@ -1189,8 +1210,18 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       </div>
       {has3D && (
               <footer aria-label="Table preview action" data-dish-ar-footer className="shrink-0 border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#131714] px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+                {arLaunchFailed && (
+                  <div ref={arAlertRef} role="alert" aria-atomic="true" id="dish-ar-feedback" className="mb-3 rounded-xl border border-[#C5A059]/60 bg-white dark:bg-[#1A201B] p-3 text-xs leading-relaxed text-[#283618] dark:text-[#EADCB9]">
+                    <p className="font-semibold mb-1">{arAccessDenied ? 'Camera / AR permission needed' : 'AR could not open'}</p>
+                    <p>{arAccessDenied ? arAccessDeniedGuidance : 'Try the table preview again. If Camera or AR was blocked, allow it in Chrome’s Site controls → Permissions. Photos and inline 3D still work.'}</p>
+                    <button type="button" onClick={() => window.location.reload()} className="mt-2 min-h-[44px] underline font-semibold">
+                      Reload this dish
+                    </button>
+                  </div>
+                )}
                 <button
                   type="button"
+                  aria-describedby={arLaunchFailed ? 'dish-ar-feedback' : undefined}
                   onClick={modelError ? handleRetryModel : handleLaunchAr}
                   disabled={isArLaunching || modelDelivery.loading || (!modelError && !isModelReady)}
                   className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${

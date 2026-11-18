@@ -1,3 +1,9 @@
+# Next action — authorize tested staging correction
+
+November19: reproduced clipped denial alert in actual DishDetails at390×844. Moved feedback into AR footer with explicit same-context reload and concise Chrome settings guidance; model-viewer patch unchanged. Added opt-in local/exact-staging sanitized traces.232 tests/typecheck/build/frozen install and6 continuity tests passed; browser real-component/modal simulations passed. Genuine phone event timeline remains unverified. Old9007826a guidance FAILED; manual permission restore+reload PASSED by founder. New source is local, unmerged, undeployed; next staging deployment needs separate exact-head approval. Production unchanged; holds not freshly provider-rechecked this local session. [Evidence](evidence/2026-11-19-pr47-guidance-local.json).
+
+## Earlier records — superseded where inconsistent
+
 # Next action — inspect missing Android guidance
 
 November19 founder confirms latest staging shows no retry/settings guidance after denial (FAILED). Manually restoring site permissions and reloading makes AR work (PASSED, founder-reported); recovery without reload is unverified. Persistent Never allow is browser policy, not the guidance defect. Source inspection places the alert inside scrolling details while the AR action is in a separate fixed footer: off-screen feedback is a hypothesis, not a verified cause. No code, deployment, browser-permission or production changes. PR47 remains unmerged and release-gated. [Evidence](evidence/2026-11-19-pr47-retest.json). Next: ask founder whether scrolling above the fixed AR button reveals the message after denial; if absent, obtain a sanitized lifecycle trace before another patch.
