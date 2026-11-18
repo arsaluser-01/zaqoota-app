@@ -61,17 +61,18 @@
     "recoveryInstructionsAndReload": "local real-component button reload preserves current URL/query; deployed bytes match; actual settings restoration/reload on new hosted build pending"
   },
   "physicalAndroid": {
-    "status": "guidance_and_reload_passed_restoration_pending",
-    "guidanceAfterDenial": "PASSED founder reports guidance showing with Reload text button; no-scroll position not separately restated",
-    "repeatedTap": "No new Chrome permission prompt; founder checked same site settings and found Blocked",
-    "permissionRestoration": "NOT VERIFIED on this build: permissions still Blocked after reload; no report of manually allowing Camera/AR",
-    "placement": "not_reported_on_new_build",
-    "exitRelaunch": "not_reported_on_new_build",
+    "status": "required_physical_acceptance_passed_founder_reported",
+    "guidanceAfterDenial": "PASSED founder final confirmation: beside button",
+    "repeatedTap": "No prompt while still Blocked is EXPECTED browser behavior; guidance visible reported",
+    "permissionRestoration": "PASSED founder final confirmation: manually allowed blocked permission, reloaded, AR opens",
+    "placement": "PASSED founder explicit follow-up: placement and reopening passed",
+    "exitRelaunch": "PASSED founder explicit follow-up",
     "photosInline": "not_reported_on_new_build",
     "independentDeviceVerification": false,
-    "reloadAction": "PASSED founder clicked it and page reloaded",
+    "reloadAction": "PASSED",
     "interpretation": "Saved Blocked permission persists across reload. No new prompt in this state is consistent with browser policy, not a demonstrated new application defect.",
-    "followupRecordedAt": "2026-11-18T19:54:15.691Z"
+    "followupRecordedAt": "2026-11-18T19:54:15.691Z",
+    "finalAcceptanceAt": "2026-11-18T20:37:32.987Z"
   },
   "historicalDeviceResult": {
     "source": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
@@ -98,5 +99,5 @@
     "mediaChanges": false,
     "scaleChanges": false
   },
-  "nextAction": "No automatic patch cycle. Founder may manually allow Camera/AR for b178c40b then retry/reload and report recovery, placement, exit/relaunch and photos/inline. If actual recovery fails, stop for prioritization. No merge/production approval."
+  "nextAction": "Founder authorized coordinated frontend-only production release; execute only after all remaining preflight/CI gates; no additional patch cycle or excluded changes."
 }

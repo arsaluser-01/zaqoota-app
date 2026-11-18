@@ -131,3 +131,7 @@ November19: approved PR47 sourcec9c24c97ff0847b580fe6a451c567bc110da11f6 publish
 ## Founder physical feedback 2026-11-18T19:54:15.691Z
 
 November19 founder final-preview feedback: guidance is visible and Reload this dish reloads the app. Another AR tap does not prompt; founder confirms the same site permission is still Blocked. Record guidance and reload as user-reported PASSED, while recovery after manually allowing permission on b178c40b remains unverified. Reload does not remove Chrome’s saved denial. No new application defect is established by absence of a prompt while Blocked. Placement/exit/relaunch/photos/inline not separately reported on this candidate. No source patch, redeployment, merge or production change; final-iteration stop-for-prioritization rule remains.
+
+## Authorized PR47 release preflight 2026-11-18T20:37:32.987Z
+
+November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence.

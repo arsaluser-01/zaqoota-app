@@ -1,10 +1,10 @@
-# PR47 frontend-only production release — conditional draft
+# PR47 frontend-only production release — founder authorized November19
 
-**NOT APPROVED. Do not request execution approval until required physical Android acceptance is recorded for tested runtime 56d74cbf8ff0f00c733a51e710e5c7e7bd604750.** Current evidence: [November19 retest](ai/evidence/2026-11-19-pr47-retest.json). Prior54097be failed; never substitute that result for the corrected build.
+Founder explicitly authorized this unchanged coordinated frontend-only scope after required final Android acceptance. Tested runtime is **c9c24c97ff0847b580fe6a451c567bc110da11f6**, deployed stagingb178c40b. Earlier56d74cb guidance failure is historical and superseded; [final acceptance](ai/evidence/2026-11-19-pr47-final-preview.json). [Actual execution ledger](ai/evidence/2026-11-19-pr47-production-release.json). No scope expansion.
 
-## Single future approval scope
+## Authorized scope
 
-Pin the then-current exact PR47 head for a normal merge into main, proving all application/package/patch/build runtime content remains identical to tested56d74cb (later handoff-only changes permitted only after review). Verify PR/head CI and merged-main CI. Build and manually deploy that frozen compatible frontend to Cloudflare Pages zaqoota-app (accountd9f7cd9840534316e5c087f82e685ff3), then Vercel arsaluser01-6925/zaqoota-app, keeping both automatic-build holds. Include official temporary CLI login/consent and verified logout, low-volume acceptance and the bounded recovery below. One authorization covers these routine steps; no request is made by this draft.
+Pin the then-current exact PR47 head for a normal merge into main, proving all application/package/patch/build runtime content remains identical to testedc9c24c97ff0847b580fe6a451c567bc110da11f6 (later handoff-only changes permitted only after review). Verify PR/head CI and merged-main CI. Build and manually deploy that frozen compatible frontend to Cloudflare Pages zaqoota-app (accountd9f7cd9840534316e5c087f82e685ff3), then Vercel arsaluser01-6925/zaqoota-app, keeping both automatic-build holds. Include official temporary CLI login/consent and verified logout, low-volume acceptance and the bounded recovery below. One founder authorization covers these routine steps.
 
 ## Mandatory preflight
 
@@ -28,4 +28,8 @@ At most2 identical transient retries, re-upload the identical approved artifact,
 
 Stop on tenant/secret exposure, unexpected automation, wrong backend/configuration/source, failed CI/hold/device gate, broken existing restaurant/owner/AR access, incompatible versions or inability to verify artifacts/restore the preserved frontend. Any different code, credentials, settings, infrastructure or destructive recovery requires separate approval.
 
-Explicit exclusions: SQL/migration history, Edge functions/server secrets, media publication/scale, Auth/operator/MFA configuration, billing/subscriptions, DNS/domain/email, backups/schedules, purchases and automatic-build restoration. Current production remains unchanged until separately authorized.
+Explicit exclusions: SQL/migration history, Edge functions/server secrets, media publication/scale, Auth/operator/MFA configuration, billing/subscriptions, DNS/domain/email, backups/schedules, purchases and automatic-build restoration. Production changes only within the expressly authorized frontend scope; record actual outcomes in the execution ledger.
+
+## Reviewed build detail
+
+The new runtime includes one literal staging URL only in the opt-in diagnostics backend equality allowlist. Production client configuration and the diagnostics call both use the existing production backend; the equality is false in production. Treating this harmless allowlist as a configured staging connection would be incorrect. Verify its exact context, production client configuration and secret scans; do not change reviewed source to remove it.
