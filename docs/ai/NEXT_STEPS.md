@@ -61,3 +61,7 @@ Founder clarified that9007826a does not prompt again after Never allow, even aft
 3. If it fails, first record exact phone/Android/browser version, exact URL/origin, identity of denied permission prompt, return/button/message timing and device trace where available. Do not implement another speculative correction or redeploy different source under this approval.
 4. Only after required device checks pass, finalize/request ONE complete frontend-only production authorization using [prepared conditional proposal](../PR47_PRODUCTION_RELEASE_PROPOSAL.md). Recheck current PR head, prove runtime matches tested56d74cb and verify CI. No SQL/Edge/Auth/media/scale/billing/DNS/email/backup changes are needed.
 5. Production remains0dc4e5f on CF66151621/Vercel77FitWWyT with model4/gallery6/traffic1 and27 migrations. Both holds active, Wrangler logged out. PR47 remains draft/unmerged; preserve unrelated root files.
+
+## 19 November backup publication handoff
+
+Documentation PR48 and inactive source PR49 are draft/unmerged;37 backup and6 continuity tests passed, source CI application/continuity/toolchain passed. See [publication evidence](BACKUP_PUBLICATION_2026-11-19.md) for heads, CI and blocked activation gates. No production changes.

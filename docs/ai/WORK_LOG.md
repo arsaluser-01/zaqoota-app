@@ -161,3 +161,11 @@ PR47 authorized execution 2026-11-18T21:49:29.233Z: both_frontends_deployed_stat
 PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
 
 [Ledger](evidence/2026-11-19-pr47-production-release.json). No rollback used; no continuous-uptime claim. Post-release evidence commit belongs to the existing fix branch and is not automatically merged into main. Root unrelated work and Corporate Lemon work preserved.
+
+## 19 November backup publication handoff
+
+Documentation PR48 and inactive source PR49 are draft/unmerged;37 backup and6 continuity tests passed, source CI application/continuity/toolchain passed. See [publication evidence](BACKUP_PUBLICATION_2026-11-19.md) for heads, CI and blocked activation gates. No production changes.
+
+## Draft-only integration
+
+Synchronized PR49 with updated PR48 documentation base; resolved project-state metadata only. Backup implementation remains ee91930. No main/PR merge or production action. Rerun current-head CI before any separate merge approval.
