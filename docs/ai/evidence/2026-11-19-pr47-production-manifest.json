@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-18T20:34:43.390Z",
+  "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+  "backend": "abgyyzuhsupcsvroxpfs",
+  "publicMenuOrigin": "https://zaqoota-app.vercel.app",
+  "files": [
+    {
+      "path": "assets/AdminPortal-BPmK9RJl.js",
+      "bytes": 46772,
+      "sha256": "5d7563f30ba1671c0685bca424d0a8bc65e064e8d2f3eb452e2263b5e0c87297"
+    },
+    {
+      "path": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0"
+    },
+    {
+      "path": "assets/circle-check-DcTc4wIV.js",
+      "bytes": 167,
+      "sha256": "e122c0e940e034ef7ce94678a665af4f9fcd7a132249b24de967ffdbc6493f52"
+    },
+    {
+      "path": "assets/index--jd3WJB7.js",
+      "bytes": 307279,
+      "sha256": "a50e7f0b219d36ed8ef4ec61c86c1f5bcd54f4ffb3f80f7e0b3e87a3ecf5adda"
+    },
+    {
+      "path": "assets/index-BPCgeEMa.css",
+      "bytes": 87680,
+      "sha256": "c8467da94b017a094d8c12ec15fcbf75a2c327e13e5d24668c8def5d9551808c"
+    },
+    {
+      "path": "assets/jsx-runtime-YrxYNZtX.js",
+      "bytes": 236547,
+      "sha256": "c551ad3c232753003865c194c1f92ebffc53d7e3ecb2d36093652bce3b9acb3e"
+    },
+    {
+      "path": "assets/mail-DlYdTpPk.js",
+      "bytes": 355,
+      "sha256": "0ec8c39650392d124da8020f9e271fa451879b8e28dc2d2c36942fa6f57aa889"
+    },
+    {
+      "path": "assets/model-viewer-CPNgNcGh.js",
+      "bytes": 1024267,
+      "sha256": "a819e817b62fdcaa4087fb14b14e5f2e6c79b9bd00172dc3e0d3a449f07abd73"
+    },
+    {
+      "path": "assets/OwnerDashboard-ogDREIte.js",
+      "bytes": 238835,
+      "sha256": "6f60527cbb9a6cb3d0cbd086e6e423d949b66e629c9baa531c2465ac8e0607fd"
+    },
+    {
+      "path": "assets/OwnerLogin-IKkxzDwj.js",
+      "bytes": 10385,
+      "sha256": "3a98dfd2515b2451ad8a238120b3d7b16ec9751d2bf38120117fcec90089c9da"
+    },
+    {
+      "path": "assets/OwnerSignup-K5TXZPOJ.js",
+      "bytes": 8382,
+      "sha256": "1019a195e3d24c94c67fb8a711ea008c11a63fc61923124d189c94cd91fd71c8"
+    },
+    {
+      "path": "assets/PilotModelPreview-yEVawUgM.js",
+      "bytes": 6049,
+      "sha256": "27cd8c6275bcbcb7698ff8cb4b34780264714b9860969c1fcb15d10bcbc92e50"
+    },
+    {
+      "path": "assets/ResetPassword-CdBQespY.js",
+      "bytes": 6945,
+      "sha256": "b651b6dceb6f48b457304fb811789fca87c50673755d4bc8c10af010eced1134"
+    },
+    {
+      "path": "assets/store-BNMKBV45.js",
+      "bytes": 1219,
+      "sha256": "37c53d240137c3ee50c54aa793d4dee0bddc7ad4646024c597780c499fb5f766"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1424,
+      "sha256": "ec4c7f306fe513cdbe4f623793704b94949c146934edbd6bae5f5c63146d62d7"
+    }
+  ],
+  "diagnosticStagingReferences": [
+    {
+      "file": "assets/index--jd3WJB7.js",
+      "count": 1
+    }
+  ],
+  "patchVerified": true,
+  "notDeployed": true
+}

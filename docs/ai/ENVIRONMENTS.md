@@ -1,3 +1,9 @@
+# Current verified environments — PR47 release
+
+As verified during the November19 release: main5b2e9a371d6db5e09e5ae702de31c03e7c6193d9; runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR. Production Supabaseabgyyzuhsupcsvroxpfs retains27 migration records and model4/gallery6/traffic1. Staging remains isolatedxhmjsqpegnmexqasjuvr, final previewb178c40b. Both build holds active; both temporary CLI sessions logged out. [Actual ledger](evidence/2026-11-19-pr47-production-release.json). Historical IDs below are rollback/history only.
+
+## Earlier environment history
+
 # Current verified environments — PR46 release
 
 Verified 2026-11-17T23:52:08.868Z. This block supersedes historical identities below.
