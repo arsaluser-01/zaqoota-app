@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-19T17:35:30.676Z",
+  "updatedAt": "2026-11-19T18:53:42.701Z",
   "source": {
     "commit": "5b2e9a371d6db5e09e5ae702de31c03e7c6193d9",
-    "description": "PR47 normal merge verified; both live frontends serve tested runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Post-release evidence on fix/android-ar-permission-recovery; no repeat rollout."
+    "description": "PR47 release verified; bb0491f handoff recovered on documentation-only fix/pr47-release-records. Separate backup source candidate inactive and credential-gated."
   },
   "release": {
     "candidateCommit": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
@@ -32,7 +32,10 @@
   "backup": {
     "recovery": "verified",
     "scheduling": "inactive",
-    "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548"
+    "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548",
+    "currentSchemaRecovery": "unverified; snapshot predates five production migrations",
+    "activation": "not approved; specific staging role/grant approval required",
+    "evidence": "docs/ai/evidence/2026-11-19-backup-readiness.json"
   },
   "evidence": [
     "docs/ai/evidence/2026-11-14-baseline.json",
@@ -70,7 +73,8 @@
     "docs/ai/evidence/2026-11-19-pr47-cloudflare-artifacts.json",
     "docs/ai/evidence/2026-11-19-pr47-vercel-artifacts.json",
     "docs/ai/evidence/2026-11-19-pr47-model-security.json",
-    "docs/ai/evidence/2026-11-19-pr47-gallery-security.json"
+    "docs/ai/evidence/2026-11-19-pr47-gallery-security.json",
+    "docs/ai/evidence/2026-11-19-backup-readiness.json"
   ],
   "environments": [
     {

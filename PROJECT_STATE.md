@@ -1,3 +1,9 @@
+# Current handoff — PR47 released; recurring backups inactive
+
+Recovered bb0491f on documentation-only fix/pr47-release-records. Main5b2e9a3; Cloudflareb6df2bfc; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR. Both holds reloaded;32 live hashes match. No runtime/backend/hosting changes. [Backup readiness/conditional approval](docs/prelaunch/BACKUP_ACTIVATION_2026-11-19.md), [evidence](docs/ai/evidence/2026-11-19-backup-readiness.json).
+
+Historical November14 recovery passed but predates five migrations. No fresh capture/activation. R2 private530.78MB/62objects; token expiresNovember20. USB not currently accessible; Docker engine unavailable. Separate inactive source candidate fix/backup-exporter-readiness. Staging access probe rejected by automatic approval review, not executed; zero probe roles verified. New custody, credentials, delivered alerts and current recovery remain gated. Do not claim automation operational or merge/deploy without approval.
+
 # Current production — PR47 released and verified
 
 PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
@@ -71,7 +77,7 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-19T17:35:30.676Z
+- Verified state date: 2026-11-19T18:53:42.701Z
 - Reviewed source baseline: 5b2e9a371d6db5e09e5ae702de31c03e7c6193d9
 - Production release: verified
 - Release approval: granted

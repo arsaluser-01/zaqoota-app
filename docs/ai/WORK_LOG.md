@@ -1,3 +1,11 @@
+# 19 November — PR47 records recovered; recurring backup remains blocked
+
+Recovered exact bb0491f handoff into focused docs branch from main5b2e9a3. Verified release,32 static hashes,both provider holds,privateR2 inventory/tokenexpiry and production readonly aggregate counts. No production changes/newcapture. Historical22migration recovery is not current27migration recovery.
+
+Separate inactive exporter/byteguard source candidate; staging NOLOGIN grant probe rejected by automatic review for missing specific access approval. No bypass; zero probe roles verified. Docker unavailable and USB not currently accessible. Hosted provisioning,currentrestore and deliveredalerts remain unverified. [Evidence](evidence/2026-11-19-backup-readiness.json); [activation gates](../prelaunch/BACKUP_ACTIVATION_2026-11-19.md). Publication is not merge/deployment/activation.
+
+## Earlier work preserved
+
 # Work log
 
 Append history; current authority is PROJECT_STATE.md.
