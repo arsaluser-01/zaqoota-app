@@ -1,3 +1,7 @@
+# Backup source next step — review draft tooling, prove staging access
+
+Source branch fix/backup-exporter-readiness is stacked on documentation PR48. Review its fixed-role audit, no-restore transport and byte-budget changes. Local37backup/6continuity tests are not hosted provisioning/recovery evidence. First approve the precise staging role/grant/ROLLBACK probe from [activation package](../prelaunch/BACKUP_ACTIVATION_2026-11-19.md); if unsupported, stop. No production credential/schedule/merge/deployment authorized. After documentation merge, retarget this source PR to main and revalidate its reduced diff; preserve holds.
+
 # Next — authorize staging credential feasibility; preserve production holds
 
 PR47 release complete, do not redeploy. Review documentation-only fix/pr47-release-records and separate inactive backup source branch; no merges authorized. [One conditional activation package](../prelaunch/BACKUP_ACTIVATION_2026-11-19.md).

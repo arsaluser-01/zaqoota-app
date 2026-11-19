@@ -1,3 +1,7 @@
+# Backup source handoff — inactive, hosted provisioning blocked
+
+Separate fix/backup-exporter-readiness is stacked on documentation PR48. Adds fixed expiring read-only identity metadata audit and8GB pre-upload guard, preserves manual historical recovery and blocks automatic write-capable CLI minting. No active workflow, credential, capture or deployment.37 backup/6 continuity tests passed locally. Hosted role provisioning requires specific staging access approval; do not describe this candidate as production-ready. [Evidence](docs/ai/evidence/2026-11-19-backup-tooling.json). No PR merge authorized.
+
 # Current handoff — PR47 released; recurring backups inactive
 
 Recovered bb0491f on documentation-only fix/pr47-release-records. Main5b2e9a3; Cloudflareb6df2bfc; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR. Both holds reloaded;32 live hashes match. No runtime/backend/hosting changes. [Backup readiness/conditional approval](docs/prelaunch/BACKUP_ACTIVATION_2026-11-19.md), [evidence](docs/ai/evidence/2026-11-19-backup-readiness.json).
@@ -77,7 +81,7 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-19T18:53:42.701Z
+- Verified state date: 2026-11-19T18:55:19.823Z
 - Reviewed source baseline: 5b2e9a371d6db5e09e5ae702de31c03e7c6193d9
 - Production release: verified
 - Release approval: granted

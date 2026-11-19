@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-19",
+  "branch": "fix/backup-exporter-readiness",
+  "baseDocumentationBranch": "fix/pr47-release-records",
+  "documentationPR": 48,
+  "status": "local tested; inactive; hosted provisioning blocked",
+  "productionChanged": false,
+  "activeWorkflowAdded": false,
+  "tests": {
+    "backup": 37,
+    "continuity": 6
+  },
+  "changes": [
+    "fixed expiring exporter metadata audit; account token/default CLI rejection",
+    "explicit managed read-only SET role and no restore transport for export identity",
+    "operational non-owning identity excluded from cloned application roles only after structural validation",
+    "whole-bucket pre-upload 8GB cap; no deletion/paid fallback",
+    "inactive workflow template only"
+  ],
+  "limitations": [
+    "staging role/grant authorization rejected; no hosted provisioning proof",
+    "no new production credentials or capture",
+    "no fresh service restore; Docker unavailable",
+    "no actual external failure/missed-run delivery",
+    "new offline custody and quotas still pending"
+  ],
+  "evidence": "docs/ai/evidence/2026-11-19-backup-readiness.json"
+}

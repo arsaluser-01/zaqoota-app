@@ -45,7 +45,11 @@ jobs:
           ZAQOOTA_RECIPIENT_SHA256: ${{ vars.ZAQOOTA_RECIPIENT_SHA256 }}
           ZAQOOTA_SIGNER_PRIVATE_KEY: ${{ secrets.ZAQOOTA_SIGNER_PRIVATE_KEY }}
           ZAQOOTA_BACKUP_MAX_SOURCE_BYTES: "500000000"
-          # Externally provisioned, separately approved export identity only.
+          ZAQOOTA_R2_MAX_BYTES: "8000000000"
+          ZAQOOTA_EXPORT_IDENTITY_APPROVED: ${{ vars.ZAQOOTA_EXPORT_IDENTITY_APPROVED }}
+          # Fixed zaqoota_backup_reader identity, separately provisioned/approved.
+          # NOINHERIT, no app-object ownership, <=30-day credential; SET only
+          # supabase_read_only_user. Preflight audits actual grants/expiration.
           # CLI 3.0.0 mints write-capable credentials; unattended minting is blocked.
           PGHOST: ${{ vars.ZAQOOTA_EXPORT_PGHOST }}
           PGPORT: "5432"

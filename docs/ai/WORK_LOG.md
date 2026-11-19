@@ -1,3 +1,7 @@
+# 19 November — inactive backup exporter safety implementation
+
+Implemented fixed expiring exporter audit and selected read-only role adapter; manual source recovery handles this operational role only if its non-owning grant profile validates, never cloning its login. Added bucket-wide8GB pre-upload guard, failure/invalid-budget tests and inactive template variables.37backup/6continuity tests passed. No database/credential/hosting changes. Stacked on documentation PR48 to avoid duplicate handoff/release changes. Hosted provisioning remains blocked by rejected staging access probe; source review and explicit gated activation still required. [Tooling evidence](evidence/2026-11-19-backup-tooling.json).
+
 # 19 November — PR47 records recovered; recurring backup remains blocked
 
 Recovered exact bb0491f handoff into focused docs branch from main5b2e9a3. Verified release,32 static hashes,both provider holds,privateR2 inventory/tokenexpiry and production readonly aggregate counts. No production changes/newcapture. Historical22migration recovery is not current27migration recovery.
