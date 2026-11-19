@@ -1,3 +1,19 @@
+# Next — authorize staging credential feasibility; preserve production holds
+
+PR47 release complete, do not redeploy. Review documentation-only fix/pr47-release-records and separate inactive backup source branch; no merges authorized. [One conditional activation package](../prelaunch/BACKUP_ACTIVATION_2026-11-19.md).
+
+First blocker: specific approval for staging-only NOLOGIN role/grant/ROLLBACK feasibility probe. Automatic review rejected it; SELECT verified zero roles. If unavailable STOP, no default write-capable CLI or managementPAT fallback. After proven provisioning, hosted synthetic capture, real alerts, offline custody and current-schema disposable recovery must pass before activation. Old backup predates five migrations. Reconnect independent key and start Docker for the approved rehearsal. Preserve historical points and root unrelated work.
+
+## Earlier handoff — historical where superseded
+
+# Next steps — PR47 release complete; do not repeat
+
+PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
+
+[Actual execution ledger](evidence/2026-11-19-pr47-production-release.json). Post-release handoff is on fix/android-ar-permission-recovery after the merged PR head; documentation integration into main is pending, not permission for another runtime deployment. Next: review this evidence, retain holds, then prioritize scale/iPhone/operator/commercial/backup tasks with their required approvals.
+
+## Historical records — superseded where inconsistent
+
 # Execute authorized PR47 frontend-only release
 
 November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence. [Execution ledger](evidence/2026-11-19-pr47-production-release.json).
@@ -41,3 +57,7 @@ Founder clarified that9007826a does not prompt again after Never allow, even aft
 3. If it fails, first record exact phone/Android/browser version, exact URL/origin, identity of denied permission prompt, return/button/message timing and device trace where available. Do not implement another speculative correction or redeploy different source under this approval.
 4. Only after required device checks pass, finalize/request ONE complete frontend-only production authorization using [prepared conditional proposal](../PR47_PRODUCTION_RELEASE_PROPOSAL.md). Recheck current PR head, prove runtime matches tested56d74cb and verify CI. No SQL/Edge/Auth/media/scale/billing/DNS/email/backup changes are needed.
 5. Production remains0dc4e5f on CF66151621/Vercel77FitWWyT with model4/gallery6/traffic1 and27 migrations. Both holds active, Wrangler logged out. PR47 remains draft/unmerged; preserve unrelated root files.
+
+## 19 November backup publication handoff
+
+Documentation PR48 and inactive source PR49 are draft/unmerged;37 backup and6 continuity tests passed, source CI application/continuity/toolchain passed. See [publication evidence](BACKUP_PUBLICATION_2026-11-19.md) for heads, CI and blocked activation gates. No production changes.

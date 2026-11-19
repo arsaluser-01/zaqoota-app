@@ -1,3 +1,9 @@
+# Superseding status — 19 November2026
+
+Use [current activation package](BACKUP_ACTIVATION_2026-11-19.md). DefaultCLI3.0.0 write-capable minting blocked. Fixed expiring readonlyexporter not provisioned/hostedverified; specific stagingaccess approval required. No managementPAT selected. Privateopsrepo,new offlinecustody and deliveredalerts unconfigured. CurrentR2token expiresNovember20; no finishedsnapshot expiration/bucketlock. Historicalrecovery predates five migrations; fresh capture/recovery required. Schedulinginactive; sourceonly8GBguard and $0estimate conditional on accountwidequota.
+
+## Historical design — superseded above on conflict
+
 # Recurring backup runner — reviewed 13 November 2026
 
 ## Decision and activation hold

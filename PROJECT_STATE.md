@@ -1,3 +1,17 @@
+# Current handoff — PR47 released; recurring backups inactive
+
+Recovered bb0491f on documentation-only fix/pr47-release-records. Main5b2e9a3; Cloudflareb6df2bfc; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR. Both holds reloaded;32 live hashes match. No runtime/backend/hosting changes. [Backup readiness/conditional approval](docs/prelaunch/BACKUP_ACTIVATION_2026-11-19.md), [evidence](docs/ai/evidence/2026-11-19-backup-readiness.json).
+
+Historical November14 recovery passed but predates five migrations. No fresh capture/activation. R2 private530.78MB/62objects; token expiresNovember20. USB not currently accessible; Docker engine unavailable. Separate inactive source candidate fix/backup-exporter-readiness. Staging access probe rejected by automatic approval review, not executed; zero probe roles verified. New custody, credentials, delivered alerts and current recovery remain gated. Do not claim automation operational or merge/deploy without approval.
+
+# Current production — PR47 released and verified
+
+PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
+
+[Actual execution ledger](docs/ai/evidence/2026-11-19-pr47-production-release.json). Post-release handoff is on fix/android-ar-permission-recovery after the merged PR head; documentation integration into main is pending, not permission for another runtime deployment. Next: review this evidence, retain holds, then prioritize scale/iPhone/operator/commercial/backup tasks with their required approvals.
+
+## Historical records — superseded where inconsistent
+
 # PR47 production release — authorized preflight passed
 
 November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence. [Execution ledger](docs/ai/evidence/2026-11-19-pr47-production-release.json).
@@ -63,8 +77,8 @@ Current production remains runtime0dc4e5f on CF66151621 and Vercel77FitWWyT, mod
 # Zaqoota — current project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-11-18T20:37:32.987Z
-- Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
+- Verified state date: 2026-11-19T18:58:24.806Z
+- Reviewed source baseline: 5b2e9a371d6db5e09e5ae702de31c03e7c6193d9
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive
@@ -96,3 +110,7 @@ PR46 approved release checkpoint 2026-11-17T23:42:16.485Z: vercel_promoted_pendi
 
 ## PR46 final verified production update — 2026-11-17T23:52:08.868Z
 Normal merge29e4c76a3f17ffded62ee96beb3785d7cd452fd6; main CI both passed. Cloudflare66151621 and Vercel77FitWWyT now serve reviewed0dc4e5f. Model4/gallery6 deployed; traffic1 and27 migration records unchanged. Holds active; temporary CLI sessions logged out. Menus/photos/inline/deep links and CF authenticated owner analytics/read-only editor passed; owner Admin denied; media tenant/session/expiry checks passed. Physical device/write/operator acceptance remains limited. No assets published or scale fix. [Actual results](docs/ai/evidence/2026-11-18-pr46-production-release.json); [next steps](docs/ai/NEXT_STEPS.md). Final handoff branch: fix/media-performance-staging; separate documentation integration into main remains unmerged.
+
+## 19 November backup publication handoff
+
+Documentation PR48 and inactive source PR49 are draft/unmerged;37 backup and6 continuity tests passed, source CI application/continuity/toolchain passed. See [publication evidence](docs/ai/BACKUP_PUBLICATION_2026-11-19.md) for heads, CI and blocked activation gates. No production changes.

@@ -1,0 +1,77 @@
+{
+  "date": "2026-11-19",
+  "scope": "documentation synchronization and inactive backup preparation",
+  "productionChanged": false,
+  "releaseMerge": "5b2e9a371d6db5e09e5ae702de31c03e7c6193d9",
+  "handoffRecoveredFrom": "bb0491f388c0fdbb5402993e5782ebe0a14e203b",
+  "runtime": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+  "deployments": {
+    "cloudflare": "b6df2bfc-c02f-482d-9da8-37eadc8d7dc8",
+    "vercel": "dpl_CZttcaNLTXByrDaVgDjKrtFujgNR"
+  },
+  "staticRecheck": {
+    "at": "2026-11-19T18:34:34.747Z",
+    "runtime": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "results": [
+      {
+        "origin": "https://zaqoota-app.pages.dev",
+        "matchedFiles": 16
+      },
+      {
+        "origin": "https://zaqoota-app.vercel.app",
+        "matchedFiles": 16
+      }
+    ],
+    "method": "Current32 static asset hashes independently match prior provider-verified release evidence; not a new model/device/load test",
+    "productionChanges": false
+  },
+  "holds": {
+    "providerDashboardVerified": true,
+    "vercel": "exit 0 / Do not build anything",
+    "cloudflareProductionAutomatic": false,
+    "cloudflarePreviewBranches": "None",
+    "changed": false
+  },
+  "r2": {
+    "bucket": "restaurant-platform-backups",
+    "publicAccess": false,
+    "displayedSizeMB": 530.78,
+    "objects": 62,
+    "billableUsageUSD": 0,
+    "tokenExpires": "2026-11-20",
+    "tokenScope": "bucket-only Object Read & Write; technically permits deletion",
+    "bucketLock": false,
+    "finishedSnapshotExpiration": false
+  },
+  "productionReadOnlyInventory": {
+    "storageFiles": 52,
+    "storageBytes": 326323107,
+    "migrationRecords": 27,
+    "authUsers": 2,
+    "cliHelperRoles": 0,
+    "cliHelperSessions": 0
+  },
+  "backup": {
+    "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548",
+    "historicalRestoreVerified": true,
+    "currentSchemaRestoreVerified": false,
+    "snapshotMigrationRecords": 22,
+    "scheduling": "inactive",
+    "freshCapturePerformed": false,
+    "usbCurrentlyAccessible": false
+  },
+  "stagingProbe": {
+    "status": "blocked_by_automatic_approval_review",
+    "reason": "specific role/grant access-change approval required even with rollback",
+    "executed": false,
+    "followupProbeRoleCount": 0
+  },
+  "remainingGates": [
+    "staging export-role provisioning/permissions",
+    "Docker engine/fresh service recovery",
+    "new offline sealed key custody",
+    "protected expiring source/R2 credentials",
+    "actual delivered failure/missed-run alerts",
+    "remaining Actions/Supabase usage and RPO approval"
+  ]
+}
