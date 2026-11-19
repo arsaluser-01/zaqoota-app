@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-19T18:53:42.701Z",
+  "updatedAt": "2026-11-19T18:58:24.806Z",
   "source": {
     "commit": "5b2e9a371d6db5e09e5ae702de31c03e7c6193d9",
     "description": "PR47 release verified; bb0491f handoff recovered on documentation-only fix/pr47-release-records. Separate backup source candidate inactive and credential-gated."
@@ -35,7 +35,13 @@
     "snapshot": "2026-11-13T22-51-40-064Z-e79157cc28480548",
     "currentSchemaRecovery": "unverified; snapshot predates five production migrations",
     "activation": "not approved; specific staging role/grant approval required",
-    "evidence": "docs/ai/evidence/2026-11-19-backup-readiness.json"
+    "evidence": "docs/ai/evidence/2026-11-19-backup-readiness.json",
+    "publication": {
+      "documentationPR": 48,
+      "sourcePR": 49,
+      "sourceHead": "ee919307b9ed80c313a04c8482134eea0736af5c",
+      "status": "draft unmerged; scheduling inactive"
+    }
   },
   "evidence": [
     "docs/ai/evidence/2026-11-14-baseline.json",
