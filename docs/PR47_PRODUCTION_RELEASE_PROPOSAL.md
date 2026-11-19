@@ -33,3 +33,9 @@ Explicit exclusions: SQL/migration history, Edge functions/server secrets, media
 ## Reviewed build detail
 
 The new runtime includes one literal staging URL only in the opt-in diagnostics backend equality allowlist. Production client configuration and the diagnostics call both use the existing production backend; the equality is false in production. Treating this harmless allowlist as a configured staging connection would be incorrect. Verify its exact context, production client configuration and secret scans; do not change reviewed source to remove it.
+
+## Execution completed — 2026-11-19T17:35:30.676Z
+
+PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
+
+This approved scope is executed, not a standing authorization to repeat it. [Actual results](ai/evidence/2026-11-19-pr47-production-release.json). Retain the documented rollback IDs, but do not roll back without an applicable failure/recovery authorization.

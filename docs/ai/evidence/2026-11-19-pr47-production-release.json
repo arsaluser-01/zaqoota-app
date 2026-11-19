@@ -1,15 +1,35 @@
 {
   "clientDate": "2026-11-19",
   "timezone": "Asia/Karachi",
-  "updatedAt": "2026-11-18T20:37:32.987Z",
+  "updatedAt": "2026-11-19T17:35:30.676Z",
   "runtimeSource": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
   "pr": 47,
   "approval": "Founder conditional complete frontend-only release authorization; required Android placement/reopening now expressly passed",
-  "status": "preflight_passed_pending_source_merge",
+  "status": "technical_release_verified_sessions_logged_out",
   "stages": [
     {
       "stage": "preflight_verified",
       "at": "2026-11-18T20:37:32.987Z"
+    },
+    {
+      "stage": "merge_and_main_ci_verified",
+      "at": "2026-11-18T20:40:58.758Z"
+    },
+    {
+      "stage": "cloudflare_deployed_verified",
+      "at": "2026-11-18T20:42:44.732Z"
+    },
+    {
+      "stage": "vercel_output_verified_before_promotion",
+      "at": "2026-11-18T21:45:34.792Z"
+    },
+    {
+      "stage": "both_frontends_deployed_static_verified",
+      "at": "2026-11-18T21:49:29.233Z"
+    },
+    {
+      "stage": "technical_release_verified_sessions_logged_out",
+      "at": "2026-11-19T17:35:30.676Z"
     }
   ],
   "physicalEvidence": "docs/ai/evidence/2026-11-19-pr47-final-preview.json",
@@ -29,7 +49,7 @@
   },
   "rollback": "32 serving asset hashes independently verified and preserved locally; previous deployment IDs retained; compatible old frontend availability rollback only",
   "holds": "Vercel reloaded Dont build anything/exit0; Cloudflare production automatic disabled and preview None inspected; editor cancelled",
-  "productionChanged": false,
+  "productionChanged": true,
   "exclusions": "No SQL/Edge/media/scale/Auth/DNS/email/billing/backups/purchases; no automatic-build restoration",
   "budgets": {
     "maxMenuDishVisits": 10,
@@ -37,14 +57,83 @@
     "maxModelDownloads": 2
   },
   "counts": {
-    "scriptedEdgeRequests": 0,
-    "browserOpenedDishes": 0,
-    "scriptedModelDownloads": 0
+    "scriptedEdgeRequests": 12,
+    "browserOpenedDishes": 2,
+    "scriptedModelDownloads": 0,
+    "browserModelPreparations": 2,
+    "scope": "No new benchmark or load test; normal browser Auth/analytics/session/admission traffic only. A total browser Edge request counter was not independently captured; do not present12 as total including browser calls."
   },
   "limitations": [
-    "Physical checks founder-reported, not agent-observed",
-    "iPhone and known scale separate",
-    "Production operator not created; ordinary-owner Admin denial must remain"
+    "Known AR scale correction remains separate/deferred.",
+    "iPhone Quick Look unverified.",
+    "Production operator/MFA bootstrap and privileged Admin write/billing acceptance require separate authorization. Ordinary-owner denial passed.",
+    "No real menu edits, financial actions, password changes or broad production write tests.",
+    "Not a visual audit of every restaurant/dish; representative existing restaurant and counts verified.",
+    "Recurring backups/alerts, commercial hosting eligibility, brand/domain/transactional email and first-restaurant onboarding remain separate decisions."
   ],
-  "nextAction": "Verify latest head and CI, normal merge, main CI, CF then Vercel no-alias scan/promote; stop on critical failures"
+  "nextAction": "No further PR47 patch/release action. Keep both automatic holds. Review post-release documentation integration into main separately; then prioritize remaining launch tasks. Do not repeat rollout from historical preflight records.",
+  "merge": "5b2e9a371d6db5e09e5ae702de31c03e7c6193d9",
+  "approvedHead": "a449911418ffa0c10078f50a729a2a2975e6c784",
+  "mainCI": "application and continuity success",
+  "runtimeTreeMatchesTested": true,
+  "sourceMerged": true,
+  "cloudflare": {
+    "hashesVerified": 16,
+    "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "deployment": "b6df2bfc-c02f-482d-9da8-37eadc8d7dc8",
+    "deepRoutesVerified": 4
+  },
+  "vercel": {
+    "deployment": "dpl_CZttcaNLTXByrDaVgDjKrtFujgNR",
+    "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+    "promoted": true,
+    "actualOutputMatched": true,
+    "publicFilesVerified": 16,
+    "deepRoutesVerified": 4
+  },
+  "afterCounts": {
+    "restaurants": 3,
+    "dishes": 8,
+    "storageObjects": 52,
+    "migrationRecords": 27
+  },
+  "checks": {
+    "source": "Normal merge and main application/continuity CI passed; application tree equals tested c9c24c9",
+    "cloudflare": "16 actual files each on unique/stable domains match local production manifest;4 deep routes each; full provider deployment ID verified",
+    "vercel": "16 generated Output UI files scanned before promotion; no alias before promotion; all stable public files independently byte-matched after promotion (only one terminal LF allowed where UI copy omitted it);4 deep routes; stable serving ID verified",
+    "browser": {
+      "customerCloudflare": "representative published dish/menu/photos/inline3D passed",
+      "customerVercel": "same dish/menu/photos/inline3D passed; rendered model screenshot saved",
+      "photos": "actual food gallery photo loads; priceRs450 and dish/details preserved",
+      "ownerCloudflare": "retained authenticated owner access and analytics report passed",
+      "ownerVercel": "founder signed in privately after expired session; dashboard/menu/editor read-only load passed; editor cancelled, no save",
+      "adminBothHosts": "ordinary owner receives Operator access required on both hosts; no production operator created",
+      "errors": {
+        "customerCloudflare": 0,
+        "customerVercel": 0,
+        "ownerCloudflare": 0,
+        "ownerVercel": 0
+      }
+    },
+    "mediaSecurity": "12 bounded Edge calls: model/gallery missing/invalid session denied, foreign dish denied, wrong restaurant denied, correct private signed URLs issued; no scripted GLB downloads",
+    "data": "read-only counts before/after3 restaurants,8 dishes,52 Storage objects,27 migration records; no content edits, migrations, package/billing/Auth changes",
+    "physicalAndroid": "Founder passed exact tested staging runtime: denial guidance/reload/manual permission restoration+reload/placement/exit-relaunch. Not agent-observed; not separately repeated on production food model.",
+    "holds": "Vercel dashboard reloaded exit0/Don’t build anything; Cloudflare production auto disabled and preview None inspected again after release; cancelled without saving"
+  },
+  "sessions": {
+    "cloudflare": "logout succeeded; whoami unauthenticated",
+    "vercel": "logout succeeded; whoami reports Logged out (expected exit1)",
+    "protectedSecrets": "No credentials stored in Git/chat; temporary profiles outside repository; existing recovery keys/backups untouched"
+  },
+  "failuresAndRecovery": [
+    "No critical application, tenant or data gate failed.",
+    "One authenticated Vercel bundle download took about55minutes; remaining output was captured with the official Copy control and independently compared after promotion. No protection bypass or configuration change.",
+    "Transient browser-control failures were retried read-only; settings editor was cancelled without save.",
+    "Initial CLI logout commands were not executed because automatic approval review hit its usage limit. After founder said continue, the same reviewed cleanup commands succeeded. No bypass.",
+    "No outage observed in checks; continuous uptime was not measured. CF and Vercel served compatible different frontend versions during the staggered deployment. No rollback used."
+  ],
+  "handoff": {
+    "branch": "fix/android-ar-permission-recovery",
+    "postReleaseEvidence": "Tracked here; a documentation-only commit follows the already merged PR. Not automatically merged into main under this release."
+  }
 }

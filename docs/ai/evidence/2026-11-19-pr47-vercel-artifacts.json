@@ -1,0 +1,124 @@
+{
+  "at": "2026-11-18T21:46:32.169Z",
+  "source": "c9c24c97ff0847b580fe6a451c567bc110da11f6",
+  "deployment": "dpl_CZttcaNLTXByrDaVgDjKrtFujgNR",
+  "origin": "https://zaqoota-app.vercel.app",
+  "files": [
+    {
+      "path": "assets/AdminPortal-c85wXgCK.js",
+      "bytes": 46772,
+      "sha256": "1656603abd6ce2e7b6b260367e24245c5a060730f6bb2b55cfe8926e7b2eeca3",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/AdminPortal-CMAfd7KW.css",
+      "bytes": 10720,
+      "sha256": "f35db09a83071771d09408b4f835387322793e24ff0b0716370ebe323582c4c0",
+      "comparison": "exact copied output plus one terminal LF"
+    },
+    {
+      "path": "assets/circle-check-Bl4R0pCO.js",
+      "bytes": 167,
+      "sha256": "9bb4583c54324ec04f894f0e8692769cff960667167e8dabd7e0c51155891b30",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/index-BVAxK8Gd.css",
+      "bytes": 89724,
+      "sha256": "9a0bba8a8d5bf6afe1184b64b978e25eaf9a0c63b9ff08e57479600eaa4b2fc8",
+      "comparison": "exact copied output plus one terminal LF"
+    },
+    {
+      "path": "assets/index-CWseR2T6.js",
+      "bytes": 307279,
+      "sha256": "8c88ba3b0a52da50cb15823c814db9fb128c4901411dae7599c2c10d58f79536",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/jsx-runtime-YrxYNZtX.js",
+      "bytes": 236547,
+      "sha256": "c551ad3c232753003865c194c1f92ebffc53d7e3ecb2d36093652bce3b9acb3e",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/mail-C-zhooJJ.js",
+      "bytes": 355,
+      "sha256": "67c2a76807dc8ba68032dc0d1e77c4a4c6f8dc91234d5012d3812ecabf84e0c0",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/model-viewer-OdgzPsOH.js",
+      "bytes": 1024267,
+      "sha256": "33afce36ac7d02fad76a7ac4e1b2be34d1a0b0141e8fe71d074b68a6e9190e61",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/OwnerDashboard-m84lqvA7.js",
+      "bytes": 238835,
+      "sha256": "d544a9ae2994bf51abf160fd374c4e9962584a31879f476b7467c34c7f04b130",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/OwnerLogin-gqDtjN4v.js",
+      "bytes": 10385,
+      "sha256": "4acfe288d83093fffec16747eff8d2059d6191ba82e3a7de8613dad053d56c00",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/OwnerSignup-DKpcEmMr.js",
+      "bytes": 8382,
+      "sha256": "b317c53589d63b86fedc9b9d961f86ae449ead3ef7ee3f1439bc61c5e4b14e33",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/PilotModelPreview-CbLw3_nF.js",
+      "bytes": 6049,
+      "sha256": "9acddc876d61ea8fccc8fc1ce76603589aa7cbfaece09de539bde4308366f3bc",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/ResetPassword-AakiDmXt.js",
+      "bytes": 6945,
+      "sha256": "fdf772b373ecb449a37c44b523a4843137596475aef95c3d865b5c9300dfb337",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "assets/store-CxbAhJYX.js",
+      "bytes": 1219,
+      "sha256": "e93e31f6ea7c0b53d3576d345c8e2cadc275e11d742cf065b74d233ccf3dbe14",
+      "comparison": "exact authenticated output bytes"
+    },
+    {
+      "path": "favicon.svg",
+      "bytes": 365,
+      "sha256": "cde6a9b66d26280f7f46272cce645b31060ccc836ad753df350a14b30375c637",
+      "comparison": "exact copied output plus one terminal LF"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1424,
+      "sha256": "c1f7370ec09a8da1718d71aec8fec989e34d27f172fd139b8fef401f19162ebf",
+      "comparison": "exact copied output plus one terminal LF"
+    }
+  ],
+  "routes": [
+    {
+      "path": "/m/6182f307",
+      "status": 200
+    },
+    {
+      "path": "/m/6182f307/item/27fbf6ef-c594-43d0-85bb-603fa61714c6?t=4",
+      "status": 200
+    },
+    {
+      "path": "/owner",
+      "status": 200
+    },
+    {
+      "path": "/admin",
+      "status": 200
+    }
+  ],
+  "browserSafety": true,
+  "actualOutputMatched": true
+}

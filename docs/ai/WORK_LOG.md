@@ -135,3 +135,17 @@ November19 founder final-preview feedback: guidance is visible and Reload this d
 ## Authorized PR47 release preflight 2026-11-18T20:37:32.987Z
 
 November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence.
+
+PR47 authorized execution 2026-11-18T20:40:58.758Z: merge_and_main_ci_verified. [Actual ledger](evidence/2026-11-19-pr47-production-release.json). No scope expansion; check ledger for partial state.
+
+PR47 authorized execution 2026-11-18T20:42:44.732Z: cloudflare_deployed_verified. [Actual ledger](evidence/2026-11-19-pr47-production-release.json). No scope expansion; check ledger for partial state.
+
+PR47 authorized execution 2026-11-18T21:45:34.792Z: vercel_output_verified_before_promotion. [Actual ledger](evidence/2026-11-19-pr47-production-release.json). No scope expansion; check ledger for partial state.
+
+PR47 authorized execution 2026-11-18T21:49:29.233Z: both_frontends_deployed_static_verified. [Actual ledger](evidence/2026-11-19-pr47-production-release.json). No scope expansion; check ledger for partial state.
+
+## PR47 final verified release 2026-11-19T17:35:30.676Z
+
+PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702de31c03e7c6193d9, main application/continuity CI passed; reviewed live runtimec9c24c97ff0847b580fe6a451c567bc110da11f6. Cloudflareb6df2bfc-c02f-482d-9da8-37eadc8d7dc8; Verceldpl_CZttcaNLTXByrDaVgDjKrtFujgNR.16 file hashes and4 deep routes per host verified, generated Vercel output scanned before promotion and public bytes matched afterward. Menus/photos/inline, authenticated owner/read-only editor/analytics and owner-denied Admin checks passed.12 scripted private-media/session/tenant assertions requests passed (zero scripted GLB downloads); before/after data counts unchanged. Both holds remain active. Both CLI logouts verified after a temporary automatic-review usage-limit blocker. No SQL/Edge/media/scale/Auth/billing/DNS/email/backup/purchase changes. Required Android acceptance is founder-reported on tested staging; iPhone/scale/production operator and commercial operations remain separate.
+
+[Ledger](evidence/2026-11-19-pr47-production-release.json). No rollback used; no continuous-uptime claim. Post-release evidence commit belongs to the existing fix branch and is not automatically merged into main. Root unrelated work and Corporate Lemon work preserved.
