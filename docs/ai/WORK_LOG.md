@@ -1,3 +1,7 @@
+# 19 November — inactive backup exporter safety implementation
+
+Implemented fixed expiring exporter audit and selected read-only role adapter; manual source recovery handles this operational role only if its non-owning grant profile validates, never cloning its login. Added bucket-wide8GB pre-upload guard, failure/invalid-budget tests and inactive template variables.37backup/6continuity tests passed. No database/credential/hosting changes. Stacked on documentation PR48 to avoid duplicate handoff/release changes. Hosted provisioning remains blocked by rejected staging access probe; source review and explicit gated activation still required. [Tooling evidence](evidence/2026-11-19-backup-tooling.json).
+
 # 19 November — PR47 records recovered; recurring backup remains blocked
 
 Recovered exact bb0491f handoff into focused docs branch from main5b2e9a3. Verified release,32 static hashes,both provider holds,privateR2 inventory/tokenexpiry and production readonly aggregate counts. No production changes/newcapture. Historical22migration recovery is not current27migration recovery.
@@ -161,3 +165,7 @@ PR47 technical production release complete. Normal merge5b2e9a371d6db5e09e5ae702
 ## 19 November backup publication handoff
 
 Documentation PR48 and inactive source PR49 are draft/unmerged;37 backup and6 continuity tests passed, source CI application/continuity/toolchain passed. See [publication evidence](BACKUP_PUBLICATION_2026-11-19.md) for heads, CI and blocked activation gates. No production changes.
+
+## Draft-only integration
+
+Synchronized PR49 with updated PR48 documentation base; resolved project-state metadata only. Backup implementation remains ee91930. No main/PR merge or production action. Rerun current-head CI before any separate merge approval.

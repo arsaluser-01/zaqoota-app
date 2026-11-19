@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import { encrypt, keyFromEnvironment } from './crypto.mjs';
 import { inside, validateRestoreTarget, safeStoragePath } from './safety.mjs';
 import { postgresProcess, postgresQuery, processFinished } from './postgres.mjs';
+import { exportRole, exportRoleAuditSql, validateExportRoleAudit } from './export-role.mjs';
 export const applicationSchemas = [
   'public',
   'zaqoota_analytics',
@@ -69,6 +70,14 @@ export async function capturePlatform(repo, id, key, env) {
     ),
   );
   // Unreviewed custom role ownership/privileges cannot be silently omitted or elevated on restore.
+  if (metadata.custom_roles.includes(exportRole)) {
+    // This operational login owns no application objects and must be recreated
+    // separately, with new credentials. Never clone it into a recovery target.
+    metadata.backup_export_identity = validateExportRoleAudit(
+      JSON.parse(await postgresQuery(exportRoleAuditSql, env)), { requireSession: false },
+    );
+    metadata.custom_roles = metadata.custom_roles.filter(name => name !== exportRole);
+  }
   if (metadata.custom_roles.length)
     throw Error('Custom database roles require a reviewed recovery adapter');
   const hasHistory = await postgresQuery(

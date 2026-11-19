@@ -4,7 +4,7 @@ export function postgresInvocation(tool, args, env = process.env) {
   // The provider's narrower temporary role can read RLS-protected recovery data
   // without postgres membership. Poolers may ignore startup role parameters,
   // so select this fixed role explicitly using each tool's supported interface.
-  if (/^cli_login_supabase_read_only_user(?:\.[a-z0-9]+)?$/.test(env.PGUSER ?? '')) {
+  if (/^(?:cli_login_supabase_read_only_user|zaqoota_backup_reader)(?:\.[a-z0-9]+)?$/.test(env.PGUSER ?? '')) {
     if (env.ZAQOOTA_DOCKER_DB_CONTAINER || !['pg_dump', 'psql'].includes(tool))
       throw Error('Temporary read-only login is supported only for source exports');
     env = { ...env, PGOPTIONS: '-c default_transaction_read_only=on' };

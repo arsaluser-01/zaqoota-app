@@ -24,6 +24,11 @@ const fingerprint = createHash('sha256')
 const id = '2026-11-13T00-00-00-000Z-0123456789abcdef';
 const env = {
   ZAQOOTA_SEALED_SCHEDULE_APPROVED: 'YES',
+  ZAQOOTA_R2_MAX_BYTES: '8000000000',
+  ZAQOOTA_EXPORT_IDENTITY_APPROVED: 'YES',
+  PGUSER: 'zaqoota_backup_reader.abcdefghijklmnopqrst',
+  PGPASSWORD: 'synthetic-only',
+  PGHOST: 'test.pooler.supabase.com', PGDATABASE: 'postgres', PGSSLMODE: 'require',
   ZAQOOTA_SOURCE_PROJECT_REF: 'abcdefghijklmnopqrst',
   ZAQOOTA_RECIPIENT_PUBLIC_KEY: pub,
   ZAQOOTA_RECIPIENT_SHA256: fingerprint,
@@ -41,6 +46,14 @@ const env = {
 env.ZAQOOTA_SIGNER_PRIVATE_KEY = signer.privateKey.export({
   type: 'pkcs8',
   format: 'pem',
+});
+const audit = () => JSON.stringify({
+  session_user: 'zaqoota_backup_reader', current_user: 'supabase_read_only_user',
+  database: 'postgres', readonly: 'on', owned_objects: 0, writable_tables: 0, database_create: false, creatable_schemas: 0,
+  role: {rolname:'zaqoota_backup_reader',rolcanlogin:true,rolinherit:false,rolsuper:false,rolcreatedb:false,rolcreaterole:false,rolreplication:false,rolbypassrls:false,rolvaliduntil:new Date(Date.now()+86400000).toISOString()},
+  base: {rolname:'supabase_read_only_user',rolsuper:false,rolcreatedb:false,rolcreaterole:false,rolreplication:false,rolbypassrls:true},
+  memberships:[{role:'supabase_read_only_user',admin:false,inherit:false,set:true}],
+  base_memberships:['pg_monitor','pg_read_all_data'],
 });
 test('offline producer signature rejects a replacement envelope or ciphertext', () => {
   const e = wrapKey(randomBytes(32), pub, fingerprint, id),
@@ -156,6 +169,7 @@ test('upload verification precedes success and transport never receives per-run 
   try {
     let ephemeral;
     const result = await sealedBackup(repo, env, {
+      query: async () => audit(),
       capture: async (_r, e) => {
         ephemeral = e.ZAQOOTA_BACKUP_KEY;
         assert.equal(e.ZAQOOTA_BACKUP_MODE, 'supabase');
@@ -173,6 +187,7 @@ test('upload verification precedes success and transport never receives per-run 
         assert.equal(e.ZAQOOTA_BACKUP_KEY, undefined);
         assert.ok(!args.includes(ephemeral));
         calls.push(args[0]);
+        if (args[0] === 'size') return '{"bytes":0}';
       },
     });
     assert.equal(result.offsite_verified, true);
@@ -180,6 +195,7 @@ test('upload verification precedes success and transport never receives per-run 
       'start',
       'capture',
       'health',
+      'size',
       'copy',
       'check',
       'success',
@@ -212,6 +228,7 @@ test('failed capture, upload or readback never reports success', async () => {
     try {
       await assert.rejects(
         sealedBackup(path.join(root, 'run'), env, {
+          query: async () => audit(),
           capture: async (repo) => {
             if (failure === 'capture') throw Error('secret');
             await mkdir(path.join(repo, 'snapshots'));
@@ -224,6 +241,7 @@ test('failed capture, upload or readback never reports success', async () => {
           health: async () => {},
           command: async (_b, a) => {
             if (a[0] === failure) throw Error('secret');
+            if (a[0] === 'size') return '{"bytes":0}';
           },
           heartbeat: async (e) => events.push(e),
         }),
@@ -233,4 +251,19 @@ test('failed capture, upload or readback never reports success', async () => {
       await rm(root, { recursive: true, force: true });
     }
   }
+});
+
+test('off-site budget and unknown remote size stop before any upload and report failure', async () => {
+  for (const size of ['{"bytes":8000000000}', 'not-json', '{"bytes":-1}']) {
+    const root=await mkdtemp(path.join(os.tmpdir(),'zaqoota-sealed-budget-')),events=[],commands=[];
+    try {
+      await assert.rejects(sealedBackup(path.join(root,'run'),env,{
+        query:async()=>audit(),heartbeat:async e=>events.push(e),health:async()=>{},
+        capture:async repo=>{await mkdir(path.join(repo,'snapshots'));await writeFile(path.join(repo,'snapshots',id+'.manifest.enc'),'synthetic');return{id};},
+        command:async(_b,args)=>{commands.push(args[0]);assert.equal(args[0],'size');return size;},
+      }));
+      assert.deepEqual(commands,['size']);assert.deepEqual(events,['start','fail']);
+    } finally { await rm(root,{recursive:true,force:true}); }
+  }
+  for(const budget of ['', 'Infinity', '8000000001', '-1']) assert.throws(()=>sealedConfiguration({...env,ZAQOOTA_R2_MAX_BYTES:budget}));
 });

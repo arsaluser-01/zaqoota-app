@@ -16,6 +16,7 @@ import { capture, command } from './backup.mjs';
 import { backupHealth } from './operations.mjs';
 import { temporaryExportEnvironment } from './scheduled.mjs';
 import { safeSnapshotId } from './safety.mjs';
+import { verifyScheduledExporter } from './export-role.mjs';
 
 export function recipient(pem, fingerprint) {
   const key = createPublicKey(pem);
@@ -128,6 +129,9 @@ export function sealedConfiguration(env) {
     throw Error('Sealed scheduler activation requires approval');
   if (!/^[a-z]{20}$/.test(env.ZAQOOTA_SOURCE_PROJECT_REF ?? ''))
     throw Error('Invalid source');
+  const budget = Number(env.ZAQOOTA_R2_MAX_BYTES);
+  if (!Number.isSafeInteger(budget) || budget < 1 || budget > 8_000_000_000)
+    throw Error('Approve an R2 stored-byte budget of at most8GB');
   if (
     env.ZAQOOTA_BACKUP_KEY ||
     env.ZAQOOTA_BACKUP_KEY_FILE ||
@@ -175,6 +179,7 @@ export async function sealedBackup(repo, env = process.env, deps = {}) {
     started = true;
     await mkdir(repo, { recursive: false, mode: 0o700 });
     const sourceEnv = await temporaryExportEnvironment(env, run);
+    await verifyScheduledExporter(sourceEnv, deps.query);
     const captureEnv = {
       ...sourceEnv,
       ZAQOOTA_BACKUP_MODE: 'supabase',
@@ -221,6 +226,22 @@ export async function sealedBackup(repo, env = process.env, deps = {}) {
           /^(path|systemroot|temp|tmp)$/i.test(name),
       ),
     );
+    const maxRemoteBytes = Number(env.ZAQOOTA_R2_MAX_BYTES);
+    const remoteSize = JSON.parse(await run(env.ZAQOOTA_RCLONE ?? 'rclone',
+      ['size', 'backup:restaurant-platform-backups', '--json', ...common], transportEnv));
+    async function localBytes(dir) {
+      const { readdir, lstat } = await import('node:fs/promises');
+      let size = 0;
+      for (const name of await readdir(dir)) {
+        const p = path.join(dir, name), s = await lstat(p);
+        if (s.isSymbolicLink()) throw Error('Unexpected link in backup');
+        size += s.isDirectory() ? await localBytes(p) : s.size;
+      }
+      return size;
+    }
+    if (!Number.isSafeInteger(remoteSize.bytes) || remoteSize.bytes < 0 ||
+        remoteSize.bytes + await localBytes(repo) > maxRemoteBytes)
+      throw Error('Off-site byte budget exceeded; no deletion or paid fallback');
     await run(
       env.ZAQOOTA_RCLONE ?? 'rclone',
       ['copy', repo, destination, '--immutable', ...common],

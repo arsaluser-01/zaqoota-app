@@ -3,6 +3,17 @@ import assert from 'node:assert/strict';
 import { postgresInvocation } from './postgres.mjs';
 import { recoveryArchiveSelection, requireRestoreStorageReady } from './platform.mjs';
 
+test('fixed scheduled exporter selects only the reviewed read role and cannot become a restore identity', () => {
+  const env = { PGUSER:'zaqoota_backup_reader.abcdefghijklmnopqrst', PGOPTIONS:'-c role=postgres' };
+  const dump = postgresInvocation('pg_dump',['--format=custom'],env);
+  assert.equal(dump.args[0],'--role=supabase_read_only_user');
+  assert.equal(dump.env.PGOPTIONS,'-c default_transaction_read_only=on');
+  const query=postgresInvocation('psql',['-c','select current_user'],env);
+  assert(query.args.at(-1).startsWith('SET ROLE supabase_read_only_user; SET default_transaction_read_only=on;'));
+  assert.throws(()=>postgresInvocation('pg_restore',[],env));
+  assert.throws(()=>postgresInvocation('pg_dump',[],{...env,ZAQOOTA_DOCKER_DB_CONTAINER:'supabase_db_zaqoota_recovery_target'}));
+});
+
 test('restore preflight refuses unhealthy or redirected gateways and hosted targets', async () => {
   const env = { PGHOST:'127.0.0.1', PGDATABASE:'postgres', ZAQOOTA_RESTORE_TARGET_IS_DISPOSABLE:'YES',
     ZAQOOTA_RESTORE_URL:'http://127.0.0.1:59321', ZAQOOTA_RESTORE_SERVICE_KEY:'synthetic' };
