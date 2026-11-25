@@ -34,6 +34,7 @@ interface CartDrawerProps {
   reviewing?: boolean;
   reviewNotice?: string;
   onReview?: () => void;
+  recommendations?: React.ReactNode;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -51,6 +52,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   reviewing,
   reviewNotice,
   onReview,
+  recommendations,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -221,6 +223,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           {ordering && restaurant && items.length > 0 && onRefreshOrder && (
             <WhatsAppCheckout ordering={ordering} restaurant={restaurant} table={tableId} items={items} onReview={reviewOrder} />
           )}
+          {recommendations}
         </div>
 
         {/* Drawer Footer / Summary */}

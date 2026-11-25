@@ -20,6 +20,9 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import { Recommendations } from './components/Recommendations';
+import { recommend, type RecommendationPlan } from './lib/recommendations';
+import { fetchMenuRecommendations } from './lib/recommendationApi';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
@@ -141,6 +144,7 @@ function Application() {
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
   const [reviewingCart, setReviewingCart] = useState(false);
+  const [recommendationContext, setRecommendationContext] = useState<{ code: string; plan: RecommendationPlan | null } | null>(null);
   const cartItemsRef = useRef(cartItems);
   cartItemsRef.current = cartItems;
   const menuRequestId = useRef(0);
@@ -148,6 +152,14 @@ function Application() {
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
   const routeCodeRef = useRef(route.code);
   routeCodeRef.current = route.code;
+  useEffect(() => {
+    if (!isCustomerRoute) return;
+    let active = true;
+    void fetchMenuRecommendations(route.code).then(plan => {
+      if (active) setRecommendationContext({ code: route.code, plan });
+    });
+    return () => { active = false; };
+  }, [isCustomerRoute, route.code]);
 
   // Sync local cart when restaurant code changes
   useEffect(() => {
@@ -592,6 +604,15 @@ function Application() {
     );
   }
 
+  function recommendationSection(title: string, anchors: (string | number)[]) {
+    const suggestions = recommend({
+      plan: recommendationContext?.code === route.code ? recommendationContext.plan : null,
+      items: menuData!.items, categories: menuData!.categories, anchorIds: anchors, cart: cartItems,
+    });
+    return suggestions.length ? <Recommendations title={title} suggestions={suggestions}
+      onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} /> : null;
+  }
+
   // 7. Main Customer Menu View (/m/:code)
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
@@ -753,6 +774,7 @@ function Application() {
             cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
             onAddToCart={handleAddToCart}
             onUpdateCartQuantity={handleUpdateCartQuantity}
+            recommendations={recommendationSection('Goes well with', [selectedItem.id])}
           />
         </DishDetailsModal>
       )}
@@ -782,6 +804,7 @@ function Application() {
         reviewing={reviewingCart}
         reviewNotice={cartReviewNotice}
         onReview={() => void refreshPricing()}
+        recommendations={isCartOpen ? recommendationSection('Complete your meal', cartItems.map(item => item.id)) : null}
       />
     </div>
   );

@@ -38,6 +38,7 @@ import { OwnerMenuImport } from './OwnerMenuImport';
 import { OwnerBrandingSection } from './OwnerBrandingSection';
 import { OwnerPromotionsSection } from './OwnerPromotionsSection';
 import { OwnerMenuOffers } from './OwnerMenuOffers';
+import { OwnerRecommendations } from './OwnerRecommendations';
 import {
   Plus,
   Box,
@@ -76,7 +77,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
-  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'ordering' | 'import'>('overview');
+  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'ordering' | 'import' | 'recommendations'>('overview');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -202,6 +203,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   }, [memberships, selectedRestaurantId]);
   const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canImportMenu = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
+  const canManageRecommendations = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
 
   // Active dishes vs Archived dishes
   const activeDishes = useMemo(() => {
@@ -765,6 +767,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   AI Menu Import
                 </button>
               )}
+              {canManageRecommendations && (
+                <button type="button" onClick={() => setActiveOwnerTab('recommendations')}
+                  aria-current={activeOwnerTab === 'recommendations' ? 'page' : undefined}
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold ${activeOwnerTab === 'recommendations'
+                    ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
+                    : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
+                  Recommendations
+                </button>
+              )}
             </nav>
 
             {/* Quick summary stats in sidebar */}
@@ -843,6 +854,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             {activeOwnerTab === 'import' && activeRestaurant && canImportMenu && (
               <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                 categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
+            )}
+            {activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
+              <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories} />
             )}
             {activeOwnerTab === 'menu' && (
               <div className="space-y-4 sm:space-y-6">
