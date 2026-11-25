@@ -87,6 +87,10 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
 
   return (
     <div className="space-y-6">
+      <a href={'/staff?restaurant=' + encodeURIComponent(restaurant.id)}
+        className="inline-flex min-h-[44px] items-center rounded-xl border border-current/25 px-4 text-sm font-semibold">
+        Manage table service
+      </a>
       {/* Header */}
       <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs transition-colors">
         <div className="flex items-center gap-3 mb-2">

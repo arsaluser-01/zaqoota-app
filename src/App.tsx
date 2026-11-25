@@ -23,6 +23,8 @@ import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, recon
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
+const StaffService = lazy(() => import('./components/service/StaffService'));
+const CustomerService = lazy(() => import('./components/service/CustomerService'));
 const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => ({ default: m.OwnerLogin })));
 const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
 const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').then(m => ({ default: m.OwnerDashboard })));
@@ -30,7 +32,7 @@ const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -45,6 +47,7 @@ interface NavigationOptions {
 function parseCurrentRoute(): RouteInfo {
   const pathname = window.location.pathname;
   if (pathname === '/admin' || pathname === '/admin/') return {type:'admin',code:'',tableId:null};
+  if (pathname === '/staff' || pathname === '/staff/') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(window.location.search);
   const tableId = searchParams.get('t') || searchParams.get('table');
   if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
@@ -297,12 +300,12 @@ function Application() {
   }, [navigate, route.code, route.tableId]);
 
   // Logout handler
-  const handleLogout = useCallback(async () => {
+  const handleLogout = useCallback(async (path = '/login') => {
     if (supabase) {
       await supabase.auth.signOut();
     }
     setSession(null);
-    navigate('/login');
+    navigate(path);
   }, [navigate]);
 
   // Load customer menu when restaurant code changes
@@ -456,6 +459,20 @@ function Application() {
 
   if (route.type === 'admin') return <Suspense fallback={<p role="status">Loading operator portal…</p>}><AdminPortal /></Suspense>;
 
+  if (route.type === 'staff') {
+    if (authChecking) return <p role="status" className="p-6">Checking session…</p>;
+    if (!session) {
+      const inviteHash = window.location.hash;
+      if (new URLSearchParams(window.location.search).has('signup')) {
+        return <OwnerSignup staff onSuccess={() => navigate('/staff' + inviteHash)}
+          onNavigateLogin={() => navigate('/staff' + inviteHash)} onNavigateHome={() => navigate('/')} />;
+      }
+      return <OwnerLogin staff onSuccess={() => {}} onNavigateSignup={() => navigate('/staff?signup=1' + inviteHash)}
+        onNavigateHome={() => navigate('/')} />;
+    }
+    return <StaffService key={session.user.id} userId={session.user.id} onLogout={() => void handleLogout('/staff')} />;
+  }
+
   // 3. Protected Owner Dashboard Route (/owner)
   if (route.type === 'owner') {
     if (authChecking) {
@@ -548,6 +565,11 @@ function Application() {
 
       {/* Menu Categories and Dishes */}
       <main className="menu-container pt-4 md:pt-6 space-y-6 md:space-y-8">
+        {route.tableId && supabase && (
+          <Suspense fallback={null}>
+            <CustomerService key={JSON.stringify([route.code, route.tableId])} code={route.code} table={route.tableId} />
+          </Suspense>
+        )}
         {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
