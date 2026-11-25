@@ -4,6 +4,10 @@ import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
+import { calculateCartTotals } from '../lib/cart';
+import { fetchPublicOrdering } from '../lib/orderingApi';
+import type { ActiveOrdering } from '../lib/whatsappOrder';
+import { WhatsAppCheckout } from './WhatsAppCheckout';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -22,6 +26,10 @@ interface CartDrawerProps {
   tableId: string | null;
   onUpdateQuantity: (id: string | number, newQuantity: number) => void;
   onClearCart: () => void;
+  restaurant?: string;
+  restaurantCode?: string;
+  cartNotice?: string | null;
+  onRefreshOrder?: (code: string) => Promise<string | null>;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -32,10 +40,26 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   tableId,
   onUpdateQuantity,
   onClearCart,
+  restaurant,
+  restaurantCode,
+  cartNotice,
+  onRefreshOrder,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreCloseFocus = useRef(false);
+  const [ordering, setOrdering] = useState<ActiveOrdering | null>(null);
+  const [checkoutNotice, setCheckoutNotice] = useState('');
+  useEffect(() => {
+    if (!isOpen || !restaurantCode) {
+      setOrdering(null);
+      setCheckoutNotice('');
+      return;
+    }
+    let active = true;
+    void fetchPublicOrdering(restaurantCode).then(settings => { if (active) setOrdering(settings); });
+    return () => { active = false; };
+  }, [isOpen, restaurantCode]);
   useEffect(() => {
     if (!isOpen || !dialogRef.current) return;
     return activateModal(dialogRef.current, '[data-cart-close]', '[aria-label="Search dishes"]');
@@ -45,8 +69,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }, [items]);
   if (!isOpen) return null;
 
-  const totalCount = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalAmount = items.reduce((sum, item) => sum + item.quantity * item.price, 0);
+  const { totalCount, totalAmount } = calculateCartTotals(items);
+
+  async function reviewOrder(): Promise<string | null> {
+    if (!restaurantCode || !onRefreshOrder || !ordering) return 'WhatsApp ordering is unavailable.';
+    const [latest, notice] = await Promise.all([fetchPublicOrdering(restaurantCode), onRefreshOrder(restaurantCode)]);
+    setOrdering(latest);
+    if (!latest) {
+      setCheckoutNotice('WhatsApp ordering is currently unavailable.');
+      return 'WhatsApp ordering is currently unavailable.';
+    }
+    if (latest.phone !== ordering.phone || latest.modes.join() !== ordering.modes.join()) {
+      return 'The restaurant updated its ordering settings. Review the current options.';
+    }
+    return notice;
+  }
 
   return (
     <dialog
@@ -104,12 +141,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
           <p className="text-sm leading-relaxed">
-            Nothing has been sent. Show this selection to staff. It is saved only on this device.
+            {ordering ? 'Your selection is saved on this device. Review it before opening WhatsApp.'
+              : 'Nothing has been sent. Show this selection to staff. It is saved only on this device.'}
           </p>
         </div>
 
         {/* Item List / Empty state */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
+          {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
           {items.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
@@ -159,7 +198,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <button
                         type="button"
                         onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                        className="w-6 h-6 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
+                        className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
                         aria-label={`Increase quantity of ${item.name}`}
                       >
                         <Plus className="w-3 h-3" />
@@ -169,6 +208,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </div>
               );
             })
+          )}
+          {ordering && restaurant && items.length > 0 && onRefreshOrder && (
+            <WhatsAppCheckout ordering={ordering} restaurant={restaurant} table={tableId} items={items} onReview={reviewOrder} />
           )}
         </div>
 

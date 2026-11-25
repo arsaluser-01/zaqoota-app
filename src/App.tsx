@@ -137,6 +137,8 @@ function Application() {
   const menuRequestId = useRef(0);
   const [menuDataCode, setMenuDataCode] = useState('');
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
+  const routeCodeRef = useRef(route.code);
+  routeCodeRef.current = route.code;
 
   // Sync local cart when restaurant code changes
   useEffect(() => {
@@ -324,14 +326,15 @@ function Application() {
         setErrorType(errorType || 'not_found');
         setMenuData(null);
       } else {
-        const reconciled = reconcileLocalCart(cartItemsRef.current, data.items, CURRENCY_CODE);
+        const currentItems = data.items.filter(item => item.is_available !== false && !item.is_archived);
+        const reconciled = reconcileLocalCart(cartItemsRef.current, currentItems, CURRENCY_CODE);
         cartItemsRef.current = reconciled.items;
         setCartItems(reconciled.items);
         saveLocalCart(route.code, reconciled.items);
         setCartNotice(reconciled.changed
           ? 'Your saved selection was updated to the current menu. Prices and details may have changed, and dishes no longer offered were removed. Please confirm your selection with staff.'
           : null);
-        setMenuData(data);
+        setMenuData({ ...data, items: currentItems });
         setMenuDataCode(route.code);
         setErrorType(null);
         if (data.categories && data.categories.length > 0) {
@@ -342,6 +345,20 @@ function Application() {
       }
     });
   }, [route.code, route.tableId]);
+
+  const refreshOrderCart = useCallback(async (code: string) => {
+    const { data } = await fetchPublicMenu(code);
+    if (!data || routeCodeRef.current !== code) return 'Could not check the latest menu. Try again.';
+    const currentItems = data.items.filter(item => item.is_available !== false && !item.is_archived);
+    const reconciled = reconcileLocalCart(cartItemsRef.current, currentItems, CURRENCY_CODE);
+    cartItemsRef.current = reconciled.items;
+    setCartItems(reconciled.items);
+    saveLocalCart(code, reconciled.items);
+    setMenuData({ ...data, items: currentItems });
+    const notice = reconciled.changed ? 'Your selection changed. Review the current dishes and prices before continuing.' : null;
+    setCartNotice(notice);
+    return notice;
+  }, []);
 
   // Trigger customer menu fetch only on customer menu routes
   useEffect(() => {
@@ -676,6 +693,7 @@ function Application() {
 
       {/* Local Order Selection Modal / Drawer */}
       <CartDrawer
+        key={route.code}
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
@@ -683,6 +701,10 @@ function Application() {
         tableId={route.tableId}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={handleClearCart}
+        restaurant={menuData.restaurant.name}
+        restaurantCode={route.code}
+        cartNotice={cartNotice}
+        onRefreshOrder={refreshOrderCart}
       />
     </div>
   );

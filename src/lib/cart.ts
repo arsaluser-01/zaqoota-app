@@ -10,7 +10,7 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
   let changed = false;
   for (const previous of saved) {
     const item = current.get(String(previous.id));
-    if (!item || item.is_archived || !Number.isSafeInteger(previous.quantity) || previous.quantity <= 0 ||
+    if (!item || item.is_archived || item.is_available === false || !Number.isSafeInteger(previous.quantity) || previous.quantity <= 0 ||
       !Number.isFinite(item.price) || item.price < 0) {
       changed = true;
       continue;

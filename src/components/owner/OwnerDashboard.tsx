@@ -33,6 +33,7 @@ import { CreateRestaurantModal } from './CreateRestaurantModal';
 import { PublishStatusModal } from './PublishStatusModal';
 import { OwnerOverview } from './OwnerOverview';
 import { OwnerQrSection } from './OwnerQrSection';
+import { OwnerOrderingSection } from './OwnerOrderingSection';
 import { OwnerBrandingSection } from './OwnerBrandingSection';
 import { OwnerPromotionsSection } from './OwnerPromotionsSection';
 import {
@@ -73,7 +74,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
-  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr'>('overview');
+  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'ordering'>('overview');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -197,6 +198,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const activeRestaurant = useMemo(() => {
     return memberships.find((m) => m.restaurant.id === selectedRestaurantId)?.restaurant;
   }, [memberships, selectedRestaurantId]);
+  const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
 
   // Active dishes vs Archived dishes
   const activeDishes = useMemo(() => {
@@ -742,6 +744,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <QrCode className="w-4 h-4 shrink-0" />
                 <span>QR Codes</span>
               </button>
+              {canManageOrdering && (
+                <button type="button" onClick={() => setActiveOwnerTab('ordering')}
+                  aria-current={activeOwnerTab === 'ordering' ? 'page' : undefined}
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold ${activeOwnerTab === 'ordering'
+                    ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
+                    : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
+                  WhatsApp ordering
+                </button>
+              )}
             </nav>
 
             {/* Quick summary stats in sidebar */}
@@ -810,6 +821,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <OwnerQrSection restaurant={activeRestaurant} />
             )}
 
+            {activeOwnerTab === 'ordering' && activeRestaurant && canManageOrdering && (
+              <OwnerOrderingSection key={activeRestaurant.id} restaurant={activeRestaurant} />
+            )}
             {activeOwnerTab === 'menu' && (
               <div className="space-y-4 sm:space-y-6">
                 {/* Prominent Restaurant Publication Status Banner */}
