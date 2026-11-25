@@ -40,6 +40,7 @@ interface DishDetailsProps {
   cartQuantity?: number;
   onAddToCart?: (item: MenuItem, qty?: number) => void;
   onUpdateCartQuantity?: (id: string | number, qty: number) => void;
+  recommendations?: React.ReactNode;
 }
 
 export const DishDetails: React.FC<DishDetailsProps> = ({
@@ -50,6 +51,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   cartQuantity = 0,
   onAddToCart,
   onUpdateCartQuantity,
+  recommendations,
 }) => {
   const [localQty, setLocalQty] = useState(1);
   const isSelected = cartQuantity > 0;
@@ -1183,6 +1185,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               </section>
             )}
 
+            {recommendations && <div className="mb-4">{recommendations}</div>}
             {/* AR Notice for unsupported devices */}
             {arUnsupported && (
               <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C]">

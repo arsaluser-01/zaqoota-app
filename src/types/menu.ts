@@ -33,6 +33,7 @@ export interface MenuItem {
   portion_size?: string | null;
   preparation_time_minutes?: number | null;
   is_archived?: boolean;
+  is_available?: boolean;
 }
 
 export interface Promotion {

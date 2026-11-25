@@ -22,6 +22,7 @@ interface CartDrawerProps {
   tableId: string | null;
   onUpdateQuantity: (id: string | number, newQuantity: number) => void;
   onClearCart: () => void;
+  recommendations?: React.ReactNode;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -32,6 +33,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   tableId,
   onUpdateQuantity,
   onClearCart,
+  recommendations,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -170,6 +172,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               );
             })
           )}
+          {recommendations}
         </div>
 
         {/* Drawer Footer / Summary */}
