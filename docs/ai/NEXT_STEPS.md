@@ -1,3 +1,5 @@
+## Offers review · 26 November 2026
+Validate the isolated full-schema migration and integrate offer-aware revalidation and bundle descriptions before combining with WhatsApp ordering.
 # Execute authorized PR47 frontend-only release
 
 November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence. [Execution ledger](evidence/2026-11-19-pr47-production-release.json).

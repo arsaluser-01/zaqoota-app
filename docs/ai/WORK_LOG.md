@@ -135,3 +135,6 @@ November19 founder final-preview feedback: guidance is visible and Reload this d
 ## Authorized PR47 release preflight 2026-11-18T20:37:32.987Z
 
 November19: founder confirms finalb178c40b guidance, reload, restored permissions+reload, table placement and exit/reopening PASSED on Tecno Camon30S/Chrome. Browser remains blocked until user changes permission, expected policy. Complete unchanged PR47 frontend release authorized. Runtimec9c24c97ff0847b580fe6a451c567bc110da11f6; latest pre-record PR headec89f21 CI passed and only docs differ. Both holds/serving IDs and32 rollback asset hashes verified; production counts3 restaurants/8 dishes/52 objects/27 migrations; model4/gallery6/traffic1 unchanged. Production build passed existing public config/patch/credential scans. No production change yet; next normal merge/mainCI thenCF/Vercel sequence.
+
+## 26 November 2026 · Offers and meal bundles
+Added owner-only scheduled offers and bundle management alongside existing banners. Menu and cart share a server quote. Synthetic SQL and mocked 360 px browser tests passed. WhatsApp formatting was inspected and exercised separately without modifying its branch. No hosted changes.

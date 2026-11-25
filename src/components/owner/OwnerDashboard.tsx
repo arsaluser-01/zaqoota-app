@@ -35,6 +35,7 @@ import { OwnerOverview } from './OwnerOverview';
 import { OwnerQrSection } from './OwnerQrSection';
 import { OwnerBrandingSection } from './OwnerBrandingSection';
 import { OwnerPromotionsSection } from './OwnerPromotionsSection';
+import { OwnerMenuOffers } from './OwnerMenuOffers';
 import {
   Plus,
   Box,
@@ -803,7 +804,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             )}
 
             {activeOwnerTab === 'promotions' && activeRestaurant && (
-              <OwnerPromotionsSection restaurant={activeRestaurant} />
+              <div className="space-y-6">
+                {memberships.some(m => m.restaurant.id === activeRestaurant.id && m.membership.role === 'owner') &&
+                  <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} dishes={menuItems} />}
+                <OwnerPromotionsSection key={'banners:' + activeRestaurant.id} restaurant={activeRestaurant} />
+              </div>
             )}
 
             {activeOwnerTab === 'qr' && activeRestaurant && (

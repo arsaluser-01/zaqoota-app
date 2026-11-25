@@ -1,5 +1,6 @@
 import { ingredientEntries } from '../lib/ingredients';
 import { formatPrice } from '../lib/currency';
+import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { MenuItem, MenuItemPhoto } from '../types/menu';
 import {
@@ -814,7 +815,6 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   const currentPhoto = allPhotos[activePhotoIndex] || allPhotos[0];
 
-  const formattedPrice = formatPrice(Number(item.price));
 
   return (
     <div className="max-h-[calc(100dvh-2rem)] flex flex-col transition-colors">
@@ -1049,7 +1049,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   {item.name}
                 </h2>
                 <span className="text-lg sm:text-xl font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
-                  {formattedPrice}
+                  <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
                 </span>
               </div>
 

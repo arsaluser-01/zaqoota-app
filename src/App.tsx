@@ -6,7 +6,10 @@ import { CURRENCY_CODE } from './lib/currency';
 
 import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { PublicMenuResponse, MenuErrorType } from './types/menu';
-import { fetchPublicMenu, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
+import { logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
+import { fetchPricedMenu } from './lib/offersApi';
+import { bundleCartItem, snapshotDelay, type OfferSnapshot } from './lib/offers';
+import { MenuOffers } from './components/MenuOffers';
 import { Header } from './components/Header';
 import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
@@ -132,6 +135,9 @@ function Application() {
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
+  const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
+  const [cartReviewNotice, setCartReviewNotice] = useState('');
+  const [reviewingCart, setReviewingCart] = useState(false);
   const cartItemsRef = useRef(cartItems);
   cartItemsRef.current = cartItems;
   const menuRequestId = useRef(0);
@@ -170,6 +176,7 @@ function Application() {
               currency,
               poster_path: item.poster_path,
               quantity: qty,
+              ...(item.offer ? { offer: item.offer } : {}),
             },
           ];
         }
@@ -316,7 +323,7 @@ function Application() {
     setLoading(true);
     setErrorType(null);
 
-    fetchPublicMenu(route.code).then(({ data, errorType }) => {
+    fetchPricedMenu(route.code).then(({ data, errorType, snapshot }) => {
       if (requestId !== menuRequestId.current) return;
       setLoading(false);
 
@@ -324,7 +331,8 @@ function Application() {
         setErrorType(errorType || 'not_found');
         setMenuData(null);
       } else {
-        const reconciled = reconcileLocalCart(cartItemsRef.current, data.items, CURRENCY_CODE);
+        const reconciled = reconcileLocalCart(cartItemsRef.current,
+          [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
         cartItemsRef.current = reconciled.items;
         setCartItems(reconciled.items);
         saveLocalCart(route.code, reconciled.items);
@@ -332,6 +340,7 @@ function Application() {
           ? 'Your saved selection was updated to the current menu. Prices and details may have changed, and dishes no longer offered were removed. Please confirm your selection with staff.'
           : null);
         setMenuData(data);
+        setOfferSnapshot(snapshot);
         setMenuDataCode(route.code);
         setErrorType(null);
         if (data.categories && data.categories.length > 0) {
@@ -342,6 +351,59 @@ function Application() {
       }
     });
   }, [route.code, route.tableId]);
+
+  const refreshPricing = useCallback(async (scheduled = false) => {
+    const requestId = ++menuRequestId.current;
+    if (!scheduled) {
+      setReviewingCart(true);
+      setCartReviewNotice('');
+    }
+    const { data, snapshot } = await fetchPricedMenu(route.code);
+    if (requestId !== menuRequestId.current) return;
+    setReviewingCart(false);
+    if (!data) {
+      setOfferSnapshot(null);
+      setMenuData(previous => previous && { ...previous, items: previous.items.map(item =>
+        item.offer ? { ...item, price: item.offer.original, offer: undefined } : item) });
+      const withoutOffers = cartItemsRef.current.filter(item => !item.offer?.contents)
+        .map(item => item.offer ? { ...item, price: item.offer.original, offer: undefined } : item);
+      cartItemsRef.current = withoutOffers;
+      setCartItems(withoutOffers);
+      saveLocalCart(route.code, withoutOffers);
+      setCartReviewNotice('Prices could not be checked. Refresh before showing this selection to staff.');
+      return;
+    }
+    const hadOffers = cartItemsRef.current.some(item => item.offer);
+    const reconciled = reconcileLocalCart(cartItemsRef.current,
+      [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
+    cartItemsRef.current = reconciled.items;
+    setCartItems(reconciled.items);
+    saveLocalCart(route.code, reconciled.items);
+    setMenuData(data);
+    setOfferSnapshot(snapshot);
+    const message = hadOffers && !snapshot ? 'Offers could not be verified. Review the updated selection with staff.'
+      : reconciled.changed ? 'Prices or availability changed. Review the updated selection.'
+      : 'Selection checked against the current menu.';
+    setCartReviewNotice(message);
+    if (reconciled.changed) setCartNotice(message);
+  }, [route.code]);
+
+  useEffect(() => {
+    const delay = snapshotDelay(offerSnapshot);
+    if (menuDataCode !== route.code || !isCustomerRoute || delay === null || !Number.isFinite(delay)) return;
+    const wait = Math.min(2147483647, Math.max(delay, 100));
+    const deadline = Date.now() + wait;
+    let requested = false;
+    const refresh = () => {
+      if (requested) return;
+      requested = true;
+      void refreshPricing(true);
+    };
+    const onVisibility = () => { if (!document.hidden && Date.now() >= deadline) refresh(); };
+    const timer = window.setTimeout(refresh, wait);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
+  }, [offerSnapshot, menuDataCode, route.code, isCustomerRoute, refreshPricing]);
 
   // Trigger customer menu fetch only on customer menu routes
   useEffect(() => {
@@ -531,6 +593,8 @@ function Application() {
 
       {/* Menu Categories and Dishes */}
       <main className="menu-container pt-4 md:pt-6 space-y-6 md:space-y-8">
+        <MenuOffers snapshot={offerSnapshot} dishes={menuData.items} quantities={cartQuantities}
+          onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
         {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
@@ -671,7 +735,7 @@ function Application() {
         totalCount={cartTotals.totalCount}
         totalAmount={cartTotals.totalAmount}
         currency={CURRENCY_CODE}
-        onOpenCart={() => setIsCartOpen(true)}
+        onOpenCart={() => { setIsCartOpen(true); void refreshPricing(); }}
       />
 
       {/* Local Order Selection Modal / Drawer */}
@@ -683,6 +747,9 @@ function Application() {
         tableId={route.tableId}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={handleClearCart}
+        reviewing={reviewingCart}
+        reviewNotice={cartReviewNotice}
+        onReview={() => void refreshPricing()}
       />
     </div>
   );
