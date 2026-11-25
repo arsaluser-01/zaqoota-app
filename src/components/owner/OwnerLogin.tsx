@@ -5,12 +5,14 @@ import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { ThemeToggle } from '../ThemeToggle';
 
 interface OwnerLoginProps {
+  staff?: boolean;
   onSuccess: () => void;
   onNavigateSignup: () => void;
   onNavigateHome: () => void;
 }
 
 export const OwnerLogin: React.FC<OwnerLoginProps> = ({
+  staff = false,
   onSuccess,
   onNavigateSignup,
   onNavigateHome,
@@ -74,10 +76,10 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
             <Utensils className="w-7 h-7 text-[#C5A059]" />
           </div>
           <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
-            Restaurant Owner Portal
+            {staff ? 'Restaurant Staff' : 'Restaurant Owner Portal'}
           </h1>
           <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">
-            Sign in to manage dishes, pricing, and availability
+            {staff ? 'Sign in to view table service requests' : 'Sign in to manage dishes, pricing, and availability'}
           </p>
         </div>
 
@@ -157,7 +159,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
                   <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
-                    <span>Sign In to Dashboard</span>
+                    <span>{staff ? 'Sign In to Table Service' : 'Sign In to Dashboard'}</span>
                     <ArrowRight className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
                   </>
                 )}
@@ -168,7 +170,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
           {/* Sign Up Link */}
           <div className="mt-6 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] text-center space-y-3">
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-              New restaurant owner?{' '}
+              {staff ? 'New to Zaqoota?' : 'New restaurant owner?'}{' '}
               <button
                 onClick={onNavigateSignup}
                 className="font-bold text-[#283618] dark:text-[#C5A059] hover:underline cursor-pointer"
@@ -178,6 +180,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
             </p>
 
             <div>
+              {!staff && <a href="/staff" className="mr-4 text-xs font-semibold underline">Staff sign in</a>}
               <button
                 onClick={onNavigateHome}
                 className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB] cursor-pointer"

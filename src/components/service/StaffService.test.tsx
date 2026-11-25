@@ -1,0 +1,26 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, expect, it, vi } from 'vitest';
+import StaffService from './StaffService';
+import { OwnerQrSection } from '../owner/OwnerQrSection';
+import type { OwnerRestaurant } from '../../types/owner';
+
+vi.mock('../../lib/supabase', () => ({ supabase: null }));
+
+afterEach(() => vi.unstubAllGlobals());
+
+it('renders a single-column staff page with touch-sized invitation and sign-out actions', () => {
+  vi.stubGlobal('location', { search: '', hash: '#invite=synthetic-invite' });
+  const html = renderToStaticMarkup(<StaffService userId="staff" onLogout={() => {}} />);
+  expect(html).toMatch(/<main class="[^"]*max-w-2xl[^"]*px-4/);
+  expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Accept staff invitation<\/button>/);
+  expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Sign out<\/button>/);
+  expect(html).not.toContain('synthetic-invite');
+  expect(html).not.toContain('Owner dashboard');
+});
+
+it('opens the owner’s current restaurant in table service from QR settings', () => {
+  const restaurant = { id: 'test-restaurant', public_code: 'test-code', name: 'Test restaurant' } as OwnerRestaurant;
+  const html = renderToStaticMarkup(<OwnerQrSection restaurant={restaurant} />);
+  expect(html).toMatch(/href="\/staff\?restaurant=test-restaurant"[^>]*>Manage table service<\/a>/);
+});
