@@ -4,12 +4,14 @@ import { Utensils, Lock, Mail, ArrowRight, AlertCircle, CheckCircle2 } from 'luc
 import { ThemeToggle } from '../ThemeToggle';
 
 interface OwnerSignupProps {
+  staff?: boolean;
   onSuccess: () => void;
   onNavigateLogin: () => void;
   onNavigateHome: () => void;
 }
 
 export const OwnerSignup: React.FC<OwnerSignupProps> = ({
+  staff = false,
   onSuccess,
   onNavigateLogin,
   onNavigateHome,
@@ -89,7 +91,8 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
             </h1>
 
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] leading-relaxed max-w-sm mx-auto">
-              We sent an account confirmation email to <strong className="text-[#1C2520] dark:text-[#F5F2EB]">{email}</strong>. Please tap the verification link inside to activate your restaurant owner account.
+              We sent an account confirmation email to <strong className="text-[#1C2520] dark:text-[#F5F2EB]">{email}</strong>.
+              {staff ? ' After verifying your email, reopen your staff invitation.' : ' Please tap the verification link inside to activate your restaurant owner account.'}
             </p>
 
             <div className="pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] flex flex-col gap-2">
@@ -128,10 +131,10 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
             <Utensils className="w-7 h-7 text-[#C5A059]" />
           </div>
           <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
-            Create Owner Account
+            {staff ? 'Create Staff Account' : 'Create Owner Account'}
           </h1>
           <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">
-            Sign up to manage your restaurant&apos;s 3D &amp; WebAR menu
+            {staff ? 'Create an account to accept your restaurant’s staff invitation' : 'Sign up to manage your restaurant’s 3D & WebAR menu'}
           </p>
         </div>
 
@@ -237,7 +240,7 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
           {/* Sign In Link */}
           <div className="mt-6 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] text-center space-y-3">
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-              Already have an owner account?{' '}
+              {staff ? 'Already have an account?' : 'Already have an owner account?'}{' '}
               <button
                 type="button"
                 onClick={onNavigateLogin}
