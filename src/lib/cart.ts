@@ -1,5 +1,6 @@
 import { CartItem } from '../types/cart';
 import { MenuItem } from '../types/menu';
+import { toMinor } from './offers';
 
 const STORAGE_PREFIX = 'zaqoota_local_cart_';
 
@@ -16,9 +17,10 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
       continue;
     }
     const next = { id: item.id, name: item.name, price: item.price, currency,
-      poster_path: item.poster_path, quantity: previous.quantity };
+      poster_path: item.poster_path, quantity: previous.quantity, ...(item.offer ? { offer: item.offer } : {}) };
     if (String(previous.id) !== String(next.id) || previous.name !== next.name || previous.price !== next.price ||
-      previous.currency !== next.currency || previous.poster_path !== next.poster_path) changed = true;
+      previous.currency !== next.currency || previous.poster_path !== next.poster_path ||
+      JSON.stringify(previous.offer) !== JSON.stringify(next.offer)) changed = true;
     items.push(next);
   }
   return { items, changed };
@@ -61,13 +63,13 @@ export function clearLocalCart(restaurantCode: string): void {
 
 export function calculateCartTotals(items: CartItem[]): { totalCount: number; totalAmount: number } {
   let totalCount = 0;
-  let totalAmount = 0;
+  let totalMinor = 0;
 
   for (const item of items) {
     const qty = Math.max(0, item.quantity || 0);
     totalCount += qty;
-    totalAmount += qty * (typeof item.price === 'number' ? item.price : 0);
+    totalMinor += qty * (Number.isFinite(item.price) ? toMinor(item.price) : 0);
   }
 
-  return { totalCount, totalAmount };
+  return { totalCount, totalAmount: totalMinor / 100 };
 }

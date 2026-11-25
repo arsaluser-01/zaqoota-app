@@ -48,7 +48,11 @@ export function formatOrderMessage({ restaurant, mode, table, items, instruction
     'Order type: ' + orderingModes[mode],
     ...(mode === 'dine_in' && table?.trim() ? ['Table: ' + singleLine(table).slice(0, 64)] : []),
     '',
-    ...items.map(item => `${item.quantity} × ${singleLine(item.name)} — ${formatPrice(item.quantity * item.price)}`),
+    ...items.map(item => {
+      const contents = item.offer?.contents?.map(part => `${part.quantity} × ${singleLine(part.name)}`).join(', ');
+      const label = singleLine(item.name) + (contents ? ' (' + contents + ' per bundle)' : '');
+      return `${item.quantity} × ${label} — ${formatPrice(calculateCartTotals([item]).totalAmount)}`;
+    }),
     '',
     'Estimated total: ' + formatPrice(calculateCartTotals(items).totalAmount),
     ...(notes ? ['Instructions: ' + notes] : []),

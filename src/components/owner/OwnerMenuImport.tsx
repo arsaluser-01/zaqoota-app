@@ -36,6 +36,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   restaurantId: string; existing: { name: string }[]; categories: { name: string }[]; onImported: () => void;
 }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
+  const [mocked, setMocked] = useState(false);
   const [files, setFiles] = useState<File[]>([]);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [progress, setProgress] = useState('');
@@ -56,7 +57,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
     }
     let active = true;
     void api.functions.invoke('menu-import', { body: { action: 'status', restaurant: restaurantId } }).then(({ data }) => {
-      if (active) setEnabled(data?.enabled === true);
+      if (active) { setEnabled(data?.enabled === true); setMocked(data?.mocked === true); }
     }).catch(() => { if (active) setEnabled(false); });
     return () => { active = false; mounted.current = false; };
   }, [restaurantId]);
@@ -134,6 +135,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
 
   return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
     <h2 className="text-xl font-bold">AI Menu Import</h2>
+    {mocked && <p className="text-sm font-semibold">Mock AI provider. The preview returns sample dishes regardless of the uploaded menu.</p>}
     {enabled === null && <p role="status">Checking availability…</p>}
     {enabled === false && <p>AI menu import is disabled for now.</p>}
     {notice && <p role="status" className="text-sm">{notice}</p>}

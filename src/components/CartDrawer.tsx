@@ -2,6 +2,8 @@ import { formatPrice } from '../lib/currency';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
+import { calculateCartTotals } from '../lib/cart';
+import { BundleContents, DisplayOfferPrice } from './MenuOffers';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
 import { calculateCartTotals } from '../lib/cart';
@@ -30,6 +32,9 @@ interface CartDrawerProps {
   restaurantCode?: string;
   cartNotice?: string | null;
   onRefreshOrder?: (code: string) => Promise<string | null>;
+  reviewing?: boolean;
+  reviewNotice?: string;
+  onReview?: () => void;
 }
 
 export const CartDrawer: React.FC<CartDrawerProps> = ({
@@ -44,6 +49,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   restaurantCode,
   cartNotice,
   onRefreshOrder,
+  reviewing,
+  reviewNotice,
+  onReview,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -149,6 +157,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Item List / Empty state */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
           {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
+          {(reviewing || reviewNotice) && <p role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
           {items.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
@@ -176,8 +185,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-bold break-words [overflow-wrap:anywhere] font-heading">{item.name}</h4>
                     <p className="text-xs font-semibold text-[#9E7B35] dark:text-[#C5A059] mt-0.5">
-                      {formatPrice(item.price)} each
+                      <DisplayOfferPrice price={item.price} offer={item.offer} /> each
                     </p>
+                    {item.offer?.contents && <BundleContents contents={item.offer.contents} />}
                   </div>
 
                   {/* Quantity Stepper & Line Total */}
@@ -225,6 +235,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
+              {onReview && <button type="button" disabled={reviewing} onClick={onReview}
+                className="col-span-2 min-h-11 rounded-xl border border-current/25 text-sm font-semibold disabled:opacity-50">Check current prices</button>}
               <button
                 type="button"
                 onClick={() => { restoreCloseFocus.current = true; onClearCart(); }}

@@ -1,5 +1,5 @@
 import { MenuQuantityControls } from './MenuQuantityControls';
-import { formatPrice } from '../lib/currency';
+import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React, { useState } from 'react';
 import { MenuItem } from '../types/menu';
 import { getPosterUrl } from '../lib/supabase';
@@ -26,7 +26,6 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
   const posterUrl = getPosterUrl(item.poster_path);
   const has3D = Boolean(item.glb_path && item.glb_path.trim() !== '');
 
-  const formattedPrice = formatPrice(Number(item.price));
 
   return (
     <article
@@ -70,7 +69,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
 
         <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
           <span className="text-sm sm:text-base font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
-            {formattedPrice}
+            <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
           </span>
 
           {/* Local Order Preview Cart Control */}

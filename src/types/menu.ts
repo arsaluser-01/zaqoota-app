@@ -19,6 +19,12 @@ export interface MenuItemPhoto {
   url?: string;
 }
 
+export interface OfferPresentation {
+  title: string;
+  original: number;
+  contents?: { name: string; quantity: number }[];
+}
+
 export interface MenuItem {
   id: string | number;
   category_id: string | number;
@@ -34,6 +40,7 @@ export interface MenuItem {
   preparation_time_minutes?: number | null;
   is_archived?: boolean;
   is_available?: boolean;
+  offer?: OfferPresentation;
 }
 
 export interface Promotion {
