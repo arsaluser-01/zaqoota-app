@@ -17,6 +17,7 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import { hasUrduMenuText, localizeMenu, type MenuLanguage } from './lib/menuLanguage';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
@@ -121,6 +122,10 @@ function Application() {
 
   // Customer menu states
   const [menuData, setMenuData] = useState<PublicMenuResponse | null>(null);
+  const [languageSelection, setLanguageSelection] = useState<{ code: string; language: MenuLanguage }>();
+  const menuLanguage = languageSelection?.code === route.code ? languageSelection.language : 'original';
+  const translatedMenu = useMemo(() => menuData && localizeMenu(menuData, menuLanguage), [menuData, menuLanguage]);
+  const hasUrdu = menuData ? hasUrduMenuText(menuData) : false;
   const [loading, setLoading] = useState<boolean>(false);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
@@ -153,6 +158,7 @@ function Application() {
     (item: any, qty: number = 1) => {
       if (!route.code || !menuData) return;
       const currency = CURRENCY_CODE;
+      const canonicalName = menuData.items.find(candidate => String(candidate.id) === String(item.id))?.name ?? item.name;
       setCartItems((prev) => {
         const existingIdx = prev.findIndex((i) => String(i.id) === String(item.id));
         let updated: CartItem[];
@@ -165,7 +171,7 @@ function Application() {
             ...prev,
             {
               id: item.id,
-              name: item.name,
+              name: canonicalName,
               price: typeof item.price === 'number' ? item.price : 0,
               currency,
               poster_path: item.poster_path,
@@ -353,12 +359,12 @@ function Application() {
 
   // Group items by category (customer menu) with search filtering
   const categorizedItems = useMemo(() => {
-    if (!menuData) return [];
+    if (!translatedMenu) return [];
     const query = customerSearchQuery.trim().toLowerCase();
-    return menuData.categories
+    return translatedMenu.categories
       .map((category) => ({
         category,
-        items: menuData.items.filter((item) => {
+        items: translatedMenu.items.filter((item) => {
           const matchesCategory = String(item.category_id) === String(category.id);
           if (!matchesCategory) return false;
           if (!query) return true;
@@ -369,16 +375,16 @@ function Application() {
         }),
       }))
       .filter((group) => !query || group.items.length > 0);
-  }, [menuData, customerSearchQuery]);
+  }, [translatedMenu, customerSearchQuery]);
 
   // Selected item for customer dish page
   const selectedItem = useMemo(() => {
-    if (!menuData || !route.itemId) return null;
+    if (!translatedMenu || !route.itemId) return null;
     return (
-      menuData.items.find((item) => String(item.id) === String(route.itemId)) ||
+      translatedMenu.items.find((item) => String(item.id) === String(route.itemId)) ||
       null
     );
-  }, [menuData, route.itemId]);
+  }, [translatedMenu, route.itemId]);
 
   // Scroll to category section (customer menu)
   const handleSelectCategory = (catId: string | number) => {
@@ -487,7 +493,7 @@ function Application() {
   }
 
   // 5. Not found or error state for customer menu
-  if (errorType || !menuData) {
+  if (errorType || !menuData || !translatedMenu) {
     return (
       <MenuNotFound
         code={route.code}
@@ -517,12 +523,31 @@ function Application() {
         tableId={route.tableId}
       />
 
+      {hasUrdu && (
+        <div className="menu-container flex justify-end py-2">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Menu language
+            <select
+              className="min-h-11 rounded-lg border border-[#E6E2D8] bg-transparent px-3 dark:border-[#2F3B32]"
+              value={menuLanguage}
+              onChange={(event) => {
+                setLanguageSelection({ code: route.code, language: event.target.value === 'ur' ? 'ur' : 'original' });
+                setCustomerSearchQuery('');
+              }}
+            >
+              <option value="original">Original</option>
+              <option value="ur" lang="ur">اردو</option>
+            </select>
+          </label>
+        </div>
+      )}
+
       {/* Customer Promotions Banner (Special offers & campaigns) */}
       <PromotionsBanner promotions={menuData.promotions} />
 
       {/* Sticky Category Bar with Customer Search and Category Chips */}
       <CategoryBar
-        categories={menuData.categories}
+        categories={translatedMenu.categories}
         activeCategoryId={activeCategoryId}
         onSelectCategory={handleSelectCategory}
         searchQuery={customerSearchQuery}
@@ -597,7 +622,7 @@ function Application() {
             >
               <div className="flex items-center gap-2 mb-3">
                 <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight capitalize">
-                  {category.name}
+                  <bdi>{category.name}</bdi>
                 </h2>
                 <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
                   {items.length}
