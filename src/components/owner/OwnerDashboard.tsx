@@ -1,4 +1,5 @@
 import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
+import { OwnerFeedbackSection } from './OwnerFeedbackSection';
 import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase, getPosterUrl } from '../../lib/supabase';
@@ -59,6 +60,7 @@ import {
   ChevronDown,
   LayoutDashboard,
   BarChart3,
+  MessageSquare,
   UtensilsCrossed,
   QrCode,
   Palette,
@@ -73,7 +75,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
-  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr'>('overview');
+  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'feedback'>('overview');
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -693,6 +695,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
               <button
                 type="button"
+                onClick={() => setActiveOwnerTab('feedback')}
+                aria-current={activeOwnerTab === 'feedback' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'feedback' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}
+              >
+                <MessageSquare className="w-4 h-4 shrink-0" />
+                <span>Feedback</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setActiveOwnerTab('menu')}
                 className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   activeOwnerTab === 'menu'
@@ -794,6 +806,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             )}
 
             {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />}
+
+            {activeOwnerTab === 'feedback' && activeRestaurant && (
+              <OwnerFeedbackSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />
+            )}
 
             {activeOwnerTab === 'branding' && activeRestaurant && (
               <OwnerBrandingSection
