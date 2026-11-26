@@ -6,6 +6,16 @@ import type { MenuItem } from '../types/menu';
 const cart = [{ id: '1', name: 'Burger & fries', price: 600, quantity: 2, currency: 'PKR', poster_path: null }];
 
 describe('WhatsApp ordering', () => {
+  it('charges the current bundle price once per bundle and keeps per-bundle quantities', () => {
+    const message = formatOrderMessage({
+      restaurant: 'Test', mode: 'dine_in', table: '07', instructions: '',
+      items: [{ ...cart[0], name: 'Test combo', price: 790, offer: {
+        title: 'Test combo', original: 950, contents: [{ name: 'Fries', quantity: 2 }],
+      } }],
+    });
+    expect(message).toContain('2 × Test combo (2 × Fries per bundle) — Rs 1,580');
+    expect(message).toContain('Estimated total: Rs 1,580');
+  });
   it.each(['0300 1234567', '+92 (300) 123-4567', '00923001234567', '923001234567'])('normalizes %s', phone => {
     expect(normalizePakistaniMobile(phone)).toBe('923001234567');
   });

@@ -2,6 +2,7 @@ const DEFAULT_MENU_ORIGIN = 'https://zaqoota-app.vercel.app';
 /** Share/print links must not inherit a localhost or branch-preview origin. */
 export function resolvePublicMenuOrigin(configured?: string): string {
   if (!configured) return DEFAULT_MENU_ORIGIN;
+  if (import.meta.env.VITE_PERSONAL_TEST === 'true' && configured === 'http://127.0.0.1:4188') return configured;
   try {
     const url = new URL(configured);
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash ||

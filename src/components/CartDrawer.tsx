@@ -6,7 +6,6 @@ import { calculateCartTotals } from '../lib/cart';
 import { BundleContents, DisplayOfferPrice } from './MenuOffers';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
-import { calculateCartTotals } from '../lib/cart';
 import { fetchPublicOrdering } from '../lib/orderingApi';
 import type { ActiveOrdering } from '../lib/whatsappOrder';
 import { WhatsAppCheckout } from './WhatsAppCheckout';
