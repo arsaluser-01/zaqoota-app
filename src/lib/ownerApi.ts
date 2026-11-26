@@ -134,7 +134,7 @@ export async function fetchOwnerCategories(
   try {
     const { data, error } = await supabase
       .from('categories')
-      .select('id, restaurant_id, name, sort_order')
+      .select('id, restaurant_id, name, name_ur, sort_order')
       .eq('restaurant_id', restaurantId)
       .order('sort_order', { ascending: true });
 
@@ -154,7 +154,8 @@ export async function fetchOwnerCategories(
 export async function createCategory(
   restaurantId: string,
   name: string,
-  nextSortOrder: number
+  nextSortOrder: number,
+  nameUr?: string | null
 ): Promise<{ data: OwnerCategory | null; error: string | null }> {
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
@@ -167,6 +168,7 @@ export async function createCategory(
       .insert({
         restaurant_id: restaurantId,
         name: cleanName,
+        name_ur: nameUr?.trim() || null,
         sort_order: nextSortOrder,
       })
       .select()
@@ -185,7 +187,8 @@ export async function createCategory(
 export async function updateCategory(
   categoryId: string | number,
   restaurantId: string,
-  name: string
+  name: string,
+  nameUr?: string | null
 ): Promise<{ data: OwnerCategory | null; error: string | null }> {
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
@@ -195,7 +198,7 @@ export async function updateCategory(
   try {
     const { data, error } = await supabase
       .from('categories')
-      .update({ name: cleanName })
+      .update({ name: cleanName, ...(nameUr !== undefined && { name_ur: nameUr?.trim() || null }) })
       .eq('id', categoryId)
       .eq('restaurant_id', restaurantId)
       .select()
@@ -244,7 +247,7 @@ export async function fetchOwnerMenuItems(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
+        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
       )
       .eq('restaurant_id', restaurantId)
       .order('sort_order', { ascending: true });
@@ -273,7 +276,7 @@ export async function fetchOwnerMenuItemById(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
+        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
       )
       .eq('restaurant_id', restaurantId)
       .eq('id', itemId)
@@ -377,6 +380,8 @@ export async function createMenuItem(
         category_id: dishData.category_id,
         name: dishData.name.trim(),
         description: dishData.description.trim() || null,
+        name_ur: dishData.name_ur?.trim() || null,
+        description_ur: dishData.description_ur?.trim() || null,
         price: dishData.price,
         ingredients: ingredientsPayload,
         portion_size: dishData.portion_size?.trim() || null,
@@ -414,6 +419,8 @@ export async function updateMenuItem(
       category_id: dishData.category_id,
       name: dishData.name.trim(),
       description: dishData.description.trim() || null,
+      name_ur: dishData.name_ur === undefined ? undefined : dishData.name_ur?.trim() || null,
+      description_ur: dishData.description_ur === undefined ? undefined : dishData.description_ur?.trim() || null,
       price: dishData.price,
       portion_size: dishData.portion_size !== undefined ? (dishData.portion_size.trim() || null) : undefined,
       preparation_time_minutes:

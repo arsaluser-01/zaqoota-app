@@ -10,6 +10,7 @@ export interface Restaurant {
 export interface Category {
   id: string | number;
   name: string;
+  name_ur?: string | null;
 }
 
 export interface MenuItemPhoto {
@@ -24,6 +25,8 @@ export interface MenuItem {
   category_id: string | number;
   name: string;
   description: string;
+  name_ur?: string | null;
+  description_ur?: string | null;
   price: number;
   poster_path: string | null;
   glb_path: string | null;

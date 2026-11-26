@@ -90,7 +90,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
                     : 'bg-[#F3EFEA] text-[#283618] border-[#E6E2D8] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:border-[#2F3B32] dark:hover:border-[#C5A059]/50'
                 }`}
               >
-                {cat.name}
+                <bdi>{cat.name}</bdi>
               </button>
             );
           })}

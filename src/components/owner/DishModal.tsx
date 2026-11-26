@@ -109,6 +109,8 @@ export const DishModal: React.FC<DishModalProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
+  const [nameUr, setNameUr] = useState('');
+  const [descriptionUr, setDescriptionUr] = useState('');
   const [price, setPrice] = useState('');
   const [categoryId, setCategoryId] = useState<string | number>('');
   const [ingredients, setIngredients] = useState('');
@@ -170,6 +172,8 @@ export const DishModal: React.FC<DishModalProps> = ({
       if (initialItem) {
         setName(initialItem.name || '');
         setDescription(initialItem.description || '');
+        setNameUr(initialItem.name_ur ?? '');
+        setDescriptionUr(initialItem.description_ur ?? '');
         setPrice(initialItem.price !== undefined ? String(initialItem.price) : '');
         setCategoryId(initialItem.category_id || (categories[0]?.id ?? ''));
         setIngredients(formatIngredientsForInput(initialItem.ingredients));
@@ -259,6 +263,8 @@ export const DishModal: React.FC<DishModalProps> = ({
       } else {
         setName('');
         setDescription('');
+        setNameUr('');
+        setDescriptionUr('');
         setPrice('');
         setCategoryId(defaultCategoryId || (categories[0]?.id ?? ''));
         setIngredients('');
@@ -580,6 +586,8 @@ export const DishModal: React.FC<DishModalProps> = ({
         const { data, error } = await updateMenuItem(currentItemId, restaurantId, {
           name: name.trim(),
           description: description.trim(),
+          name_ur: nameUr,
+          description_ur: descriptionUr,
           price: numPrice,
           category_id: categoryId,
           ingredients: ingredientsArray,
@@ -602,6 +610,8 @@ export const DishModal: React.FC<DishModalProps> = ({
           {
             name: name.trim(),
             description: description.trim(),
+            name_ur: nameUr,
+            description_ur: descriptionUr,
             price: numPrice,
             category_id: categoryId,
             ingredients: ingredientsArray,
@@ -1096,6 +1106,8 @@ export const DishModal: React.FC<DishModalProps> = ({
         ...dishRecord,
         name: name.trim(),
         description: description.trim(),
+        name_ur: nameUr,
+        description_ur: descriptionUr,
         price: numPrice,
         category_id: categoryId,
         poster_path: resolvedPosterPath,
@@ -1309,6 +1321,8 @@ export const DishModal: React.FC<DishModalProps> = ({
           ...initialItem!,
           name: name.trim(),
           description: description.trim(),
+          name_ur: nameUr,
+          description_ur: descriptionUr,
           price: parseFloat(price) || initialItem!.price,
           category_id: categoryId,
           poster_path: updatedPhotos.find((p) => p.isCover)?.uploadedPath || initialItem!.poster_path,
@@ -1469,6 +1483,34 @@ export const DishModal: React.FC<DishModalProps> = ({
                 className="w-full p-3 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] resize-none disabled:opacity-60"
               />
             </div>
+
+            <label className="block space-y-1 text-xs font-semibold" htmlFor="dish-name-ur">
+              <span>Urdu dish name (optional)</span>
+              <input
+                id="dish-name-ur"
+                lang="ur"
+                dir="rtl"
+                maxLength={120}
+                disabled={isSaving}
+                value={nameUr}
+                onChange={(event) => setNameUr(event.target.value)}
+                className="block w-full min-h-[44px] rounded-xl border border-[#E6E2D8] bg-transparent px-3 py-2 text-sm dark:border-[#2F3B32]"
+              />
+            </label>
+
+            <label className="block space-y-1 text-xs font-semibold" htmlFor="dish-description-ur">
+              <span>Urdu dish description (optional)</span>
+              <textarea
+                id="dish-description-ur"
+                lang="ur"
+                dir="rtl"
+                maxLength={1000}
+                disabled={isSaving}
+                value={descriptionUr}
+                onChange={(event) => setDescriptionUr(event.target.value)}
+                className="block w-full min-h-[44px] rounded-xl border border-[#E6E2D8] bg-transparent px-3 py-2 text-sm dark:border-[#2F3B32]"
+              />
+            </label>
 
             {/* Stage 3 Dish Details: Portion Size & Prep Time */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

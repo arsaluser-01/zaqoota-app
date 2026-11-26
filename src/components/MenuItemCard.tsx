@@ -38,7 +38,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
         <div>
           <div className="flex flex-wrap items-start gap-2 mb-1">
             <h3 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words [overflow-wrap:anywhere] group-hover:text-[#283618] dark:group-hover:text-[#EADCB9] transition-colors">
-              {item.name}
+              <bdi>{item.name}</bdi>
             </h3>
             {/* Small 3D badge only when glb_path exists */}
             {has3D && (
@@ -53,7 +53,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
           </div>
           {item.description && (
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 leading-relaxed font-normal">
-              {item.description}
+              <bdi>{item.description}</bdi>
             </p>
           )}
 

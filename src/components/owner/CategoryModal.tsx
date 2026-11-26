@@ -6,7 +6,7 @@ interface CategoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialCategory: OwnerCategory | null;
-  onSave: (name: string) => Promise<{ success: boolean; error?: string }>;
+  onSave: (name: string, nameUr: string) => Promise<{ success: boolean; error?: string }>;
 }
 
 export const CategoryModal: React.FC<CategoryModalProps> = ({
@@ -16,10 +16,12 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
   onSave,
 }) => {
   const [name, setName] = useState('');
+  const [nameUr, setNameUr] = useState('');
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    setNameUr(initialCategory?.name_ur ?? '');
     if (initialCategory) {
       setName(initialCategory.name);
     } else {
@@ -43,7 +45,7 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
     setSaving(true);
     setErrorMessage(null);
 
-    const res = await onSave(cleanName);
+    const res = await onSave(cleanName, nameUr);
     setSaving(false);
 
     if (res.success) {
@@ -108,6 +110,20 @@ export const CategoryModal: React.FC<CategoryModalProps> = ({
               className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
             />
           </div>
+
+          <label className="block space-y-1 text-xs font-semibold" htmlFor="category-name-ur">
+            <span>Urdu category name (optional)</span>
+            <input
+              id="category-name-ur"
+              lang="ur"
+              dir="rtl"
+              maxLength={120}
+              disabled={saving}
+              value={nameUr}
+              onChange={(event) => setNameUr(event.target.value)}
+              className="block w-full min-h-[44px] rounded-xl border border-[#E6E2D8] bg-transparent px-3 py-2 text-sm dark:border-[#2F3B32]"
+            />
+          </label>
 
           <div className="pt-2 flex items-center justify-end gap-2.5">
             <button
