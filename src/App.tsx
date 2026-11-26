@@ -25,11 +25,13 @@ import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations } from './lib/recommendationApi';
 import { hasUrduMenuText, localizeMenu, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback } from './components/MenuFeedback';
+import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
+const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
 const StaffService = lazy(() => import('./components/service/StaffService'));
 const CustomerService = lazy(() => import('./components/service/CustomerService'));
@@ -40,7 +42,7 @@ const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -87,6 +89,9 @@ function parseCurrentRoute(): RouteInfo {
       tableId: null,
     };
   }
+
+  const loyaltyStaffMatch = pathname.match(/^\/loyalty\/staff\/([^/]+)\/?$/);
+  if (loyaltyStaffMatch) return { type: 'loyalty-staff', code: decodeURIComponent(loyaltyStaffMatch[1]), tableId: null };
 
   // Match /m/:code/item/:id
   const dishMatch = pathname.match(/^\/m\/([^/]+)\/item\/([^/]+)/);
@@ -541,6 +546,11 @@ function Application() {
     }
     return <StaffService key={session.user.id} userId={session.user.id} onLogout={() => void handleLogout('/staff')} />;
   }
+  if (route.type === 'loyalty-staff') {
+    if (authChecking) return <p role="status">Checking session…</p>;
+    if (!session) return <OwnerLogin onSuccess={() => {}} onNavigateSignup={() => navigate('/signup')} onNavigateHome={() => navigate('/')} />;
+    return <Suspense fallback={<p role="status">Loading loyalty…</p>}><LoyaltyStaffPage key={route.code} code={route.code} /></Suspense>;
+  }
 
   // 3. Protected Owner Dashboard Route (/owner)
   if (route.type === 'owner') {
@@ -787,6 +797,7 @@ function Application() {
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
           <MenuFeedback key={route.code} code={route.code} table={route.tableId} />
+          <MenuLoyalty key={route.code} code={route.code} />
         </footer>
       </main>
 

@@ -1,0 +1,43 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
+
+import { LoyaltyCardView } from './MenuLoyalty';
+import { LoyaltyOperator } from './LoyaltyOperator';
+import { isLoyaltyCredential, readCard, operate, toMinorUnits } from '../lib/loyalty';
+
+describe('loyalty card and operator', () => {
+  it('renders responsive progress, restaurant branding and earned rewards', () => {
+    const html = renderToStaticMarkup(<LoyaltyCardView restaurant="Test Kitchen" currency="PKR" balance={7}
+      program={{ enabled: true, name: 'Regulars', reward: 'Free dessert', target: 5, minimum_minor: 50000, terms: '' }} />);
+    expect(html).toContain('Test Kitchen');
+    expect(html).toContain('7 earned stamps · 0 more');
+    expect(html).toContain('Rewards available: 1');
+    expect(html).toContain('PKR 500.00');
+    expect(html).toContain('[overflow-wrap:anywhere]');
+  });
+  it('requires the operator to check a card before confirming', () => {
+    const html = renderToStaticMarkup(<LoyaltyOperator restaurant="restaurant" />);
+    expect(html).toContain('Check code');
+    expect(html).toContain('min-h-11');
+    expect(html).not.toContain('Confirm redemption');
+  });
+  it('validates v4 credentials and parses purchases without rounding', () => {
+    expect(isLoyaltyCredential('31814ee4-5358-4e77-b50b-66f515372eef')).toBe(true);
+    expect(isLoyaltyCredential('00000000-0000-0000-0000-000000000000')).toBe(false);
+    expect(toMinorUnits('20.15')).toBe(2015);
+    expect(toMinorUnits('20.159')).toBeNull();
+    expect(toMinorUnits('-1')).toBeNull();
+  });
+  it('sends no enrollment balance or table context and keeps award input distinct', async () => {
+    rpc.mockResolvedValue({ data: null, error: null });
+    await readCard('kitchen', 'credential', true);
+    expect(rpc).toHaveBeenLastCalledWith('loyalty_card', { p_code: 'kitchen', p_credential: 'credential', p_join: true });
+    await operate('restaurant', 'one-time-key', 'award', 'receipt-001', 500);
+    expect(rpc).toHaveBeenLastCalledWith('loyalty_operate', {
+      p_restaurant: 'restaurant', p_code: 'one-time-key', p_action: 'award', p_purchase_reference: 'receipt-001', p_purchase_minor: 500,
+    });
+  });
+});
