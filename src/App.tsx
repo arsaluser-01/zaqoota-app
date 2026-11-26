@@ -24,6 +24,7 @@ import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations } from './lib/recommendationApi';
 import { hasUrduMenuText, localizeMenu, type MenuLanguage } from './lib/menuLanguage';
+import { MenuFeedback } from './components/MenuFeedback';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
@@ -785,6 +786,7 @@ function Application() {
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
+          <MenuFeedback key={route.code} code={route.code} table={route.tableId} />
         </footer>
       </main>
 
