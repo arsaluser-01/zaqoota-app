@@ -17,6 +17,7 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import { MenuFeedback } from './components/MenuFeedback';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
@@ -648,6 +649,7 @@ function Application() {
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
+          <MenuFeedback key={route.code} code={route.code} table={route.tableId} />
         </footer>
       </main>
 
