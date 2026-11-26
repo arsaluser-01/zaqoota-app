@@ -218,7 +218,7 @@ export async function createOwnerModelSignedUrl(path: string): Promise<string | 
 }
 
 /**
- * Fetches the public menu using ONLY supabase.rpc('get_public_menu', { p_code: code }).
+ * Fetches the public menu with optional translations.
  * Explicitly separates:
  * - Demo mode (/m/demo only)
  * - 'not_found' (code does not exist)
@@ -251,7 +251,10 @@ export async function fetchPublicMenu(code: string): Promise<MenuFetchResult> {
   }
 
   try {
-    const { data, error } = await supabase.rpc('get_public_menu', { p_code: code });
+    const translated = await supabase.rpc('get_multilingual_menu', { p_code: code });
+    const { data, error } = translated.error?.code === 'PGRST202'
+      ? await supabase.rpc('get_public_menu', { p_code: code })
+      : translated;
 
     if (error) {
       const msg = (error.message || '').toLowerCase();

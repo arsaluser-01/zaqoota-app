@@ -391,11 +391,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   };
 
   // Save Category (Create or Rename)
-  const handleSaveCategory = async (name: string): Promise<{ success: boolean; error?: string }> => {
+  const handleSaveCategory = async (name: string, nameUr: string): Promise<{ success: boolean; error?: string }> => {
     if (!selectedRestaurantId) return { success: false, error: 'No restaurant selected.' };
 
     if (editingCategory) {
-      const { data, error } = await updateCategory(editingCategory.id, selectedRestaurantId, name);
+      const { data, error } = await updateCategory(editingCategory.id, selectedRestaurantId, name, nameUr);
       if (error) return { success: false, error };
       if (data) {
         setCategories((prev) => prev.map((c) => (c.id === data.id ? data : c)));
@@ -408,7 +408,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         ? Math.max(...categories.map((c) => c.sort_order || 0)) + 1
         : 1;
 
-      const { data, error } = await createCategory(selectedRestaurantId, name, nextSortOrder);
+      const { data, error } = await createCategory(selectedRestaurantId, name, nextSortOrder, nameUr);
       if (error) return { success: false, error };
       if (data) {
         setCategories((prev) => [...prev, data]);

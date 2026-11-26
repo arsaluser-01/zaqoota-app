@@ -61,12 +61,12 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
 
         {/* Dish Title & Description */}
         <h3 className="text-sm sm:text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words [overflow-wrap:anywhere] group-hover:text-[#283618] dark:group-hover:text-[#EADCB9] transition-colors">
-          {item.name}
+          <bdi>{item.name}</bdi>
         </h3>
 
         {item.description && (
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 mt-1 leading-snug font-normal">
-            {item.description}
+            <bdi>{item.description}</bdi>
           </p>
         )}
 

@@ -1048,7 +1048,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             <section aria-label="Dish details" className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 mb-5 shadow-xs transition-colors">
               <div className="flex flex-col gap-2 mb-2">
                 <h2 id="dish-details-title" className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words">
-                  {item.name}
+                  <bdi>{item.name}</bdi>
                 </h2>
                 <span className="text-lg sm:text-xl font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
                   <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
@@ -1057,7 +1057,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
               {item.description ? (
                 <p className="text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed mt-3">
-                  {item.description}
+                  <bdi>{item.description}</bdi>
                 </p>
               ) : (
                 <p className="text-sm text-[#636D64] dark:text-[#9BA69C] italic mt-3">

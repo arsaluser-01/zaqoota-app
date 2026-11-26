@@ -21,6 +21,7 @@ export interface OwnerCategory {
   id: string | number;
   restaurant_id: string;
   name: string;
+  name_ur?: string | null;
   sort_order: number;
 }
 
@@ -51,6 +52,8 @@ export interface OwnerMenuItem {
   category_id: string | number;
   name: string;
   description: string | null;
+  name_ur?: string | null;
+  description_ur?: string | null;
   price: number;
   is_available: boolean;
   sort_order: number;
@@ -93,6 +96,8 @@ export interface PromotionFormData {
 export interface DishFormData {
   name: string;
   description: string;
+  name_ur?: string | null;
+  description_ur?: string | null;
   price: number;
   category_id: string | number;
   ingredients?: string[];
