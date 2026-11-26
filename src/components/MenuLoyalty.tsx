@@ -1,0 +1,116 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, presentCard, readCard,
+  type Card, type Code, type LoyaltyAction, type Program,
+} from '../lib/loyalty';
+
+export function LoyaltyCardView({ program, restaurant, balance, currency }: {
+  program: Program; restaurant: string; balance: number; currency: string;
+}) {
+  const rewards = Math.floor(balance / program.target);
+  return <div className="space-y-2 text-start [overflow-wrap:anywhere]">
+    <p className="text-sm">{restaurant}</p>
+    <h3 className="text-lg font-bold">{program.name}</h3>
+    <p>{program.reward}</p>
+    <progress aria-label="Progress toward a reward" value={Math.min(balance, program.target)} max={program.target}
+      className="h-3 w-full accent-[#88621E] dark:accent-[#C5A059]" />
+    <p className="text-sm">{balance} earned stamps · {Math.max(program.target - balance, 0)} more for a reward</p>
+    <p className="text-sm">Rewards available: {rewards}</p>
+    {program.minimum_minor > 0 && <p className="text-sm">Minimum purchase: {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
+    {program.terms && <p className="whitespace-pre-wrap text-sm">{program.terms}</p>}
+  </div>;
+}
+
+export function MenuLoyalty({ code }: { code: string }) {
+  const key = 'zaqoota-loyalty:' + code;
+  const credential = useRef<string | null>(null);
+  const pendingJoin = useRef<string | null>(null);
+  const [card, setCard] = useState<Card | null>(null);
+  const [presented, setPresented] = useState<Code | null>(null);
+  const [restore, setRestore] = useState('');
+  const [showBackup, setShowBackup] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    let mounted = true;
+    if (code.toLowerCase() === 'demo') return;
+    try {
+      const saved = localStorage.getItem(key);
+      credential.current = saved && isLoyaltyCredential(saved) ? saved : null;
+    } catch { /* The current tab can still use the card. */ }
+    readCard(code, credential.current).then(value => { if (mounted) setCard(value); }).catch(() => {});
+    return () => { mounted = false; };
+  }, [code, key]);
+
+  async function load(secret: string | null, join = false) {
+    const result = await readCard(code, secret, join);
+    if (result && !result.member) throw new Error('Card not found');
+    setCard(result);
+    setPresented(null);
+    if (result?.member && secret) {
+      credential.current = secret;
+      try { localStorage.setItem(key, secret); } catch { setMessage('This browser cannot save the card. Keep your recovery key before closing the page.'); }
+    }
+  }
+
+  async function run(work: () => Promise<void>, error: string) {
+    if (busy) return;
+    setBusy(true);
+    setMessage('');
+    try { await work(); } catch { setMessage(error); } finally { setBusy(false); }
+  }
+
+  async function generate(action: LoyaltyAction) {
+    if (!credential.current) return;
+    const result = await presentCard(code, credential.current, action);
+    if (!result) throw new Error('Code unavailable');
+    setPresented(result);
+  }
+
+  if (!card) return null;
+  const member = card.member;
+  return <details className={'mx-auto mt-3 max-w-md text-start ' + loyaltyPanel}>
+    <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">Loyalty card</summary>
+    <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} />
+    {member ? <>
+      <p className="text-sm">Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={loyaltyButton} disabled={busy}
+          onClick={() => run(() => generate('award'), 'Could not create a stamp code.')}>Stamp code</button>
+        <button type="button" className={loyaltyButton} disabled={busy || member.balance < card.target}
+          onClick={() => run(() => generate('redeem'), 'Could not create a reward code. Refresh your card and try again.')}>Reward code</button>
+        <button type="button" className={loyaltyButton} disabled={busy}
+          onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>Refresh card</button>
+      </div>
+      {presented && <div role="status" className="space-y-2">
+        <output className="block rounded-lg bg-[#F3EFEA] p-2 font-mono text-sm [overflow-wrap:anywhere] dark:bg-[#242D26]">{presented.code}</output>
+        <p className="text-sm">Expires at {new Date(presented.expires_at).toLocaleTimeString()}. Generating another code replaces this one.</p>
+      </div>}
+      {member.last_redemption_at && <p className="text-sm">Last reward redeemed {new Date(member.last_redemption_at).toLocaleString()}.</p>}
+      <button type="button" className={loyaltyButton} onClick={() => setShowBackup(value => !value)} aria-expanded={showBackup}>
+        {showBackup ? 'Hide recovery key' : 'Show recovery key'}
+      </button>
+      {showBackup && <div className="text-sm">
+        <p>Keep this key private and save it somewhere safe. It opens your card on this restaurant’s menu from another device. If you lose the key and this browser’s data, the card cannot be recovered.</p>
+        <code className="block select-all [overflow-wrap:anywhere]">{credential.current}</code>
+      </div>}
+    </> : <>
+      <button type="button" className={loyaltyButton} disabled={busy} onClick={() => run(async () => {
+        pendingJoin.current ||= crypto.randomUUID();
+        await load(pendingJoin.current, true);
+      }, 'Could not join the loyalty program.')}>Join program</button>
+      <form className="space-y-2" onSubmit={event => {
+        event.preventDefault();
+        void run(() => load(restore.trim()), 'No card was found for that recovery key.');
+      }}>
+        <label className="block text-sm">Already a member? Enter your recovery key
+          <input className={loyaltyField} autoComplete="off" spellCheck={false} value={restore}
+            maxLength={36} onChange={event => setRestore(event.target.value)} />
+        </label>
+        <button type="submit" className={loyaltyButton} disabled={busy || !isLoyaltyCredential(restore.trim())}>Open card</button>
+      </form>
+    </>}
+    {message && <p className="text-sm" role="status">{message}</p>}
+  </details>;
+}

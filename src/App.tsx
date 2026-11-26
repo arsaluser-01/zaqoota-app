@@ -17,11 +17,13 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
+const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
 const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => ({ default: m.OwnerLogin })));
 const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
@@ -30,7 +32,7 @@ const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'loyalty-staff';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -76,6 +78,9 @@ function parseCurrentRoute(): RouteInfo {
       tableId: null,
     };
   }
+
+  const loyaltyStaffMatch = pathname.match(/^\/loyalty\/staff\/([^/]+)\/?$/);
+  if (loyaltyStaffMatch) return { type: 'loyalty-staff', code: decodeURIComponent(loyaltyStaffMatch[1]), tableId: null };
 
   // Match /m/:code/item/:id
   const dishMatch = pathname.match(/^\/m\/([^/]+)\/item\/([^/]+)/);
@@ -439,6 +444,12 @@ function Application() {
 
   if (route.type === 'admin') return <Suspense fallback={<p role="status">Loading operator portal…</p>}><AdminPortal /></Suspense>;
 
+  if (route.type === 'loyalty-staff') {
+    if (authChecking) return <p role="status">Checking session…</p>;
+    if (!session) return <OwnerLogin onSuccess={() => {}} onNavigateSignup={() => navigate('/signup')} onNavigateHome={() => navigate('/')} />;
+    return <Suspense fallback={<p role="status">Loading loyalty…</p>}><LoyaltyStaffPage key={route.code} code={route.code} /></Suspense>;
+  }
+
   // 3. Protected Owner Dashboard Route (/owner)
   if (route.type === 'owner') {
     if (authChecking) {
@@ -648,6 +659,7 @@ function Application() {
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
+          <MenuLoyalty key={route.code} code={route.code} />
         </footer>
       </main>
 
