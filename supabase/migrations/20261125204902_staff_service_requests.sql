@@ -85,22 +85,6 @@ returns boolean language sql stable security definer set search_path = '' as $$
     else false end;
 $$;
 
-create policy service_signal_read on realtime.messages for select to authenticated using (
-  extension = 'broadcast' and zaqoota_service.can_receive((select realtime.topic()))
-);
-
--- Enforce this topic's boundary even if another feature has a permissive policy.
-create policy service_signal_scope on realtime.messages as restrictive for select to public using (
-  (coalesce((select realtime.topic()), '') not like 'table-service:%' or
-    zaqoota_service.can_receive((select realtime.topic())))
-  and (coalesce(topic, '') not like 'table-service:%' or
-    (topic = (select realtime.topic()) and zaqoota_service.can_receive(topic)))
-);
-create policy service_signal_server_only on realtime.messages as restrictive for insert to public with check (
-  coalesce(topic, '') not like 'table-service:%'
-  and coalesce((select realtime.topic()), '') not like 'table-service:%'
-);
-
 create function zaqoota_service.notify_queue()
 returns trigger language plpgsql security definer set search_path = '' as $$
 begin
@@ -109,8 +93,40 @@ begin
 end;
 $$;
 
-create trigger service_queue_changed after insert or update on public.table_service_requests
-for each row execute function zaqoota_service.notify_queue();
+-- Some isolated Supabase projects do not have the managed Realtime objects
+-- initialized. In that case StaffService uses its existing 15-second polling
+-- fallback; never create or grant access to managed Realtime objects here.
+do $migration$
+begin
+  if to_regclass('realtime.messages') is not null
+     and to_regprocedure('realtime.topic()') is not null
+     and to_regprocedure('realtime.send(jsonb,text,text,boolean)') is not null then
+    execute $policy$
+      create policy service_signal_read on realtime.messages for select to authenticated using (
+        extension = 'broadcast' and zaqoota_service.can_receive((select realtime.topic()))
+      )
+    $policy$;
+    execute $policy$
+      create policy service_signal_scope on realtime.messages as restrictive for select to public using (
+        (coalesce((select realtime.topic()), '') not like 'table-service:%' or
+          zaqoota_service.can_receive((select realtime.topic())))
+        and (coalesce(topic, '') not like 'table-service:%' or
+          (topic = (select realtime.topic()) and zaqoota_service.can_receive(topic)))
+      )
+    $policy$;
+    execute $policy$
+      create policy service_signal_server_only on realtime.messages as restrictive for insert to public with check (
+        coalesce(topic, '') not like 'table-service:%'
+        and coalesce((select realtime.topic()), '') not like 'table-service:%'
+      )
+    $policy$;
+    execute $policy$
+      create trigger service_queue_changed after insert or update on public.table_service_requests
+      for each row execute function zaqoota_service.notify_queue()
+    $policy$;
+  end if;
+end;
+$migration$;
 
 create function zaqoota_service.require_owner(p_restaurant uuid)
 returns void language plpgsql stable set search_path = '' as $$

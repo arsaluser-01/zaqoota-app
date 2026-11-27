@@ -625,6 +625,13 @@ function Application() {
     const suggestions = recommend({
       plan: recommendationContext?.code === route.code ? recommendationContext.plan : null,
       items: menuData!.items, categories: menuData!.categories, anchorIds: anchors, cart: cartItems,
+      upgrades: (offerSnapshot?.bundles ?? []).flatMap(bundle => {
+        const componentIds = bundle.contents.flatMap(part => part.id ? [part.id] : []);
+        return componentIds.length === bundle.contents.length ? [{
+          id: bundle.id, name: bundle.title, price: bundle.price,
+          savings: Math.round((bundle.separate - bundle.price) * 100) / 100, componentIds,
+        }] : [];
+      }),
     });
     return suggestions.length ? <Recommendations title={title} suggestions={suggestions}
       onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} /> : null;

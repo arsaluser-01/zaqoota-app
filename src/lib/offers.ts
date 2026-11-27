@@ -3,7 +3,7 @@ import type { MenuItem } from '../types/menu';
 export type DishDiscount = { id: string; dish_id: string; title: string; original: number; price: number };
 export type BundleOffer = {
   id: string; title: string; badge?: string | null; original: number; separate: number; price: number; poster_path: string | null;
-  contents: { name: string; quantity: number }[];
+  contents: { id?: string; name: string; quantity: number }[];
 };
 export type OfferSnapshot = {
   as_of: string; refresh_at: string | null; discounts: DishDiscount[]; bundles: BundleOffer[];

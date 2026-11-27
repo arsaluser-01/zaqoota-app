@@ -170,7 +170,7 @@ returns jsonb language sql stable set search_path = '' as $$
     select e.id, e.title, e.badge, e.amount as price, sum(m.price*q.qty) as original,
       sum(coalesce(d.price,m.price)*q.qty) as separate,
       (array_agg(m.poster_path order by j.ord) filter (where m.poster_path is not null))[1] as poster_path,
-      jsonb_agg(jsonb_build_object('name',m.name,'quantity',q.qty) order by j.ord) as contents
+      jsonb_agg(jsonb_build_object('id',m.id,'name',m.name,'quantity',q.qty) order by j.ord) as contents
     from eligible e
     cross join lateral jsonb_array_elements(e.components) with ordinality as j(component,ord)
     cross join lateral (select (j.component->>'quantity')::integer as qty) q
