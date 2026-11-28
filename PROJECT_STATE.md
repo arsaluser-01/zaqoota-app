@@ -1,21 +1,19 @@
 # Zaqoota project state
 
-## WhatsApp ordering · 26 November 2026
+## Commercial demo · 28 November 2026
 
-- Branch feature/whatsapp-ordering starts from main at 5b2e9a3. Staff table service is tracked separately in [draft PR #50](https://github.com/arsaluser-01/zaqoota-app/pull/50).
-- The customer flow reuses the restaurant-scoped cart and local selection fallback. Owners configure a Pakistani WhatsApp mobile number and enabled order types. The customer reviews current menu prices and manually sends the message in WhatsApp. The restaurant confirms the order.
-- Migration 20261125212702_whatsapp_ordering.sql adds a private settings table, owner-scoped RPCs and a published-and-enabled public lookup. Ordering defaults to disabled. No order records are stored.
-- Local evidence: 24 unique focused tests, TypeScript and production build passed. Synthetic PostgreSQL verified tenant permissions and public visibility. Mocked Edge at 360 px verified owner settings and preview, cart isolation, prices, touch targets, and the generated link.
-- Review gate: verify the migration against an isolated Supabase schema and test the WhatsApp handoff on a physical phone before requesting deployment approval. No hosted migration, merge, deployment or backup was performed.
+- Active branch: `codex/commercial-demo`; protected Cloudflare preview: https://codex-commercial-demo.zaqoota-app.pages.dev.
+- Isolated worktree: `.model-artifacts/commercial-demo`. Preserve the separate main checkout and untracked `dist-build-check/`.
+- Staging is the isolated `zaqoota-staging` Supabase project. No production database, production deployment, DNS, Hostinger, R2 or backup changes were made.
+- Eight feature migrations pre-existed; two staging-only migrations add manager/waiter roles and table assignments, owner-only menu writes, role-scoped requests and a time-limited demo entitlement (40 dishes, 0 AR, 30 days; no payment claimed). Both were applied to staging.
+- Arsal Staging is published with synthetic bilingual dishes, six active tables, a 15% Chicken Tikka offer, discounted Biryani + Mint Cooler bundle, recommendations, enabled feedback/loyalty/WhatsApp and manager/waiter memberships.
+- Staging menu-import Edge Function is active with JWT verification and a staging-project-pinned mock provider; deterministic examples are labeled mocked and no paid provider key/call is used.
+- Staff workspace has responsive branded request/table/loyalty views, manager table assignments, owner role-selecting invitations and owner controls. Waiter access is table-assignment scoped in database functions and RLS.
+- Current source passed TypeScript, seven focused staff/import tests, production build, build-safety checks and `git diff --check` after the source edits.
+- Hosted customer browser verified published table-1 menu, Urdu switch, offer/bundle price, service request submission/status, anonymous feedback confirmation, loyalty enrollment and WhatsApp bundle message preview without sending. Browser used preview deployed before the current source commit.
+- Owner/staff authenticated workflows, mock import UI, manager assignments, request accept/complete, realtime delivery and physical-phone behavior remain unverified pending distinct owner/waiter sessions and current preview deployment. Staff polling fallback is used; do not claim live Realtime delivery.
+- No persistent staff-assisted order backend exists; defer it. Product redesign beyond current staff workspace is unfinished.
 
-## Prior release evidence
+## Release boundary
 
-The machine-readable summary below describes the prior release recorded in [state.json](docs/ai/state.json). It does not grant approval for this feature. Historical PR47 notes are preserved in the [main snapshot](https://github.com/arsaluser-01/zaqoota-app/blob/5b2e9a371d6db5e09e5ae702de31c03e7c6193d9/PROJECT_STATE.md).
-
-<!-- state-summary:start -->
-- Verified state date: 2026-11-18T20:37:32.987Z
-- Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
-- Production release: verified
-- Release approval: granted
-- Backup scheduling: inactive
-<!-- state-summary:end -->
+- Keep staging-only. Do not merge into main or deploy production. Cloudflare Pages preview is the only authorized application deployment target; leave Vercel production, Access protection and payment records unchanged.

@@ -51,6 +51,9 @@ Deno.serve(async request => {
   const url = Deno.env.get('SUPABASE_URL');
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if (!url || !serviceKey) return respond(503, { error: 'disabled' });
+  // The staging project is pinned to a deterministic mock provider. It never
+  // reads a provider key or sends uploaded menu content to an external service.
+  const stagingMock = new URL(url).hostname === 'xhmjsqpegnmexqasjuvr.supabase.co';
   const supabase = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   try {
     const { data: { user }, error } = await supabase.auth.getUser(bearer);
@@ -62,10 +65,10 @@ Deno.serve(async request => {
     const auth = { p_restaurant: body.restaurant, p_user: user.id };
     const { data: allowed, error: permissionError } = await supabase.rpc('menu_import_available', auth);
     if (permissionError) return respond(permissionError.code === '42501' ? 403 : 503, { error: 'unavailable' });
-    const key = Deno.env.get('MENU_IMPORT_OPENAI_KEY');
-    const enabled = allowed === true && Deno.env.get('MENU_IMPORT_ENABLED') === 'true' && Boolean(key);
-    if (body.action === 'status') return respond(200, { enabled });
-    if (!enabled || !key) return respond(503, { error: 'disabled' });
+    const key = stagingMock ? undefined : Deno.env.get('MENU_IMPORT_OPENAI_KEY');
+    const enabled = allowed === true && (stagingMock || (Deno.env.get('MENU_IMPORT_ENABLED') === 'true' && Boolean(key)));
+    if (body.action === 'status') return respond(200, { enabled, mocked: stagingMock });
+    if (!enabled) return respond(503, { error: 'disabled' });
     if (body.action !== 'extract') return respond(400, { error: 'invalid_upload' });
     let pages;
     try { pages = parsePages(body.pages); } catch { return respond(400, { error: 'invalid_upload' }); }
@@ -78,12 +81,20 @@ Deno.serve(async request => {
     if (reservation.state === 'duplicate') return respond(409, { error: 'duplicate' });
     if (reservation.state !== 'reserved') return respond(503, { error: 'disabled' });
     let result = { items: null as Awaited<ReturnType<typeof requestExtraction>>['items'], inputTokens: null as number | null, outputTokens: null as number | null };
-    try { result = await requestExtraction(pages, key); } catch { /* Never expose provider diagnostics or document content. */ }
+    if (stagingMock) {
+      result = { items: [
+        { category: 'Grill', name: 'Demo Chicken Karahi', description: 'A staging-only sample dish for menu import review.', price: 1450, currency: 'PKR', dietary: null, warning: null },
+        { category: 'Rice', name: 'Demo Chicken Biryani', description: 'A staging-only sample dish for menu import review.', price: 720, currency: 'PKR', dietary: null, warning: null },
+        { category: 'Drinks', name: 'Demo Mint Lemonade', description: 'A staging-only sample drink for menu import review.', price: 380, currency: 'PKR', dietary: null, warning: null },
+      ], inputTokens: null, outputTokens: null };
+    } else {
+      try { result = await requestExtraction(pages, key!); } catch { /* Never expose provider diagnostics or document content. */ }
+    }
     const { error: finishError } = await supabase.rpc('finish_menu_import', {
       p_id: reservation.id, p_items: result.items, p_model: model, p_input: result.inputTokens, p_output: result.outputTokens,
     });
     if (finishError || !result.items) return respond(502, { error: 'provider' });
-    return respond(200, { items: result.items });
+    return respond(200, { items: result.items, mocked: stagingMock });
   } catch {
     return respond(503, { error: 'unavailable' });
   }

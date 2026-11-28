@@ -22,7 +22,8 @@ export type ServiceRequest = Receipt & {
   completed_at: string | null;
   accepted_by: string | null;
 };
-export type ServiceRestaurant = { id: string; name: string; owner: boolean };
+export type ServiceRole = 'owner' | 'manager' | 'waiter';
+export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[] };
 
 export const button = 'min-h-[44px] rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
 export const input = 'min-h-[44px] w-full rounded-xl border border-current/25 bg-transparent px-3 text-sm';

@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { CheckCheck, Clock3, LayoutGrid, ListTodo, Utensils, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { actions, button, input, statuses, type ServiceRequest, type ServiceRestaurant } from './service';
+import { LoyaltyOperator } from '../LoyaltyOperator';
 
 export default function StaffService({ userId, onLogout }: { userId: string; onLogout: () => void }) {
   const params = new URLSearchParams(location.search);
@@ -38,29 +40,40 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   }
 
   return (
-    <main className="mx-auto min-h-screen max-w-2xl space-y-4 px-4 py-5 text-[#1C2520] dark:text-[#F5F2EB]">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Table service</h1>
+    <main className="min-h-screen bg-[#FAF8F5] px-3 py-4 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB] sm:px-6 sm:py-7">
+      <div className="mx-auto max-w-5xl space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6E2D8] bg-white px-4 py-3 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#283618] text-[#EADCB9] dark:bg-[#C5A059] dark:text-[#131714]"><Utensils aria-hidden="true" size={20} /></span>
+          <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#636D64] dark:text-[#9BA69C]">Zaqoota · Team</p><h1 className="font-heading text-lg font-extrabold">Service workspace</h1></div>
+        </div>
         <div className="flex flex-wrap gap-2">
           {restaurant?.owner && <a className={button} href="/owner">Owner dashboard</a>}
           <button className={button} onClick={onLogout}>Sign out</button>
         </div>
       </header>
+      {restaurant && <section className="rounded-3xl bg-[#283618] p-5 text-[#FAF8F5] shadow-sm dark:border dark:border-[#C5A059]/30 sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div><p className="text-xs font-bold uppercase tracking-widest text-[#EADCB9]">{restaurant.role === 'owner' ? 'Owner operations' : restaurant.role === 'manager' ? 'Manager operations' : 'Waiter shift'}</p>
+            <h2 className="mt-1 font-heading text-2xl font-extrabold sm:text-3xl">{restaurant.name}</h2>
+            <p className="mt-2 max-w-xl text-sm text-[#FAF8F5]/80">{restaurant.role === 'owner' ? 'Monitor table requests and manage your service team.' : restaurant.role === 'manager' ? 'Oversee requests, table assignments and waiter activity.' : 'Your assigned tables and service queue, at a glance.'}</p>
+          </div>
+          {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-[#FAF8F5]/80"><span>Restaurant</span>
+            <select className="min-h-[44px] w-full rounded-xl border border-white/25 bg-[#1B211C] px-3 text-sm text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
+              {restaurants.map(row => <option className="text-black" key={row.id} value={row.id}>{row.name}</option>)}
+            </select>
+          </label>}
+        </div>
+      </section>}
       {invite && <button className={button} disabled={joining} onClick={() => void join()}>Accept staff invitation</button>}
-      {notice && <p role="alert">{notice}</p>}
-      {!restaurant && !notice && <p role="status">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading restaurants…'}</p>}
+      {notice && <p role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm">{notice}</p>}
+      {!restaurant && !notice && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
       {restaurant && (
         <>
-          <label className="block space-y-1">
-            <span className="text-sm font-semibold">Restaurant</span>
-            <select className={input} value={restaurant.id} onChange={event => setSelection(event.target.value)}>
-              {restaurants?.map(row => <option className="text-black" key={row.id} value={row.id}>{row.name}</option>)}
-            </select>
-          </label>
           <Queue key={restaurant.id} restaurant={restaurant} userId={userId} />
-          {restaurant.owner && <Settings key={restaurant.id} restaurantId={restaurant.id} />}
         </>
       )}
+      </div>
     </main>
   );
 }
@@ -71,6 +84,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [sound, setSound] = useState(false);
+  const [view, setView] = useState<'requests' | 'tables' | 'loyalty'>('requests');
   const audio = useRef<AudioContext | null>(null);
   const refresh = useRef<() => void>(() => {});
 
@@ -171,36 +185,113 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     }
   }
 
+  const rows = requests ?? [];
+  const pendingCount = rows.filter(row => row.status === 'pending').length;
+  const mineCount = rows.filter(row => row.accepted_by === userId && row.status === 'accepted').length;
+  const doneCount = rows.filter(row => row.status === 'completed').length;
+  const byTable = [...rows.reduce((map, row) => map.set(row.table_key, [...(map.get(row.table_key) ?? []), row]), new Map<string, ServiceRequest[]>())];
+
   return (
-    <section aria-labelledby="service-queue" className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="service-queue" className="text-lg font-bold">Service requests</h2>
-        <button className={button} aria-pressed={sound} onClick={() => void toggleSound()}>
-          {sound ? 'Mute alerts' : 'Enable sound'}
-        </button>
+    <section aria-labelledby="service-queue" className="space-y-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <SummaryCard icon={<Clock3 size={18} />} label="Waiting" value={pendingCount} tone="amber" />
+        <SummaryCard icon={<Users size={18} />} label="Accepted by me" value={mineCount} tone="olive" />
+        <SummaryCard icon={<CheckCheck size={18} />} label="Recently completed" value={doneCount} tone="green" />
       </div>
-      <p role="status" className="text-sm">{connection}</p>
-      {message && <p role="alert">{message}</p>}
-      {requests?.length === 0 && <p>No service requests.</p>}
-      {requests?.map(row => (
-        <article key={row.id} className="space-y-2 rounded-2xl border border-current/20 p-4">
-          <h3 className="break-words font-bold">Table {row.table_key} · {actions[row.kind]}</h3>
-          <p className="text-sm">{statuses[row.status]} · Requested <Timestamp value={row.created_at} /></p>
-          {row.accepted_at && <p className="text-sm">Accepted <Timestamp value={row.accepted_at} /></p>}
-          {row.completed_at && <p className="text-sm">Completed <Timestamp value={row.completed_at} /></p>}
-          {(row.status === 'pending' || (row.status === 'accepted' && (restaurant.owner || row.accepted_by === userId))) && (
-            <button className={button} disabled={busy !== null} onClick={() => void update(row)}>
-              {row.status === 'pending' ? 'Accept' : 'Complete'}
-            </button>
-          )}
-        </article>
-      ))}
+      <div className="overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 py-4 dark:border-[#2F3B32] sm:px-6">
+          <div><h2 id="service-queue" className="font-heading text-lg font-extrabold">Service requests</h2>
+            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
+          <button className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={() => void toggleSound()}>
+            {sound ? 'Sound on · Mute' : 'Enable sound'}
+          </button>
+        </div>
+        {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
+        <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">
+          <button className={`${button} ${view === 'requests' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'requests' ? 'page' : undefined} onClick={() => setView('requests')}><ListTodo className="mr-2 inline" size={16} />Requests</button>
+          <button className={`${button} ${view === 'tables' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'tables' ? 'page' : undefined} onClick={() => setView('tables')}><LayoutGrid className="mr-2 inline" size={16} />Table activity</button>
+          <button className={`${button} ${view === 'loyalty' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'loyalty' ? 'page' : undefined} onClick={() => setView('loyalty')}>Loyalty</button>
+        </nav>
+        {view === 'requests' ? <div className="space-y-3 p-4 sm:p-6">
+          {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
+          {requests?.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">You’re all caught up.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">When a customer asks for help from a table QR, it will appear here.</p></div>}
+          {rows.map(row => (
+            <article id={'request-' + row.id} key={row.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] sm:flex sm:items-center sm:justify-between sm:gap-4">
+              <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {statuses[row.status]}</p>
+                <h3 className="mt-1 break-words font-heading text-lg font-extrabold">{actions[row.kind]}</h3>
+                <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}</p></div>
+              {(row.status === 'pending' || (row.status === 'accepted' && (restaurant.role !== 'waiter' || row.accepted_by === userId))) && (
+                <button className={`${button} min-w-[124px] bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]`} disabled={busy !== null} onClick={() => void update(row)}>
+                  {busy === row.id ? 'Saving…' : row.status === 'pending' ? 'Accept request' : 'Mark completed'}
+                </button>
+              )}
+            </article>
+          ))}
+        </div> : view === 'tables' ? <div className="space-y-3 p-4 sm:p-6">
+          <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">Tables shown here have requests in the current queue.</p>
+          {byTable.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">No table activity yet.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New table requests will be grouped here as they arrive.</p></div>}
+          {byTable.map(([table, tableRows]) => <article key={table} className="rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
+            <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table</p><h3 className="font-heading text-xl font-extrabold">{table}</h3></div><span className="rounded-full bg-[#EEF3E9] px-3 py-1 text-sm font-bold text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">{tableRows.filter(row => row.status !== 'completed').length} open</span></div>
+            <div className="mt-3 flex flex-wrap gap-2">{tableRows.map(row => <a key={row.id} href={'#request-' + row.id} onClick={() => setView('requests')} className="inline-flex min-h-[40px] items-center rounded-xl border border-current/15 px-3 text-sm font-semibold">{actions[row.kind]} · {statuses[row.status]}</a>)}</div>
+          </article>)}
+        </div> : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} /></div>}
+      </div>
+      {restaurant.role !== 'waiter' && <ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} />}
+      {restaurant.owner && <Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} />}
     </section>
   );
 }
 
+function SummaryCard({ icon, label, value, tone }: { icon: ReactNode; label: string; value: number; tone: 'amber' | 'olive' | 'green' }) {
+  const tones = { amber: 'bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200', olive: 'bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]', green: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' };
+  return <div className="flex items-center gap-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span><div><p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">{label}</p><p className="text-2xl font-extrabold">{value}</p></div></div>;
+}
+
 function Timestamp({ value }: { value: string }) {
   return <time dateTime={value}>{new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>;
+}
+
+type ManagerData = { tables: string[]; staff: { id: string; email: string; role: 'waiter'; tables: string[] }[] };
+
+function ManagerOperations({ restaurantId }: { restaurantId: string }) {
+  const [data, setData] = useState<ManagerData | null>(null);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const { data: result, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurantId });
+    if (error) setMessage('Manager controls could not be loaded.');
+    else { setData(result); setMessage(''); }
+  }, [restaurantId]);
+  useEffect(() => { void load(); }, [load]);
+
+  async function assign(userId: string, table: string, assigned: boolean) {
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await supabase!.rpc('service_assign_table', {
+        p_restaurant: restaurantId, p_user: userId, p_table: table, p_assign: !assigned,
+      });
+      if (error) setMessage('Could not update this table assignment.');
+      await load();
+    } finally { setBusy(false); }
+  }
+
+  return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:p-6" aria-labelledby="manager-operations">
+    <div><p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Operational management</p><h2 id="manager-operations" className="mt-1 font-heading text-xl font-extrabold">Waiter assignments</h2><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Assign active tables. Waiters see requests only for their assigned tables.</p></div>
+    {message && <p role="status" className="text-sm">{message}</p>}
+    {!data && !message && <p role="status" className="text-sm">Loading roster…</p>}
+    {data?.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No waiter accounts to assign yet. Invite a waiter from Owner controls.</p>}
+    {data?.staff.map(member => <article key={member.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
+      <h3 className="break-all font-semibold">{member.email}</h3>
+      {data.tables.length === 0 && <p className="text-sm">Activate tables from Owner controls first.</p>}
+      <div className="flex flex-wrap gap-2">{data.tables.map(table => {
+        const assigned = member.tables.includes(table);
+        return <button key={table} type="button" disabled={busy} aria-pressed={assigned} className={`${button} ${assigned ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} onClick={() => void assign(member.id, table, assigned)}>
+          Table {table} · {assigned ? 'Assigned' : 'Assign'}
+        </button>;
+      })}</div>
+    </article>)}
+  </section>;
 }
 
 function playAlert(context: AudioContext) {
@@ -217,13 +308,14 @@ function playAlert(context: AudioContext) {
 type OwnerSettings = {
   enabled: boolean;
   tables: string[];
-  staff: { id: string; email: string }[];
-  invites: { id: string; expires_at: string }[];
+  staff: { id: string; email: string; role: 'manager' | 'waiter'; tables: string[] }[];
+  invites: { id: string; expires_at: string; role: 'manager' | 'waiter' }[];
 };
 
 function Settings({ restaurantId }: { restaurantId: string }) {
   const [settings, setSettings] = useState<OwnerSettings | null>(null);
   const [table, setTable] = useState('');
+  const [inviteRole, setInviteRole] = useState<'manager' | 'waiter'>('waiter');
   const [inviteLink, setInviteLink] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -244,6 +336,7 @@ function Settings({ restaurantId }: { restaurantId: string }) {
       else {
         if (rpc === 'service_make_invite') {
           setInviteLink(new URL('/staff#invite=' + data, location.origin).href);
+          setInviteRole('waiter');
         }
         if (rpc === 'service_revoke_invite') setInviteLink('');
         if (rpc === 'service_set_table' && args.p_active) setTable('');
@@ -260,8 +353,8 @@ function Settings({ restaurantId }: { restaurantId: string }) {
   }
 
   return (
-    <section className="space-y-3 border-t border-current/20 pt-4" aria-labelledby="service-settings">
-      <h2 id="service-settings" className="text-lg font-bold">Manage table service</h2>
+    <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:p-6" aria-labelledby="service-settings">
+      <div><p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Owner controls</p><h2 id="service-settings" className="mt-1 font-heading text-xl font-extrabold">Table service setup</h2><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Manage active QR tables and invite your service team.</p></div>
       {message && <p role="alert">{message}</p>}
       {settings && (
         <>
@@ -286,7 +379,10 @@ function Settings({ restaurantId }: { restaurantId: string }) {
             ))}
           </ul>
           <h3 className="font-bold">Staff access</h3>
-          <button className={button} disabled={busy} onClick={() => void change('service_make_invite')}>Create staff invitation</button>
+          <div className="flex flex-wrap gap-2">
+            <select className={input + ' max-w-48'} aria-label="Invitation role" value={inviteRole} onChange={event => setInviteRole(event.target.value as 'manager' | 'waiter')}><option value="waiter">Waiter</option><option value="manager">Manager</option></select>
+            <button className={button} disabled={busy} onClick={() => void change('service_make_invite', { p_role: inviteRole })}>Create {inviteRole} invitation</button>
+          </div>
           {inviteLink && (
             <label className="block space-y-1">
               <span className="text-sm">Share this one-use link with a staff member. It expires in 24 hours.</span>
@@ -303,7 +399,7 @@ function Settings({ restaurantId }: { restaurantId: string }) {
             ))}
             {settings.staff.map(member => (
               <li className="flex flex-wrap items-center justify-between gap-2" key={member.id}>
-                <span className="break-all">{member.email}</span>
+                <span className="min-w-0 break-all">{member.email} <span className="ml-1 rounded-full bg-[#EEF3E9] px-2 py-1 text-xs font-bold capitalize text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">{member.role}</span>{member.role === 'waiter' && member.tables.length > 0 && <span className="ml-2 text-xs text-[#636D64] dark:text-[#9BA69C]">Tables {member.tables.join(', ')}</span>}</span>
                 <button className={button} disabled={busy} aria-label={'Remove ' + member.email}
                   onClick={() => void change('service_remove_staff', { p_user: member.id })}>Remove</button>
               </li>
