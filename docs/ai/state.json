@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:43:24+05:00",
+  "updatedAt": "2026-11-29T07:47:25+05:00",
   "source": {
     "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
     "description": "Exact approved PR47 source56d74cb deployed to isolated staging9007826a. Physical Android acceptance pending; production remains0dc4e5f."
@@ -249,10 +249,16 @@
     "objective": "Milestone 1 post-personal-testing customer-menu and table-service refinement",
     "branch": "codex/commercial-demo",
     "baseCommit": "8f9f14382f41386d67b7c47d4ce04498c565f1a2",
-    "status": "committed_locally_not_pushed",
+    "status": "deployed_to_protected_preview",
     "verification": "20 focused Vitest tests passed; TypeScript, Vite production build, build-safety and project-state validation passed",
-    "deployment": "existing protected Cloudflare preview remains on previous source",
+    "deployment": {
+      "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+      "deploymentId": "29890cfa-398c-43ce-8a2f-bb301436e2bb",
+      "commit": "769d5c1e15c8dd2b8de3785feea5ddc0f160a082",
+      "providerResult": "Cloudflare Pages deploy stage succeeded",
+      "browser": "Offers navigation, deal cards and bundle recommendation visible; staff owner workspace opened"
+    },
     "blockers": "physical phone, independent waiter session and live Realtime delivery not verified",
-    "nextAction": "push authorized feature branch, refresh draft PR and protected preview, then founder review"
+    "nextAction": "founder personal acceptance of customer menu and staff workspace; physical phone and separate waiter checks remain pending"
   }
 }
