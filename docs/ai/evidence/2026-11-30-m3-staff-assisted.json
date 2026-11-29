@@ -28,5 +28,17 @@
     "cross-tenant isolation with two authenticated principals",
     "physical-phone acceptance"
   ],
-  "safety": "No production changes, merges, payments, paid AI, WhatsApp send, backups or R2 changes."
+  "safety": "No production changes, merges, payments, paid AI, WhatsApp send, backups or R2 changes.",
+  "previewDeployment": {
+    "id": "d818e8f5-21d5-446f-9dc6-0dc205b885d1",
+    "commit": "df8d0fe54c2ea8a15ceba61c28214e57740d0309",
+    "status": "success",
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "productionBranch": "production",
+    "productionDeploymentsEnabled": false,
+    "previewBranchIncludes": [
+      "codex/commercial-demo"
+    ],
+    "supabaseProject": "xhmjsqpegnmexqasjuvr"
+  }
 }
