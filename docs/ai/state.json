@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T18:24:00+05:00",
+  "updatedAt": "2026-11-30T03:29:56+05:00",
   "source": {
-    "commit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
-    "description": "M2 variants, priced modifiers, structured import, category ordering and synthetic optioned batches are deployed and hosted-verified; direct tenant/role/replay/immutable-line security acceptance remains pending."
+    "commit": "c7b710161e2536731b668f70f9175daaa1d20dba",
+    "description": "Staff-assisted ordering committed and deployed; staging ACL verified; synthetic M3 restaurant published. Authenticated staff order and tenant isolation remain pending."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -264,22 +264,23 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Milestone 2 dish options, menu ordering, structured import and hosted acceptance",
+    "objective": "Milestone 3 staff-assisted ordering and staging verification",
     "branch": "codex/commercial-demo",
-    "baseCommit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
-    "status": "milestone2_implementation_and_vertical_slice_verified_security_matrix_incomplete",
-    "verification": "Local TypeScript, 25 focused Vitest tests across 6 files, production build and build-safety passed before documentation-only commits. Hosted synthetic staging verified sized options, add-ons, offer repricing, confirmed batches, structured import, owner enablement and category ordering. Staging access checks confirmed no anon order-line SELECT or authenticated direct UPDATE/DELETE; confirmed-line mutation was rejected by the immutable trigger. A rolled-back test confirmed same-key replay returns the same batch and different-payload key reuse is rejected. A random status token returned no customer order data.",
+    "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
+    "status": "m3_staff_assisted_ordering_deployed_authenticated_flow_pending",
+    "verification": "Two focused staff tests, TypeScript and production build passed. Staging migration 20261130100000_staff_assisted_ordering applied; client RPC ACLs verified. Synthetic M3 Isolation Demo menu published; hosted customer menu showed the Rs 100 dish. Cloudflare preview commit c7b7101 succeeded and targets Supabase staging. Hosted staff page remained at loading state on a signed-out session.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "fe61c607-edf9-4fc1-9b9c-6a3cf18de9c8",
-      "commit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
+      "deploymentId": "00eee5e7-5594-4253-b70f-fe325716be0d",
+      "commit": "c7b710161e2536731b668f70f9175daaa1d20dba",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
-      "browser": "Customer and staff showed four confirmed batches, Rs 7,773 running estimate; two optioned batches were staff-confirmed and customer status/option snapshots visible. Structured import and category order also verified."
+      "browser": "Synthetic M3 customer menu loaded and displayed Rs 100 dish. Staff route rendered but remained loading on signed-out tab; no assisted order submitted."
     },
     "migrations": [
       "20261129112240_central_table_orders",
       "20261129113535_retain_base_dish_price",
-      "20261129124244_dish_options_and_structured_menu_import"
+      "20261129124244_dish_options_and_structured_menu_import",
+      "20261130100000_staff_assisted_ordering"
     ],
     "securityChecks": {
       "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
@@ -288,6 +289,6 @@
       "customerStatusPrivacy": "passed: random unguessable token returned null",
       "nonMemberStaffRpc": "previous synthetic non-member denial recorded; not equivalent to two authorized tenants"
     },
-    "blockers": "Direct cross-tenant checks between two distinct authorized principals, full owner/manager/waiter role matrix, and concurrent duplicate submissions across separate database connections remain unverified. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open/out of scope. No production change."
+    "blockers": "Separate manager/waiter authentication is required to verify staff order submission, confirmation, customer visibility, attribution, assignment denial and cross-tenant access. No production change."
   }
 }
