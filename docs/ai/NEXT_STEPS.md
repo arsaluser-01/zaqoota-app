@@ -2,19 +2,23 @@
 
 ## Active
 
-1. Sign in as the separate staging manager/waiter and verify the deployed staff-assisted ordering flow.
-2. Verify the staff order flow using a separately authenticated manager/waiter: assigned table, submit, manager confirmation, customer visibility, locked pricing and attribution.
-3. Complete cross-tenant denial checks with two distinct authenticated principals; do not use elevated SQL as proof of authenticated isolation.
-4. Continue display names/onboarding, dynamic assignments, activity, workload, escalation, manager reassignment and notification constraints.
+1. Finish cross-tenant read/write checks using two distinct authenticated staging restaurant principals; do not use elevated SQL to impersonate users.
+2. In a separate waiter-only session, verify assigned request visibility, acceptance, escalation and completion attribution.
+3. Continue staff-assisted order lifecycle testing from a waiter session, including assigned-table denial and actor attribution. Owner/manager confirmation and customer visibility are already verified.
+4. Verify manager reassignment UI and request status refresh from a separate waiter/customer session; private Realtime remains unverified and polling fallback is in use.
+5. Keep PR #58 draft and unmerged; do not deploy to production.
 
 ## Verified checkpoint
 
-- Current source passed 2 focused staff tests, TypeScript and production build. Use `scripts/dev-preflight.ps1` and direct installed Node entry points; `npm.cmd` is unavailable.
-- Staging migration `20261130100000_staff_assisted_ordering` is applied. Client RPCs are authenticated-only; the internal staff summary helper has no client execute grants.
-- Synthetic `M3 Isolation Demo` is published with one Rs 100 dish and temporary staging-only capacity of 1 dish/0 AR through 2026-12-06 UTC. Menu: https://codex-commercial-demo.zaqoota-app.pages.dev/m/5d725523.
-- Commit `df8d0fe54c2ea8a15ceba61c28214e57740d0309` deployed successfully. `/staff` rendered but stayed in its loading state; authenticated order verification remains pending.
+- Branch `codex/commercial-demo`, code commit `373215fe4f60c232ab07727db4e43f7bf86e6c77`, deployed to the isolated Cloudflare Pages preview at https://codex-commercial-demo.zaqoota-app.pages.dev.
+- Staff-assisted Table 1 batches 5 and 6 were confirmed at Rs 330 and Rs 850. Customer menu showed batches 1–6, Rs 8,953 estimated total; POS remains final billing authority.
+- Hosted manager-only workspace saved display name “Staging Manager”, received a synthetic Call waiter request, dispatched it to the Table 1-assigned waiter, and showed one open request after refresh.
+- Migration `20261129232646_staff_dispatch_profiles` is applied to staging. Focused local checks: 8 tests across 3 files, TypeScript, Vite production build and build-safety passed. Existing large chunk warning remains.
+- Synthetic `M3 Isolation Demo` has a staging-only active Table 1 and open dining session. URL query selection on the Arsal manager session continued to show Arsal Staging; this is not a two-principal backend isolation proof.
+- Evidence: [hosted Milestone 3 manager and order verification](evidence/2026-11-30-m3-manager-dispatch.json).
 
 ## Parked / Later
 
-- Physical-phone acceptance, background/screen-off audio, WebSocket Realtime (polling fallback remains), POS billing, loyalty order earning and remaining role/tenant security checks are incomplete or unverified.
-- Preserve `dist-build-check/` and `mock-menu-upload.png`; do not merge PR #58 or change production.
+- Two-principal authenticated cross-tenant checks await an M3 owner browser session. Waiter-only request escalation/acceptance and attribution are not hosted-verified.
+- Physical phone, background/screen-off audio, WebSocket Realtime, POS billing integration, loyalty order earning and fairness scheduling remain incomplete or unverified.
+- Preserve `dist-build-check/` and `mock-menu-upload.png`; keep PR #58 unmerged and production unchanged.

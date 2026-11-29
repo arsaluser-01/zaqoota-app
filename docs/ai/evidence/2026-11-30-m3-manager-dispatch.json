@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-30",
+  "branch": "codex/commercial-demo",
+  "sourceCommit": "373215fe4f60c232ab07727db4e43f7bf86e6c77",
+  "preview": {
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "deploymentId": "bd517f16-4d15-4280-b85b-ea698c20f8eb",
+    "backend": "isolated Supabase staging"
+  },
+  "stagingMigration": "20261129232646_staff_dispatch_profiles",
+  "verified": {
+    "staffAssistedOrders": "Manager confirmed Table 1 batches 5 and 6: Mineral Water (Test), 1.5 L with Chilled with ice at Rs 330; Chicken Karahi, Half at Rs 850.",
+    "customerOrderVisibility": "Customer menu displayed confirmed batches 1-6 in one Table 1 running summary at Rs 8,953. POS remains the final bill authority.",
+    "managerWorkspace": "Authenticated manager-only session showed Manager operations, assigned tables, profile name Staging Manager and no Owner dashboard control.",
+    "serviceDispatch": "Customer submitted a synthetic Call waiter request. The manager queue displayed it as waiting and dispatched it to the waiter assigned to Table 1. After page refresh, workload showed 1 open request, consistent with the staging row count.",
+    "requestStatus": "Customer status remained Waiting for staff after dispatch and before waiter acceptance.",
+    "polling": "The deployed workspace reported Refreshing automatically; private WebSocket delivery was not established by this check.",
+    "localChecks": "8 focused tests across 3 files passed; TypeScript and production build passed; existing large-chunk warning remains."
+  },
+  "securityLimits": {
+    "crossTenantUiProbe": "A manager URL containing the synthetic M3 restaurant ID continued to render Arsal Staging. This is UI-level evidence only.",
+    "crossTenantAuthenticatedRpc": "Not verified with two distinct authenticated tenant principals. The synthetic M3 owner session is not available in the current authenticated browser context; elevated SQL was not used to impersonate it.",
+    "waiterAcceptanceAndEscalation": "Not exercised by a separate waiter session during this check.",
+    "phoneAndBackgroundAlerts": "Physical-device and screen-off notification behavior remain unverified."
+  },
+  "productionChanged": false,
+  "merged": false
+}
