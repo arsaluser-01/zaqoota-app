@@ -1,5 +1,13 @@
 # Zaqoota project state
 
+<!-- state-summary:start -->
+- Verified state date: 2026-11-30T03:29:56+05:00
+- Reviewed source baseline: c7b710161e2536731b668f70f9175daaa1d20dba
+- Production release: verified
+- Release approval: granted
+- Backup scheduling: inactive
+<!-- state-summary:end -->
+
 ## Active work · Milestone 3 staff-assisted ordering
 
 - Worktree `.model-artifacts/commercial-demo`, branch `codex/commercial-demo`, head `c7b710161e2536731b668f70f9175daaa1d20dba`. Staff order source commit `df8d0fe54c2ea8a15ceba61c28214e57740d0309`; latest documentation checkpoint records deployment. Draft PR #58 is open and unmerged.
