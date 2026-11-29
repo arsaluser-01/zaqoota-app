@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T07:47:25+05:00",
+  "updatedAt": "2026-11-29T16:39:37+05:00",
   "source": {
-    "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
-    "description": "Exact approved PR47 source56d74cb deployed to isolated staging9007826a. Physical Android acceptance pending; production remains0dc4e5f."
+    "commit": "d25b1a86083b751d5685608559014c882c76241f",
+    "description": "Milestone 1 closeout and Milestone 2 central table-order vertical slice verified against isolated Supabase staging."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -81,8 +81,8 @@
       "project": "xhmjsqpegnmexqasjuvr",
       "commit": null,
       "releaseMigrationsApplied": 5,
-      "verifiedAt": "2026-11-14T08:09:25.028Z",
-      "evidence": "docs/ai/evidence/2026-11-14-release-access-gate.json"
+      "verifiedAt": "2026-11-29T16:39:37+05:00",
+      "evidence": "docs/ai/evidence/2026-11-29-m2-orders.json"
     },
     {
       "id": "vercel-production",
@@ -120,6 +120,15 @@
       "automaticDeployments": "manual preview only",
       "verifiedAt": "2026-11-18T19:09:32.032Z",
       "evidence": "docs/ai/evidence/2026-11-19-pr47-retest.json"
+    },
+    {
+      "id": "commercial-demo-cloudflare-preview",
+      "kind": "staging",
+      "project": "zaqoota-app Pages preview",
+      "commit": "d25b1a86083b751d5685608559014c882c76241f",
+      "deployment": "53772ac9-f71d-42ed-b537-03a843b37139",
+      "verifiedAt": "2026-11-29T16:39:37+05:00",
+      "evidence": "docs/ai/evidence/2026-11-29-m2-orders.json"
     }
   ],
   "capabilities": [
@@ -177,6 +186,15 @@
       "production": "failed",
       "active": false,
       "evidence": "docs/ai/evidence/2026-11-19-pr47-retest.json"
+    },
+    {
+      "id": "milestone2-central-table-order-lifecycle",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "passed",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-11-29-m2-orders.json"
     }
   ],
   "continuity": {
@@ -246,19 +264,22 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Milestone 1 post-personal-testing customer-menu and table-service refinement",
+    "objective": "Milestone 1 closeout and Milestone 2 central table-order vertical slice",
     "branch": "codex/commercial-demo",
-    "baseCommit": "8f9f14382f41386d67b7c47d4ce04498c565f1a2",
-    "status": "deployed_to_protected_preview",
-    "verification": "20 focused Vitest tests passed; TypeScript, Vite production build, build-safety and project-state validation passed",
+    "baseCommit": "d25b1a86083b751d5685608559014c882c76241f",
+    "status": "central_order_vertical_slice_verified_on_staging",
+    "verification": "24 focused Vitest tests passed across 6 files; TypeScript and production build/build-safety passed before the SQL-only correction. Hosted synthetic Table 1 batch 1 and batch 2 were each submitted and confirmed; customer status showed both.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "29890cfa-398c-43ce-8a2f-bb301436e2bb",
-      "commit": "769d5c1e15c8dd2b8de3785feea5ddc0f160a082",
-      "providerResult": "Cloudflare Pages deploy stage succeeded",
-      "browser": "Offers navigation, deal cards and bundle recommendation visible; staff owner workspace opened"
+      "deploymentId": "53772ac9-f71d-42ed-b537-03a843b37139",
+      "commit": "d25b1a86083b751d5685608559014c882c76241f",
+      "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
+      "browser": "Customer and staff views showed two confirmed batches, Rs 6,593 combined estimated total; POS-final-bill notice visible."
     },
-    "blockers": "physical phone, independent waiter session and live Realtime delivery not verified",
-    "nextAction": "founder personal acceptance of customer menu and staff workspace; physical phone and separate waiter checks remain pending"
+    "migrations": [
+      "20261129112240_central_table_orders",
+      "20261129113535_retain_base_dish_price"
+    ],
+    "blockers": "No Realtime; status polling is used. Physical-phone acceptance, separate waiter-session authorization, cross-tenant attack test, POS billing, variants/modifiers, and structured import remain unverified or incomplete. No production change."
   }
 }

@@ -1,0 +1,53 @@
+{
+  "verifiedAt": "2026-11-29T11:39:37Z",
+  "branch": "codex/commercial-demo",
+  "sourceCommit": "d25b1a86083b751d5685608559014c882c76241f",
+  "preview": {
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "provider": "Cloudflare Pages preview",
+    "deploymentId": "53772ac9-f71d-42ed-b537-03a843b37139",
+    "productionBranch": "production",
+    "backend": "isolated Supabase staging project xhmjsqpegnmexqasjuvr"
+  },
+  "stagingMigrations": [
+    { "version": "20261127212016", "name": "staff_service_requests" },
+    { "version": "20261127212039", "name": "whatsapp_ordering" },
+    { "version": "20261127212050", "name": "ai_menu_import" },
+    { "version": "20261127212057", "name": "menu_offers" },
+    { "version": "20261127212104", "name": "smart_upselling" },
+    { "version": "20261127212111", "name": "multilingual_menus" },
+    { "version": "20261127212119", "name": "customer_feedback" },
+    { "version": "20261127212126", "name": "loyalty_rewards" },
+    { "version": "20261128104357", "name": "staff_roles_and_menu_permissions" },
+    { "version": "20261128104416", "name": "preview_demo_entitlement" },
+    { "version": "20261129112240", "name": "central_table_orders" },
+    { "version": "20261129113535", "name": "retain_base_dish_price" }
+  ],
+  "syntheticRestaurant": {
+    "publicCode": "fdf1f480",
+    "published": true,
+    "table": "1",
+    "menuItems": 9
+  },
+  "hostedOrderFlow": {
+    "customerUrl": "https://codex-commercial-demo.zaqoota-app.pages.dev/m/fdf1f480?t=1",
+    "staffUrl": "https://codex-commercial-demo.zaqoota-app.pages.dev/staff",
+    "firstBatch": { "status": "confirmed", "lineCount": 9, "estimatedTotalPKR": 6273 },
+    "secondBatch": { "status": "confirmed", "lineCount": 1, "estimatedTotalPKR": 320 },
+    "customerRunningEstimatePKR": 6593,
+    "evidence": "Hosted browser accessibility trees showed batch 1 submitted and staff-confirmed; a new Mint Lemonade batch 2 was submitted and staff-confirmed; customer status then displayed both confirmed batches and the combined estimate. The staff UI states POS is final bill."
+  },
+  "verification": {
+    "vitest": "24 tests passed across 6 focused files",
+    "typescript": "passed before SQL-only corrective migration",
+    "productionBuildAndSafety": "passed before SQL-only corrective migration",
+    "sqlCorrection": "A hosted request exposed PL/pgSQL price variable overwrite when no discount matched; retain_base_dish_price was applied to staging and the same saved idempotent batch then submitted successfully.",
+    "realtime": "not used; polling fallback observed (staff 15 seconds, customer 10 seconds)",
+    "crossTenantAttackTest": "not run; access isolation reviewed from migration policies/RPC grants only",
+    "physicalPhone": "not tested",
+    "separateWaiterLogin": "not tested in this hosted flow",
+    "productionChanged": false,
+    "whatsappMessageSent": false,
+    "paidAIInvoked": false
+  }
+}

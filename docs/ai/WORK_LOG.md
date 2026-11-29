@@ -144,3 +144,12 @@ Implemented compact customer header/navigation, explicit Offers view and richer 
 
 ## 29 November 2026 · Milestone 1 protected preview
 Pushed commit `769d5c1e15c8dd2b8de3785feea5ddc0f160a082` to `codex/commercial-demo`; Cloudflare Pages preview deployment `29890cfa-398c-43ce-8a2f-bb301436e2bb` succeeded and updated the stable protected alias. Draft PR #58 body updated with 20-test/build evidence and limitations. Hosted browser confirmed Offers navigation/cards and checkout bundle replacement suggestion; `/staff` owner session showed one waiting bill request and team controls. No menu, cart, request, membership or assignment was changed during verification. Physical phone, separate waiter login, owner importer controls and live Realtime remain pending.
+
+## 2026-11-29 — Milestone 1 closeout and Milestone 2 central ordering
+
+- Source checkpoint: `d25b1a86083b751d5685608559014c882c76241f` on `codex/commercial-demo`; Cloudflare Pages preview deployment `53772ac9-f71d-42ed-b537-03a843b37139` served the isolated Supabase staging backend.
+- M1 high-confidence corrections include per-request-type pending state and larger, labeled customer/owner navigation controls. Tracker retains the visual/device items without claiming physical-phone acceptance.
+- M2 central workflow used the existing menu, cart and offer pricing. A synthetic Table 1 batch of 9 items (Rs 6,273) was submitted and confirmed by staff; a second Mint Lemonade batch (Rs 320) was submitted and confirmed. Customer view displayed both batches and Rs 6,593 running estimate. The POS remains authoritative for billing.
+- The first real submit exposed a confirmed SQL variable overwrite when no discount matched. Corrected with staging migration `20261129113535_retain_base_dish_price`; central schema migration is `20261129112240_central_table_orders`. The same idempotent payload then succeeded. Both migrations are staging-only.
+- Verification: 24 focused Vitest tests passed across 6 files; TypeScript and Vite build/build-safety passed before the SQL-only correction. Hosted status used 10-second customer and 15-second staff polling; no Realtime was claimed. Physical phone, separate waiter session, cross-tenant attack, POS bill and option pricing remain unverified/incomplete.
+- No production, DNS, Hostinger, R2, backup, paid AI, WhatsApp send, or merge action occurred. Existing `dist-build-check/` and `mock-menu-upload.png` remained untouched. Evidence: [2026-11-29 hosted order workflow](evidence/2026-11-29-m2-orders.json); [27-point tracker](REQUIREMENTS_TRACKER.md).
