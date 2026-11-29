@@ -2,7 +2,7 @@ import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
 import { OwnerLoyaltySection } from './OwnerLoyaltySection';
 import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { supabase, getPosterUrl } from '../../lib/supabase';
 import {
   OwnerRestaurant,
@@ -63,6 +63,8 @@ import {
   Filter,
   X,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   LayoutDashboard,
   BarChart3,
   MessageSquare,
@@ -82,6 +84,9 @@ interface OwnerDashboardProps {
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'ordering' | 'import' | 'recommendations' | 'feedback' | 'loyalty'>('overview');
+  const ownerNavRef = useRef<HTMLElement>(null);
+  const [ownerNavCanScrollLeft, setOwnerNavCanScrollLeft] = useState(false);
+  const [ownerNavCanScrollRight, setOwnerNavCanScrollRight] = useState(false);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [memberships, setMemberships] = useState<
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
@@ -208,6 +213,20 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canImportMenu = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canManageRecommendations = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
+  const updateOwnerNavScroll = useCallback(() => {
+    const element = ownerNavRef.current;
+    if (!element) return;
+    setOwnerNavCanScrollLeft(element.scrollLeft > 2);
+    setOwnerNavCanScrollRight(element.scrollLeft + element.clientWidth < element.scrollWidth - 2);
+  }, []);
+  useEffect(() => {
+    const element = ownerNavRef.current;
+    if (!element) return;
+    updateOwnerNavScroll();
+    const observer = new ResizeObserver(updateOwnerNavScroll);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [updateOwnerNavScroll, canManageOrdering, canImportMenu, canManageRecommendations, activeOwnerTab, selectedRestaurantId, memberships.length]);
 
   // Active dishes vs Archived dishes
   const activeDishes = useMemo(() => {
@@ -678,7 +697,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </span>
             </div>
 
-            <nav aria-label="Owner dashboard navigation" className="flex overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
+            <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
+            {ownerNavCanScrollLeft && <button type="button" aria-label="Scroll dashboard navigation left" onClick={() => ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' })} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>}
+            {!ownerNavCanScrollLeft && <span className="w-0 lg:hidden" aria-hidden="true" />}
+            <nav ref={ownerNavRef} onScroll={updateOwnerNavScroll} aria-label="Owner dashboard navigation" className="flex min-w-0 overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('overview')}
@@ -799,6 +821,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 </button>
               )}
             </nav>
+            {ownerNavCanScrollRight && <button type="button" aria-label="Scroll dashboard navigation right" onClick={() => ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' })} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>}
+            {!ownerNavCanScrollRight && <span className="w-0 lg:hidden" aria-hidden="true" />}
+            </div>
 
             {/* Quick summary stats in sidebar */}
             <div className="hidden lg:block pt-3 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1.5 px-2">

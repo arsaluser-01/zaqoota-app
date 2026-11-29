@@ -15,6 +15,7 @@ export type RecommendationPlan = {
 };
 export type EligibleUpgrade = {
   id: string; name: string; price: number; savings: number; componentIds: string[];
+  contents?: { id: string; name: string; quantity: number }[];
 };
 export type Recommendation = { kind: 'dish'; item: MenuItem } | { kind: 'upgrade'; quote: EligibleUpgrade };
 

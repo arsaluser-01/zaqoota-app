@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reconcileLocalCart, calculateCartTotals } from './cart';
+import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade } from './cart';
 import { MenuItem } from '../types/menu';
 import { CartItem } from '../types/cart';
 
@@ -31,5 +31,40 @@ describe('saved local selection reconciliation', () => {
   });
   it('never carries a dish into a different restaurant menu', () => {
     expect(reconcileLocalCart([saved], [{ ...dish, id: 'another-dish' }], 'PKR').items).toEqual([]);
+  });
+  it('replaces only the matching loose quantities when a customer chooses a bundle upgrade', () => {
+    const bundle: MenuItem = { id: 'bundle:meal', category_id: '', name: 'Biryani & Cooler', price: 890, description: '',
+      poster_path: null, glb_path: null, usdz_path: null,
+      offer: { original: 1040, title: 'Save Rs 150', contents: [
+        { id: 'biryani', name: 'Chicken Biryani', quantity: 1 },
+        { id: 'cooler', name: 'Mint Lemonade', quantity: 1 },
+      ] } };
+    const cart: CartItem[] = [
+      { id: 'biryani', name: 'Chicken Biryani', price: 720, currency: 'PKR', poster_path: null, quantity: 2 },
+      { id: 'cooler', name: 'Mint Lemonade', price: 320, currency: 'PKR', poster_path: null, quantity: 1 },
+      { id: 'kheer', name: 'Kheer', price: 280, currency: 'PKR', poster_path: null, quantity: 1 },
+    ];
+    const result = applyBundleUpgrade(cart, bundle, 'PKR');
+    expect(result).toMatchObject([
+      { id: 'biryani', quantity: 1 },
+      { id: 'kheer', quantity: 1 },
+      { id: 'bundle:meal', quantity: 1, price: 890 },
+    ]);
+    expect(calculateCartTotals(result ?? [])).toEqual({ totalCount: 3, totalAmount: 1890 });
+  });
+  it('does not offer a bundle replacement when none of its dishes are selected', () => {
+    const bundle: MenuItem = { id: 'bundle:meal', category_id: '', name: 'Biryani & Cooler', price: 890, description: '',
+      poster_path: null, glb_path: null, usdz_path: null,
+      offer: { original: 1040, title: 'Save Rs 150', contents: [{ id: 'biryani', name: 'Chicken Biryani', quantity: 1 }] } };
+    expect(applyBundleUpgrade([saved], bundle, 'PKR')).toBeNull();
+  });
+  it('requires every bundle component before replacing a selection', () => {
+    const bundle: MenuItem = { id: 'bundle:meal', category_id: '', name: 'Biryani & Cooler', price: 890, description: '',
+      poster_path: null, glb_path: null, usdz_path: null,
+      offer: { original: 1040, title: 'Save Rs 150', contents: [
+        { id: 'biryani', name: 'Chicken Biryani', quantity: 1 },
+        { id: 'cooler', name: 'Mint Lemonade', quantity: 1 },
+      ] } };
+    expect(applyBundleUpgrade([{ ...saved, id: 'biryani' }], bundle, 'PKR')).toBeNull();
   });
 });

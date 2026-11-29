@@ -138,3 +138,6 @@ November19: founder confirms finalb178c40b guidance, reload, restored permission
 
 ## 26 November 2026 · WhatsApp ordering draft
 Implemented client-side WhatsApp review and handoff plus tenant-scoped owner settings on a separate feature branch. Passed 24 unique focused tests, TypeScript, build, embedded PostgreSQL permissions, and mocked 360 px Edge checks. Physical WhatsApp and full Supabase integration remain open. No hosted changes.
+
+## 29 November 2026 · Milestone 1 customer-menu refinement
+Implemented compact customer header/navigation, explicit Offers view and richer promotion cards, accessible fulfillment choices, actionable bundle recommendations, multiple table-service request receipts and owner navigation scroll controls. Added focused cart bundle-upgrade and receipt-token tests. Review found and fixed a partial-bundle replacement edge case. Verification: 20 focused tests passed; TypeScript, production Vite build and both build-safety checks passed; project-state validation passed; diff check passed. Existing model-viewer chunk-size warning remains. Preview still serves earlier source; no staging, production, DNS, Hostinger, R2, backup or paid-service changes. Staff workspace was opened; owner-mode showed one waiting request and existing table/team setup. Physical phone, independent waiter session and hosted Realtime remain unverified.

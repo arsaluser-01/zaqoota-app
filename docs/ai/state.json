@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-18T20:37:32.987Z",
+  "updatedAt": "2026-11-29T07:43:24+05:00",
   "source": {
     "commit": "56d74cbf8ff0f00c733a51e710e5c7e7bd604750",
     "description": "Exact approved PR47 source56d74cb deployed to isolated staging9007826a. Physical Android acceptance pending; production remains0dc4e5f."
@@ -244,5 +244,15 @@
     "pendingLocalEvidence": "docs/ai/evidence/2026-11-19-pr47-guidance-local.json",
     "productionApproval": "granted_conditional_gates_now_passed",
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
+  },
+  "currentTask": {
+    "objective": "Milestone 1 post-personal-testing customer-menu and table-service refinement",
+    "branch": "codex/commercial-demo",
+    "baseCommit": "8f9f14382f41386d67b7c47d4ce04498c565f1a2",
+    "status": "committed_locally_not_pushed",
+    "verification": "20 focused Vitest tests passed; TypeScript, Vite production build, build-safety and project-state validation passed",
+    "deployment": "existing protected Cloudflare preview remains on previous source",
+    "blockers": "physical phone, independent waiter session and live Realtime delivery not verified",
+    "nextAction": "push authorized feature branch, refresh draft PR and protected preview, then founder review"
   }
 }

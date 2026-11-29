@@ -23,7 +23,7 @@ export interface MenuItemPhoto {
 export interface OfferPresentation {
   title: string;
   original: number;
-  contents?: { name: string; quantity: number }[];
+  contents?: { id?: string; name: string; quantity: number }[];
 }
 
 export interface MenuItem {

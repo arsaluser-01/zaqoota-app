@@ -1,19 +1,23 @@
 # Zaqoota project state
 
-## Commercial demo · 28 November 2026
+<!-- state-summary:start -->
+- Verified state date: 2026-11-29T07:43:24+05:00
+- Reviewed source baseline: 56d74cbf8ff0f00c733a51e710e5c7e7bd604750
+- Production release: verified
+- Release approval: granted
+- Backup scheduling: inactive
+<!-- state-summary:end -->
 
-- Active branch: `codex/commercial-demo`; protected Cloudflare preview: https://codex-commercial-demo.zaqoota-app.pages.dev.
-- Isolated worktree: `.model-artifacts/commercial-demo`. Preserve the separate main checkout and untracked `dist-build-check/`.
-- Staging is the isolated `zaqoota-staging` Supabase project. No production database, production deployment, DNS, Hostinger, R2 or backup changes were made.
-- Eight feature migrations pre-existed; two staging-only migrations add manager/waiter roles and table assignments, owner-only menu writes, role-scoped requests and a time-limited demo entitlement (40 dishes, 0 AR, 30 days; no payment claimed). Both were applied to staging.
-- Arsal Staging is published with synthetic bilingual dishes, six active tables, a 15% Chicken Tikka offer, discounted Biryani + Mint Cooler bundle, recommendations, enabled feedback/loyalty/WhatsApp and manager/waiter memberships.
-- Staging menu-import Edge Function is active with JWT verification and a staging-project-pinned mock provider; deterministic examples are labeled mocked and no paid provider key/call is used.
-- Staff workspace has responsive branded request/table/loyalty views, manager table assignments, owner role-selecting invitations and owner controls. Waiter access is table-assignment scoped in database functions and RLS.
-- Current source passed TypeScript, seven focused staff/import tests, production build, build-safety checks and `git diff --check` after the source edits.
-- Hosted customer browser verified published table-1 menu, Urdu switch, offer/bundle price, service request submission/status, anonymous feedback confirmation, loyalty enrollment and WhatsApp bundle message preview without sending. Browser used preview deployed before the current source commit.
-- Owner/staff authenticated workflows, mock import UI, manager assignments, request accept/complete, realtime delivery and physical-phone behavior remain unverified pending distinct owner/waiter sessions and current preview deployment. Staff polling fallback is used; do not claim live Realtime delivery.
-- No persistent staff-assisted order backend exists; defer it. Product redesign beyond current staff workspace is unfinished.
+## Post-personal-testing refinement · 29 November 2026
+
+- Active worktree: `.model-artifacts/commercial-demo`, branch `codex/commercial-demo`, base `8f9f14382f41386d67b7c47d4ce04498c565f1a2`.
+- Milestone 1 customer-menu refinement is implemented locally: compact menu header/navigation, offers separated into a clear Offers view, improved discount/bundle cards, accessible order-type choices, actionable bundle recommendations, and multiple private table-service request receipts.
+- Owner mobile dashboard navigation now has scroll controls. Staff request state remains table-scoped and customer status lookup uses only unguessable receipt tokens; database/RLS/RPC were not changed.
+- Focused Vitest: 20 tests across cart, offers, recommendations and service-token helpers passed. TypeScript passed. Production Vite build and both build-safety checks passed. Existing model-viewer chunk-size warning remains.
+- Existing Cloudflare preview is `https://codex-commercial-demo.zaqoota-app.pages.dev`; it still serves the prior source until the new commit is pushed and preview redeploy completes. The existing in-app staff tab showed owner-mode workspace, one waiting bill request, six active tables and existing waiter/manager roster; no request or account state was changed.
+- Milestone 1 changes are committed locally; branch push, draft PR refresh and preview redeploy remain. Preserve pre-existing untracked `dist-build-check/` and `mock-menu-upload.png`.
+- No staging database, production, DNS, Hostinger, R2, backup, Vercel, payment or paid AI changes were made. Physical phone, independent waiter session, Realtime delivery and hosted checks remain unverified for this source.
 
 ## Release boundary
 
-- Keep staging-only. Do not merge into main or deploy production. Cloudflare Pages preview is the only authorized application deployment target; leave Vercel production, Access protection and payment records unchanged.
+- Continue only on the isolated feature branch and protected Cloudflare preview when authorized. Do not merge to main, deploy production, apply hosted migrations, or modify staging data without specific approval.

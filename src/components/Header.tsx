@@ -7,9 +7,12 @@ import { UtensilsCrossed, Share2, Check, Sparkles } from 'lucide-react';
 interface HeaderProps {
   restaurant: Restaurant;
   tableId: string | null;
+  hasUrdu?: boolean;
+  language?: 'original' | 'ur';
+  onToggleLanguage?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
+export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage }) => {
   const [logoError, setLogoError] = useState(false);
   const [copied, setCopied] = useState(false);
   const logoUrl = getLogoUrl(restaurant.logo_path);
@@ -58,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
   return (
     <header className="relative w-full bg-[#FAF8F5] dark:bg-[#1A201B] border-b border-[#E6E2D8] dark:border-[#2F3B32] transition-colors">
       {/* A muted cover fades into the identity surface instead of ending abruptly. */}
-      <div className="relative h-32 sm:h-40 lg:h-48 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
+      <div className="relative h-20 sm:h-24 lg:h-28 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-45 saturate-75 dark:opacity-40"
           style={{ backgroundImage: `url("${heroBackground}")` }}
@@ -69,8 +72,8 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
           aria-hidden="true"
         />
 
-        <div className="menu-container relative flex items-center justify-between gap-3 pt-4 sm:pt-5 lg:pt-6">
-          <div className="inline-flex min-h-[36px] max-w-[55%] items-center gap-2 rounded-full bg-white/95 px-3.5 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
+        <div className="menu-container relative flex items-center justify-between gap-2 pt-3 sm:pt-4">
+          <div className="inline-flex min-h-[36px] max-w-[42%] items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9] sm:max-w-[55%]">
             {tableId ? (
               <>
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -84,7 +87,18 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
             )}
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {hasUrdu && onToggleLanguage && (
+              <button
+                type="button"
+                onClick={onToggleLanguage}
+                className="flex h-11 min-w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] px-2.5 text-xs font-bold text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
+                aria-label={language === 'ur' ? 'Switch menu language to English' : 'Switch menu language to Urdu'}
+                title={language === 'ur' ? 'English' : 'اردو'}
+              >
+                {language === 'ur' ? 'اردو' : 'English'}
+              </button>
+            )}
             <button
               type="button"
               onClick={handleShare}
@@ -99,27 +113,27 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId }) => {
         </div>
       </div>
 
-      <div className="menu-container relative flex items-center gap-4 pb-6 pt-0 sm:gap-5 sm:pb-7">
+      <div className="menu-container relative flex items-center gap-3 pb-3 pt-0 sm:gap-4 sm:pb-4">
         <div className="relative shrink-0">
           {logoUrl && !logoError ? (
             <img
               src={logoUrl}
               alt={restaurant.name + ' logo'}
-              className="h-16 w-16 sm:h-20 sm:w-20 rounded-[18px] bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
+              className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
               onError={() => setLogoError(true)}
             />
           ) : (
-            <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-[18px] bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
-              <UtensilsCrossed className="h-7 w-7 sm:h-8 sm:w-8" aria-hidden="true" />
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
+              <UtensilsCrossed className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
             </div>
           )}
         </div>
 
         <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-xl sm:text-2xl lg:text-3xl font-extrabold leading-tight tracking-tight text-[#283618] dark:text-[#F5F2EB] break-words">
+          <h1 className="font-heading text-lg sm:text-xl lg:text-2xl font-extrabold leading-tight tracking-tight text-[#283618] dark:text-[#F5F2EB] break-words">
             {restaurant.name}
           </h1>
-          <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words">
+          <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words line-clamp-1">
             {restaurant.slogan || 'Interactive 3D Table Menu'}
           </p>
         </div>

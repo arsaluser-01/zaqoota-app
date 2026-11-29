@@ -26,6 +26,41 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
   return { items, changed };
 }
 
+/** Replace any matching loose bundle ingredients with an explicitly chosen bundle. */
+export function applyBundleUpgrade(cart: CartItem[], bundle: MenuItem, currency: string): CartItem[] | null {
+  const partsById = new Map<string, { id: string; quantity: number }>();
+  for (const part of bundle.offer?.contents ?? []) {
+    if (!part.id || !Number.isSafeInteger(part.quantity) || part.quantity <= 0) continue;
+    const id = String(part.id);
+    const existing = partsById.get(id);
+    partsById.set(id, { id, quantity: (existing?.quantity ?? 0) + part.quantity });
+  }
+  const parts = [...partsById.values()];
+  const matching = parts.flatMap(part => {
+    const item = cart.find(line => String(line.id) === part.id);
+    return item ? [{ part, item }] : [];
+  });
+  if (!parts.length || matching.length !== parts.length) return null;
+
+  const quantity = Math.min(...matching.map(({ part, item }) => Math.floor(item.quantity / part.quantity)));
+  if (!Number.isSafeInteger(quantity) || quantity < 1) return null;
+
+  const consumed = new Map(matching.map(({ part }) => [part.id, part.quantity * quantity]));
+  const next = cart.flatMap(item => {
+    const remaining = item.quantity - (consumed.get(String(item.id)) ?? 0);
+    return remaining > 0 ? [{ ...item, quantity: remaining }] : [];
+  });
+  const bundleId = String(bundle.id);
+  const existing = next.find(item => String(item.id) === bundleId);
+  if (existing) return next.map(item => String(item.id) === bundleId
+    ? { ...item, quantity: item.quantity + quantity, price: bundle.price, name: bundle.name, offer: bundle.offer }
+    : item);
+  return [...next, {
+    id: bundle.id, name: bundle.name, price: bundle.price, currency,
+    poster_path: bundle.poster_path, quantity, ...(bundle.offer ? { offer: bundle.offer } : {}),
+  }];
+}
+
 export function getLocalCart(restaurantCode: string): CartItem[] {
   if (typeof window === 'undefined' || !restaurantCode) return [];
   try {

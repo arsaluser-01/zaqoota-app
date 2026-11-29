@@ -28,7 +28,7 @@ import { MenuFeedback } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
-import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart } from './lib/cart';
+import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
@@ -141,6 +141,7 @@ function Application() {
   const menuLanguage = languageSelection?.code === route.code ? languageSelection.language : 'original';
   const translatedMenu = useMemo(() => menuData && localizeMenu(menuData, menuLanguage), [menuData, menuLanguage]);
   const hasUrdu = menuData ? hasUrduMenuText(menuData) : false;
+  const [offersSelected, setOffersSelected] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
@@ -151,6 +152,7 @@ function Application() {
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
+  useEffect(() => { setOffersSelected(false); }, [route.code]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
@@ -246,6 +248,23 @@ function Application() {
     setCartItems([]);
     setCartNotice(null);
   }, [route.code]);
+
+  const handleUpgradeBundle = useCallback((bundleId: string) => {
+    const bundle = offerSnapshot?.bundles.find(candidate => candidate.id === bundleId);
+    if (!route.code || !bundle) {
+      setCartNotice('This bundle is no longer available. Check the current menu.');
+      return;
+    }
+    const upgraded = applyBundleUpgrade(cartItemsRef.current, bundleCartItem(bundle), CURRENCY_CODE);
+    if (!upgraded) {
+      setCartNotice('The items for this bundle are no longer in your selection. Check current prices.');
+      return;
+    }
+    cartItemsRef.current = upgraded;
+    saveLocalCart(route.code, upgraded);
+    setCartItems(upgraded);
+    setCartNotice('Bundle applied. Review the updated selection and current prices before opening WhatsApp.');
+  }, [offerSnapshot, route.code]);
 
   // Compute cart totals (local only)
   const cartTotals = useMemo(() => calculateCartTotals(cartItems), [cartItems]);
@@ -462,7 +481,7 @@ function Application() {
           );
         }),
       }))
-      .filter((group) => !query || group.items.length > 0);
+      .filter((group) => group.items.length > 0);
   }, [translatedMenu, customerSearchQuery]);
 
   // Selected item for customer dish page
@@ -476,6 +495,7 @@ function Application() {
 
   // Scroll to category section (customer menu)
   const handleSelectCategory = (catId: string | number) => {
+    setOffersSelected(false);
     setActiveCategoryId(catId);
     const element = document.getElementById(`category-${catId}`);
     if (element) {
@@ -484,6 +504,16 @@ function Application() {
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
+
+  const handleSelectOffers = () => {
+    setOffersSelected(true);
+    setCustomerSearchQuery('');
+    requestAnimationFrame(() => document.getElementById('menu-main')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const hasOffers = Boolean(
+    menuData && (menuData.items.some(item => item.offer) || menuData.promotions?.some(promotion => promotion.is_active !== false))
+  ) || Boolean(offerSnapshot?.bundles.length || offerSnapshot?.discounts.length);
 
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
@@ -630,11 +660,20 @@ function Application() {
         return componentIds.length === bundle.contents.length ? [{
           id: bundle.id, name: bundle.title, price: bundle.price,
           savings: Math.round((bundle.separate - bundle.price) * 100) / 100, componentIds,
+          contents: bundle.contents.map(part => ({ id: part.id!, name: part.name, quantity: part.quantity })),
         }] : [];
       }),
     });
     return suggestions.length ? <Recommendations title={title} suggestions={suggestions}
-      onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} /> : null;
+      onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity}
+      onChooseUpgrade={bundleId => {
+        if (title === 'Complete your meal') handleUpgradeBundle(bundleId);
+        else {
+          const bundle = offerSnapshot?.bundles.find(candidate => candidate.id === bundleId);
+          if (bundle) handleAddToCart(bundleCartItem(bundle));
+        }
+      }}
+      upgradeMode={title === 'Complete your meal' ? 'replace' : 'add'} /> : null;
   }
 
   // 7. Main Customer Menu View (/m/:code)
@@ -644,29 +683,14 @@ function Application() {
       <Header
         restaurant={menuData.restaurant}
         tableId={route.tableId}
+        hasUrdu={hasUrdu}
+        language={menuLanguage}
+        onToggleLanguage={() => {
+          setLanguageSelection({ code: route.code, language: menuLanguage === 'ur' ? 'original' : 'ur' });
+          setCustomerSearchQuery('');
+          setOffersSelected(false);
+        }}
       />
-
-      {hasUrdu && (
-        <div className="menu-container flex justify-end py-2">
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            Menu language
-            <select
-              className="min-h-11 rounded-lg border border-[#E6E2D8] bg-transparent px-3 dark:border-[#2F3B32]"
-              value={menuLanguage}
-              onChange={(event) => {
-                setLanguageSelection({ code: route.code, language: event.target.value === 'ur' ? 'ur' : 'original' });
-                setCustomerSearchQuery('');
-              }}
-            >
-              <option value="original">Original</option>
-              <option value="ur" lang="ur">اردو</option>
-            </select>
-          </label>
-        </div>
-      )}
-
-      {/* Customer Promotions Banner (Special offers & campaigns) */}
-      <PromotionsBanner promotions={menuData.promotions} />
 
       {/* Sticky Category Bar with Customer Search and Category Chips */}
       <CategoryBar
@@ -674,19 +698,27 @@ function Application() {
         activeCategoryId={activeCategoryId}
         onSelectCategory={handleSelectCategory}
         searchQuery={customerSearchQuery}
-        onSearchChange={setCustomerSearchQuery}
+        onSearchChange={(query) => { setCustomerSearchQuery(query); setOffersSelected(false); }}
+        hasOffers={hasOffers}
+        offersSelected={offersSelected}
+        onSelectOffers={handleSelectOffers}
       />
 
       {/* Menu Categories and Dishes */}
-      <main className="menu-container pt-4 md:pt-6 space-y-6 md:space-y-8">
+      <main id="menu-main" className="menu-container scroll-mt-24 pt-3 md:pt-4 space-y-4 md:space-y-6">
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={JSON.stringify([route.code, route.tableId])} code={route.code} table={route.tableId} />
           </Suspense>
         )}
-        <MenuOffers snapshot={offerSnapshot} dishes={menuData.items} quantities={cartQuantities}
-          onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
         {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
+        {offersSelected ? (
+          <section aria-label="Restaurant offers" className="space-y-3">
+            <PromotionsBanner promotions={menuData.promotions} />
+            <MenuOffers snapshot={offerSnapshot} dishes={menuData.items} quantities={cartQuantities}
+              onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
+          </section>
+        ) : <>
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
@@ -795,6 +827,7 @@ function Application() {
             </section>
           ))
         )}
+        </>}
 
         {/* Quiet heritage footer */}
         <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">

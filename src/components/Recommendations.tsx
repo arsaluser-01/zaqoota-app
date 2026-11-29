@@ -5,12 +5,13 @@ import type { Recommendation } from '../lib/recommendations';
 import type { MenuItem } from '../types/menu';
 import { MenuQuantityControls } from './MenuQuantityControls';
 
-export function Recommendations({ title, suggestions, onAdd, onUpdate, onViewUpgrade }: {
+export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseUpgrade, upgradeMode = 'add' }: {
   title: string;
   suggestions: Recommendation[];
   onAdd?: (item: MenuItem) => void;
   onUpdate?: (id: string | number, quantity: number) => void;
-  onViewUpgrade?: (id: string) => void;
+  onChooseUpgrade?: (id: string) => void;
+  upgradeMode?: 'add' | 'replace';
 }) {
   const label = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -35,8 +36,11 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onViewUpg
             <p className="text-xs font-semibold">Upgrade to a meal</p>
             <p className="break-words font-semibold">{quote.name}</p>
             <p className="text-sm">{formatPrice(quote.price)} · Save {formatPrice(quote.savings)}</p>
-            {onViewUpgrade && <button type="button" onClick={() => onViewUpgrade(quote.id)}
-              className="min-h-11 rounded-lg border border-current/25 px-3 text-sm">View meal bundle</button>}
+            {quote.contents?.length ? <ul className="space-y-0.5 text-xs text-[#636D64] dark:text-[#9BA69C]">{quote.contents.map((part, index) => <li key={`${part.id}-${index}`}>{part.quantity} × {part.name}</li>)}</ul> : null}
+            {onChooseUpgrade && <><p className="text-xs">{upgradeMode === 'replace'
+              ? 'Your matching loose items will be replaced with this bundle. Review the updated total before opening WhatsApp.'
+              : 'Add this bundle as one item, then review the updated total before opening WhatsApp.'}</p><button type="button" onClick={() => onChooseUpgrade(quote.id)}
+              className="min-h-11 w-full rounded-lg bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">{upgradeMode === 'replace' ? 'Replace matching items' : 'Add meal bundle'}</button></>}
           </li>;
         }
         const item = suggestion.item;
