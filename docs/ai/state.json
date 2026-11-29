@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T17:47:49+05:00",
+  "updatedAt": "2026-11-29T18:03:00+05:00",
   "source": {
-    "commit": "147e678bfc5bdf93fb73e69bf89e2c808dbc86d2",
+    "commit": "d602a8fd580e28b8f2b9570699bd97b8afafb5a0",
     "description": "Milestone 1 closeout and central table-order vertical slice preserved; M2 options, category ordering and structured import implemented with staging migration applied; hosted option acceptance pending."
   },
   "release": {
@@ -266,8 +266,8 @@
   "currentTask": {
     "objective": "Milestone 2 dish options, menu ordering, structured import and hosted acceptance",
     "branch": "codex/commercial-demo",
-    "baseCommit": "147e678bfc5bdf93fb73e69bf89e2c808dbc86d2",
-    "status": "staging_migration_applied_local_checks_passed_hosted_option_acceptance_pending",
+    "baseCommit": "d602a8fd580e28b8f2b9570699bd97b8afafb5a0",
+    "status": "feature_commit_created_local_checks_passed_push_and_hosted_option_acceptance_pending",
     "verification": "Central Table 1 two-batch lifecycle remains previously verified on staging. New TypeScript check passed, 25 focused Vitest tests across 6 files passed, production build/build-safety passed, and staging metadata/RPC security checks passed. Variant order and structured import not yet exercised in hosted browser.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
@@ -281,6 +281,6 @@
       "20261129113535_retain_base_dish_price",
       "20261129124244_dish_options_and_structured_menu_import"
     ],
-    "blockers": "New source is not yet deployed. Hosted variant ordering/price snapshot, structured import save, category ordering, cross-tenant and role attack checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
+    "blockers": "New source commit is not yet pushed/deployed. Hosted variant ordering/price snapshot, structured import save, category ordering, cross-tenant and role attack checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
   }
 }

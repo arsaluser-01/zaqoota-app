@@ -11,7 +11,7 @@
 
 - Central Table 1 ordering flow is verified on the protected staging preview: two separate batches were submitted and confirmed; the customer running order showed both confirmed batches.
 - Staging migrations: `20261129112240_central_table_orders`, `20261129113535_retain_base_dish_price`, `20261129124244_dish_options_and_structured_menu_import`; evidence: [hosted central order verification](evidence/2026-11-29-m2-orders.json) and [option/import migration verification](evidence/2026-11-29-m2-options.json).
-- Branch `codex/commercial-demo`, parent checkpoint `147e678bfc5bdf93fb73e69bf89e2c808dbc86d2`; keep PR #58 draft and unmerged.
+- Branch `codex/commercial-demo`, feature checkpoint `d602a8fd580e28b8f2b9570699bd97b8afafb5a0`; keep PR #58 draft and unmerged.
 
 ## Parked / Later
 
