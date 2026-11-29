@@ -9,6 +9,7 @@ import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'luci
 import { fetchPublicOrdering } from '../lib/orderingApi';
 import type { ActiveOrdering } from '../lib/whatsappOrder';
 import { WhatsAppCheckout } from './WhatsAppCheckout';
+import { getCustomerTableOrder, openTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -59,6 +60,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const restoreCloseFocus = useRef(false);
   const [ordering, setOrdering] = useState<ActiveOrdering | null>(null);
   const [checkoutNotice, setCheckoutNotice] = useState('');
+  const [tableOrder, setTableOrder] = useState<CustomerTableOrder | null>(null);
+  const [tableOrderReady, setTableOrderReady] = useState(false);
+  const [tableOrderNotice, setTableOrderNotice] = useState('');
+  const [tableOrderBusy, setTableOrderBusy] = useState(false);
   useEffect(() => {
     if (!isOpen || !restaurantCode) {
       setOrdering(null);
@@ -69,6 +74,51 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     void fetchPublicOrdering(restaurantCode).then(settings => { if (active) setOrdering(settings); });
     return () => { active = false; };
   }, [isOpen, restaurantCode]);
+  useEffect(() => {
+    if (!isOpen || !restaurantCode || !tableId || restaurantCode.toLowerCase() === 'demo') {
+      setTableOrder(null);
+      setTableOrderReady(false);
+      setTableOrderNotice('');
+      return;
+    }
+    let active = true;
+    let loading = false;
+    const refresh = async () => {
+      if (!active || loading || document.hidden) return;
+      loading = true;
+      try {
+        const data = await getCustomerTableOrder(restaurantCode, tableId);
+        if (!active) return;
+        setTableOrder(data);
+        setTableOrderReady(Boolean(data?.session_id));
+        if (data) setTableOrderNotice('');
+      } catch {
+        if (active) setTableOrderNotice('Could not refresh your table order. Check your connection.');
+      } finally { loading = false; }
+    };
+    setTableOrder(null);
+    setTableOrderReady(false);
+    setTableOrderNotice('Connecting to this table…');
+    void openTableOrderSession(restaurantCode, tableId).then(result => {
+      if (!active) return;
+      if (result.status === 'ready') {
+        setTableOrderReady(true);
+        void refresh();
+      } else {
+        setTableOrderReady(false);
+        setTableOrderNotice('Table ordering is unavailable for this QR code.');
+      }
+    }).catch(() => { if (active) setTableOrderNotice('Could not connect to this table. Check your connection.'); });
+    const timer = window.setInterval(() => { void refresh(); }, 10000);
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [isOpen, restaurantCode, tableId]);
   useEffect(() => {
     if (!isOpen || !dialogRef.current) return;
     return activateModal(dialogRef.current, '[data-cart-close]', '[aria-label="Search dishes"]');
@@ -92,6 +142,34 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return 'The restaurant updated its ordering settings. Review the current options.';
     }
     return notice;
+  }
+
+  async function sendTableOrder() {
+    if (!restaurantCode || !tableId || !tableOrderReady || !items.length || tableOrderBusy) return;
+    setTableOrderBusy(true);
+    setTableOrderNotice('Sending your order to the restaurant…');
+    try {
+      const result = await submitTableOrder(restaurantCode, tableId, items);
+      if (result.status === 'unavailable') {
+        setTableOrderReady(false);
+        setTableOrderNotice('This table is no longer accepting orders.');
+        return;
+      }
+      if (result.status === 'limited') {
+        setTableOrderNotice('Please wait briefly before sending another table order.');
+        return;
+      }
+      if (result.batch?.status === 'cancelled') {
+        setTableOrderNotice('A previous attempt with this selection was cancelled. Review the table order and submit again if needed.');
+        return;
+      }
+      onClearCart();
+      try { setTableOrder(await getCustomerTableOrder(restaurantCode, tableId)); }
+      catch { /* The acknowledged batch is still kept visible below. */ }
+      setTableOrderNotice(`Order batch ${result.batch?.batch_no ?? ''} sent. The restaurant will confirm it shortly.`);
+    } catch (error) {
+      setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
+    } finally { setTableOrderBusy(false); }
   }
 
   return (
@@ -150,7 +228,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
           <p className="text-sm leading-relaxed">
-            {ordering ? 'Your selection is saved on this device. Review it before opening WhatsApp.'
+            {tableOrder?.batches.length ? 'Your table order is saved with the restaurant. You can add another dish as a new batch.'
+              : tableId && tableOrderReady ? 'Saved on this device. Send a dine-in batch to the restaurant or review it for WhatsApp.'
+              : ordering ? 'Your selection is saved on this device. Review it before opening WhatsApp.'
               : 'Nothing has been sent. Show this selection to staff. It is saved only on this device.'}
           </p>
         </div>
@@ -159,6 +239,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
           {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
           {(reviewing || reviewNotice) && <p role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
+          {tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo' && <section aria-label="Table running order" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
+            <div className="flex items-start justify-between gap-3"><div><h3 className="font-heading text-sm font-extrabold">Table {tableId} · Running order</h3>
+              <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Estimated summary only. Your restaurant’s POS provides the final bill.</p></div>
+              {tableOrder && <span className="shrink-0 text-sm font-extrabold text-[#9E7B35] dark:text-[#C5A059]">{formatPrice(tableOrder.estimated_total)}</span>}
+            </div>
+            {tableOrderNotice && <p role="status" className="text-xs">{tableOrderNotice}</p>}
+            {!tableOrder?.batches.length && tableOrderReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">No submitted items yet. Add dishes below and send your first batch.</p>}
+            {tableOrder?.batches.map(batch => <article key={batch.id} className="rounded-xl border border-current/15 p-3">
+              <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">Batch {batch.batch_no} · {tableOrderStatus(batch.status)}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>
+              <ul className="mt-1 space-y-1">{batch.lines.map(line => <li key={line.id} className="text-xs">{line.quantity} × {line.name}</li>)}</ul>
+              {batch.status === 'cancelled' && batch.cancellation_reason && <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{batch.cancellation_reason}</p>}
+            </article>)}
+          </section>}
           {items.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
@@ -237,6 +330,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-2">
+              {tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo' && <button type="button" disabled={!tableOrderReady || tableOrderBusy || reviewing}
+                onClick={() => void sendTableOrder()}
+                className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
+                {tableOrderBusy ? 'Sending to restaurant…' : 'Send dine-in order'}
+              </button>}
               {onReview && <button type="button" disabled={reviewing} onClick={onReview}
                 className="col-span-2 min-h-11 rounded-xl border border-current/25 text-sm font-semibold disabled:opacity-50">Check current prices</button>}
               <button
@@ -260,3 +358,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     </dialog>
   );
 };
+
+function tableOrderStatus(status: string) {
+  return ({ submitted: 'Waiting for restaurant', confirmed: 'Confirmed', served: 'Served', cancelled: 'Cancelled' } as Record<string, string>)[status] ?? status;
+}

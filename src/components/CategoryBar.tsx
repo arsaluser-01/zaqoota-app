@@ -97,11 +97,12 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         {/* Sticky Horizontal Category Chips (No Dropdown in Customer View) */}
         <div className="flex items-center gap-1">
           {canScrollLeft ? (
-            <button type="button" aria-label="Scroll categories left" onClick={() => scroll(-1)} className="min-h-9 min-w-9 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
+            <button type="button" aria-label="Scroll categories left" aria-controls="menu-category-list" onClick={() => scroll(-1)} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
               <ChevronLeft className="mx-auto h-4 w-4" aria-hidden="true" />
             </button>
           ) : <span className="w-2 shrink-0" aria-hidden="true" />}
           <div
+          id="menu-category-list"
           ref={containerRef}
           onScroll={updateScrollEdges}
           className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
@@ -139,7 +140,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           })}
         </div>
           {canScrollRight ? (
-            <button type="button" aria-label="Scroll categories right" onClick={() => scroll(1)} className="min-h-9 min-w-9 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
+            <button type="button" aria-label="Scroll categories right" aria-controls="menu-category-list" onClick={() => scroll(1)} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
               <ChevronRight className="mx-auto h-4 w-4" aria-hidden="true" />
             </button>
           ) : <span className="w-2 shrink-0" aria-hidden="true" />}

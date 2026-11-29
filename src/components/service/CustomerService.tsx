@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { actions, button, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
+import { actions, button, isServiceActionDisabled, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
 export default function CustomerService({ code, table }: { code: string; table: string }) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
@@ -14,7 +14,8 @@ export default function CustomerService({ code, table }: { code: string; table: 
   receiptsRef.current = receipts;
   const [available, setAvailable] = useState(false);
   const [open, setOpen] = useState(false);
-  const [busyKind, setBusyKind] = useState<ServiceKind | null>(null);
+  const busyKindsRef = useRef<Set<ServiceKind>>(new Set());
+  const [busyKinds, setBusyKinds] = useState<Set<ServiceKind>>(() => new Set());
   const [message, setMessage] = useState('');
   const tokenSignature = tokens.join('|');
 
@@ -76,12 +77,14 @@ export default function CustomerService({ code, table }: { code: string; table: 
   }
 
   async function submit(kind: ServiceKind) {
-    if (!supabase || busyKind) return;
+    if (!supabase || busyKindsRef.current.has(kind)) return;
     if (openRequests.some(row => row.receipt?.kind === kind)) {
       setMessage('Staff already have this request for your table. You can choose another type of help.');
       return;
     }
-    setBusyKind(kind);
+    const starting = new Set(busyKindsRef.current).add(kind);
+    busyKindsRef.current = starting;
+    setBusyKinds(starting);
     setMessage('');
     const requestToken = crypto.randomUUID();
     try {
@@ -109,7 +112,10 @@ export default function CustomerService({ code, table }: { code: string; table: 
       rememberToken(requestToken);
       setMessage('Connection interrupted. Checking whether your request reached staff…');
     } finally {
-      setBusyKind(null);
+      const remaining = new Set(busyKindsRef.current);
+      remaining.delete(kind);
+      busyKindsRef.current = remaining;
+      setBusyKinds(remaining);
     }
   }
 
@@ -136,8 +142,8 @@ export default function CustomerService({ code, table }: { code: string; table: 
         {Object.entries(actions).map(([kind, label]) => {
           const serviceKind = kind as ServiceKind;
           const alreadyOpen = openRequests.some(row => row.receipt.kind === serviceKind);
-          return <button key={kind} className={button + ' w-full'} type="button" disabled={Boolean(busyKind) || alreadyOpen}
-            onClick={() => void submit(serviceKind)}>{busyKind === serviceKind ? 'Sending…' : alreadyOpen ? `${label} requested` : label}</button>;
+          return <button key={kind} className={button + ' w-full'} type="button" disabled={isServiceActionDisabled(serviceKind, busyKinds, alreadyOpen)}
+            onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? `${label} requested` : label}</button>;
         })}
       </div>}
       {message && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}

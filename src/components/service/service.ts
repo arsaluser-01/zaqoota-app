@@ -13,6 +13,9 @@ export const statuses = {
 };
 
 export type ServiceKind = keyof typeof actions;
+export function isServiceActionDisabled(kind: ServiceKind, busyKinds: ReadonlySet<ServiceKind>, alreadyOpen: boolean): boolean {
+  return busyKinds.has(kind) || alreadyOpen;
+}
 export type Receipt = { kind: ServiceKind; status: keyof typeof statuses };
 export type ServiceRequest = Receipt & {
   id: string;

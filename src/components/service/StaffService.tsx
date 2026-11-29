@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { CheckCheck, Clock3, LayoutGrid, ListTodo, Utensils, Users } from 'lucide-react';
+import { CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Utensils, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { actions, button, input, statuses, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
+import StaffOrderQueue from './StaffOrderQueue';
 
 export default function StaffService({ userId, onLogout }: { userId: string; onLogout: () => void }) {
   const params = new URLSearchParams(location.search);
@@ -59,7 +60,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
             <p className="mt-2 max-w-xl text-sm text-[#FAF8F5]/80">{restaurant.role === 'owner' ? 'Monitor table requests and manage your service team.' : restaurant.role === 'manager' ? 'Oversee requests, table assignments and waiter activity.' : 'Your assigned tables and service queue, at a glance.'}</p>
           </div>
           {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-[#FAF8F5]/80"><span>Restaurant</span>
-            <select className="min-h-[44px] w-full rounded-xl border border-white/25 bg-[#1B211C] px-3 text-sm text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
+            <select className="min-h-[44px] w-full rounded-xl border border-[#E6E2D8] bg-white px-3 text-sm text-[#1C2520] dark:border-white/25 dark:bg-[#1B211C] dark:text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
               {restaurants.map(row => <option className="text-black" key={row.id} value={row.id}>{row.name}</option>)}
             </select>
           </label>}
@@ -84,7 +85,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [sound, setSound] = useState(false);
-  const [view, setView] = useState<'requests' | 'tables' | 'loyalty'>('requests');
+  const [view, setView] = useState<'requests' | 'orders' | 'tables' | 'loyalty'>('requests');
   const audio = useRef<AudioContext | null>(null);
   const refresh = useRef<() => void>(() => {});
 
@@ -209,6 +210,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
         <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">
           <button className={`${button} ${view === 'requests' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'requests' ? 'page' : undefined} onClick={() => setView('requests')}><ListTodo className="mr-2 inline" size={16} />Requests</button>
+          <button className={`${button} ${view === 'orders' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'orders' ? 'page' : undefined} onClick={() => setView('orders')}><ClipboardList className="mr-2 inline" size={16} />Orders</button>
           <button className={`${button} ${view === 'tables' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'tables' ? 'page' : undefined} onClick={() => setView('tables')}><LayoutGrid className="mr-2 inline" size={16} />Table activity</button>
           <button className={`${button} ${view === 'loyalty' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-current={view === 'loyalty' ? 'page' : undefined} onClick={() => setView('loyalty')}>Loyalty</button>
         </nav>
@@ -227,7 +229,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
               )}
             </article>
           ))}
-        </div> : view === 'tables' ? <div className="space-y-3 p-4 sm:p-6">
+        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6"><StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} /></div> : view === 'tables' ? <div className="space-y-3 p-4 sm:p-6">
           <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">Tables shown here have requests in the current queue.</p>
           {byTable.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">No table activity yet.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New table requests will be grouped here as they arrive.</p></div>}
           {byTable.map(([table, tableRows]) => <article key={table} className="rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">

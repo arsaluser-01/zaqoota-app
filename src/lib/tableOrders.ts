@@ -1,0 +1,128 @@
+import { supabase } from './supabase';
+import type { CartItem } from '../types/cart';
+
+export type TableOrderLineInput = { id: string; quantity: number };
+export type TableOrderLine = {
+  id: string;
+  menu_item_id: string | null;
+  offer_id: string | null;
+  name: string;
+  quantity: number;
+  unit_price: number;
+  line_total: number;
+  currency: string;
+  components: { id: string; name: string; quantity: number }[];
+};
+export type TableOrderBatch = {
+  id: string;
+  session_id: string;
+  batch_no: number;
+  table_key: string;
+  status: 'submitted' | 'confirmed' | 'served' | 'cancelled';
+  created_at: string;
+  confirmed_at: string | null;
+  served_at: string | null;
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  currency: string;
+  estimated_total: number;
+  lines: TableOrderLine[];
+};
+export type CustomerTableOrder = {
+  session_id: string;
+  table_key: string;
+  session_status: 'open' | 'closed';
+  opened_at: string;
+  currency: string;
+  estimated_total: number;
+  batches: TableOrderBatch[];
+};
+
+const memoryTokens = new Map<string, string>();
+const memoryKeys = new Map<string, Record<string, string>>();
+const contextKey = (code: string, table: string) => `${encodeURIComponent(code)}:${encodeURIComponent(table)}`;
+const uuid = () => {
+  if (!globalThis.crypto?.randomUUID) throw new Error('Secure order tokens are unavailable in this browser.');
+  return globalThis.crypto.randomUUID();
+};
+
+function orderAccessToken(code: string, table: string): string {
+  const context = contextKey(code, table);
+  const storageKey = `zaqoota.order.access:${context}`;
+  try {
+    const existing = sessionStorage.getItem(storageKey);
+    if (existing) return existing;
+    const token = memoryTokens.get(context) ?? uuid();
+    sessionStorage.setItem(storageKey, token);
+    memoryTokens.set(context, token);
+    return token;
+  } catch {
+    const token = memoryTokens.get(context) ?? uuid();
+    memoryTokens.set(context, token);
+    return token;
+  }
+}
+
+function idempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
+  const context = contextKey(code, table);
+  const storageKey = `zaqoota.order.keys:${context}`;
+  const fingerprint = JSON.stringify(lines);
+  let entries = memoryKeys.get(context) ?? {};
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) entries = stored as Record<string, string>;
+  } catch { /* Keep a short-lived in-memory key if browser storage is unavailable. */ }
+  const existing = entries[fingerprint];
+  if (existing) return existing;
+  const next = { ...entries, [fingerprint]: uuid() };
+  const bounded = Object.fromEntries(Object.entries(next).slice(-10));
+  memoryKeys.set(context, bounded);
+  try { sessionStorage.setItem(storageKey, JSON.stringify(bounded)); } catch { /* Keep the key in memory. */ }
+  return next[fingerprint];
+}
+
+export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity'>[]): TableOrderLineInput[] {
+  return items.map(item => ({ id: String(item.id), quantity: item.quantity }));
+}
+
+export async function openTableOrderSession(code: string, table: string) {
+  if (!supabase) throw new Error('Table ordering is unavailable.');
+  const { data, error } = await supabase.rpc('open_table_order_session', {
+    p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
+  });
+  if (error) throw new Error('Could not connect to this table.');
+  return data as { status: 'ready' | 'unavailable'; session_id?: string; table_key?: string };
+}
+
+export async function getCustomerTableOrder(code: string, table: string): Promise<CustomerTableOrder | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc('get_customer_table_order', {
+    p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
+  });
+  if (error) throw new Error('Could not refresh your table order.');
+  return data as CustomerTableOrder | null;
+}
+
+export async function submitTableOrder(code: string, table: string, items: Pick<CartItem, 'id' | 'quantity'>[]) {
+  if (!supabase) throw new Error('Table ordering is unavailable.');
+  const lines = toTableOrderLines(items);
+  const key = idempotencyKey(code, table, lines);
+  const { data, error } = await supabase.rpc('submit_table_order', {
+    p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
+    p_idempotency_key: key, p_lines: lines,
+  });
+  if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
+  const result = data as { status: 'submitted' | 'unavailable' | 'limited'; replayed?: boolean; batch?: TableOrderBatch };
+  if (result.status === 'submitted') {
+    const storageKey = `zaqoota.order.keys:${contextKey(code, table)}`;
+    try {
+      const entries = JSON.parse(sessionStorage.getItem(storageKey) || '{}') as Record<string, string>;
+      delete entries[JSON.stringify(lines)];
+      sessionStorage.setItem(storageKey, JSON.stringify(entries));
+    } catch { /* A successful submission is still authoritative. */ }
+    const context = contextKey(code, table);
+    const entries = memoryKeys.get(context);
+    if (entries) delete entries[JSON.stringify(lines)];
+  }
+  return result;
+}

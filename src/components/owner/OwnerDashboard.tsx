@@ -698,9 +698,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </div>
 
             <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
-            {ownerNavCanScrollLeft && <button type="button" aria-label="Scroll dashboard navigation left" onClick={() => ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' })} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>}
+            {ownerNavCanScrollLeft && <button type="button" aria-label="Scroll dashboard navigation left" aria-controls="owner-dashboard-tabs" onClick={() => ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' })} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>}
             {!ownerNavCanScrollLeft && <span className="w-0 lg:hidden" aria-hidden="true" />}
-            <nav ref={ownerNavRef} onScroll={updateOwnerNavScroll} aria-label="Owner dashboard navigation" className="flex min-w-0 overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
+            <nav id="owner-dashboard-tabs" ref={ownerNavRef} onScroll={updateOwnerNavScroll} aria-label="Owner dashboard navigation" className="flex min-w-0 overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('overview')}
@@ -821,7 +821,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 </button>
               )}
             </nav>
-            {ownerNavCanScrollRight && <button type="button" aria-label="Scroll dashboard navigation right" onClick={() => ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' })} className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>}
+            {ownerNavCanScrollRight && <button type="button" aria-label="Scroll dashboard navigation right" aria-controls="owner-dashboard-tabs" onClick={() => ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' })} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>}
             {!ownerNavCanScrollRight && <span className="w-0 lg:hidden" aria-hidden="true" />}
             </div>
 

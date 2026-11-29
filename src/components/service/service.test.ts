@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseServiceTokens, serializeServiceTokens } from './service';
+import { isServiceActionDisabled, parseServiceTokens, serializeServiceTokens, type ServiceKind } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -18,4 +18,11 @@ describe('customer service receipt tokens', () => {
     expect(parseServiceTokens('not-a-request-token')).toEqual([]);
     expect(parseServiceTokens(JSON.stringify([token('01'), 'bad']))).toEqual([token('01')]);
   });
+});
+
+it('locks only the request type currently submitting', () => {
+  const busy = new Set<ServiceKind>(['bill']);
+  expect(isServiceActionDisabled('bill', busy, false)).toBe(true);
+  expect(isServiceActionDisabled('water', busy, false)).toBe(false);
+  expect(isServiceActionDisabled('waiter', busy, true)).toBe(true);
 });
