@@ -1,5 +1,5 @@
 {
-  "verifiedAt": "2026-11-29T17:44:00+05:00",
+  "verifiedAt": "2026-11-29T18:24:00+05:00",
   "environment": {
     "kind": "isolated staging",
     "supabaseProject": "xhmjsqpegnmexqasjuvr",
@@ -29,5 +29,27 @@
     "buildSafety": "passed",
     "buildWarnings": ["Existing model-viewer and PDF chunks exceed the 500 kB advisory threshold."]
   },
-  "hostedFeatureAcceptance": "pending: source checkpoint is not yet deployed; variant order, structured import save, category order and tenant/role attacks have not been exercised in the hosted browser."
+  "deployment": {
+    "platform": "Cloudflare Pages preview",
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "deploymentId": "fe61c607-edf9-4fc1-9b9c-6a3cf18de9c8",
+    "branch": "codex/commercial-demo",
+    "commit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
+    "status": "success"
+  },
+  "hostedFeatureAcceptance": {
+    "verified": [
+      "Owner saved synthetic 500 ml/Rs 150 and 1.5 L/Rs 300 water sizes plus optional Rs 30 extra; customer chose 1.5 L and extra, server accepted batch at Rs 330, staff confirmed, customer saw locked option line.",
+      "Owner saved Chicken Karahi Full/Rs 1450 and Half/Rs 850; customer submitted Half, staff confirmed, customer saw locked line at Rs 850.",
+      "Customer saw four confirmed Table 1 batches and Rs 7773 running estimate after the two new optioned batches.",
+      "Chicken Tikka's 15 percent offer applied to size prices; customer picker showed Full Rs 663 and Half Rs 425, and cart current-price validation retained Rs 425.",
+      "Structured import previewed one English/Urdu item with two size choices and one modifier; owner-approved save created it unavailable, owner enabled it, and it appeared in the public menu with its option selector.",
+      "Category moved up and back down successfully; final demo order restored."
+    ],
+    "pending": [
+      "Direct cross-tenant and separate owner/manager/waiter authorization attacks.",
+      "Idempotency replay/double-submit and unauthorized confirmed-line edit/correction using separate principals.",
+      "Physical-phone acceptance; POS bill integration is out of scope; order updates use polling, not WebSocket Realtime."
+    ]
+  }
 }

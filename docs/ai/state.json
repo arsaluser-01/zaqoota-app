@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T18:03:00+05:00",
+  "updatedAt": "2026-11-29T18:24:00+05:00",
   "source": {
-    "commit": "d602a8fd580e28b8f2b9570699bd97b8afafb5a0",
-    "description": "Milestone 1 closeout and central table-order vertical slice preserved; M2 options, category ordering and structured import implemented with staging migration applied; hosted option acceptance pending."
+    "commit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
+    "description": "M2 variants, priced modifiers, structured import, category ordering and synthetic optioned batches are deployed and hosted-verified; direct tenant/role/replay/immutable-line security acceptance remains pending."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -266,21 +266,21 @@
   "currentTask": {
     "objective": "Milestone 2 dish options, menu ordering, structured import and hosted acceptance",
     "branch": "codex/commercial-demo",
-    "baseCommit": "d602a8fd580e28b8f2b9570699bd97b8afafb5a0",
-    "status": "feature_commit_created_local_checks_passed_push_and_hosted_option_acceptance_pending",
-    "verification": "Central Table 1 two-batch lifecycle remains previously verified on staging. New TypeScript check passed, 25 focused Vitest tests across 6 files passed, production build/build-safety passed, and staging metadata/RPC security checks passed. Variant order and structured import not yet exercised in hosted browser.",
+    "baseCommit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
+    "status": "deployed_hosted_ordering_import_and_pricing_verified_security_acceptance_pending",
+    "verification": "Local TypeScript, 25 focused tests across 6 files, production build and build-safety passed before docs-only commits. Hosted staging confirmed sized water+extra (Rs 330), half karahi (Rs 850), current-price discounted half Tikka (Rs 425), four confirmed batches/Rs 7773, structured import save/enable/customer options, and category reorder/restore. Direct tenant/role/replay/unauthorized edit checks remain pending.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "53772ac9-f71d-42ed-b537-03a843b37139",
-      "commit": "d25b1a86083b751d5685608559014c882c76241f",
+      "deploymentId": "fe61c607-edf9-4fc1-9b9c-6a3cf18de9c8",
+      "commit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
-      "browser": "Customer and staff views showed two confirmed batches, Rs 6,593 combined estimated total; POS-final-bill notice visible."
+      "browser": "Customer and staff showed four confirmed batches, Rs 7,773 running estimate; two optioned batches were staff-confirmed and customer status/option snapshots visible. Structured import and category order also verified."
     },
     "migrations": [
       "20261129112240_central_table_orders",
       "20261129113535_retain_base_dish_price",
       "20261129124244_dish_options_and_structured_menu_import"
     ],
-    "blockers": "New source commit is not yet pushed/deployed. Hosted variant ordering/price snapshot, structured import save, category ordering, cross-tenant and role attack checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
+    "blockers": "Direct cross-tenant and distinct owner/manager/waiter attack tests, idempotency replay and unauthorized confirmed-line update checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
   }
 }
