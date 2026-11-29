@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-29T16:39:37+05:00",
+  "updatedAt": "2026-11-29T17:47:49+05:00",
   "source": {
-    "commit": "d25b1a86083b751d5685608559014c882c76241f",
-    "description": "Milestone 1 closeout and Milestone 2 central table-order vertical slice verified against isolated Supabase staging."
+    "commit": "147e678bfc5bdf93fb73e69bf89e2c808dbc86d2",
+    "description": "Milestone 1 closeout and central table-order vertical slice preserved; M2 options, category ordering and structured import implemented with staging migration applied; hosted option acceptance pending."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -264,11 +264,11 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Milestone 1 closeout and Milestone 2 central table-order vertical slice",
+    "objective": "Milestone 2 dish options, menu ordering, structured import and hosted acceptance",
     "branch": "codex/commercial-demo",
-    "baseCommit": "d25b1a86083b751d5685608559014c882c76241f",
-    "status": "central_order_vertical_slice_verified_on_staging",
-    "verification": "24 focused Vitest tests passed across 6 files; TypeScript and production build/build-safety passed before the SQL-only correction. Hosted synthetic Table 1 batch 1 and batch 2 were each submitted and confirmed; customer status showed both.",
+    "baseCommit": "147e678bfc5bdf93fb73e69bf89e2c808dbc86d2",
+    "status": "staging_migration_applied_local_checks_passed_hosted_option_acceptance_pending",
+    "verification": "Central Table 1 two-batch lifecycle remains previously verified on staging. New TypeScript check passed, 25 focused Vitest tests across 6 files passed, production build/build-safety passed, and staging metadata/RPC security checks passed. Variant order and structured import not yet exercised in hosted browser.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
       "deploymentId": "53772ac9-f71d-42ed-b537-03a843b37139",
@@ -278,8 +278,9 @@
     },
     "migrations": [
       "20261129112240_central_table_orders",
-      "20261129113535_retain_base_dish_price"
+      "20261129113535_retain_base_dish_price",
+      "20261129124244_dish_options_and_structured_menu_import"
     ],
-    "blockers": "No Realtime; status polling is used. Physical-phone acceptance, separate waiter-session authorization, cross-tenant attack test, POS billing, variants/modifiers, and structured import remain unverified or incomplete. No production change."
+    "blockers": "New source is not yet deployed. Hosted variant ordering/price snapshot, structured import save, category ordering, cross-tenant and role attack checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
   }
 }

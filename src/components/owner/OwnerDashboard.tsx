@@ -17,6 +17,7 @@ import {
   fetchOwnerMenuItems,
   createCategory,
   updateCategory,
+  updateCategoryOrder,
   deleteCategory,
   toggleDishAvailability,
   toggleDishArchived,
@@ -37,6 +38,7 @@ import { OwnerOverview } from './OwnerOverview';
 import { OwnerQrSection } from './OwnerQrSection';
 import { OwnerOrderingSection } from './OwnerOrderingSection';
 import { OwnerMenuImport } from './OwnerMenuImport';
+import { StructuredMenuImport } from './StructuredMenuImport';
 import { OwnerBrandingSection } from './OwnerBrandingSection';
 import { OwnerPromotionsSection } from './OwnerPromotionsSection';
 import { OwnerMenuOffers } from './OwnerMenuOffers';
@@ -93,6 +95,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   >([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('');
   const [categories, setCategories] = useState<OwnerCategory[]>([]);
+  const [isReorderingCategories, setIsReorderingCategories] = useState(false);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
   const [brokenPosterIds, setBrokenPosterIds] = useState<Set<string | number>>(new Set());
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
@@ -442,6 +445,31 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     }
 
     return { success: false, error: 'Unexpected response from database.' };
+  };
+
+  const handleMoveCategory = async (category: OwnerCategory, delta: -1 | 1) => {
+    if (!selectedRestaurantId || isReorderingCategories) return;
+    const currentIndex = categories.findIndex(item => String(item.id) === String(category.id));
+    const targetIndex = currentIndex + delta;
+    if (currentIndex < 0 || targetIndex < 0 || targetIndex >= categories.length) return;
+    const next = [...categories];
+    [next[currentIndex], next[targetIndex]] = [next[targetIndex], next[currentIndex]];
+    setIsReorderingCategories(true);
+    try {
+      for (const [index, item] of next.entries()) {
+        const { error } = await updateCategoryOrder(item.id, selectedRestaurantId, index + 1);
+        if (error) {
+          const refreshed = await fetchOwnerCategories(selectedRestaurantId);
+          if (!refreshed.error) setCategories(refreshed.data);
+          setActionNotice(`Could not finish reordering categories: ${error}`);
+          return;
+        }
+      }
+      setCategories(next.map((item, index) => ({ ...item, sort_order: index + 1 })));
+      setActionNotice(`Moved “${category.name}” ${delta < 0 ? 'up' : 'down'} in the customer menu.`);
+    } finally {
+      setIsReorderingCategories(false);
+    }
   };
 
   // Delete Category
@@ -906,8 +934,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <OwnerOrderingSection key={activeRestaurant.id} restaurant={activeRestaurant} />
             )}
             {activeOwnerTab === 'import' && activeRestaurant && canImportMenu && (
-              <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
-                categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
+              <div className="space-y-5">
+                <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
+                  categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
+                <StructuredMenuImport restaurantId={activeRestaurant.id} existing={menuItems}
+                  onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
+              </div>
             )}
             {activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
               <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories} />
@@ -1311,7 +1343,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 sm:flex items-center gap-1.5 w-full sm:w-auto pt-1 sm:pt-0">
+                  <div className="flex flex-wrap items-center gap-1.5 w-full sm:w-auto pt-1 sm:pt-0">
+                    <button type="button" aria-label={`Move ${category.name} up`} title="Move category up"
+                      disabled={isReorderingCategories || categories.findIndex(item => String(item.id) === String(category.id)) <= 0}
+                      onClick={() => void handleMoveCategory(category, -1)}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-sm font-bold disabled:opacity-40">↑</button>
+                    <button type="button" aria-label={`Move ${category.name} down`} title="Move category down"
+                      disabled={isReorderingCategories || categories.findIndex(item => String(item.id) === String(category.id)) >= categories.length - 1}
+                      onClick={() => void handleMoveCategory(category, 1)}
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-sm font-bold disabled:opacity-40">↓</button>
                     <button
                       onClick={() => {
                         setEditingItem(null);

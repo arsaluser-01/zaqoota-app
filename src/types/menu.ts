@@ -23,7 +23,41 @@ export interface MenuItemPhoto {
 export interface OfferPresentation {
   title: string;
   original: number;
+  kind?: 'percent' | 'fixed';
+  amount?: number;
   contents?: { id?: string; name: string; quantity: number }[];
+}
+
+export interface DishOptionChoice {
+  id: string;
+  name: string;
+  name_ur?: string | null;
+  is_available: boolean;
+  price_override?: number | null;
+  price_adjustment?: number;
+}
+
+export interface DishOptionGroup {
+  id: string;
+  name: string;
+  name_ur?: string | null;
+  kind: 'size' | 'modifier';
+  required: boolean;
+  min_select: number;
+  max_select: number;
+  is_available: boolean;
+  choices: DishOptionChoice[];
+}
+
+export type DishOptionSelections = Record<string, string[]>;
+
+export interface SelectedDishOption {
+  group_id: string;
+  group_name: string;
+  choice_id: string;
+  choice_name: string;
+  price_override?: number | null;
+  price_adjustment: number;
 }
 
 export interface MenuItem {
@@ -44,6 +78,7 @@ export interface MenuItem {
   is_archived?: boolean;
   is_available?: boolean;
   offer?: OfferPresentation;
+  order_options?: DishOptionGroup[];
 }
 
 export interface Promotion {

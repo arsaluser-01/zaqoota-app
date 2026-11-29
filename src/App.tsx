@@ -5,7 +5,7 @@ import { CURRENCY_CODE } from './lib/currency';
  */
 
 import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { PublicMenuResponse, MenuErrorType } from './types/menu';
+import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type SelectedDishOption, type MenuItem } from './types/menu';
 import { logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { fetchPricedMenu } from './lib/offersApi';
 import { bundleCartItem, snapshotDelay, type OfferSnapshot } from './lib/offers';
@@ -20,6 +20,7 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import { DishOptionsDialog } from './components/DishOptionsDialog';
 import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations } from './lib/recommendationApi';
@@ -29,6 +30,7 @@ import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
+import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
@@ -151,6 +153,7 @@ function Application() {
     route.code ? getLocalCart(route.code) : []
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
+  const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useEffect(() => { setOffersSelected(false); }, [route.code]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
@@ -186,12 +189,25 @@ function Application() {
 
   // Purely local-only Add to Cart handler (no backend writes)
   const handleAddToCart = useCallback(
-    (item: any, qty: number = 1) => {
+    (item: MenuItem, qty: number = 1, selections?: DishOptionSelections) => {
       if (!route.code || !menuData) return;
+      if (!selections && item.order_options?.some(group => group.is_available)) {
+        setOptionPickerItem(item);
+        return;
+      }
       const currency = CURRENCY_CODE;
-      const canonicalName = menuData.items.find(candidate => String(candidate.id) === String(item.id))?.name ?? item.name;
+      const selected = selections ? resolveDishOptionPrice(
+        item.offer?.original ?? item.price, item.order_options ?? [], selections, dishDiscountRule(item.offer, item.price),
+      ) : null;
+      const activeSelections = selected?.selectedOptions.length ? selections : undefined;
+      const lineKey = cartLineKey(item.id, activeSelections);
+      const canonicalName = item.name;
+      const selectedName = selected?.selectedOptions.map(option => option.choice_name).filter(Boolean).join(', ');
+      const displayName = selectedName ? `${canonicalName} · ${selectedName}` : canonicalName;
+      const unitPrice = selected?.unitPrice ?? (typeof item.price === 'number' ? item.price : 0);
+      const cartOffer = item.offer && selected ? { ...item.offer, original: selected.originalUnitPrice } : item.offer;
       setCartItems((prev) => {
-        const existingIdx = prev.findIndex((i) => String(i.id) === String(item.id));
+        const existingIdx = prev.findIndex((i) => (i.lineKey ?? String(i.id)) === lineKey);
         let updated: CartItem[];
         if (existingIdx >= 0) {
           updated = prev.map((ci, idx) =>
@@ -202,12 +218,15 @@ function Application() {
             ...prev,
             {
               id: item.id,
-              name: canonicalName,
-              price: typeof item.price === 'number' ? item.price : 0,
+              sourceId: item.id,
+              lineKey,
+              name: displayName,
+              price: unitPrice,
               currency,
               poster_path: item.poster_path,
               quantity: qty,
-              ...(item.offer ? { offer: item.offer } : {}),
+              ...(activeSelections ? { optionSelections: activeSelections, selectedOptions: selected?.selectedOptions } : {}),
+              ...(cartOffer ? { offer: cartOffer } : {}),
             },
           ];
         }
@@ -226,10 +245,10 @@ function Application() {
       setCartItems((prev) => {
         let updated: CartItem[];
         if (newQuantity <= 0) {
-          updated = prev.filter((i) => String(i.id) !== String(id));
+          updated = prev.filter((i) => (i.lineKey ?? String(i.id)) !== String(id));
         } else {
           updated = prev.map((i) =>
-            String(i.id) === String(id) ? { ...i, quantity: newQuantity } : i
+            (i.lineKey ?? String(i.id)) === String(id) ? { ...i, quantity: newQuantity } : i
           );
         }
         saveLocalCart(route.code, updated);
@@ -273,7 +292,7 @@ function Application() {
   const cartQuantities = useMemo(() => {
     const map: Record<string, number> = {};
     for (const ci of cartItems) {
-      map[String(ci.id)] = ci.quantity;
+      map[String(ci.id)] = (map[String(ci.id)] ?? 0) + ci.quantity;
     }
     return map;
   }, [cartItems]);
@@ -802,7 +821,7 @@ function Application() {
                       key={item.id}
                       item={item}
                       currency={CURRENCY_CODE}
-                      quantity={cartQuantities[String(item.id)] || 0}
+                      quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
@@ -816,7 +835,7 @@ function Application() {
                       key={item.id}
                       item={item}
                       currency={CURRENCY_CODE}
-                      quantity={cartQuantities[String(item.id)] || 0}
+                      quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
@@ -849,7 +868,7 @@ function Application() {
             code={route.code}
             tableId={route.tableId}
             onClose={closeDish}
-            cartQuantity={cartQuantities[String(selectedItem.id)] || 0}
+            cartQuantity={selectedItem.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(selectedItem.id)] || 0}
             onAddToCart={handleAddToCart}
             onUpdateCartQuantity={handleUpdateCartQuantity}
             recommendations={recommendationSection('Goes well with', [selectedItem.id])}
@@ -863,6 +882,12 @@ function Application() {
         totalAmount={cartTotals.totalAmount}
         currency={CURRENCY_CODE}
         onOpenCart={() => { setIsCartOpen(true); void refreshPricing(); }}
+      />
+
+      <DishOptionsDialog
+        item={optionPickerItem}
+        onClose={() => setOptionPickerItem(null)}
+        onAdd={(item, selections) => { handleAddToCart(item, 1, selections); setOptionPickerItem(null); }}
       />
 
       {/* Local Order Selection Modal / Drawer */}

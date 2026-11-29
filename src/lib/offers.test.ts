@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { bundleCartItem, estimateOfferPrice, pricedDishes, snapshotDelay, type OfferSnapshot } from './offers';
 import { calculateCartTotals, reconcileLocalCart } from './cart';
 import type { MenuItem } from '../types/menu';
+import type { CartItem } from '../types/cart';
 
 const dish: MenuItem = { id: 'dish', category_id: 'menu', name: 'Burger', price: 100,
   description: '', poster_path: null, glb_path: null, usdz_path: null };
 const snapshot: OfferSnapshot = {
   as_of: '2026-11-26T10:00:00Z', refresh_at: '2026-11-26T10:05:00Z',
-  discounts: [{ id: 'discount', dish_id: 'dish', title: 'Lunch', original: 100, price: 80 }],
+  discounts: [{ id: 'discount', dish_id: 'dish', title: 'Lunch', kind: 'fixed', amount: 20, original: 100, price: 80 }],
   bundles: [{ id: 'bundle1', title: 'Lunch bundle', original: 200, separate: 160, price: 150,
     contents: [{ name: 'Burger', quantity: 2 }], poster_path: null }],
 };
@@ -47,5 +48,17 @@ describe('menu offers', () => {
     const current = reconcileLocalCart([bundle], [bundle], 'PKR').items[0];
     expect(current.offer?.contents).toEqual([{ name: 'Burger', quantity: 2 }]);
     expect(calculateCartTotals([current]).totalAmount).toBe(450.36);
+  });
+
+  it('applies a fixed discount once to the selected size and keeps modifiers at their stated price', () => {
+    const sizedDish: MenuItem = { ...dish, price: 80, offer: { title: 'Lunch', original: 100, kind: 'fixed', amount: 20 },
+      order_options: [{ id: 'size', name: 'Portion', kind: 'size', required: true, min_select: 1, max_select: 1, is_available: true,
+        choices: [{ id: 'large', name: 'Large', is_available: true, price_override: 160 }] },
+      { id: 'extra', name: 'Extras', kind: 'modifier', required: false, min_select: 0, max_select: 1, is_available: true,
+        choices: [{ id: 'cheese', name: 'Cheese', is_available: true, price_adjustment: 15 }] }] };
+    const savedLine: CartItem = { id: 'dish', sourceId: 'dish', name: 'Burger', price: 80, currency: 'PKR', poster_path: null,
+      quantity: 1, optionSelections: { size: ['large'], extra: ['cheese'] } };
+    const result = reconcileLocalCart([savedLine], [sizedDish], 'PKR');
+    expect(result.items[0]).toMatchObject({ price: 155, offer: { original: 175, kind: 'fixed', amount: 20 } });
   });
 });

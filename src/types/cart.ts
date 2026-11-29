@@ -1,4 +1,4 @@
-import type { OfferPresentation } from './menu';
+import type { DishOptionSelections, OfferPresentation, SelectedDishOption } from './menu';
 
 export interface CartItem {
   id: string | number;
@@ -8,6 +8,10 @@ export interface CartItem {
   poster_path: string | null;
   quantity: number;
   offer?: OfferPresentation;
+  sourceId?: string | number;
+  lineKey?: string;
+  optionSelections?: DishOptionSelections;
+  selectedOptions?: SelectedDishOption[];
 }
 
 export interface CartState {

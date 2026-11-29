@@ -267,7 +267,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               const lineTotal = item.quantity * item.price;
               return (
                 <div
-                  key={item.id}
+                  key={item.lineKey ?? String(item.id)}
                   className="bg-[#FFFFFF] dark:bg-[#151A16] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-2xs"
                 >
                   {/* Photo or icon */}
@@ -292,7 +292,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-lg p-0.5">
                       <button
                         type="button"
-                        onClick={() => { restoreCloseFocus.current = item.quantity === 1; onUpdateQuantity(item.id, item.quantity - 1); }}
+                        onClick={() => { restoreCloseFocus.current = item.quantity === 1; onUpdateQuantity(item.lineKey ?? item.id, item.quantity - 1); }}
                         className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
                         aria-label={`Decrease quantity of ${item.name}`}
                       >
@@ -301,7 +301,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       <span className="w-5 text-center text-xs font-bold">{item.quantity}</span>
                       <button
                         type="button"
-                        onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
+                        onClick={() => onUpdateQuantity(item.lineKey ?? item.id, item.quantity + 1)}
                         className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
                         aria-label={`Increase quantity of ${item.name}`}
                       >

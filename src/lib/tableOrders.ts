@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type { CartItem } from '../types/cart';
 
-export type TableOrderLineInput = { id: string; quantity: number };
+export type TableOrderLineInput = { id: string; quantity: number; selections?: { group_id: string; choice_ids: string[] }[] };
 export type TableOrderLine = {
   id: string;
   menu_item_id: string | null;
@@ -81,8 +81,15 @@ function idempotencyKey(code: string, table: string, lines: TableOrderLineInput[
   return next[fingerprint];
 }
 
-export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity'>[]): TableOrderLineInput[] {
-  return items.map(item => ({ id: String(item.id), quantity: item.quantity }));
+export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[]): TableOrderLineInput[] {
+  return items.map(item => ({
+    id: String(item.sourceId ?? item.id).replace(/^bundle:/, ''),
+    quantity: item.quantity,
+    ...(item.optionSelections && Object.values(item.optionSelections).some(ids => ids.length)
+      ? { selections: Object.keys(item.optionSelections).sort().filter(groupId => item.optionSelections![groupId].length)
+        .map(group_id => ({ group_id, choice_ids: [...item.optionSelections![group_id]].sort() })) }
+      : {}),
+  }));
 }
 
 export async function openTableOrderSession(code: string, table: string) {
@@ -103,7 +110,7 @@ export async function getCustomerTableOrder(code: string, table: string): Promis
   return data as CustomerTableOrder | null;
 }
 
-export async function submitTableOrder(code: string, table: string, items: Pick<CartItem, 'id' | 'quantity'>[]) {
+export async function submitTableOrder(code: string, table: string, items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[]) {
   if (!supabase) throw new Error('Table ordering is unavailable.');
   const lines = toTableOrderLines(items);
   const key = idempotencyKey(code, table, lines);

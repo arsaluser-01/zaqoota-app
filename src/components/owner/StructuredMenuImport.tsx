@@ -1,0 +1,101 @@
+import { useMemo, useRef, useState } from 'react';
+import { supabase } from '../../lib/supabase';
+import { formatPrice } from '../../lib/currency';
+import { parseStructuredMenu, structuredMenuInstructions, structuredMenuTemplate, type StructuredDishRow } from '../../lib/structuredMenuImport';
+
+const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
+const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const normalized = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+
+export function StructuredMenuImport({ restaurantId, existing, onImported }: {
+  restaurantId: string; existing: { name: string }[]; onImported: () => void;
+}) {
+  const [source, setSource] = useState('');
+  const [rows, setRows] = useState<StructuredDishRow[] | null>(null);
+  const [selected, setSelected] = useState<Set<number>>(new Set());
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const duplicates = useMemo(() => new Set(existing.map(item => normalized(item.name))), [existing]);
+
+  function read(value: string) {
+    setNotice('');
+    setSource(value);
+    try {
+      if (new TextEncoder().encode(value).byteLength > 220000) throw new Error('Menu JSON must be 220 KB or smaller.');
+      const parsed = parseStructuredMenu(JSON.parse(value));
+      setRows(parsed);
+      setSelected(new Set(parsed.flatMap((row, index) => duplicates.has(normalized(row.name)) ? [] : [index])));
+      if (parsed.some(row => duplicates.has(normalized(row.name)))) setNotice('Possible duplicates are unchecked. Review names before saving.');
+    } catch (error) {
+      setRows(null);
+      setNotice(error instanceof Error ? error.message : 'Could not read this menu JSON.');
+    }
+  }
+
+  async function save() {
+    if (!supabase || !rows || !selected.size || busy) return;
+    setBusy(true); setNotice('Saving the approved menu…');
+    try {
+      const request = crypto.randomUUID();
+      const payload = rows.filter((_, index) => selected.has(index));
+      const { data, error } = await supabase.rpc('commit_menu_import', {
+        p_restaurant: restaurantId, p_request: request, p_rows: payload,
+      });
+      if (error) throw error;
+      const result = data as { imported?: number; skipped?: number; categories?: number };
+      setNotice(`${result.imported ?? payload.length} dishes saved as unavailable; ${result.skipped ?? 0} duplicates skipped. Enable each dish after review.`);
+      setRows(null); setSource(''); setSelected(new Set());
+      if (input.current) input.current.value = '';
+      onImported();
+    } catch {
+      setNotice('The menu was not saved. Check owner access, package capacity and the validation message, then retry.');
+    } finally { setBusy(false); }
+  }
+
+  const templateJson = JSON.stringify(structuredMenuTemplate, null, 2);
+  const downloadTemplate = () => {
+    const url = URL.createObjectURL(new Blob([templateJson], { type: 'application/json' }));
+    const anchor = document.createElement('a'); anchor.href = url; anchor.download = 'zaqoota-menu-template.json'; anchor.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+    <div><h2 className="text-xl font-bold">Structured menu import</h2><p className="mt-1 text-sm">Import reviewed JSON directly. No AI or paid service is used. New dishes stay unavailable until you enable them.</p></div>
+    <div className="flex flex-wrap gap-2">
+      <button type="button" className={button} onClick={downloadTemplate}>Download official JSON template</button>
+      <button type="button" className={button} onClick={() => void navigator.clipboard?.writeText(structuredMenuInstructions).then(() => setNotice('Restaurant menu instructions copied.')).catch(() => setNotice('Copy is unavailable in this browser; select the instruction text below.'))}>Copy restaurant AI instructions</button>
+    </div>
+    <details className="rounded-xl border border-current/20 p-3"><summary className="cursor-pointer text-sm font-semibold">Restaurant-facing AI instructions</summary><p className="mt-3 whitespace-pre-wrap text-sm">{structuredMenuInstructions}</p></details>
+    {!rows && <div className="space-y-2">
+      <label className="block space-y-1 text-sm font-semibold">Choose a JSON file
+        <input ref={input} type="file" accept=".json,application/json" className={control} disabled={busy} onChange={event => {
+          const file = event.target.files?.[0]; if (!file) return;
+          if (file.size > 220000) { setNotice('Menu JSON must be 220 KB or smaller.'); return; }
+          void file.text().then(read).catch(() => setNotice('Could not read the selected file.'));
+        }} />
+      </label>
+      <label className="block space-y-1 text-sm font-semibold">Or paste menu JSON
+        <textarea className={control + ' min-h-36 font-mono'} maxLength={220000} value={source} disabled={busy} placeholder="Paste the reviewed template JSON here" onChange={event => { setSource(event.target.value); setRows(null); }} />
+      </label>
+      <button type="button" className={button} disabled={!source.trim() || busy} onClick={() => read(source)}>Validate and preview</button>
+    </div>}
+    {rows && <div className="space-y-3">
+      <div><h3 className="font-bold">Review {rows.length} dishes</h3><p className="text-sm">Confirm names, Urdu fields, prices and choices. Unchecked duplicates are preserved.</p></div>
+      <div className="max-h-[28rem] space-y-2 overflow-y-auto">
+        {rows.map((row, index) => <label key={`${row.category}:${row.name}:${index}`} className="flex min-h-14 items-start gap-3 rounded-xl border border-current/20 p-3">
+          <input type="checkbox" className="mt-1 h-5 w-5" checked={selected.has(index)} disabled={busy} onChange={event => setSelected(previous => {
+            const next = new Set(previous); event.target.checked ? next.add(index) : next.delete(index); return next;
+          })} />
+          <span className="min-w-0 flex-1"><strong className="block">{row.name} {row.name_ur && <span lang="ur" dir="rtl">· {row.name_ur}</span>}</strong>
+            <span className="block text-xs text-[#636D64] dark:text-[#9BA69C]">{row.category} · {formatPrice(row.price)} · {(row.order_options ?? []).reduce((sum, group) => sum + group.choices.length, 0)} options</span>
+            {duplicates.has(normalized(row.name)) && <span className="block text-xs text-amber-700 dark:text-amber-300">Possible existing dish duplicate</span>}
+          </span>
+        </label>)}
+      </div>
+      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || busy} onClick={() => void save()}>Approve and save {selected.size} dishes</button>
+        <button type="button" className={button} disabled={busy} onClick={() => { setRows(null); setNotice(''); }}>Edit JSON</button></div>
+    </div>}
+    {notice && <p role="status" aria-live="polite" className="text-sm">{notice}</p>}
+  </section>;
+}

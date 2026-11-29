@@ -1,6 +1,6 @@
 import type { MenuItem } from '../types/menu';
 
-export type DishDiscount = { id: string; dish_id: string; title: string; original: number; price: number };
+export type DishDiscount = { id: string; dish_id: string; title: string; kind: 'percent' | 'fixed'; amount: number; original: number; price: number };
 export type BundleOffer = {
   id: string; title: string; badge?: string | null; original: number; separate: number; price: number; poster_path: string | null;
   contents: { id?: string; name: string; quantity: number }[];
@@ -37,7 +37,7 @@ export function pricedDishes(items: MenuItem[], snapshot: OfferSnapshot | null) 
     if (!discount || currentPrice !== discount.original || discount.price < 0 || discount.price >= discount.original) {
       return currentPrice === item.price ? item : { ...item, price: currentPrice };
     }
-    return { ...item, price: discount.price, offer: { original: discount.original, title: discount.title } };
+    return { ...item, price: discount.price, offer: { original: discount.original, title: discount.title, kind: discount.kind, amount: discount.amount } };
   });
 }
 

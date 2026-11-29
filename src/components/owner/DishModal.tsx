@@ -1,4 +1,5 @@
 import { OwnerMessage, ownerProgress } from './OwnerMessage';
+import { DishOptionsEditor } from './DishOptionsEditor';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   OwnerCategory,
@@ -52,6 +53,8 @@ import {
   createItemPhotoSignedUrl,
   createOwnerModelSignedUrl,
 } from '../../lib/supabase';
+import { validateDishOptionGroups } from '../../lib/dishOptions';
+import type { DishOptionGroup } from '../../types/menu';
 
 export interface ModalPhotoItem {
   id: string; // unique client id
@@ -115,6 +118,7 @@ export const DishModal: React.FC<DishModalProps> = ({
   const [categoryId, setCategoryId] = useState<string | number>('');
   const [ingredients, setIngredients] = useState('');
   const [portionSize, setPortionSize] = useState('');
+  const [orderOptions, setOrderOptions] = useState<DishOptionGroup[]>([]);
   const [prepTime, setPrepTime] = useState('');
   const [isArchived, setIsArchived] = useState(false);
 
@@ -178,6 +182,7 @@ export const DishModal: React.FC<DishModalProps> = ({
         setCategoryId(initialItem.category_id || (categories[0]?.id ?? ''));
         setIngredients(formatIngredientsForInput(initialItem.ingredients));
         setPortionSize(initialItem.portion_size || '');
+        setOrderOptions(initialItem.order_options ?? []);
         setPrepTime(
           typeof initialItem.preparation_time_minutes === 'number' && initialItem.preparation_time_minutes > 0
             ? String(initialItem.preparation_time_minutes)
@@ -269,6 +274,7 @@ export const DishModal: React.FC<DishModalProps> = ({
         setCategoryId(defaultCategoryId || (categories[0]?.id ?? ''));
         setIngredients('');
         setPortionSize('');
+        setOrderOptions([]);
         setPrepTime('');
         setIsArchived(false);
         setSavedItemId(null);
@@ -565,6 +571,12 @@ export const DishModal: React.FC<DishModalProps> = ({
       return;
     }
 
+    const optionErrors = validateDishOptionGroups(orderOptions);
+    if (optionErrors.length) {
+      setErrorMessage(optionErrors[0]);
+      return;
+    }
+
     setErrorMessage(null);
     setFileErrors([]);
     setIsSaving(true);
@@ -592,6 +604,7 @@ export const DishModal: React.FC<DishModalProps> = ({
           category_id: categoryId,
           ingredients: ingredientsArray,
           portion_size: portionSize.trim() || undefined,
+          order_options: orderOptions,
           preparation_time_minutes: validPrepTime,
           is_archived: isArchived,
         });
@@ -616,6 +629,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             category_id: categoryId,
             ingredients: ingredientsArray,
             portion_size: portionSize.trim() || undefined,
+            order_options: orderOptions,
             preparation_time_minutes: validPrepTime,
             is_archived: isArchived,
           },
@@ -1552,6 +1566,13 @@ export const DishModal: React.FC<DishModalProps> = ({
                 />
               </div>
             </div>
+
+            <DishOptionsEditor
+              groups={orderOptions}
+              basePrice={Number(price) || 0}
+              disabled={isSaving}
+              onChange={setOrderOptions}
+            />
 
             {/* Ingredients */}
             <div>

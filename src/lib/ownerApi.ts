@@ -211,6 +211,21 @@ export async function updateCategory(
   }
 }
 
+/** Saves a restaurant-scoped category position using the existing owner RLS policy. */
+export async function updateCategoryOrder(
+  categoryId: string | number,
+  restaurantId: string,
+  sortOrder: number
+): Promise<{ error: string | null }> {
+  if (!supabase) return { error: 'Supabase client not configured.' };
+  if (!Number.isSafeInteger(sortOrder) || sortOrder < 0) return { error: 'Invalid category order.' };
+  try {
+    const { error } = await supabase.from('categories').update({ sort_order: sortOrder })
+      .eq('id', categoryId).eq('restaurant_id', restaurantId).select('id').single();
+    return { error: error?.message ?? null };
+  } catch (err: any) { return { error: errorMessage(err, 'Failed to reorder category.') }; }
+}
+
 /**
  * Deletes an existing category. Already-absent records are treated as deleted.
  */
@@ -247,7 +262,7 @@ export async function fetchOwnerMenuItems(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
+        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived, order_options'
       )
       .eq('restaurant_id', restaurantId)
       .order('sort_order', { ascending: true });
@@ -276,7 +291,7 @@ export async function fetchOwnerMenuItemById(
     const { data, error } = await supabase
       .from('menu_items')
       .select(
-        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived'
+        'id, restaurant_id, category_id, name, description, name_ur, description_ur, price, is_available, sort_order, poster_path, model_status, active_model_id, ingredients, portion_size, preparation_time_minutes, is_archived, order_options'
       )
       .eq('restaurant_id', restaurantId)
       .eq('id', itemId)
@@ -390,6 +405,7 @@ export async function createMenuItem(
             ? dishData.preparation_time_minutes
             : null,
         is_archived: Boolean(dishData.is_archived),
+        order_options: dishData.order_options ?? [],
         is_available: true,
         sort_order: nextSortOrder,
       })
@@ -422,6 +438,7 @@ export async function updateMenuItem(
       name_ur: dishData.name_ur === undefined ? undefined : dishData.name_ur?.trim() || null,
       description_ur: dishData.description_ur === undefined ? undefined : dishData.description_ur?.trim() || null,
       price: dishData.price,
+      order_options: dishData.order_options,
       portion_size: dishData.portion_size !== undefined ? (dishData.portion_size.trim() || null) : undefined,
       preparation_time_minutes:
         typeof dishData.preparation_time_minutes === 'number'

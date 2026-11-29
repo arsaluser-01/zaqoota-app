@@ -1,0 +1,33 @@
+{
+  "verifiedAt": "2026-11-29T17:44:00+05:00",
+  "environment": {
+    "kind": "isolated staging",
+    "supabaseProject": "xhmjsqpegnmexqasjuvr",
+    "productionChanged": false
+  },
+  "migration": {
+    "version": "20261129124244",
+    "name": "dish_options_and_structured_menu_import",
+    "applyResult": "success"
+  },
+  "readOnlyDatabaseChecks": {
+    "orderOptionsColumnPresent": true,
+    "publicMenuIncludesOptionsAndUrdu": true,
+    "orderRpcValidatesOptions": true,
+    "orderRpcLocksMenuPriceRow": true,
+    "orderRpcUsesEmptySearchPath": true,
+    "importRpcRequiresOwner": true,
+    "importRpcExecutableByAuthenticatedOnly": true,
+    "anonymousCustomerOrderRpcGrant": true,
+    "offerSnapshotIncludesKindAndAmount": true,
+    "existingOwnerRlsPoliciesPreserved": true
+  },
+  "localChecks": {
+    "typescript": "passed",
+    "focusedVitest": { "files": 6, "tests": 25, "result": "passed" },
+    "productionBuild": "passed",
+    "buildSafety": "passed",
+    "buildWarnings": ["Existing model-viewer and PDF chunks exceed the 500 kB advisory threshold."]
+  },
+  "hostedFeatureAcceptance": "pending: source checkpoint is not yet deployed; variant order, structured import save, category order and tenant/role attacks have not been exercised in the hosted browser."
+}

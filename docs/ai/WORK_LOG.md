@@ -1,5 +1,14 @@
 # Work log
 
+## 29 November 2026 · M2 variants, category ordering and structured import
+
+- Preserved the central table-order slice. Added owner-managed reusable sizes/modifiers, customer selection, option-ID-only order payloads, server-validated current prices and locked option components. Fixed/percentage offers use the existing pricing engine; bundle carts leave customized dishes out of automatic replacement.
+- Added category up/down controls over the existing `categories.sort_order`; the existing recommendation featured-fallback workflow remains the curated Top Dishes path. Added JSON template download, English/Urdu categories/dishes/options, duplicate preview, owner approval and atomic save through `commit_menu_import`.
+- Replaced the project-owned two-strike instruction with structured recovery in this branch's `AGENTS.md`; ordinary coding/tool errors are recoverable while security, data-integrity, spending and platform boundaries remain.
+- Applied staging-only migration `20261129124244_dish_options_and_structured_menu_import` to `xhmjsqpegnmexqasjuvr`. Metadata/function checks passed for option column, public Urdu/options, option validation, price-row locking, owner-only import execution and existing RLS policies; evidence: [M2 options migration](evidence/2026-11-29-m2-options.json).
+- TypeScript passed; 25 focused tests across 6 files passed; Vite production build and build-safety checks passed. Existing large-chunk notices remain.
+- Hosted browser acceptance for variant ordering, confirmed option-price snapshots, structured import save, category ordering and cross-tenant/role attack cases remains pending. No preview rebuild, production change, merge, payment, paid AI, WhatsApp send, backup or recovery action occurred in this checkpoint.
+
 Append history; current authority is PROJECT_STATE.md.
 
 ## November6–13: product and staging work

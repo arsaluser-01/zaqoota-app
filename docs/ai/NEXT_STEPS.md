@@ -1,17 +1,17 @@
-# Next steps — Zaqoota Milestone 2
+# Next steps — Zaqoota Milestone 2 hosted acceptance
 
 ## Active
 
-1. Add owner-configurable dish sizes/variants and priced modifiers to the existing menu editor, cart and server-validated order snapshots.
-2. Improve category organization/order controls using existing `categories.sort_order`.
-3. Complete the guided structured menu import with owner review.
-4. Add focused tests for option price validation, stale options and locked order-line snapshots.
+1. Push the verified source checkpoint and redeploy the protected Cloudflare preview against the same isolated staging project.
+2. In the hosted browser, create synthetic water sizes and half/full dish portions, then submit and confirm an optioned order and verify locked customer/staff totals.
+3. Verify owner category ordering, featured-dish reuse and structured template download → review → approved save.
+4. Complete focused tenant/role, replay, unauthorized update and immutable confirmed-line checks; do not claim complete M2 until these hosted checks pass.
 
 ## Verified checkpoint
 
 - Central Table 1 ordering flow is verified on the protected staging preview: two separate batches were submitted and confirmed; the customer running order showed both confirmed batches.
-- Staging migrations: `20261129112240_central_table_orders`, `20261129113535_retain_base_dish_price`; evidence: [hosted order verification](evidence/2026-11-29-m2-orders.json).
-- Branch `codex/commercial-demo`, source checkpoint `d25b1a86083b751d5685608559014c882c76241f`; keep PR #58 draft and unmerged.
+- Staging migrations: `20261129112240_central_table_orders`, `20261129113535_retain_base_dish_price`, `20261129124244_dish_options_and_structured_menu_import`; evidence: [hosted central order verification](evidence/2026-11-29-m2-orders.json) and [option/import migration verification](evidence/2026-11-29-m2-options.json).
+- Branch `codex/commercial-demo`, parent checkpoint `147e678bfc5bdf93fb73e69bf89e2c808dbc86d2`; keep PR #58 draft and unmerged.
 
 ## Parked / Later
 

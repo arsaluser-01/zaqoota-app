@@ -1,3 +1,5 @@
+import type { DishOptionGroup } from './menu';
+
 export interface OwnerRestaurant {
   id: string;
   name: string;
@@ -66,6 +68,7 @@ export interface OwnerMenuItem {
   portion_size?: string | null;
   preparation_time_minutes?: number | null;
   is_archived?: boolean;
+  order_options?: DishOptionGroup[];
 }
 
 export type OwnerBrandingMode = 'restaurant_first' | 'zaqoota_first' | 'promotion_first' | 'combined' | string;
@@ -104,6 +107,7 @@ export interface DishFormData {
   portion_size?: string;
   preparation_time_minutes?: number | null;
   is_archived?: boolean;
+  order_options?: DishOptionGroup[];
   photoFile?: File | null;
   removePhoto?: boolean;
 }
