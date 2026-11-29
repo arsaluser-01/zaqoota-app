@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { validStaffOptionSelections } from './staffOrders';
+import type { DishOptionGroup } from '../types/menu';
+
+const groups: DishOptionGroup[] = [
+  { id: 'size', name: 'Portion', kind: 'size', required: true, min_select: 1, max_select: 1, is_available: true,
+    choices: [{ id: 'half', name: 'Half', is_available: true, price_override: 500 }, { id: 'full', name: 'Full', is_available: true, price_override: 900 }] },
+  { id: 'extras', name: 'Extras', kind: 'modifier', required: false, min_select: 0, max_select: 2, is_available: true,
+    choices: [{ id: 'cheese', name: 'Cheese', is_available: true, price_adjustment: 80 }, { id: 'off-menu', name: 'Unavailable', is_available: false, price_adjustment: 0 }] },
+];
+
+describe('staff assisted order option selection', () => {
+  it('requires a valid size and accepts optional extras', () => {
+    expect(validStaffOptionSelections(groups, {})).toBe(false);
+    expect(validStaffOptionSelections(groups, { size: ['half'] })).toBe(true);
+    expect(validStaffOptionSelections(groups, { size: ['full'], extras: ['cheese'] })).toBe(true);
+  });
+
+  it('rejects unavailable, duplicate and out-of-range selections', () => {
+    expect(validStaffOptionSelections(groups, { size: ['half'], extras: ['off-menu'] })).toBe(false);
+    expect(validStaffOptionSelections(groups, { size: ['half', 'full'] })).toBe(false);
+    expect(validStaffOptionSelections(groups, { size: ['half'], extras: ['cheese', 'cheese'] })).toBe(false);
+    expect(validStaffOptionSelections(groups, { size: ['half'], unknown: ['x'] })).toBe(false);
+  });
+});

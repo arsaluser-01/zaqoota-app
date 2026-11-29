@@ -24,6 +24,7 @@ export type TableOrderBatch = {
   served_at: string | null;
   cancelled_at: string | null;
   cancellation_reason: string | null;
+  submitted_by?: string | null;
   currency: string;
   estimated_total: number;
   lines: TableOrderLine[];
@@ -121,15 +122,49 @@ export async function submitTableOrder(code: string, table: string, items: Pick<
   if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
   const result = data as { status: 'submitted' | 'unavailable' | 'limited'; replayed?: boolean; batch?: TableOrderBatch };
   if (result.status === 'submitted') {
-    const storageKey = `zaqoota.order.keys:${contextKey(code, table)}`;
-    try {
-      const entries = JSON.parse(sessionStorage.getItem(storageKey) || '{}') as Record<string, string>;
-      delete entries[JSON.stringify(lines)];
-      sessionStorage.setItem(storageKey, JSON.stringify(entries));
-    } catch { /* A successful submission is still authoritative. */ }
-    const context = contextKey(code, table);
-    const entries = memoryKeys.get(context);
-    if (entries) delete entries[JSON.stringify(lines)];
+    clearIdempotencyKey(code, table, lines);
   }
   return result;
+}
+
+function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
+  const fingerprint = JSON.stringify(lines);
+  const context = contextKey(code, table);
+  const storageKey = `zaqoota.order.keys:${context}`;
+  try {
+    const entries = JSON.parse(sessionStorage.getItem(storageKey) || '{}') as Record<string, string>;
+    delete entries[fingerprint];
+    sessionStorage.setItem(storageKey, JSON.stringify(entries));
+  } catch { /* A successful submission remains authoritative. */ }
+  const entries = memoryKeys.get(context);
+  if (entries) delete entries[fingerprint];
+}
+
+export type StaffTableOrderResult = {
+  status: 'submitted' | 'unavailable' | 'limited';
+  replayed?: boolean;
+  batch?: TableOrderBatch;
+};
+
+export async function submitStaffTableOrder(
+  restaurant: string,
+  table: string,
+  items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[],
+): Promise<{ data: StaffTableOrderResult | null; errorCode?: string }> {
+  if (!supabase) return { data: null, errorCode: 'UNAVAILABLE' };
+  const context = `staff:${restaurant}`;
+  const lines = toTableOrderLines(items);
+  const key = idempotencyKey(context, table, lines);
+  const accessToken = orderAccessToken(context, table);
+  const { data, error } = await supabase.rpc('submit_staff_table_order', {
+    p_restaurant: restaurant,
+    p_table: table,
+    p_access_token: accessToken,
+    p_idempotency_key: key,
+    p_lines: lines,
+  });
+  if (error) return { data: null, errorCode: error.code };
+  const result = data as StaffTableOrderResult;
+  if (result.status === 'submitted') clearIdempotencyKey(context, table, lines);
+  return { data: result };
 }

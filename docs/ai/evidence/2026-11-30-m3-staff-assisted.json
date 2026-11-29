@@ -1,0 +1,32 @@
+{
+  "date": "2026-11-30",
+  "branch": "codex/commercial-demo",
+  "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
+  "implementation": "Staff-assisted table ordering uses the central order path; adds private staff attribution, assigned-table catalog and authenticated submit RPC.",
+  "migration": {
+    "name": "20261130100000_staff_assisted_ordering",
+    "stagingApplied": true,
+    "aclVerified": "anon cannot execute staff catalog, submit or internal summary; authenticated can execute catalog/submit, not internal summary"
+  },
+  "localChecks": {
+    "focusedVitest": "2 passed",
+    "typescript": "passed",
+    "productionBuild": "passed; existing chunk-size warning"
+  },
+  "syntheticStaging": {
+    "restaurant": "M3 Isolation Demo",
+    "restaurantId": "94621038-d891-48c2-836d-c644ce2a3295",
+    "dish": "Synthetic M3 Test Dish",
+    "pricePkr": 100,
+    "published": true,
+    "temporaryPreviewCapacity": "1 dish, 0 AR, seven days"
+  },
+  "notVerified": [
+    "deployed staff-assisted order flow",
+    "manager/waiter authenticated submission and assignment denial",
+    "customer visibility and staff attribution",
+    "cross-tenant isolation with two authenticated principals",
+    "physical-phone acceptance"
+  ],
+  "safety": "No production changes, merges, payments, paid AI, WhatsApp send, backups or R2 changes."
+}

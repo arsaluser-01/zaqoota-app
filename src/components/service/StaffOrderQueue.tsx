@@ -4,6 +4,7 @@ import { formatPrice } from '../../lib/currency';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import type { ServiceRole } from './service';
 import { button } from './service';
+import StaffAssistedOrder from './StaffAssistedOrder';
 
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
@@ -65,6 +66,7 @@ export default function StaffOrderQueue({ restaurant, role }: { restaurant: stri
       <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection} · Updates check every 15 seconds</p>
       <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
     {notice && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm">{notice}</p>}
+    <StaffAssistedOrder restaurant={restaurant} onSubmitted={() => void refresh()} />
     {queue?.sessions.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">No table orders yet.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Customer orders sent from an active table QR will appear here.</p></div>}
     {queue?.sessions.map(session => {
       const orders = queue.orders.filter(order => order.session_id === session.id);
@@ -80,6 +82,7 @@ export default function StaffOrderQueue({ restaurant, role }: { restaurant: stri
         {orders.sort((a,b) => a.batch_no-b.batch_no).map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {orderStatus(order.status)}</h3>
             <span className="text-sm font-extrabold">{formatPrice(order.estimated_total)}</span></div>
+          {order.submitted_by && <p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Staff-assisted order</p>}
           <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>{line.quantity} × {line.name} · {formatPrice(line.line_total)}</li>)}</ul>
           {order.status === 'submitted' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'accept')}>{busy === order.id ? 'Saving…' : 'Confirm order'}</button>}
           {order.status === 'confirmed' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'serve')}>{busy === order.id ? 'Saving…' : 'Mark served'}</button>}
