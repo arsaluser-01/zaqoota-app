@@ -170,3 +170,10 @@ Pushed commit `769d5c1e15c8dd2b8de3785feea5ddc0f160a082` to `codex/commercial-de
 - The first replay harness run failed because its assertion inverted the expected replay flag; the SQL statement rolled back. Corrected the assertion and reran successfully. This was a test-harness error, not an application defect.
 - Cross-tenant checks between two distinct authorized principals, the complete owner/manager/waiter matrix, concurrent submissions across separate connections, and phone testing remain open. No source-code defect was confirmed, so no feature source changed.
 - Corrected the obsolete two-strike rule in the untracked root AGENTS.md instruction file; the commercial-demo branch AGENTS.md already contained structured recovery guidance. Preserved untracked demo artifacts.
+
+## 2026-11-29 — Milestone 2 concurrent and waiter-role verification
+
+- Two simultaneous staging SQL calls on separate backend PIDs used the same authorized Table 7 customer token, idempotency key and payload. Both returned the same single batch (one initial result and one replay); same-key/different-payload was rejected. The synthetic batch was canceled and its session closed in the owner UI; audit history remains.
+- The existing manager membership shares the owner auth identity. `service_restaurants()` deliberately prioritizes owner, explaining why that signed-in email sees Owner operations; this is not evidence of manager-only access.
+- The separately authorized waiter account was authenticated in the in-app browser. Its workspace showed `WAITER SHIFT`, only the assigned Table 1 order batches, and no manager assignment or owner setup controls. Service requests were empty, so accept/complete and waiter request visibility were not exercised.
+- Staging metadata shows four synthetic restaurant records and three owner principals. Cross-tenant attempts with distinct authenticated principals and manager-only permission checks remain unverified. No application code, production data, or deployment changed.
