@@ -162,3 +162,11 @@ Pushed commit `769d5c1e15c8dd2b8de3785feea5ddc0f160a082` to `codex/commercial-de
 - The first real submit exposed a confirmed SQL variable overwrite when no discount matched. Corrected with staging migration `20261129113535_retain_base_dish_price`; central schema migration is `20261129112240_central_table_orders`. The same idempotent payload then succeeded. Both migrations are staging-only.
 - Verification: 24 focused Vitest tests passed across 6 files; TypeScript and Vite build/build-safety passed before the SQL-only correction. Hosted status used 10-second customer and 15-second staff polling; no Realtime was claimed. Physical phone, separate waiter session, cross-tenant attack, POS bill and option pricing remain unverified/incomplete.
 - No production, DNS, Hostinger, R2, backup, paid AI, WhatsApp send, or merge action occurred. Existing `dist-build-check/` and `mock-menu-upload.png` remained untouched. Evidence: [2026-11-29 hosted order workflow](evidence/2026-11-29-m2-orders.json); [27-point tracker](REQUIREMENTS_TRACKER.md).
+
+## 2026-11-29 — Milestone 2 staging security closeout
+
+- Confirmed anonymous roles cannot SELECT private order lines and authenticated users have no direct UPDATE/DELETE privilege. A no-op update against an existing confirmed synthetic line was rejected by the immutable-history trigger with SQLSTATE 23514; no row changed.
+- In a nested staging transaction, same idempotency key + payload replayed the same batch; changed payload with the same key was rejected with 23505. The synthetic session and batch were rolled back. A random customer status token returned null.
+- The first replay harness run failed because its assertion inverted the expected replay flag; the SQL statement rolled back. Corrected the assertion and reran successfully. This was a test-harness error, not an application defect.
+- Cross-tenant checks between two distinct authorized principals, the complete owner/manager/waiter matrix, concurrent submissions across separate connections, and phone testing remain open. No source-code defect was confirmed, so no feature source changed.
+- Corrected the obsolete two-strike rule in the untracked root AGENTS.md instruction file; the commercial-demo branch AGENTS.md already contained structured recovery guidance. Preserved untracked demo artifacts.

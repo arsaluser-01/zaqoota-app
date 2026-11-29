@@ -267,8 +267,8 @@
     "objective": "Milestone 2 dish options, menu ordering, structured import and hosted acceptance",
     "branch": "codex/commercial-demo",
     "baseCommit": "3b120c486353bfcb45b9f062439841e8d7f29a82",
-    "status": "deployed_hosted_ordering_import_and_pricing_verified_security_acceptance_pending",
-    "verification": "Local TypeScript, 25 focused tests across 6 files, production build and build-safety passed before docs-only commits. Hosted staging confirmed sized water+extra (Rs 330), half karahi (Rs 850), current-price discounted half Tikka (Rs 425), four confirmed batches/Rs 7773, structured import save/enable/customer options, and category reorder/restore. Direct tenant/role/replay/unauthorized edit checks remain pending.",
+    "status": "milestone2_implementation_and_vertical_slice_verified_security_matrix_incomplete",
+    "verification": "Local TypeScript, 25 focused Vitest tests across 6 files, production build and build-safety passed before documentation-only commits. Hosted synthetic staging verified sized options, add-ons, offer repricing, confirmed batches, structured import, owner enablement and category ordering. Staging access checks confirmed no anon order-line SELECT or authenticated direct UPDATE/DELETE; confirmed-line mutation was rejected by the immutable trigger. A rolled-back test confirmed same-key replay returns the same batch and different-payload key reuse is rejected. A random status token returned no customer order data.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
       "deploymentId": "fe61c607-edf9-4fc1-9b9c-6a3cf18de9c8",
@@ -281,6 +281,13 @@
       "20261129113535_retain_base_dish_price",
       "20261129124244_dish_options_and_structured_menu_import"
     ],
-    "blockers": "Direct cross-tenant and distinct owner/manager/waiter attack tests, idempotency replay and unauthorized confirmed-line update checks remain pending. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open. No production change."
+    "securityChecks": {
+      "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
+      "immutableConfirmedLine": "passed: SQLSTATE 23514; no row change",
+      "idempotency": "passed sequential same-payload replay and mismatched-payload rejection inside rolled-back staging transaction",
+      "customerStatusPrivacy": "passed: random unguessable token returned null",
+      "nonMemberStaffRpc": "previous synthetic non-member denial recorded; not equivalent to two authorized tenants"
+    },
+    "blockers": "Direct cross-tenant checks between two distinct authorized principals, full owner/manager/waiter role matrix, and concurrent duplicate submissions across separate database connections remain unverified. No Realtime; polling is used. Physical-phone acceptance and POS final billing remain open/out of scope. No production change."
   }
 }

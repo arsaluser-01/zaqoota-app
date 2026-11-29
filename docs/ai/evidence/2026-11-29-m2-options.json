@@ -47,9 +47,23 @@
       "Category moved up and back down successfully; final demo order restored."
     ],
     "pending": [
-      "Direct cross-tenant and separate owner/manager/waiter authorization attacks.",
-      "Idempotency replay/double-submit and unauthorized confirmed-line edit/correction using separate principals.",
+      "Direct cross-tenant checks between two distinct authorized tenant principals and positive/negative owner, manager and waiter role checks.",
+      "Concurrent duplicate submissions across separate database connections; the sequential replay and mismatched-key cases passed in a staging transaction that was rolled back.",
       "Physical-phone acceptance; POS bill integration is out of scope; order updates use polling, not WebSocket Realtime."
+    ]
+  },
+  "stagingSecurityChecks": {
+    "checkedAt": "2026-11-29",
+    "anonDirectOrderLineSelect": "denied",
+    "authenticatedDirectOrderLineUpdateDelete": "denied",
+    "confirmedSyntheticOrderLineUpdate": "rejected by immutable trigger with SQLSTATE 23514; no row change",
+    "sameIdempotencyKeyAndPayload": "replayed same batch; test session and batch rolled back",
+    "sameIdempotencyKeyDifferentPayload": "rejected with SQLSTATE 23505",
+    "randomCustomerStatusToken": "returned no order data",
+    "limitations": [
+      "A non-member synthetic principal was previously denied staff RPC access; this does not substitute for two valid principals in different tenants.",
+      "No distinct owner, manager and waiter principals were available for the full role matrix.",
+      "Replay was sequential in one database transaction; competing connections remain unverified."
     ]
   }
 }
