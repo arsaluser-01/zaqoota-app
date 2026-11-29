@@ -71,6 +71,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
       {!restaurant && !notice && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
       {restaurant && (
         <>
+          {restaurant.role !== 'owner' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={loadRestaurants} />}
           <Queue key={restaurant.id} restaurant={restaurant} userId={userId} />
         </>
       )}
@@ -79,12 +80,41 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   );
 }
 
+type ManagerData = { tables: string[]; staff: { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; open_requests: number }[] };
+
+function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant; onSaved: () => Promise<void> }) {
+  const [name, setName] = useState(restaurant.display_name ?? '');
+  const [editing, setEditing] = useState(!restaurant.display_name);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setName(restaurant.display_name ?? ''); setEditing(!restaurant.display_name); }, [restaurant.display_name]);
+  async function save(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setMessage('');
+    try {
+      const { error } = await supabase!.rpc('service_set_display_name', { p_restaurant: restaurant.id, p_name: name.trim() });
+      if (error) setMessage('Could not save your staff name.');
+      else { setEditing(false); await onSaved(); }
+    } finally { setBusy(false); }
+  }
+  return <section className="rounded-2xl border border-[#E6E2D8] bg-white px-4 py-3 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+    {editing ? <form className="flex flex-wrap items-end gap-2" onSubmit={save}>
+      <label className="min-w-[180px] flex-1 space-y-1"><span className="text-xs font-semibold">Your name shown to the team</span>
+        <input className={input} value={name} onChange={event => setName(event.target.value)} maxLength={60} required placeholder="e.g. Ahmed" /></label>
+      <button className={button} disabled={busy}>{busy ? 'Saving…' : 'Save name'}</button>
+      {restaurant.display_name && <button type="button" className={button} onClick={() => { setName(restaurant.display_name ?? ''); setEditing(false); }}>Cancel</button>}
+    </form> : <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm">Signed in as <strong>{restaurant.display_name}</strong></p><button className={button} onClick={() => setEditing(true)}>Edit name</button></div>}
+    {message && <p role="alert" className="mt-2 text-sm">{message}</p>}
+  </section>;
+}
+
 function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: string }) {
   const [requests, setRequests] = useState<ServiceRequest[] | null>(null);
   const [connection, setConnection] = useState('Connecting…');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [sound, setSound] = useState(false);
+  const [managerData, setManagerData] = useState<ManagerData | null>(null);
+  const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [view, setView] = useState<'requests' | 'orders' | 'tables' | 'loyalty'>('requests');
   const audio = useRef<AudioContext | null>(null);
   const refresh = useRef<() => void>(() => {});
@@ -154,6 +184,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     };
   }, [restaurant.id]);
 
+  const loadManagerData = useCallback(async () => {
+    if (restaurant.role === 'waiter') return;
+    const { data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id });
+    if (!error) setManagerData(data);
+  }, [restaurant.id, restaurant.role]);
+  useEffect(() => { void loadManagerData(); }, [loadManagerData]);
+
   async function toggleSound() {
     if (sound) {
       if (audio.current) await audio.current.suspend();
@@ -184,6 +221,29 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     } finally {
       setBusy(null);
     }
+  }
+
+  async function escalate(row: ServiceRequest) {
+    setBusy(row.id); setMessage('');
+    try {
+      const { data, error } = await supabase!.rpc('service_escalate_request', { p_restaurant: restaurant.id, p_request: row.id });
+      if (error || !data) setMessage('Could not escalate this request. Refresh and try again.');
+      refresh.current();
+    } finally { setBusy(null); }
+  }
+
+  async function dispatch(row: ServiceRequest) {
+    const target = dispatchTargets[row.id];
+    if (!target) { setMessage('Choose a waiter who is assigned to this table.'); return; }
+    setBusy(row.id); setMessage('');
+    try {
+      const { data, error } = await supabase!.rpc('service_dispatch_request', {
+        p_restaurant: restaurant.id, p_request: row.id, p_user: target,
+      });
+      if (error || !data) setMessage('Could not dispatch this request. Refresh and check the table assignment.');
+      await loadManagerData();
+      refresh.current();
+    } finally { setBusy(null); }
   }
 
   const rows = requests ?? [];
@@ -221,12 +281,22 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
             <article id={'request-' + row.id} key={row.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0"><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {statuses[row.status]}</p>
                 <h3 className="mt-1 break-words font-heading text-lg font-extrabold">{actions[row.kind]}</h3>
-                <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}</p></div>
+                <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.accepted_by && <> by {row.accepted_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.accepted_by)?.display_name || managerData?.staff.find(member => member.id === row.accepted_by)?.email || 'team member'}</>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}{row.completed_by && <> by {row.completed_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.completed_by)?.display_name || managerData?.staff.find(member => member.id === row.completed_by)?.email || 'team member'}</>}</p>
+                {row.escalated_at && <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">Escalated to manager</p>}
+                {row.assigned_to && <p className="mt-1 text-sm">Dispatched to {managerData?.staff.find(member => member.id === row.assigned_to)?.display_name || managerData?.staff.find(member => member.id === row.assigned_to)?.email || 'assigned waiter'}</p>}</div>
               {(row.status === 'pending' || (row.status === 'accepted' && (restaurant.role !== 'waiter' || row.accepted_by === userId))) && (
                 <button className={`${button} min-w-[124px] bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]`} disabled={busy !== null} onClick={() => void update(row)}>
                   {busy === row.id ? 'Saving…' : row.status === 'pending' ? 'Accept request' : 'Mark completed'}
                 </button>
               )}
+              {restaurant.role === 'waiter' && row.status !== 'completed' && !row.escalated_at && <button className={button} disabled={busy !== null} onClick={() => void escalate(row)}>Escalate to manager</button>}
+              {restaurant.role !== 'waiter' && row.status !== 'completed' && <div className="flex flex-wrap gap-2">
+                <select className={input + ' min-w-[150px]'} aria-label={'Dispatch table ' + row.table_key + ' request'} value={dispatchTargets[row.id] ?? ''}
+                  onChange={event => setDispatchTargets(current => ({ ...current, [row.id]: event.target.value }))}>
+                  <option value="">Choose waiter</option>{managerData?.staff.filter(member => member.tables.includes(row.table_key)).map(member => <option key={member.id} value={member.id}>{member.display_name || member.email}</option>)}
+                </select>
+                <button className={button} disabled={busy !== null || !managerData?.staff.some(member => member.tables.includes(row.table_key))} onClick={() => void dispatch(row)}>Dispatch / reassign</button>
+              </div>}
             </article>
           ))}
         </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6"><StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} /></div> : view === 'tables' ? <div className="space-y-3 p-4 sm:p-6">
@@ -252,8 +322,6 @@ function SummaryCard({ icon, label, value, tone }: { icon: ReactNode; label: str
 function Timestamp({ value }: { value: string }) {
   return <time dateTime={value}>{new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>;
 }
-
-type ManagerData = { tables: string[]; staff: { id: string; email: string; role: 'waiter'; tables: string[] }[] };
 
 function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   const [data, setData] = useState<ManagerData | null>(null);
@@ -284,7 +352,8 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
     {!data && !message && <p role="status" className="text-sm">Loading roster…</p>}
     {data?.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No waiter accounts to assign yet. Invite a waiter from Owner controls.</p>}
     {data?.staff.map(member => <article key={member.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
-      <h3 className="break-all font-semibold">{member.email}</h3>
+      <h3 className="break-all font-semibold">{member.display_name || member.email}</h3><p className="break-all text-xs text-[#636D64] dark:text-[#9BA69C]">{member.email}</p>
+      <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">{member.tables.length} assigned tables · {member.open_requests} open requests</p>
       {data.tables.length === 0 && <p className="text-sm">Activate tables from Owner controls first.</p>}
       <div className="flex flex-wrap gap-2">{data.tables.map(table => {
         const assigned = member.tables.includes(table);
@@ -310,7 +379,7 @@ function playAlert(context: AudioContext) {
 type OwnerSettings = {
   enabled: boolean;
   tables: string[];
-  staff: { id: string; email: string; role: 'manager' | 'waiter'; tables: string[] }[];
+  staff: { id: string; email: string; role: 'manager' | 'waiter'; tables: string[]; display_name: string | null }[];
   invites: { id: string; expires_at: string; role: 'manager' | 'waiter' }[];
 };
 
@@ -401,7 +470,7 @@ function Settings({ restaurantId }: { restaurantId: string }) {
             ))}
             {settings.staff.map(member => (
               <li className="flex flex-wrap items-center justify-between gap-2" key={member.id}>
-                <span className="min-w-0 break-all">{member.email} <span className="ml-1 rounded-full bg-[#EEF3E9] px-2 py-1 text-xs font-bold capitalize text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">{member.role}</span>{member.role === 'waiter' && member.tables.length > 0 && <span className="ml-2 text-xs text-[#636D64] dark:text-[#9BA69C]">Tables {member.tables.join(', ')}</span>}</span>
+                <span className="min-w-0 break-all">{member.display_name || member.email} <span className="ml-1 rounded-full bg-[#EEF3E9] px-2 py-1 text-xs font-bold capitalize text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">{member.role}</span><span className="ml-2 text-xs text-[#636D64] dark:text-[#9BA69C]">{member.email}</span>{member.role === 'waiter' && member.tables.length > 0 && <span className="ml-2 text-xs text-[#636D64] dark:text-[#9BA69C]">Tables {member.tables.join(', ')}</span>}</span>
                 <button className={button} disabled={busy} aria-label={'Remove ' + member.email}
                   onClick={() => void change('service_remove_staff', { p_user: member.id })}>Remove</button>
               </li>

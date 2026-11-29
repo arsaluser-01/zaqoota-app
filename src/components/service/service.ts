@@ -24,9 +24,14 @@ export type ServiceRequest = Receipt & {
   accepted_at: string | null;
   completed_at: string | null;
   accepted_by: string | null;
+  assigned_to?: string | null;
+  escalated_at?: string | null;
+  dispatched_by?: string | null;
+  dispatched_at?: string | null;
+  completed_by?: string | null;
 };
 export type ServiceRole = 'owner' | 'manager' | 'waiter';
-export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[] };
+export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[]; display_name?: string };
 
 export function parseServiceTokens(raw: string | null): string[] {
   if (!raw) return [];
