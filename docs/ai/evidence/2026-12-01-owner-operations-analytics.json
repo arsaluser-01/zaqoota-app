@@ -2,6 +2,8 @@
   "date": "2026-12-01",
   "branch": "codex/commercial-demo",
   "baseCheckpoint": "b73622e",
+  "sourceCommit": "02516976d65bf7adfc9e6a5c3367dc4d9d0645f8",
+  "previewDeployment": { "status": "success", "id": "e9e3aab9-f7fa-40df-9d27-e24490073c4e", "url": "https://e9e3aab9.zaqoota-app.pages.dev", "branchUrl": "https://codex-commercial-demo.zaqoota-app.pages.dev", "branch": "codex/commercial-demo", "environment": "preview" },
   "environment": "isolated Supabase staging xhmjsqpegnmexqasjuvr; disposable local PGlite test database",
   "analytics": {
     "migration": "owner_operations_analytics_status_breakdown",
@@ -29,7 +31,7 @@
     "typescript": "Passed.",
     "productionBuildAndOutputSafety": "Passed; existing large model-viewer chunk warning remains."
   },
-  "hostedOwnerDashboard": "Not verified: no owner-authorized in-app browser session was available. Read-only aggregates and database metadata are not owner-session proof.",
+  "hostedOwnerDashboard": "Not verified: no owner-authorized in-app browser session was available. The protected preview opened to a Cloudflare consent screen instead of the owner dashboard. Read-only aggregates and database metadata are not owner-session proof.",
   "responsiveVisual": "Not completed: local Vite service exited/not reachable from the in-app browser (connection timeout); no phone/tablet/desktop screenshots produced. Physical-device acceptance remains open.",
   "attribution": "No offer conversion or recommendation engagement was added because reliable impression/acceptance events are not recorded.",
   "productionChanged": false,
