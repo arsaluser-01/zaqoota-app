@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowLeft, Mail, Utensils } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
 import { customerSupabase } from '../lib/supabase';
-import { readCustomerOrderHistory, requestCustomerSignInLink, type CustomerOrderHistoryEntry } from '../lib/customerAccounts';
+import { buildCustomerAuthRedirect, readCustomerOrderHistory, requestCustomerSignInLink, type CustomerOrderHistoryEntry } from '../lib/customerAccounts';
 
 export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { restaurantCode: string; table: string | null; onBack: () => void; onReorder: (order: CustomerOrderHistoryEntry) => void }) {
   const [email, setEmail] = useState('');
@@ -40,10 +40,7 @@ export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { 
     event.preventDefault();
     setBusy(true); setError(''); setMessage('');
     try {
-      const returnUrl = new URL(`/m/${encodeURIComponent(restaurantCode)}`, window.location.origin);
-      if (table) returnUrl.searchParams.set('t', table);
-      returnUrl.searchParams.set('customer_auth', '1');
-      await requestCustomerSignInLink(email, returnUrl.href);
+      await requestCustomerSignInLink(email, buildCustomerAuthRedirect(window.location.origin, restaurantCode, table));
       setMessage('Check your email for a secure sign-in link. Guest browsing and ordering remain available.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not send the sign-in link.');

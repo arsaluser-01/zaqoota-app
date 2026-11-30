@@ -9,6 +9,7 @@ import {
 } from '../types/menu';
 import { DEMO_MENU } from './mockMenu';
 import { readRecoveryRedirect } from './recovery';
+import { getAuthCallbackRouting } from './authCallbackRouting';
 
 export const initialRecoveryRedirect = readRecoveryRedirect(window.location);
 
@@ -16,9 +17,12 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
 
 export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const authCallbackRouting = getAuthCallbackRouting(window.location.pathname, window.location.search);
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl!, supabaseAnonKey!)
+  ? createClient(supabaseUrl!, supabaseAnonKey!, {
+      auth: { detectSessionInUrl: authCallbackRouting.sharedDetectSessionInUrl },
+    })
   : null;
 
 // Customer identity is isolated from the shared owner/staff session. Guests
@@ -26,7 +30,7 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
 export const customerSupabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: { storageKey: 'zaqoota.customer.auth', persistSession: true, autoRefreshToken: true,
-        detectSessionInUrl: new URLSearchParams(window.location.search).has('customer_auth') },
+        detectSessionInUrl: authCallbackRouting.customerDetectSessionInUrl },
     })
   : null;
 

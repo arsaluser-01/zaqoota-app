@@ -5,7 +5,7 @@ const { client } = vi.hoisted(() => ({
 }));
 vi.mock('./supabase', () => ({ customerSupabase: client }));
 
-import { readCustomerFavorites, readCustomerOrderHistory, requestCustomerSignInLink, writeCustomerFavorite } from './customerAccounts';
+import { buildCustomerAuthRedirect, readCustomerFavorites, readCustomerOrderHistory, requestCustomerSignInLink, writeCustomerFavorite } from './customerAccounts';
 
 describe('optional customer accounts', () => {
   beforeEach(() => { vi.clearAllMocks(); });
@@ -43,5 +43,12 @@ describe('optional customer accounts', () => {
     } });
     await expect(requestCustomerSignInLink('guest@example.com', 'https://attacker.example/')).rejects.toThrow('not allowed');
     vi.unstubAllGlobals();
+  });
+
+  it('builds the customer callback on the current stable preview and preserves the table context', () => {
+    expect(buildCustomerAuthRedirect('https://codex-commercial-demo.zaqoota-app.pages.dev', 'fdf1f480', '1'))
+      .toBe('https://codex-commercial-demo.zaqoota-app.pages.dev/m/fdf1f480?t=1&customer_auth=1');
+    expect(buildCustomerAuthRedirect('https://codex-commercial-demo.zaqoota-app.pages.dev', 'fdf1f480', null))
+      .toBe('https://codex-commercial-demo.zaqoota-app.pages.dev/m/fdf1f480?customer_auth=1');
   });
 });

@@ -12,6 +12,13 @@ export type CustomerOrderHistoryEntry = {
   lines: { menu_item_id: string | null; offer_id: string | null; name: string; quantity: number; unit_price: number; components: unknown[] }[];
 };
 
+export function buildCustomerAuthRedirect(origin: string, restaurantCode: string, table: string | null): string {
+  const destination = new URL(`/m/${encodeURIComponent(restaurantCode)}`, origin);
+  if (table) destination.searchParams.set('t', table);
+  destination.searchParams.set('customer_auth', '1');
+  return destination.href;
+}
+
 export async function requestCustomerSignInLink(email: string, redirectTo: string) {
   if (!customerSupabase) throw new Error('Customer accounts are unavailable.');
   const cleanEmail = email.trim().toLowerCase();
