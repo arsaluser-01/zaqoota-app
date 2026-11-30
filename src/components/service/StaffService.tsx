@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
-import { actions, button, input, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
+import { actions, button, input, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import StaffTableOverview from './StaffTableOverview';
@@ -184,17 +184,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
       if (!document.hidden) { hiddenChecks = 0; void load(); }
       else if (++hiddenChecks >= 4) { hiddenChecks = 0; void load(true); }
     }, 15000);
-    const onOnline = () => { void load(); };
-    const onVisibilityChange = () => { void load(); };
-    window.addEventListener('online', onOnline);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    const stopWakeListener = listenForQueueWake(window, document, () => { void load(); });
     return () => {
       active = false;
       refresh.current = () => {};
       void client.removeChannel(channel);
       window.clearInterval(timer);
-      window.removeEventListener('online', onOnline);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      stopWakeListener();
       if (audio.current) void audio.current.close();
       audio.current = null;
     };

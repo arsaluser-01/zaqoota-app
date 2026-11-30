@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { actions, isServiceActionDisabled, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
+import { describe, expect, it, vi } from 'vitest';
+import { actions, isServiceActionDisabled, listenForQueueWake, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -40,6 +40,20 @@ it('keeps every supported active request kind, including bill requests, in the s
   expect(rows.map(row => actions[row.kind])).toEqual([
     'Call waiter', 'Ask for the bill', 'Ask for water', 'Ask for assistance',
   ]);
+});
+
+it('refreshes the service queue after focus, reconnect, or tab visibility changes', () => {
+  const windowTarget = new EventTarget();
+  const documentTarget = new EventTarget();
+  const refresh = vi.fn();
+  const stop = listenForQueueWake(windowTarget, documentTarget, refresh);
+  windowTarget.dispatchEvent(new Event('focus'));
+  windowTarget.dispatchEvent(new Event('online'));
+  documentTarget.dispatchEvent(new Event('visibilitychange'));
+  expect(refresh).toHaveBeenCalledTimes(3);
+  stop();
+  windowTarget.dispatchEvent(new Event('focus'));
+  expect(refresh).toHaveBeenCalledTimes(3);
 });
 
 it('uses transparent waiting-time bands for reminders and escalations', () => {

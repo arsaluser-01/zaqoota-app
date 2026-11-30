@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, presentCard, readCard,
-  type Card, type Code, type LoyaltyAction, type Program,
+  isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, presentCard, readCard, readCustomerLoyaltyHistory,
+  type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
 } from '../lib/loyalty';
 
 export function LoyaltyCardView({ program, restaurant, balance, currency }: {
@@ -21,6 +21,20 @@ export function LoyaltyCardView({ program, restaurant, balance, currency }: {
   </div>;
 }
 
+export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }) {
+  if (!entries.length) return <p className="text-sm">No stamp or reward activity yet.</p>;
+  return <ol className="space-y-2">
+    {entries.map(entry => <li key={entry.id} className="rounded-xl border border-[#E6E2D8] p-3 text-sm dark:border-[#2F3B32]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <strong>{entry.kind === 'award' ? 'Stamp earned' : entry.kind === 'redeem' ? 'Reward redeemed' : 'Balance adjustment'}</strong>
+        <span>{entry.delta > 0 ? '+' : ''}{entry.delta} · Balance {entry.balance_after}</span>
+      </div>
+      {entry.reward && <p>{entry.reward}</p>}
+      <time className="text-xs text-[#636D64] dark:text-[#9BA69C]" dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
+    </li>)}
+  </ol>;
+}
+
 export function MenuLoyalty({ code }: { code: string }) {
   const key = 'zaqoota-loyalty:' + code;
   const credential = useRef<string | null>(null);
@@ -31,6 +45,10 @@ export function MenuLoyalty({ code }: { code: string }) {
   const [showBackup, setShowBackup] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [activity, setActivity] = useState<CustomerLoyaltyHistory | null>(null);
+  const [activityPage, setActivityPage] = useState(0);
+  const [activityBusy, setActivityBusy] = useState(false);
+  const [activityError, setActivityError] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -39,7 +57,16 @@ export function MenuLoyalty({ code }: { code: string }) {
       const saved = localStorage.getItem(key);
       credential.current = saved && isLoyaltyCredential(saved) ? saved : null;
     } catch { /* The current tab can still use the card. */ }
-    readCard(code, credential.current).then(value => { if (mounted) setCard(value); }).catch(() => {});
+    readCard(code, credential.current).then(async value => {
+      if (!mounted) return;
+      setCard(value);
+      if (value?.member && credential.current) {
+        try {
+          const history = await readCustomerLoyaltyHistory(code, credential.current);
+          if (mounted) setActivity(history);
+        } catch { if (mounted) setActivityError(true); }
+      }
+    }).catch(() => {});
     return () => { mounted = false; };
   }, [code, key]);
 
@@ -48,10 +75,31 @@ export function MenuLoyalty({ code }: { code: string }) {
     if (result && !result.member) throw new Error('Card not found');
     setCard(result);
     setPresented(null);
+    setActivity(null);
+    setActivityPage(0);
     if (result?.member && secret) {
       credential.current = secret;
       try { localStorage.setItem(key, secret); } catch { setMessage('This browser cannot save the card. Keep your recovery key before closing the page.'); }
+      try {
+        setActivity(await readCustomerLoyaltyHistory(code, secret));
+        setActivityError(false);
+      } catch { setActivityError(true); }
     }
+  }
+
+  async function loadMoreActivity() {
+    if (!credential.current || activityBusy || !activity?.has_more) return;
+    setActivityBusy(true);
+    try {
+      const nextPage = activityPage + 1;
+      const next = await readCustomerLoyaltyHistory(code, credential.current, nextPage);
+      if (next) {
+        setActivity(previous => ({ entries: [...(previous?.entries ?? []), ...next.entries], has_more: next.has_more }));
+        setActivityPage(nextPage);
+      }
+      setActivityError(false);
+    } catch { setActivityError(true); }
+    finally { setActivityBusy(false); }
   }
 
   async function run(work: () => Promise<void>, error: string) {
@@ -88,6 +136,14 @@ export function MenuLoyalty({ code }: { code: string }) {
         <p className="text-sm">Expires at {new Date(presented.expires_at).toLocaleTimeString()}. Generating another code replaces this one.</p>
       </div>}
       {member.last_redemption_at && <p className="text-sm">Last reward redeemed {new Date(member.last_redemption_at).toLocaleString()}.</p>}
+      <section className="space-y-2" aria-labelledby="loyalty-activity-title">
+        <h4 id="loyalty-activity-title" className="font-bold">Stamp and reward activity</h4>
+        {activityError && <p role="status" className="text-sm">Activity could not load. Refresh your card to try again.</p>}
+        {activity && <LoyaltyActivity entries={activity.entries} />}
+        {activity?.has_more && <button type="button" className={loyaltyButton} disabled={activityBusy} onClick={() => void loadMoreActivity()}>
+          {activityBusy ? 'Loading…' : 'Load older activity'}
+        </button>}
+      </section>
       <button type="button" className={loyaltyButton} onClick={() => setShowBackup(value => !value)} aria-expanded={showBackup}>
         {showBackup ? 'Hide recovery key' : 'Show recovery key'}
       </button>

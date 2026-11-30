@@ -15,6 +15,11 @@ export type Entry = {
   kind?: 'award' | 'redeem' | 'adjust'; delta?: number; balance_after?: number;
   purchase_reference?: string; purchase_minor?: number; reward?: string; adjustment_reason?: string; created_at?: string;
 };
+export type CustomerLoyaltyEntry = {
+  id: string; kind: 'award' | 'redeem' | 'adjust'; delta: number; balance_after: number;
+  reward: string | null; created_at: string;
+};
+export type CustomerLoyaltyHistory = { entries: CustomerLoyaltyEntry[]; has_more: boolean };
 export type Report = { program: Program; totals: { members: number; issued: number; redeemed: number }; entries: Entry[] };
 
 export const isLoyaltyCredential = (value: string) =>
@@ -35,6 +40,8 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 
 export const readCard = (code: string, credential: string | null, join = false) =>
   rpc<Card | null>('loyalty_card', { p_code: code, p_credential: credential, p_join: join });
+export const readCustomerLoyaltyHistory = (code: string, credential: string, page = 0) =>
+  rpc<CustomerLoyaltyHistory | null>('loyalty_customer_history', { p_code: code, p_credential: credential, p_page: page });
 export const presentCard = (code: string, credential: string, action: LoyaltyAction) =>
   rpc<Code | null>('loyalty_present', { p_code: code, p_credential: credential, p_action: action });
 export const findLoyaltyRestaurant = (code: string) => rpc<string | null>('loyalty_operator_restaurant', { p_code: code });

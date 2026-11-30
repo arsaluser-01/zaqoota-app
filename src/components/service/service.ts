@@ -48,6 +48,18 @@ export function supportedServiceRequests(value: unknown): ServiceRequest[] {
   });
 }
 
+export function listenForQueueWake(windowTarget: EventTarget, documentTarget: EventTarget, refresh: () => void) {
+  const onWake: EventListener = () => refresh();
+  windowTarget.addEventListener('focus', onWake);
+  windowTarget.addEventListener('online', onWake);
+  documentTarget.addEventListener('visibilitychange', onWake);
+  return () => {
+    windowTarget.removeEventListener('focus', onWake);
+    windowTarget.removeEventListener('online', onWake);
+    documentTarget.removeEventListener('visibilitychange', onWake);
+  };
+}
+
 export function serviceRequestUrgency(request: ServiceRequest, now = Date.now()) {
   return request.escalation_level ?? requestUrgency(request.created_at, now);
 }

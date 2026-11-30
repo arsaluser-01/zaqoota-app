@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from 'vitest';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
 
-import { LoyaltyCardView } from './MenuLoyalty';
+import { LoyaltyActivity, LoyaltyCardView } from './MenuLoyalty';
 import { LoyaltyOperator } from './LoyaltyOperator';
-import { isLoyaltyCredential, readCard, operate, toMinorUnits } from '../lib/loyalty';
+import { isLoyaltyCredential, readCard, readCustomerLoyaltyHistory, operate, toMinorUnits } from '../lib/loyalty';
 
 describe('loyalty card and operator', () => {
   it('renders responsive progress, restaurant branding and earned rewards', () => {
@@ -31,6 +31,15 @@ describe('loyalty card and operator', () => {
     expect(toMinorUnits('20.159')).toBeNull();
     expect(toMinorUnits('-1')).toBeNull();
   });
+  it('renders customer activity without private staff or receipt metadata', () => {
+    const html = renderToStaticMarkup(<LoyaltyActivity entries={[{
+      id: 'entry-1', kind: 'award', delta: 1, balance_after: 3, reward: null, created_at: '2026-11-30T12:00:00Z',
+    }]} />);
+    expect(html).toContain('Stamp earned');
+    expect(html).toContain('+1 · Balance 3');
+    expect(html).not.toContain('actor_id');
+    expect(html).not.toContain('purchase_reference');
+  });
   it('sends no enrollment balance or table context and keeps award input distinct', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     await readCard('kitchen', 'credential', true);
@@ -39,5 +48,8 @@ describe('loyalty card and operator', () => {
     expect(rpc).toHaveBeenLastCalledWith('loyalty_operate', {
       p_restaurant: 'restaurant', p_code: 'one-time-key', p_action: 'award', p_purchase_reference: 'receipt-001', p_purchase_minor: 500,
     });
+    rpc.mockResolvedValue({ data: { entries: [], has_more: false }, error: null });
+    await readCustomerLoyaltyHistory('kitchen', 'credential', 2);
+    expect(rpc).toHaveBeenLastCalledWith('loyalty_customer_history', { p_code: 'kitchen', p_credential: 'credential', p_page: 2 });
   });
 });
