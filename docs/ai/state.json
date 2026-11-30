@@ -289,20 +289,20 @@
     "objective": "Validate customer retention, close authorization gaps and advance Milestone 4",
     "branch": "codex/commercial-demo",
     "baseCommit": "d4c5fb888124442880fb69c85ee5d19176911c29",
-    "latestCommit": "b70706f",
-    "status": "customer_redirect_cause_confirmed; staging_callback_allowlist_corrected; app_fix_committed; live_customer_auth_and_security_matrix_open",
-    "verification": "Staging Auth Site URL was the admin-sprint host and its only two redirect entries were that host's /owner and /reset-password paths. The default magic-link template uses {{ .ConfirmationURL }}. The app-generated emailRedirectTo correctly used the stable commercial preview restaurant menu, table query and customer_auth=1 marker, but was not allowlisted, so Supabase fell back to Site URL. Added only https://codex-commercial-demo.zaqoota-app.pages.dev/m/* to staging; existing Site URL and owner/reset entries unchanged. The shared auth client now declines customer callbacks and unclassified routes; customer storage handles only marked /m/ callbacks. Focused tests: 13 across two files; TypeScript, production build, build-safety and diff checks passed. User reported the one previous link opened, but it landed on the old Site URL and did not authenticate in the original customer page. No second email sent. Loyalty safeguard and previous request-status evidence remain as recorded; no qualifying POS receipt was fabricated.",
+    "latestCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298",
+    "status": "staging_redirect_allowlist_corrected; menu_callback_hardening_deployed; live_customer_session_unverified",
+    "verification": "Staging Auth used the admin-sprint Site URL and had only owner/reset redirects; the default magic-link template uses {{ .ConfirmationURL }}. The app requested the stable commercial preview menu with table context and customer_auth=1, but it was not allowlisted, so Auth fell back to Site URL. Added only https://codex-commercial-demo.zaqoota-app.pages.dev/m/* to staging; existing Site URL and owner/reset entries remain unchanged. The user reports the new link reached the stable preview Table 1 menu, which is their normal testing site. The inspected in-app account tab still shows signed out, so callback/session completion is not verified. Callback handling now recognizes auth response parameters only on /m/<restaurant> and routes those to isolated customer storage; shared owner/staff auth remains disabled there. Focused auth tests: 13 passed; TypeScript, build-safety, production build and diff checks passed. No further email was sent.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "8bb76131-413a-4d93-9080-e462cbc22750",
-      "commit": "d4c5fb888124442880fb69c85ee5d19176911c29",
+      "deploymentId": "a16815de-0a5a-4346-9f1f-d1513732c58c",
+      "commit": "33cfb8d03c4d532ff2dcc818d08959faf200c298",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Previous customer link was observed by the user landing on the staging Site URL, not the requested preview. Staging now allows the customer menu callback and application fix commit b70706f is not yet deployed. Exact callback/session acceptance awaits one separately authorized test email. Exact responsive target sizes and notification receipt remain unverified.",
-      "applicationCommit": "b70706f (preview deployment pending)"
+      "browser": "The user confirmed the stable commercial preview is their normal test site and reports the new link destination as its Table 1 menu. The separate in-app account tab still displays signed out, and no callback/session was observed there. Auth completion remains unverified. The menu-route-only callback fallback is deployed.",
+      "applicationCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298 (active preview)"
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -333,12 +333,12 @@
       "staffPreparationNote": "A 240-character-limited note was saved separately and appeared in the staff summary. Customer endpoint was not actively retested; public batch summaries do not join the private notes table.",
       "responsiveViewport": "Current in-app browser exposes no explicit viewport resize control; 390x844, 768x1024 and 1440x900 screenshots remain unverified.",
       "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used",
-      "customerAccounts": "own-user RLS/catalog verified. Redirect mismatch confirmed: staging Site URL was admin-sprint, only admin-sprint owner/reset routes were allowlisted, default magic-link template used {{ .ConfirmationURL }}, and the app requested a stable preview /m route. Added one fixed-host /m/* redirect entry to staging only. App client callback isolation tests pass; no signed-in customer, cross-device favorite readback, history or reorder tested.",
+      "customerAccounts": "Own-user RLS/catalog verified. Staging redirect mismatch corrected with fixed-host /m/* allowlist. User reports the new link reached the stable commercial preview Table 1 menu; the inspected account tab remains signed out, so live sign-in, cross-device favorites, history and reorder remain unverified. Auth parameters on /m/<restaurant> now route only to isolated customer storage, even without the marker; shared owner/staff callback routes remain unchanged. Focused tests (13), TypeScript, safety checks and production build pass; deployed to preview.",
       "customerRequestRefresh": "manager completed synthetic request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still displayed Staff on the way at observation; foreground/poll reconciliation not retested",
       "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context",
       "loyaltyDuplicateGuard": "staging function metadata confirms locked-row duplicate code consumption; no live award was run without a qualifying receipt",
       "loyaltyConcurrentRedemption": "not runtime-tested with two authenticated sessions; function row-lock and one-time-code protections remain in place"
     },
-    "blockers": "App callback fix commit b70706f is committed but preview deployment remains pending. After deployment, one separately authorized staging sign-in email is required to verify callback consumption and customer session. Live favorites sync, order history/reorder, authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open. Loyalty receipt-backed duplicate/concurrent transactions were not performed without a qualifying POS-settled receipt. Exact viewport screenshots, browser notification receipt, physical-phone/locked-screen behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
+    "blockers": "Customer session acceptance is unresolved: the user reports landing on the stable Table 1 menu, while the inspected in-app account tab remains signed out. No further email was sent; request user approval before another link. Favorites sync, order history/reorder, authenticated two-tenant reads/writes and direct waiter unassigned-table denial remain open. Loyalty receipt-backed transactions, exact responsive captures, browser notification receipt, physical-phone behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
   }
 }
