@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T14:24:41+05:00",
+  "updatedAt": "2026-11-30T15:26:37+05:00",
   "source": {
-    "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
-    "description": "Milestone 3 adds live manager floor metrics and responsive staff ordering; authenticated cross-tenant and waiter-only UX checks remain open."
+    "commit": "e48dbfbf356a46ab32e864ba097802766437396e",
+    "description": "Staff preparation notes are persisted on the central order path and verified with an authenticated staging manager; distinct waiter and two-tenant security gates remain open."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -63,7 +63,8 @@
     "docs/ai/evidence/2026-11-19-pr47-retest.json",
     "docs/ai/evidence/2026-11-19-pr47-static-verification.json",
     "docs/ai/evidence/2026-11-19-pr47-security-verification.json",
-    "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json"
+    "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json",
+    "docs/ai/evidence/2026-11-30-m3-preparation-notes.json"
   ],
   "environments": [
     {
@@ -126,10 +127,10 @@
       "id": "commercial-demo-cloudflare-preview",
       "kind": "staging",
       "project": "zaqoota-app Pages preview",
-      "commit": "7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585",
-      "deployment": "2f1a4537-ec62-4e7a-95e0-958b4e5680d1",
-      "verifiedAt": "2026-11-30T14:24:41+05:00",
-      "evidence": "docs/ai/evidence/2026-11-30-m3-staff-ux.json"
+      "commit": "e48dbfbf356a46ab32e864ba097802766437396e",
+      "deployment": "d4ebda59-7ac2-4f10-a9e4-9a5051332ec7",
+      "verifiedAt": "2026-11-30T15:26:37+05:00",
+      "evidence": "docs/ai/evidence/2026-11-30-m3-preparation-notes.json"
     }
   ],
   "capabilities": [
@@ -268,28 +269,31 @@
     "objective": "Milestone 3 staff operations and staging security verification",
     "branch": "codex/commercial-demo",
     "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
-    "status": "m3_floor_summary_and_mobile_order_composer_deployed_waiter_and_two_tenant_checks_pending",
-    "verification": "Hosted manager-assisted batches 5 and 6 and prior customer visibility remain verified. Application commit f41a908 targets isolated Supabase staging; latest successful Pages deployment is docs commit 7d1f7dd with the application bundle unchanged. The manager workspace showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. A local Mint Lemonade draft at Rs 320 appeared in the mobile draft strip, then was removed before submit; no order write occurred. Seven focused tests across four files, TypeScript, Vite build and output bundle-safety passed; build retains the existing large model-viewer warning. No migration or staging data write was needed.",
+    "status": "staff_prep_notes_hosted_manager_verified_waiter_and_two_tenant_checks_pending",
+    "verification": "Hosted manager submitted Table 1 Batch 7: Mint Lemonade quantity 1 at Rs 320 with preparation note QA-only: sauce on the side. Staging readback confirms status submitted, submitted_by, line price and private note. Corrected PL/pgSQL batch_id collision by using v_saved_batch; successful hosted retry verified it. No distinct waiter workflow or authenticated two-tenant authorization check has passed. In-app responsive viewport override did not resize the manager page; measured viewport remained about 742x744.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "2f1a4537-ec62-4e7a-95e0-958b4e5680d1",
-      "commit": "7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585",
+      "deploymentId": "d4ebda59-7ac2-4f10-a9e4-9a5051332ec7",
+      "commit": "e48dbfbf356a46ab32e864ba097802766437396e",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Authenticated manager workspace survived reload; floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. A Rs 320 Mint Lemonade item appeared in the local draft strip and was removed without submitting. No waiter login or notification permission was exercised.",
-      "applicationCommit": "f41a908eb50fe96c8d6e3f207035ace636775786"
+      "browser": "Authenticated manager session only. Batch 7 was submitted and shown awaiting confirmation; the staff queue displayed Staging Manager and the prep note. Customer view of this unconfirmed batch, waiter role, notification receipt and requested responsive dimensions were not verified.",
+      "applicationCommit": "6820f421dbf11d3714d9ea53ec06121b48c6962f"
     },
     "migrations": [
       "20261129112240_central_table_orders",
       "20261129113535_retain_base_dish_price",
       "20261129124244_dish_options_and_structured_menu_import",
-      "20261130100000_staff_assisted_ordering",
+      "20261129221043_staff_assisted_ordering",
       "20261129232646_staff_dispatch_profiles",
       "20261130082254_staff_visual_catalog",
-      "20261130082307_staff_shift_assignments"
+      "20261130082307_staff_shift_assignments",
+      "20261130100553_staff_order_preparation_notes",
+      "20261130101111_staff_order_attribution_name",
+      "20261130101605_fix_staff_order_note_batch_scope"
     ],
     "securityChecks": {
       "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
@@ -299,10 +303,12 @@
       "nonMemberStaffRpc": "previous synthetic non-member denial recorded; not equivalent to two authorized tenants",
       "managerWorkspace": "hosted manager-only workspace displayed Manager operations and no owner dashboard control",
       "serviceDispatch": "hosted synthetic Call waiter request dispatched to the Table 1-assigned waiter; after manager page refresh workload showed 1 open request, matching the staging count",
-      "staffOrderAttribution": "staging readback confirms batches 5 and 6 have submitted_by set and join to the authorized manager role/display name Staging Manager; Orders UI shows only a generic staff-assisted label",
+      "staffOrderAttribution": "Staging readback confirms Batch 7 submitted_by; the manager staff queue showed Staging Manager. Distinct waiter attribution remains unverified.",
       "crossTenantUiProbe": "manager URL carrying the M3 restaurant ID continued to show Arsal Staging; no direct authenticated cross-tenant RPC proof was performed",
-      "crossTenantPrincipalProof": "pending: a separately authenticated M3 owner session is required; privileged SQL is not used as a substitute"
+      "crossTenantPrincipalProof": "pending: distinct authenticated M3 owner session required; no privileged SQL impersonation used",
+      "staffPreparationNote": "A 240-character-limited note was saved separately and appeared in the staff summary. Customer endpoint was not actively retested; public batch summaries do not join the private notes table.",
+      "responsiveViewport": "Attempted in-app responsive override did not change active viewport; measured about 742x744. Requested target viewports remain unverified."
     },
-    "blockers": "Two-principal authenticated cross-tenant reads/writes and a separate waiter-only browser session remain pending. Exact 390x844, 768x1024 and 1440x900 screenshots, actual browser notification delivery, physical-phone/screen-off behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred. No production changes."
+    "blockers": "Need separate authenticated waiter and M3-owner sessions to verify waiter assignment boundaries, request workflow/attribution and two-tenant reads/writes. Browser notification delivery and responsive checks at 390x844, 768x1024 and 1440x900 remain unverified; responsive override left the active in-app viewport at about 742x744. Physical phone, screen-off behavior, WebSocket delivery, final POS billing and completed-order loyalty remain unverified or deferred."
   }
 }

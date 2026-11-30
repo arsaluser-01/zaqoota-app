@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-30",
+  "branch": "codex/commercial-demo",
+  "commit": "e48dbfbf356a46ab32e864ba097802766437396e",
+  "applicationCommit": "6820f421dbf11d3714d9ea53ec06121b48c6962f",
+  "preview": {
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "deploymentId": "d4ebda59-7ac2-4f10-a9e4-9a5051332ec7",
+    "environment": "Cloudflare Pages preview",
+    "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr"
+  },
+  "migrations": [
+    "20261130100553_staff_order_preparation_notes",
+    "20261130101111_staff_order_attribution_name",
+    "20261130101605_fix_staff_order_note_batch_scope"
+  ],
+  "implementation": [
+    "Optional staff preparation notes are carried through the existing central table-order RPC.",
+    "Notes are limited to 240 characters and stored in a separate RLS-protected table with immutable history.",
+    "Only the staff batch summary includes notes and submitter display names; the customer batch summary does not join the staff notes table.",
+    "The central submit path continues to validate the table assignment, product/options, current prices, promotions, bundles, dining session and idempotency."
+  ],
+  "hostedWorkflow": {
+    "authenticatedRole": "manager",
+    "restaurant": "Arsal Staging",
+    "table": "Table 1",
+    "batch": 7,
+    "line": "Mint Lemonade",
+    "quantity": 1,
+    "unitPrice": "Rs 320",
+    "preparationNote": "QA-only: sauce on the side",
+    "status": "submitted; awaiting restaurant confirmation",
+    "staffAttribution": "Staging Manager",
+    "databaseReadback": "Confirmed status, actor id, line price and note on staging. The app UI showed the pending result, manager name and preparation note.",
+    "waiterFlow": "Not tested; this was a manager-authored order."
+  },
+  "defect": {
+    "reported": "PL/pgSQL SQLSTATE 42702; local variable batch_id was ambiguous with order_lines.batch_id.",
+    "correction": "Renamed the local value to v_saved_batch in the follow-up migration, applied to staging.",
+    "verification": "The retried hosted submission succeeded and the saved row was read back. The failed first call left no order row."
+  },
+  "localChecks": {
+    "focusedTests": "2 passed across 2 files before the SQL-only correction",
+    "typescript": "passed before the SQL-only correction",
+    "productionBuild": "passed before the SQL-only correction with the existing large model-viewer chunk warning",
+    "bundleSafety": "passed before the SQL-only correction"
+  },
+  "responsive": {
+    "availableViewport": "approximately 742x744",
+    "attemptedOverride": "The in-app viewport override did not resize the active tab.",
+    "requestedViewports": "390x844, 768x1024 and 1440x900 were not verified."
+  },
+  "remaining": [
+    "Waiter-only assigned/unassigned table, request acceptance/escalation and staff-order attribution",
+    "Two-principal authenticated cross-tenant reads and writes using the M3 owner account",
+    "Actual browser notification delivery and target responsive breakpoints",
+    "Physical-phone/background notification behavior, WebSocket delivery, POS final billing and order-linked loyalty"
+  ],
+  "safety": "No production, merge, payment, paid AI, WhatsApp send, backup or recovery operation occurred."
+}
