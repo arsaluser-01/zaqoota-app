@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-01",
+  "branch": "codex/commercial-demo",
+  "baseCheckpoint": "b73622e",
+  "environment": "isolated Supabase staging xhmjsqpegnmexqasjuvr; disposable local PGlite test database",
+  "analytics": {
+    "migration": "owner_operations_analytics_status_breakdown",
+    "stagingApplied": true,
+    "metadata": "SECURITY DEFINER; search_path empty; anon EXECUTE false; authenticated EXECUTE true",
+    "readOnlyArsalStagingAggregates7dAnd30d": {
+      "orderBatches": { "total": 9, "confirmed": 7, "submitted": 1, "cancelled": 1 },
+      "serviceRequests": { "total": 21, "completed": 18, "pending": 3, "validAcceptanceSamples": 18, "averageAcceptanceMinutes": 11.6 },
+      "feedback": { "responses": 1, "averageRating": 5.0 },
+      "loyalty": { "awards": 0, "redemptions": 0, "pointsAwarded": 0, "pointsRedeemed": 0 },
+      "topOrderedItems": [
+        { "name": "Beef Pulao", "quantity": 1 },
+        { "name": "Beef Seekh Kabab", "quantity": 1 },
+        { "name": "Chicken Karahi — Half", "quantity": 2 },
+        { "name": "Mineral Water (Test) — 1.5 L, Chilled with ice", "quantity": 3 },
+        { "name": "Mint Lemonade", "quantity": 3 }
+      ],
+      "interpretation": "Counts are current batch/request states for records created in each UTC range; response average uses only accepted_at >= created_at. 7-day and 30-day aggregates currently match."
+    }
+  },
+  "localVerification": {
+    "engine": "PGlite, disposable synthetic fixture; no hosted identity impersonation",
+    "sqlFixture": "Passed owner/admin positive access; anonymous, nonmember, manager, waiter and cross-tenant denial; 7/30-day boundaries; empty tenant; status totals; unanswered response exclusion; feedback/loyalty; cancelled, foreign and old order exclusions.",
+    "focusedVitest": "7 tests passed across analytics parser and presentation files.",
+    "typescript": "Passed.",
+    "productionBuildAndOutputSafety": "Passed; existing large model-viewer chunk warning remains."
+  },
+  "hostedOwnerDashboard": "Not verified: no owner-authorized in-app browser session was available. Read-only aggregates and database metadata are not owner-session proof.",
+  "responsiveVisual": "Not completed: local Vite service exited/not reachable from the in-app browser (connection timeout); no phone/tablet/desktop screenshots produced. Physical-device acceptance remains open.",
+  "attribution": "No offer conversion or recommendation engagement was added because reliable impression/acceptance events are not recorded.",
+  "productionChanged": false,
+  "merged": false,
+  "personalAcceptance": false
+}

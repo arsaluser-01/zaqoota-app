@@ -51,13 +51,18 @@ begin
   ), service_summary as (
     select count(*)::integer as total,
       count(*) filter (where status = 'completed')::integer as completed,
+      count(*) filter (where status = 'accepted')::integer as accepted,
       count(*) filter (where status = 'pending')::integer as awaiting_acceptance,
-      round(avg(extract(epoch from (accepted_at - created_at)) / 60)::numeric, 1) as average_acceptance_minutes
+      count(*) filter (where accepted_at >= created_at)::integer as response_sample_count,
+      round((avg(extract(epoch from (accepted_at - created_at)) / 60) filter (where accepted_at >= created_at))::numeric, 1) as average_acceptance_minutes
     from service_rows
   ), service_kinds as (
     select kind, count(*)::integer as requests,
       count(*) filter (where status = 'completed')::integer as completed,
-      round(avg(extract(epoch from (accepted_at - created_at)) / 60)::numeric, 1) as average_acceptance_minutes
+      count(*) filter (where status = 'accepted')::integer as accepted,
+      count(*) filter (where status = 'pending')::integer as awaiting_acceptance,
+      count(*) filter (where accepted_at >= created_at)::integer as response_sample_count,
+      round((avg(extract(epoch from (accepted_at - created_at)) / 60) filter (where accepted_at >= created_at))::numeric, 1) as average_acceptance_minutes
     from service_rows group by kind
   ), feedback_summary as (
     select count(*)::integer as responses,
@@ -81,7 +86,9 @@ begin
     'service', jsonb_build_object(
       'total', (select total from service_summary),
       'completed', (select completed from service_summary),
+      'accepted', (select accepted from service_summary),
       'awaiting_acceptance', (select awaiting_acceptance from service_summary),
+      'response_sample_count', (select response_sample_count from service_summary),
       'average_acceptance_minutes', (select average_acceptance_minutes from service_summary),
       'by_kind', coalesce((select jsonb_agg(to_jsonb(k) order by k.kind) from service_kinds k), '[]'::jsonb)
     ),
@@ -95,4 +102,4 @@ $$;
 revoke all on function public.get_owner_operations_analytics(uuid, integer) from public, anon;
 grant execute on function public.get_owner_operations_analytics(uuid, integer) to authenticated;
 comment on function public.get_owner_operations_analytics(uuid, integer) is
-  'Owner/admin-only 7/30 UTC bounded operational aggregates. Order states and amounts are not payment or revenue evidence; no customer-level records are returned.';
+  'Owner/admin-only 7/30 UTC bounded operational aggregates. Order status counts are current states of batches created in range, not transition counts. Acceptance averages exclude unanswered requests. No customer-level records or revenue claims are returned.';

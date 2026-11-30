@@ -1,25 +1,24 @@
 # Zaqoota project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-01
-- Active worktree: `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; application source checkpoint `8de38b61552e9cde7c93a3e556e994f4872ce94a`; docs-only follow-up `f598cc41c1daa10c653750eb6dc746302e34170d`.
-- Production release: prior approval/evidence remains separate from this staging-only work. No production change or release action in this checkpoint.
-- Backup scheduling: inactive.
+- Verified snapshot: 2026-12-01; worktree `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; base checkpoint `b73622e` with focused analytics changes pending commit.
+- Production and main branch unchanged. PR #58 remains open/unmerged. Backup scheduling remains inactive.
 <!-- state-summary:end -->
 
 ## Active work · Milestone 5 analytics and customer acceptance
 
-- Draft PR #58 remains open and unmerged. Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
-- Customer sign-in and account display: the user personally confirms the post-fix staging link opened Zaqoota and the account page displayed the correct signed-in email. Do not repeat callback diagnosis or send another link. The currently available in-app `/account` tab is a separate signed-out context; favorites, history, reorder, cross-context sync and sign-out isolation remain unverified.
-- Staging Auth redirect is limited to the fixed commercial preview menu route; production Auth was not changed. Callback handling remains isolated from owner/staff sign-in.
-- Milestone 5 owner operations analytics is implemented locally and migration `20261201180000_owner_operations_analytics.sql` was applied to staging project `xhmjsqpegnmexqasjuvr`. The bounded RPC returns order batch states, non-cancelled ordered dish quantities, request acceptance averages, feedback rating aggregates and loyalty award/redemption totals. It exposes no customer identities/comments and does not call order totals revenue.
-- Staging catalog metadata confirmed referenced table/column names. RPC metadata confirmed SECURITY DEFINER, empty search_path, no `anon` EXECUTE, and `authenticated` EXECUTE. Authenticated owner dashboard rendering and live data shape are not yet verified.
-- Focused analytics parser tests: 4 passed. TypeScript passed. Production build and browser-output safety checks passed. No local PostgreSQL/PGlite runner was available, so the local SQL fixture was not run.
-- Existing menu-event analytics remains and now has a restaurant-operations companion panel in the owner Analytics tab. Deterministic prompts explain their source and suggested action; no AI-generated predictions or fabricated metrics.
-- Customer favorites persistence/history/reorder/privacy, two-principal tenant isolation, direct waiter unassigned-table denial, actual notification receipt, full-height responsive captures and physical-phone acceptance remain open. Background/locked-phone notification delivery is not guaranteed.
-- The feature branch is pushed. Cloudflare Pages preview deployment `409e7b43-46ad-4b1a-8b99-f75912e3d21a` succeeded for docs-only branch head `f598cc4` (application code is unchanged from `8de38b6`); stable preview is `https://codex-commercial-demo.zaqoota-app.pages.dev`. Live Pages settings confirm the preview Supabase URL is staging and the production branch remains `production` with a separate Supabase project. The in-app browser had a manager session at owner onboarding, not an owner account; new analytics UI/data remains unverified in an owner session.
-- No production write, merge, payment, paid AI, real WhatsApp send, backup/recovery, DNS, Hostinger or R2 operation occurred.
+- Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
+- Customer authentication/account email display was personally verified after the callback fix. Do not repeat callback diagnosis or send another sign-in link. Favorites persistence/sync, private order history, current-price reorder and customer privacy remain open.
+- Staging Auth redirect is fixed to the commercial preview menu route only; customer auth callback remains isolated from owner/staff authentication.
+- Owner analytics migration `owner_operations_analytics_status_breakdown` was applied to staging project `xhmjsqpegnmexqasjuvr`. Metadata confirms SECURITY DEFINER, empty search_path, no anon EXECUTE, authenticated EXECUTE, and response sample/current accepted-state fields.
+- Read-only Arsal Staging aggregates match the report definitions for both 7 and 30 UTC days: 9 order batches (7 confirmed, 1 submitted, 1 cancelled), 21 service requests (18 completed, 3 pending), 18 valid acceptance samples averaging 11.6 minutes, one feedback response averaging 5/5, zero loyalty ledger events. Top five item quantities matched non-cancelled order lines. These are database aggregate checks, not authenticated owner UI proof.
+- Disposable PGlite fixture passed synthetic owner/admin positive access and anonymous/nonmember/manager/waiter/cross-tenant denials, 7/30-day windows, empty tenant, current states, unanswered-average exclusion, and cancelled/foreign/old-order exclusions. No production data was used.
+- Seven focused parser/presentation tests passed; TypeScript, production build and both browser output-safety checks passed. Existing large model-viewer chunk warning remains.
+- Visual review of the deployed owner screen remains open: no owner-authorized IAB session was available. IAB access to local preview timed out; no viewport screenshots or physical-device acceptance are claimed. Service summary now separates current request states and shows the accepted-response sample size; long request labels can wrap on narrow cards.
+- Offer/recommendation attribution was not added because reliable impression and accepted-recommendation events are absent. No revenue claims are calculated.
+- Existing hosted waiter/customer, order and staff evidence remains as documented in the 27-point tracker. Two-principal authenticated tenant tests, direct waiter unassigned-table denial, live customer favorites/history/reorder, browser notification receipt and locked-phone delivery remain open.
+- Cloudflare Pages stable preview is `https://codex-commercial-demo.zaqoota-app.pages.dev`; branch deploy remains staging-only. Verify the deployment for this change after push. No production, payment, paid AI, WhatsApp-send, backup, Hostinger, DNS or R2 operation occurred.
 
 ## Next
 
-Verify the deployed owner Analytics page with a genuine owner session. Continue customer account data and security acceptance only in legitimate authenticated contexts; keep unavailable tests open rather than simulating identity through management SQL. Maintain PR #58 open/unmerged and the original 27-point tracker.
+Complete genuine authenticated owner dashboard review and supported responsive captures when an owner session/browser is available. Keep other customer/security/notification gates open until directly verified. Maintain PR #58 open/unmerged and update staging preview evidence after branch deployment.

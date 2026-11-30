@@ -1,4 +1,4 @@
-export type ServiceKindMetric = { kind: 'waiter' | 'bill' | 'water' | 'assistance'; requests: number; completed: number; average_acceptance_minutes: number | null };
+export type ServiceKindMetric = { kind: 'waiter' | 'bill' | 'water' | 'assistance'; requests: number; completed: number; accepted: number; awaiting_acceptance: number; response_sample_count: number; average_acceptance_minutes: number | null };
 export interface OwnerOperationsReport {
   restaurant_id: string;
   days: 7 | 30;
@@ -6,7 +6,7 @@ export interface OwnerOperationsReport {
   end_date: string;
   orders: { batches: number; submitted: number; confirmed: number; served: number; cancelled: number };
   best_ordered_items: { name: string; quantity: number }[];
-  service: { total: number; completed: number; awaiting_acceptance: number; average_acceptance_minutes: number | null; by_kind: ServiceKindMetric[] };
+  service: { total: number; completed: number; accepted: number; awaiting_acceptance: number; response_sample_count: number; average_acceptance_minutes: number | null; by_kind: ServiceKindMetric[] };
   feedback: { responses: number; average_rating: number | null; low_ratings: number };
   loyalty: { awards: number; redemptions: number; points_awarded: number; points_redeemed: number };
 }
@@ -50,26 +50,31 @@ export function parseOwnerOperationsAnalytics(value: unknown, restaurantId: stri
     return { name: row.name, quantity };
   });
   const service = object(input.service);
-  const serviceTotal = integer(service.total), serviceCompleted = integer(service.completed), awaiting = integer(service.awaiting_acceptance);
-  if (serviceCompleted + awaiting > serviceTotal || !Array.isArray(service.by_kind)) throw Error('Inconsistent service totals');
+  const serviceTotal = integer(service.total), serviceCompleted = integer(service.completed), serviceAccepted = integer(service.accepted), awaiting = integer(service.awaiting_acceptance), responseSampleCount = integer(service.response_sample_count);
+  if (serviceCompleted + serviceAccepted + awaiting !== serviceTotal || responseSampleCount > serviceTotal || !Array.isArray(service.by_kind)) throw Error('Inconsistent service totals');
   const kinds = new Set<string>();
   const by_kind = service.by_kind.map(raw => {
     const row = object(raw);
     const allowed = ['waiter', 'bill', 'water', 'assistance'];
     if (typeof row.kind !== 'string' || !allowed.includes(row.kind) || kinds.has(row.kind)) throw Error('Invalid service category');
     kinds.add(row.kind);
-    const requests = integer(row.requests), completed = integer(row.completed);
-    if (completed > requests) throw Error('Invalid service counts');
-    return { kind: row.kind as ServiceKindMetric['kind'], requests, completed, average_acceptance_minutes: average(row.average_acceptance_minutes, 100000) };
+    const requests = integer(row.requests), completed = integer(row.completed), accepted = integer(row.accepted), awaiting_acceptance = integer(row.awaiting_acceptance), response_sample_count = integer(row.response_sample_count);
+    if (completed + accepted + awaiting_acceptance !== requests || response_sample_count > requests) throw Error('Invalid service counts');
+    const average_acceptance_minutes = average(row.average_acceptance_minutes, 100000);
+    if ((response_sample_count === 0) !== (average_acceptance_minutes === null)) throw Error('Inconsistent category acceptance average');
+    return { kind: row.kind as ServiceKindMetric['kind'], requests, completed, accepted, awaiting_acceptance, response_sample_count, average_acceptance_minutes };
   });
   if (by_kind.reduce((sum, row) => sum + row.requests, 0) !== serviceTotal) throw Error('Inconsistent service categories');
+  if (by_kind.reduce((sum, row) => sum + row.response_sample_count, 0) !== responseSampleCount) throw Error('Inconsistent response sample count');
+  const averageAcceptance = average(service.average_acceptance_minutes, 100000);
+  if ((responseSampleCount === 0) !== (averageAcceptance === null)) throw Error('Inconsistent acceptance average');
   const feedback = object(input.feedback), responses = integer(feedback.responses), low = integer(feedback.low_ratings);
   const averageRating = average(feedback.average_rating, 5);
   if (low > responses || (responses === 0) !== (averageRating === null) || (averageRating !== null && (averageRating < 1 || responses === 0))) throw Error('Inconsistent feedback summary');
   const loyalty = counts(input.loyalty, ['awards', 'redemptions', 'points_awarded', 'points_redeemed'] as const);
   return {
     restaurant_id: restaurantId, days, start_date: start, end_date: end, orders, best_ordered_items,
-    service: { total: serviceTotal, completed: serviceCompleted, awaiting_acceptance: awaiting, average_acceptance_minutes: average(service.average_acceptance_minutes, 100000), by_kind },
+    service: { total: serviceTotal, completed: serviceCompleted, accepted: serviceAccepted, awaiting_acceptance: awaiting, response_sample_count: responseSampleCount, average_acceptance_minutes: averageAcceptance, by_kind },
     feedback: { responses, average_rating: averageRating, low_ratings: low }, loyalty,
   };
 }
