@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T13:54:40+05:00",
+  "updatedAt": "2026-11-30T14:19:21+05:00",
   "source": {
-    "commit": "8ad231567e0fa96e97c6d1c1dffecebf636580a4",
-    "description": "Milestone 3 waiter navigation and opt-in browser notifications deployed to staging preview. Authenticated cross-tenant and waiter-only UX checks remain open."
+    "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
+    "description": "Milestone 3 adds live manager floor metrics and responsive staff ordering; authenticated cross-tenant and waiter-only UX checks remain open."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -126,10 +126,10 @@
       "id": "commercial-demo-cloudflare-preview",
       "kind": "staging",
       "project": "zaqoota-app Pages preview",
-      "commit": "373215fe4f60c232ab07727db4e43f7bf86e6c77",
-      "deployment": "bd517f16-4d15-4280-b85b-ea698c20f8eb",
-      "verifiedAt": "2026-11-30T04:40:06+05:00",
-      "evidence": "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json"
+      "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
+      "deployment": "23bb9432-588b-42d3-9f45-7dae1d37ab2e",
+      "verifiedAt": "2026-11-30T14:19:21+05:00",
+      "evidence": "docs/ai/evidence/2026-11-30-m3-staff-ux.json"
     }
   ],
   "capabilities": [
@@ -268,18 +268,18 @@
     "objective": "Milestone 3 staff operations and staging security verification",
     "branch": "codex/commercial-demo",
     "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
-    "status": "m3_manager_dispatch_deployed_waiter_mobile_navigation_notifications_added_cross_tenant_pending",
-    "verification": "Hosted manager-assisted batches 5 and 6 were confirmed at Rs 330 and Rs 850; staging readback maps both submitted_by values to manager role/display name Staging Manager. The customer running summary displayed all six confirmed batches at Rs 8,953. A synthetic Table 1 Call waiter request reached the manager queue, was dispatched to the waiter assigned to Table 1, and manager workload showed 1 open request after page refresh. Preview commit 373215fe targets isolated Supabase staging. Local focused tests (8 across 3 files), TypeScript and production build passed. Latest increment adds a role-gated five-item mobile waiter bottom bar and opt-in request/escalation browser alerts, with 15-second active and 60-second background polling. Focused tests (8 across 4 files), TypeScript, Vite build and both build-safety checks passed.",
+    "status": "m3_floor_summary_and_mobile_order_composer_deployed_waiter_and_two_tenant_checks_pending",
+    "verification": "Hosted manager-assisted batches 5 and 6 and prior customer visibility remain verified. Preview commit f41a908 targets isolated Supabase staging. The manager workspace now shows data-derived Active 1, QR ready 6, Unassigned 5 and Open requests 0 after reload. Order composer has tablet side-by-side layout and a mobile pre-promotion draft estimate/submit strip. Seven focused tests across four files, TypeScript, Vite build and output bundle-safety passed; build retains the existing large model-viewer warning. No migration or staging data change was needed.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "2716351a-c374-4aa5-a87f-43846bbb0ccb",
-      "commit": "8ad231567e0fa96e97c6d1c1dffecebf636580a4",
+      "deploymentId": "23bb9432-588b-42d3-9f45-7dae1d37ab2e",
+      "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Authenticated manager workspace survived reload and showed the new browser-alert opt-in and 15s active / 60s background polling label; no waiter login or notification permission was exercised."
+      "browser": "Authenticated manager workspace survived reload; floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. No waiter login or notification permission was exercised."
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -302,6 +302,6 @@
       "crossTenantUiProbe": "manager URL carrying the M3 restaurant ID continued to show Arsal Staging; no direct authenticated cross-tenant RPC proof was performed",
       "crossTenantPrincipalProof": "pending: a separately authenticated M3 owner session is required; privileged SQL is not used as a substitute"
     },
-    "blockers": "Two-principal authenticated cross-tenant reads/writes and a separate waiter-only browser session remain pending. Responsive screenshots at requested sizes, actual browser notification delivery, physical-phone/screen-off behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred. No production changes."
+    "blockers": "Two-principal authenticated cross-tenant reads/writes and a separate waiter-only browser session remain pending. Exact 390x844, 768x1024 and 1440x900 screenshots, actual browser notification delivery, physical-phone/screen-off behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred. No production changes."
   }
 }
