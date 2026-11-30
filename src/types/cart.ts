@@ -12,6 +12,7 @@ export interface CartItem {
   lineKey?: string;
   optionSelections?: DishOptionSelections;
   selectedOptions?: SelectedDishOption[];
+  preparationNote?: string;
 }
 
 export interface CartState {

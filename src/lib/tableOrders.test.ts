@@ -18,4 +18,15 @@ describe('table order submission payload', () => {
       { id: 'dish-bundle', quantity: 1 },
     ]);
   });
+
+  it('preserves trimmed staff preparation notes while omitting blank notes', () => {
+    const items = [
+      { id: 'dish-a', sourceId: 'dish-a', quantity: 1, preparationNote: '  sauce on the side  ', name: 'Dish', price: 1, currency: 'PKR', poster_path: null },
+      { id: 'dish-b', quantity: 1, preparationNote: '   ', name: 'Dish', price: 1, currency: 'PKR', poster_path: null },
+    ] as CartItem[];
+    expect(toTableOrderLines(items)).toEqual([
+      { id: 'dish-a', quantity: 1, preparation_note: 'sauce on the side' },
+      { id: 'dish-b', quantity: 1 },
+    ]);
+  });
 });

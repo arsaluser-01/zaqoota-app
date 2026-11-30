@@ -82,8 +82,8 @@ export default function StaffOrderQueue({ restaurant, role, preferredTable = '' 
         {orders.sort((a,b) => a.batch_no-b.batch_no).map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {orderStatus(order.status)}</h3>
             <span className="text-sm font-extrabold">{formatPrice(order.estimated_total)}</span></div>
-          {order.submitted_by && <p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Staff-assisted order</p>}
-          <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>{line.quantity} × {line.name} · {formatPrice(line.line_total)}</li>)}</ul>
+          {order.submitted_by && <p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
+          <ul className="space-y-2 text-sm">{order.lines.map(line => <li key={line.id}><span>{line.quantity} × {line.name} · {formatPrice(line.line_total)}</span>{line.preparation_note && <span className="mt-0.5 block rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">Prep: {line.preparation_note}</span>}</li>)}</ul>
           {order.status === 'submitted' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'accept')}>{busy === order.id ? 'Saving…' : 'Confirm order'}</button>}
           {order.status === 'confirmed' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'serve')}>{busy === order.id ? 'Saving…' : 'Mark served'}</button>}
           {(order.status === 'submitted' || order.status === 'confirmed') && <div className="grid gap-2 sm:grid-cols-[1fr_auto]">

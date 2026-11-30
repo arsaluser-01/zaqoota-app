@@ -14,7 +14,7 @@ type AssistedCategory = { id: string; name: string; name_ur: string | null; sort
 type AssistedDish = { id: string; category_id: string; category_name: string; name: string; name_ur: string | null; description: string | null; price: number; poster_path: string | null; order_options: DishOptionGroup[] };
 type AssistedBundle = { id: string; title: string; price: number; original: number; contents: { id: string; name: string; quantity: number }[] };
 type AssistedCatalog = { currency: string; tables: string[]; categories: AssistedCategory[]; items: AssistedDish[]; bundles: AssistedBundle[] };
-type DraftLine = { id: string; type: 'dish' | 'bundle'; name: string; quantity: number; price: number; selections: DishOptionSelections; optionLabel: string };
+type DraftLine = { id: string; type: 'dish' | 'bundle'; name: string; quantity: number; price: number; selections: DishOptionSelections; optionLabel: string; preparationNote: string };
 
 export default function StaffAssistedOrder({ restaurant, preferredTable = '', onSubmitted }: { restaurant: string; preferredTable?: string; onSubmitted: () => void }) {
   const [catalog, setCatalog] = useState<AssistedCatalog | null>(null);
@@ -83,8 +83,10 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     const selectedNames = dish ? optionGroups.flatMap(group => (selections[group.id] ?? [])
       .map(choiceId => group.choices.find(option => option.id === choiceId)?.name ?? '').filter(Boolean)) : [];
     const line: DraftLine = { id: product.id, type: dish ? 'dish' : 'bundle', name: dish ? dish.name : bundle!.title,
-      quantity, price: resolvedPrice, selections: dish ? selections : {}, optionLabel: selectedNames.join(', ') };
+      quantity, price: resolvedPrice, selections: dish ? selections : {}, optionLabel: selectedNames.join(', '), preparationNote: '' };
     setLines(current => {
+      // The central order API rejects duplicate item/option configurations;
+      // quantities share one preparation instruction per configuration.
       const fingerprint = (entry: DraftLine) => JSON.stringify([entry.id, entry.type, entry.selections]);
       const existing = current.find(entry => fingerprint(entry) === fingerprint(line));
       if (existing) return current.map(entry => entry === existing ? { ...entry, quantity: Math.min(20, entry.quantity + line.quantity) } : entry);
@@ -98,6 +100,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     const items: CartItem[] = lines.map(line => ({
       id: `${line.type}:${line.id}`, sourceId: line.id, name: line.name, price: line.price,
       currency: catalog.currency, poster_path: null, quantity: line.quantity,
+      preparationNote: line.preparationNote,
       optionSelections: Object.fromEntries(Object.entries(line.selections).filter(([, ids]) => ids.length)),
     }));
     setBusy(true); setMessage('Checking current availability and prices…');
@@ -166,7 +169,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
           {(dish || bundle) && <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Quantity</span><div className="flex items-center gap-2"><button type="button" aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}><Minus size={16} /></button><span className="min-w-8 text-center font-extrabold" aria-live="polite">{quantity}</span><button type="button" aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity >= 20} onClick={() => setQuantity(value => Math.min(20, value + 1))}><Plus size={16} /></button></div></div>}
           <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
           <div ref={draftRef} className="scroll-mt-24 border-t border-[#E6E2D8] pt-3 dark:border-[#354037]"><div className="flex items-center justify-between gap-2"><h4 className="font-heading font-extrabold">Draft order</h4><span className="text-xs font-semibold text-[#788178]">{draftSummary.itemCount} items</span></div>
-            {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="flex items-start justify-between gap-2 rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove</button></li>)}</ul>}
+            {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><div className="flex items-start justify-between gap-2"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove</button></div><label className="mt-2 block space-y-1 text-xs font-semibold"><span>Preparation notes <span className="font-normal text-[#788178]">(optional, visible to restaurant staff)</span></span><textarea className={input + ' min-h-16 resize-y'} maxLength={240} value={line.preparationNote} onChange={event => setLines(current => current.map((entry, lineIndex) => lineIndex === index ? { ...entry, preparationNote: event.target.value } : entry))} placeholder="Example: no chilli, sauce on the side" /></label></li>)}</ul>}
             {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
           </div>
         </aside>

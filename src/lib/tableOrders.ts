@@ -1,7 +1,7 @@
 import { supabase } from './supabase';
 import type { CartItem } from '../types/cart';
 
-export type TableOrderLineInput = { id: string; quantity: number; selections?: { group_id: string; choice_ids: string[] }[] };
+export type TableOrderLineInput = { id: string; quantity: number; selections?: { group_id: string; choice_ids: string[] }[]; preparation_note?: string };
 export type TableOrderLine = {
   id: string;
   menu_item_id: string | null;
@@ -12,6 +12,7 @@ export type TableOrderLine = {
   line_total: number;
   currency: string;
   components: { id: string; name: string; quantity: number }[];
+  preparation_note?: string | null;
 };
 export type TableOrderBatch = {
   id: string;
@@ -25,6 +26,7 @@ export type TableOrderBatch = {
   cancelled_at: string | null;
   cancellation_reason: string | null;
   submitted_by?: string | null;
+  submitted_by_name?: string | null;
   currency: string;
   estimated_total: number;
   lines: TableOrderLine[];
@@ -82,10 +84,11 @@ function idempotencyKey(code: string, table: string, lines: TableOrderLineInput[
   return next[fingerprint];
 }
 
-export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[]): TableOrderLineInput[] {
+export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections' | 'preparationNote'>[]): TableOrderLineInput[] {
   return items.map(item => ({
     id: String(item.sourceId ?? item.id).replace(/^bundle:/, ''),
     quantity: item.quantity,
+    ...(item.preparationNote?.trim() ? { preparation_note: item.preparationNote.trim() } : {}),
     ...(item.optionSelections && Object.values(item.optionSelections).some(ids => ids.length)
       ? { selections: Object.keys(item.optionSelections).sort().filter(groupId => item.optionSelections![groupId].length)
         .map(group_id => ({ group_id, choice_ids: [...item.optionSelections![group_id]].sort() })) }
@@ -149,7 +152,7 @@ export type StaffTableOrderResult = {
 export async function submitStaffTableOrder(
   restaurant: string,
   table: string,
-  items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[],
+  items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections' | 'preparationNote'>[],
 ): Promise<{ data: StaffTableOrderResult | null; errorCode?: string }> {
   if (!supabase) return { data: null, errorCode: 'UNAVAILABLE' };
   const context = `staff:${restaurant}`;
