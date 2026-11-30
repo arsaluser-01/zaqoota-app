@@ -1,7 +1,7 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Ask approval for one fresh staging sign-in email: Auth logs prove the prior link was consumed at 20:47:42 UTC, before the marker-tolerant callback fix deployed at 20:59 UTC. If approved, have the user open it in the same ChatGPT in-app browser; expect `/m/fdf1f480?t=1`, then open Customer account and verify “Signed in as”. Do not send until approved.
+1. Post-fix Auth login succeeded at 21:27:49 UTC and the user reports the site opened signed in. The available in-app `/account` tab still shows the sign-in form after reload; verify that route in the exact browser context that opened the link. No new email is needed unless that context remains signed out.
 2. With a genuine customer session, test restaurant-scoped favorites across contexts, eligible order history, current-menu reorder, privacy against another customer and customer-only sign-out.
 3. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table RPC denial with legitimate distinct principals; never use management SQL to impersonate users.
 4. Verify customer request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.
