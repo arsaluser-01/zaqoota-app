@@ -680,9 +680,11 @@ function Application() {
   }
 
   function recommendationSection(title: string, anchors: (string | number)[]) {
+    const upgradeMode = title === 'Complete your meal' ? 'replace' : 'add';
     const suggestions = recommend({
       plan: recommendationContext?.code === route.code ? recommendationContext.plan : null,
       items: menuData!.items, categories: menuData!.categories, anchorIds: anchors, cart: cartItems,
+      upgradeMode,
       upgrades: (offerSnapshot?.bundles ?? []).flatMap(bundle => {
         const componentIds = bundle.contents.flatMap(part => part.id ? [part.id] : []);
         return componentIds.length === bundle.contents.length ? [{
@@ -695,13 +697,13 @@ function Application() {
     return suggestions.length ? <Recommendations title={title} suggestions={suggestions}
       onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity}
       onChooseUpgrade={bundleId => {
-        if (title === 'Complete your meal') handleUpgradeBundle(bundleId);
+        if (upgradeMode === 'replace') handleUpgradeBundle(bundleId);
         else {
           const bundle = offerSnapshot?.bundles.find(candidate => candidate.id === bundleId);
           if (bundle) handleAddToCart(bundleCartItem(bundle));
         }
       }}
-      upgradeMode={title === 'Complete your meal' ? 'replace' : 'add'} /> : null;
+      upgradeMode={upgradeMode} /> : null;
   }
 
   // 7. Main Customer Menu View (/m/:code)

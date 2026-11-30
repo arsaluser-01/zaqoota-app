@@ -57,12 +57,13 @@ type Inputs = {
   items: MenuItem[];
   categories: Category[];
   anchorIds: (string | number)[];
-  cart: { id: string | number; quantity: number }[];
+  cart: { id: string | number; quantity: number; optionSelections?: Record<string, string[]> }[];
+  upgradeMode?: 'add' | 'replace';
   // Supply only eligible, authoritative quotes from the offers pricing engine.
   upgrades?: EligibleUpgrade[];
 };
 
-export function recommend({ plan, items, categories, anchorIds, cart, upgrades = [] }: Inputs): Recommendation[] {
+export function recommend({ plan, items, categories, anchorIds, cart, upgrades = [], upgradeMode = 'add' }: Inputs): Recommendation[] {
   if (!plan) return [];
   const current = items.filter(item => item.is_available !== false && !item.is_archived && Number.isFinite(item.price) && item.price >= 0);
   const available = new Map(current.map(item => [String(item.id), item]));
@@ -75,6 +76,20 @@ export function recommend({ plan, items, categories, anchorIds, cart, upgrades =
     [...blocked].map(id => available.get(id)?.name.normalize('NFKC').trim().toLowerCase()).filter(Boolean),
   );
   const result: Recommendation[] = [];
+  function hasLooseBundleContents(quote: EligibleUpgrade) {
+    const required = new Map<string, number>();
+    if (quote.contents?.length) {
+      for (const part of quote.contents) required.set(part.id, (required.get(part.id) ?? 0) + part.quantity);
+    } else {
+      for (const id of quote.componentIds) required.set(id, (required.get(id) ?? 0) + 1);
+    }
+    if (!required.size) return false;
+    return [...required].every(([id, quantity]) => {
+      const line = cart.find(candidate => String(candidate.id) === id &&
+        !Object.values(candidate.optionSelections ?? {}).some(ids => ids.length));
+      return Boolean(line && line.quantity >= quantity);
+    });
+  }
   function addDish(item: MenuItem) {
     const id = String(item.id);
     const name = item.name.normalize('NFKC').trim().toLowerCase();
@@ -106,7 +121,8 @@ export function recommend({ plan, items, categories, anchorIds, cart, upgrades =
     if (!name || blocked.has(bundleId) || names.has(name) ||
       !Number.isFinite(quote.price) || quote.price < 0 || !Number.isFinite(quote.savings) || quote.savings <= 0 ||
       !quote.componentIds.some(id => anchors.some(item => String(item.id) === id)) ||
-      !quote.componentIds.every(id => available.has(id) && (!allowed || allowed.has(id)))) continue;
+      !quote.componentIds.every(id => available.has(id) && (!allowed || allowed.has(id))) ||
+      (upgradeMode === 'replace' && !hasLooseBundleContents(quote))) continue;
     blocked.add(bundleId);
     names.add(name);
     result.push({ kind: 'upgrade', quote });

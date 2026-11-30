@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
-import { actions, button, input, requestAgeMinutes, serviceRequestUrgency, statuses, type ServiceRequest, type ServiceRestaurant } from './service';
+import { actions, button, input, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import StaffTableOverview from './StaffTableOverview';
@@ -146,7 +146,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
           } else setConnection('Queue could not refresh. Retrying…');
           return;
         }
-        const rows: ServiceRequest[] = data;
+        const rows = supportedServiceRequests(data);
         const activeRows = rows.filter(row => row.status !== 'completed');
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
         const level = (value: string) => ({ normal: 0, reminder: 1, overdue: 2, critical: 3 } as Record<string, number>)[value] ?? 0;

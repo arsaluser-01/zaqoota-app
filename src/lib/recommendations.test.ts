@@ -63,6 +63,23 @@ describe('smart recommendations', () => {
     ], cart: [{ id: 'bundle:lunch', quantity: 1 }] }))).toEqual(['fries', 'water', 'cake']);
   });
 
+  it('offers a replace-cart bundle only when all loose contents are present and unmodified', () => {
+    const quote = { id: 'lunch', name: 'Lunch bundle', price: 180, savings: 30,
+      componentIds: ['burger', 'fries'], contents: [
+        { id: 'burger', name: 'Burger', quantity: 1 }, { id: 'fries', name: 'Fries', quantity: 2 },
+      ] };
+    const replace = { ...input, anchorIds: ['burger', 'fries'], upgrades: [quote], upgradeMode: 'replace' as const };
+
+    expect(ids(recommend({ ...replace, cart: [{ id: 'burger', quantity: 1 }, { id: 'fries', quantity: 1 }] })))
+      .not.toContain('lunch');
+    expect(ids(recommend({ ...replace, cart: [{ id: 'burger', quantity: 1 }, { id: 'fries', quantity: 2 }] })))
+      .toContain('lunch');
+    expect(ids(recommend({ ...replace, cart: [
+      { id: 'burger', quantity: 1, optionSelections: { extras: ['cheese'] } }, { id: 'fries', quantity: 2 },
+    ] }))).not.toContain('lunch');
+    expect(ids(recommend({ ...input, upgrades: [quote] }))).toContain('lunch');
+  });
+
   it('passes an ordinary dish and current price through existing cart reconciliation', () => {
     const chosen = recommend(input)[0];
     if (chosen.kind !== 'dish') throw new Error('Expected a dish');

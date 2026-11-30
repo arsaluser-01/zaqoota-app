@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isServiceActionDisabled, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, type ServiceKind } from './service';
+import { actions, isServiceActionDisabled, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -25,6 +25,21 @@ it('locks only the request type currently submitting', () => {
   expect(isServiceActionDisabled('bill', busy, false)).toBe(true);
   expect(isServiceActionDisabled('water', busy, false)).toBe(false);
   expect(isServiceActionDisabled('waiter', busy, true)).toBe(true);
+});
+
+it('keeps every supported active request kind, including bill requests, in the staff queue', () => {
+  const active = Object.keys(actions).map((kind, index) => ({
+    id: `request-${index}`, kind, status: 'pending', table_key: '1', created_at: '2026-11-30T12:00:00Z',
+    accepted_at: null, completed_at: null, accepted_by: null,
+  }));
+  const rows = supportedServiceRequests([...active,
+    { ...active[0], id: 'bad-kind', kind: 'unknown' },
+    { ...active[0], id: 'bad-status', status: 'unknown' },
+  ]);
+
+  expect(rows.map(row => actions[row.kind])).toEqual([
+    'Call waiter', 'Ask for the bill', 'Ask for water', 'Ask for assistance',
+  ]);
 });
 
 it('uses transparent waiting-time bands for reminders and escalations', () => {

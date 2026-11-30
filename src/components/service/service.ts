@@ -31,6 +31,23 @@ export type ServiceRequest = Receipt & {
   completed_by?: string | null;
   escalation_level?: 'normal' | 'reminder' | 'overdue' | 'critical';
 };
+
+/** Keep every supported server-returned request visible; do not filter by request kind. */
+export function supportedServiceRequests(value: unknown): ServiceRequest[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((row): row is ServiceRequest => {
+    if (!row || typeof row !== 'object') return false;
+    const candidate = row as Record<string, unknown>;
+    return typeof candidate.id === 'string' && typeof candidate.table_key === 'string' &&
+      typeof candidate.created_at === 'string' &&
+      (candidate.accepted_at === null || typeof candidate.accepted_at === 'string') &&
+      (candidate.completed_at === null || typeof candidate.completed_at === 'string') &&
+      (candidate.accepted_by === null || typeof candidate.accepted_by === 'string') &&
+      typeof candidate.kind === 'string' && Object.prototype.hasOwnProperty.call(actions, candidate.kind) &&
+      typeof candidate.status === 'string' && Object.prototype.hasOwnProperty.call(statuses, candidate.status);
+  });
+}
+
 export function serviceRequestUrgency(request: ServiceRequest, now = Date.now()) {
   return request.escalation_level ?? requestUrgency(request.created_at, now);
 }
