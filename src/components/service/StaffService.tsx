@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, input, requestAgeMinutes, serviceRequestUrgency, statuses, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
@@ -114,6 +115,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [message, setMessage] = useState('');
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
+  const [notificationPermission, setNotificationPermission] = useState<StaffNotificationPermission>(getStaffNotificationPermission);
   const [managerData, setManagerData] = useState<ManagerData | null>(null);
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [view, setView] = useState<'requests' | 'orders' | 'tables' | 'loyalty' | 'team' | 'settings' | 'shift'>('tables');
@@ -127,8 +129,8 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     let refreshAgain = false;
     let knownUrgency: Map<string, string> | undefined;
     const client = supabase!;
-    const load = async () => {
-      if (!active || document.hidden) return;
+    const load = async (allowHidden = false) => {
+      if (!active || (document.hidden && !allowHidden)) return;
       if (loading) {
         refreshAgain = true;
         return;
@@ -148,12 +150,16 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         const activeRows = rows.filter(row => row.status !== 'completed');
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
         const level = (value: string) => ({ normal: 0, reminder: 1, overdue: 2, critical: 3 } as Record<string, number>)[value] ?? 0;
-        const newRequest = knownUrgency && activeRows.some(row => row.status === 'pending' && !knownUrgency!.has(row.id));
-        const escalationChanged = knownUrgency && [...urgency].some(([id, next]) => level(next) > level(knownUrgency!.get(id) ?? 'normal'));
+        const freshRequest = knownUrgency && activeRows.find(row => row.status === 'pending' && !knownUrgency!.has(row.id));
+        const escalatedRequest = knownUrgency && activeRows.find(row => level(urgency.get(row.id) ?? 'normal') > level(knownUrgency!.get(row.id) ?? 'normal'));
+        const newRequest = Boolean(freshRequest);
+        const escalationChanged = Boolean(escalatedRequest);
         if ((newRequest || escalationChanged) && audio.current?.state === 'running') playAlert(audio.current);
+        if (freshRequest) showStaffNotification('New customer request', `${actions[freshRequest.kind]} · Table ${freshRequest.table_key}`, `service-request-${freshRequest.id}`);
+        if (escalatedRequest) showStaffNotification('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
         knownUrgency = urgency;
         setRequests(rows);
-        setConnection(live ? 'Realtime connected · 15s backup' : 'Auto-refresh · every 15s');
+        setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
       } finally {
         loading = false;
         if (refreshAgain) {
@@ -169,20 +175,26 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
       .subscribe(status => {
         if (!active) return;
         live = status === 'SUBSCRIBED';
-        setConnection(live ? 'Realtime connected · 15s backup' : 'Auto-refresh · every 15s');
+        setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
         if (live) void load();
       });
     void load();
-    const timer = window.setInterval(() => { void load(); }, 15000);
-    window.addEventListener('online', load);
-    document.addEventListener('visibilitychange', load);
+    let hiddenChecks = 0;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) { hiddenChecks = 0; void load(); }
+      else if (++hiddenChecks >= 4) { hiddenChecks = 0; void load(true); }
+    }, 15000);
+    const onOnline = () => { void load(); };
+    const onVisibilityChange = () => { void load(); };
+    window.addEventListener('online', onOnline);
+    document.addEventListener('visibilitychange', onVisibilityChange);
     return () => {
       active = false;
       refresh.current = () => {};
       void client.removeChannel(channel);
       window.clearInterval(timer);
-      window.removeEventListener('online', load);
-      document.removeEventListener('visibilitychange', load);
+      window.removeEventListener('online', onOnline);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       if (audio.current) void audio.current.close();
       audio.current = null;
     };
@@ -216,6 +228,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     } catch {
       setMessage('Sound is unavailable on this device.');
     }
+  }
+
+  async function enableBrowserAlerts() {
+    const permission = await requestStaffNotificationPermission();
+    setNotificationPermission(permission);
+    if (permission === 'denied') setMessage('Browser alerts are blocked in this browser. You can change them in the site’s browser settings.');
+    else if (permission === 'unsupported') setMessage('Browser notifications are unavailable here; the in-app request list remains available.');
   }
 
   async function update(row: ServiceRequest) {
@@ -260,7 +279,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const overdueCount = rows.filter(row => row.status !== 'completed' && ['overdue', 'critical'].includes(serviceRequestUrgency(row))).length;
 
   return (
-    <section aria-labelledby="service-queue" className="space-y-4">
+    <section aria-labelledby="service-queue" className={`space-y-4 ${restaurant.role === 'waiter' ? 'pb-24 sm:pb-0' : ''}`}>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <SummaryCard icon={<Clock3 size={18} />} label="Waiting" value={pendingCount} tone="amber" />
         <SummaryCard icon={<Users size={18} />} label="Accepted by me" value={mineCount} tone="olive" />
@@ -270,20 +289,19 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 py-4 dark:border-[#2F3B32] sm:px-6">
           <div><h2 id="service-queue" className="font-heading text-lg font-extrabold">Service requests</h2>
             <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
-          <button className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={() => void toggleSound()}>
-            {sound ? 'Sound on · Mute' : 'Enable sound'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={() => void toggleSound()}>
+              {sound ? 'Sound on · Mute' : 'Enable sound'}
+            </button>
+            {notificationPermission === 'default' && <button className={button} onClick={() => void enableBrowserAlerts()}>Enable browser alerts</button>}
+            {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Browser alerts on</span>}
+            {notificationPermission === 'denied' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts blocked</span>}
+            {notificationPermission === 'unsupported' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">In-app alerts only</span>}
+          </div>
+          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts need this page open. Delivery can be delayed when the browser suspends a tab; they are not guaranteed with the phone locked.</p>}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
-        <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">
-          <WorkspaceTab active={view === 'tables'} onClick={() => setView('tables')} icon={<LayoutGrid size={16} />} label={restaurant.role === 'waiter' ? 'My tables' : 'Overview'} />
-          <WorkspaceTab active={view === 'requests'} onClick={() => setView('requests')} icon={<Bell size={16} />} label="Alerts" badge={pendingCount + overdueCount} />
-          <WorkspaceTab active={view === 'orders'} onClick={() => setView('orders')} icon={<ClipboardList size={16} />} label="Orders" />
-          {restaurant.role === 'waiter' && <WorkspaceTab active={view === 'shift'} onClick={() => setView('shift')} icon={<Clock3 size={16} />} label="My shift" />}
-          {restaurant.role !== 'waiter' && <WorkspaceTab active={view === 'team'} onClick={() => setView('team')} icon={<Users size={16} />} label="Team" />}
-          <WorkspaceTab active={view === 'loyalty'} onClick={() => setView('loyalty')} icon={<UserRoundCog size={16} />} label="Loyalty" />
-          {restaurant.owner && <WorkspaceTab active={view === 'settings'} onClick={() => setView('settings')} icon={<Settings2 size={16} />} label="Settings" />}
-        </nav>
+        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={pendingCount + overdueCount} onChange={setView} />
         {view === 'requests' ? <div className="space-y-3 p-4 sm:p-6">
           {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
           {requests?.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">You’re all caught up.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">When a customer asks for help from a table QR, it will appear here.</p></div>}
@@ -329,8 +347,29 @@ function Timestamp({ value }: { value: string }) {
   return <time dateTime={value}>{new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>;
 }
 
-function WorkspaceTab({ active, onClick, icon, label, badge }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number }) {
-  return <button type="button" className={`${button} inline-flex shrink-0 items-center gap-2 ${active ? 'border-[#283618] bg-[#283618] text-white dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]' : 'border-transparent hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`} aria-pressed={active} onClick={onClick}>
+type WorkspaceView = 'requests' | 'orders' | 'tables' | 'loyalty' | 'team' | 'settings' | 'shift';
+
+export function WorkspaceNavigation({ role, owner, view, pendingCount, onChange }: { role: ServiceRestaurant['role']; owner: boolean; view: WorkspaceView; pendingCount: number; onChange: (view: WorkspaceView) => void }) {
+  const items: { key: WorkspaceView; label: string; icon: ReactNode; badge?: number }[] = [
+    { key: 'tables', label: role === 'waiter' ? 'My tables' : 'Overview', icon: <LayoutGrid size={16} /> },
+    { key: 'requests', label: 'Alerts', icon: <Bell size={16} />, badge: pendingCount },
+    { key: 'orders', label: 'Orders', icon: <ClipboardList size={16} /> },
+    ...(role === 'waiter' ? [{ key: 'shift' as const, label: 'My shift', icon: <Clock3 size={16} /> }] : [{ key: 'team' as const, label: 'Team', icon: <Users size={16} /> }]),
+    { key: 'loyalty', label: 'Loyalty', icon: <UserRoundCog size={16} /> },
+    ...(owner ? [{ key: 'settings' as const, label: 'Settings', icon: <Settings2 size={16} /> }] : []),
+  ];
+  const tabs = (compact: boolean) => items.map(item => <WorkspaceTab key={`${compact ? 'mobile' : 'wide'}-${item.key}`} compact={compact} active={view === item.key} onClick={() => onChange(item.key)} icon={item.icon} label={item.label} badge={item.badge} />);
+
+  if (role === 'waiter') return <>
+    <nav aria-label="Waiter workspace" className="hidden gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:flex sm:px-6">{tabs(false)}</nav>
+    <nav aria-label="Waiter workspace" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 sm:hidden">{tabs(true)}</nav>
+  </>;
+  return <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">{tabs(false)}</nav>;
+}
+
+function WorkspaceTab({ active, onClick, icon, label, badge, compact = false }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number; compact?: boolean }) {
+  const shape = compact ? 'flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] leading-tight' : `${button} inline-flex shrink-0 items-center gap-2`;
+  return <button type="button" className={`${shape} ${active ? 'border-[#283618] bg-[#283618] text-white dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]' : 'border-transparent hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`} aria-pressed={active} onClick={onClick}>
     {icon}<span>{label}</span>{badge !== undefined && badge > 0 && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${active ? 'bg-white/20' : 'bg-amber-100 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100'}`}>{badge}</span>}
   </button>;
 }

@@ -27,12 +27,15 @@ if (-not (Test-Path $typescriptPath)) { throw "TypeScript is not installed at $t
 $npmCommand = Get-Command npm.cmd -ErrorAction SilentlyContinue
 $lockName = @('bun.lock', 'bun.lockb', 'pnpm-lock.yaml', 'package-lock.json', 'yarn.lock') |
   Where-Object { Test-Path (Join-Path $projectPath $_) } | Select-Object -First 1
+$packageManagerLabel = if ($package.packageManager) { $package.packageManager } else { 'unspecified' }
+$lockLabel = if ($lockName) { $lockName } else { 'none found' }
+$npmLabel = if ($npmCommand) { $npmCommand.Source } else { 'not installed or not on PATH; use the project-declared manager or local Node entry points' }
 
 Write-Output "Project root: $projectPath"
 Write-Output "Node.js: $($nodeCommand.Source) ($nodeVersionText)"
-Write-Output "Package manager: $($package.packageManager ?? 'unspecified')"
-Write-Output "Lockfile: $($lockName ?? 'none found')"
-Write-Output "npm.cmd: $(if ($npmCommand) { $npmCommand.Source } else { 'not installed or not on PATH; use the project-declared manager or local Node entry points' })"
+Write-Output "Package manager: $packageManagerLabel"
+Write-Output "Lockfile: $lockLabel"
+Write-Output "npm.cmd: $npmLabel"
 Write-Output "Vitest: $vitestPath"
 Write-Output "TypeScript: $typescriptPath"
 Write-Output "Focused test command: node `"$vitestPath`" run <test-path>"
