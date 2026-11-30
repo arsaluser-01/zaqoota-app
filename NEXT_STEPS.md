@@ -1,13 +1,13 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Post-fix Auth login succeeded at 21:27:49 UTC and the user reports the site opened signed in. The available in-app `/account` tab still shows the sign-in form after reload; verify that route in the exact browser context that opened the link. No new email is needed unless that context remains signed out.
-2. With a genuine customer session, test restaurant-scoped favorites across contexts, eligible order history, current-menu reorder, privacy against another customer and customer-only sign-out.
-3. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table RPC denial with legitimate distinct principals; never use management SQL to impersonate users.
-4. Verify customer request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.
+1. Deploy the current M5 analytics checkpoint to the existing protected Cloudflare preview and verify its owner Analytics page with a genuine owner session.
+2. The user personally verified post-fix staging customer sign-in and account email display. Do not send another link or repeat callback diagnosis. Remaining customer checks: favorites save/remove/refresh, second authenticated context sync, private history, current-price reorder, customer/restaurant privacy and customer-only sign-out.
+3. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table denial with legitimate distinct principals; never use management SQL to impersonate users.
+4. Verify request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.
 5. Capture full responsive checks at 390×844, 768×1024 and 1440×900 when supported; physical-phone acceptance remains with the user.
-6. Continue Milestone 4 optional-account, loyalty completion and recommendation-intelligence work without expanding production scope.
-7. Keep PR #58 open/unmerged and production unchanged; callback application fix `33cfb8d` is deployed on the stable preview.
+6. Continue Milestone 4/5 priorities: loyalty transaction safeguards and aggregate-data recommendation intelligence after the analytics evidence is available.
+7. Keep PR #58 open/unmerged and production unchanged; staging analytics migration `20261201180000_owner_operations_analytics.sql` is applied.
 
 ## Verified this checkpoint · 30 November 2026
 - Code checkpoint `f3e3443` is deployed successfully to Cloudflare Pages preview (deployment `44dc33b3-d564-49fa-9742-1a0087e1c93f`) and targets isolated staging project `xhmjsqpegnmexqasjuvr`.

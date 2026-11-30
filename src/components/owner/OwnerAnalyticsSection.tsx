@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { BarChart3, Box, Eye, Info, RefreshCw, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { AnalyticsDays, AnalyticsError, AnalyticsMetric, OwnerAnalytics, analyticsMetrics } from '../../lib/ownerAnalytics';
 import { useOwnerAnalytics } from '../../lib/useOwnerAnalytics';
+import { OwnerOperationsAnalytics } from './OwnerOperationsAnalytics';
 
 const card = 'bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl sm:rounded-3xl shadow-xs';
 const muted = 'text-[#636D64] dark:text-[#9BA69C]';
@@ -135,5 +136,8 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
   const [revision, setRevision] = useState(0);
   const state = useOwnerAnalytics(restaurantId, days, revision);
   const result = state.status === 'settled' ? state.result : null;
-  return <AnalyticsPanel days={days} onDaysChange={setDays} onRetry={() => setRevision(value => value + 1)} loading={state.status === 'loading'} report={result?.data ?? null} error={result?.error ?? null} />;
+  return <div className="space-y-7">
+    <AnalyticsPanel days={days} onDaysChange={setDays} onRetry={() => setRevision(value => value + 1)} loading={state.status === 'loading'} report={result?.data ?? null} error={result?.error ?? null} />
+    <OwnerOperationsAnalytics restaurantId={restaurantId} days={days} />
+  </div>;
 }

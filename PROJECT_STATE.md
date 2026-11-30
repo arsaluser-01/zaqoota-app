@@ -1,27 +1,25 @@
 # Zaqoota project state
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-01T01:23:48+05:00
-- Reviewed source baseline: a68c72a8cad731ca91c4da123fd2c373413ffd42
-- Production release: verified
-- Release approval: granted
-- Backup scheduling: inactive
+- Verified state date: 2026-12-01
+- Active worktree: `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; latest committed checkpoint before this change `aafaafd`.
+- Production release: prior approval/evidence remains separate from this staging-only work. No production change or release action in this checkpoint.
+- Backup scheduling: inactive.
 <!-- state-summary:end -->
 
-## Active work · customer authentication acceptance
+## Active work · Milestone 5 analytics and customer acceptance
 
-- Worktree `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; callback fix `33cfb8d` deployed; latest branch checkpoint `35b70b6`. PR #58 remains draft, open and unmerged. Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
-- Confirmed staging Auth cause: Site URL is `https://admin-sprint.zaaqoota-staging-20261112.pages.dev`; its two allowed redirects were only that host’s `/owner` and `/reset-password`. Default Magic link template uses `{{ .ConfirmationURL }}`. The app generated the stable preview customer menu URL, which was not allowed; Auth fell back to Site URL.
-- Staging Auth now allows `https://codex-commercial-demo.zaqoota-app.pages.dev/m/*`. The Site URL and existing owner/reset entries remain unchanged. Production Auth was not modified.
-- Customer callback routing handles Supabase auth response parameters only on `/m/<restaurant>`, even if the `customer_auth` marker is lost; those callbacks use isolated customer storage. Shared owner/staff callback handling is disabled on menu routes and remains limited to `/owner` and `/reset-password`. Customer redirect builder preserves restaurant/table context on the stable preview.
-- Cloudflare Pages preview for the branch is active at https://codex-commercial-demo.zaqoota-app.pages.dev and uses only staging Supabase. Application callback fix `33cfb8d` is included.
-- Staging Auth metadata showed the earlier successful login at 20:47:42 UTC, before the marker-tolerant callback deployed at 20:59 UTC. After one newly authorized link, Auth recorded another successful login at 21:27:49 UTC. The user reports the destination showed the site signed in. However, the available in-app `/account` tab still showed the sign-in form after reload, so live session storage in that exact browser context is unresolved.
-- A synthetic integration test runs the real Supabase client on a markerless menu callback and verifies the session is stored/read under `zaqoota.customer.auth`, while shared staff auth stays signed out. Focused auth tests: 14 across 3 files; TypeScript passed. Browser evaluation does not expose localStorage, so no live storage contents were inspected. No further email is needed unless the customer account remains signed out in the same browser context that opened the link.
-- Existing production build and safety checks passed for the callback source change; only the later test/documentation checkpoint is not a runtime code change. Existing large model-viewer/PDF chunks emit the known size warning.
-- Customer auth, favorite sync, eligible order history/reorder, authenticated two-tenant isolation, direct waiter unassigned-table denial, browser notification receipt, exact viewport captures and physical-phone behavior remain open.
-- Existing staging loyalty safeguard remains applied; actual duplicate/concurrent receipt transactions remain unverified without a qualifying POS-settled receipt.
-- No production change, merge, payment, paid AI, WhatsApp send, backup/recovery, DNS, Hostinger or R2 operation occurred.
+- Draft PR #58 remains open and unmerged. Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
+- Customer sign-in and account display: the user personally confirms the post-fix staging link opened Zaqoota and the account page displayed the correct signed-in email. Do not repeat callback diagnosis or send another link. The currently available in-app `/account` tab is a separate signed-out context; favorites, history, reorder, cross-context sync and sign-out isolation remain unverified.
+- Staging Auth redirect is limited to the fixed commercial preview menu route; production Auth was not changed. Callback handling remains isolated from owner/staff sign-in.
+- Milestone 5 owner operations analytics is implemented locally and migration `20261201180000_owner_operations_analytics.sql` was applied to staging project `xhmjsqpegnmexqasjuvr`. The bounded RPC returns order batch states, non-cancelled ordered dish quantities, request acceptance averages, feedback rating aggregates and loyalty award/redemption totals. It exposes no customer identities/comments and does not call order totals revenue.
+- Staging catalog metadata confirmed referenced table/column names. RPC metadata confirmed SECURITY DEFINER, empty search_path, no `anon` EXECUTE, and `authenticated` EXECUTE. Authenticated owner dashboard rendering and live data shape are not yet verified.
+- Focused analytics parser tests: 4 passed. TypeScript passed. Production build and browser-output safety checks passed. No local PostgreSQL/PGlite runner was available, so the local SQL fixture was not run.
+- Existing menu-event analytics remains and now has a restaurant-operations companion panel in the owner Analytics tab. Deterministic prompts explain their source and suggested action; no AI-generated predictions or fabricated metrics.
+- Customer favorites persistence/history/reorder/privacy, two-principal tenant isolation, direct waiter unassigned-table denial, actual notification receipt, full-height responsive captures and physical-phone acceptance remain open. Background/locked-phone notification delivery is not guaranteed.
+- Current source changes are not yet committed or deployed. Existing protected Cloudflare preview is `https://codex-commercial-demo.zaqoota-app.pages.dev` and is staging-only.
+- No production write, merge, payment, paid AI, real WhatsApp send, backup/recovery, DNS, Hostinger or R2 operation occurred.
 
 ## Next
 
-The post-fix link has been used and Auth confirms a successful login. If the user still sees the sign-in form, verify `/account?restaurant=fdf1f480&t=1` in the exact browser context that opened the link; do not send another email unless that session remains unavailable. Then verify favorites, history/reorder, privacy/sign-out and remaining authorization gates. Keep PR #58 open/unmerged and production unchanged.
+Deploy the branch checkpoint to the protected preview, then verify the owner Analytics page with a genuine owner session. Continue the customer account data and security acceptance only in legitimate authenticated contexts; keep unavailable tests open rather than simulating identity through management SQL. Maintain PR #58 open/unmerged and the original 27-point tracker.
