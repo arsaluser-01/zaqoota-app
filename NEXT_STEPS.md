@@ -1,12 +1,13 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Complete authenticated two-tenant backend read/write tests with the existing waiter and M3-owner principals; never use management SQL to impersonate users.
-2. Attempt a direct unassigned-table action using the authenticated waiter through an ordinary-user API/client; document the denial or fix a confirmed defect.
-3. Recover access to the authenticated waiter window and resolve the outstanding synthetic bill request; investigate why it remained absent from the waiter queue after the displayed polling interval, then verify foreground notification receipt if available.
-4. Capture full responsive checks for the waiter workspace at 390×844, 768×1024 and 1440×900 when the browser canvas supports those heights; physical-phone and locked-screen checks remain user acceptance.
-5. Keep PR #58 draft/unmerged; its latest integrated application commit is deployed to the protected staging preview.
-6. Continue Milestone 4 optional-account, loyalty completion and recommendation-intelligence requirements without expanding production scope.
+1. Push source commit `b70706f` to `codex/commercial-demo`, verify the protected preview deployment, and update draft PR #58.
+2. After separate approval, send one new staging customer sign-in link to the previously supplied test inbox; verify the stable preview callback, signed-in state, session storage and staff-session isolation. Do not send a second link without approval.
+3. With a genuine customer session, test restaurant-scoped favorites across contexts, eligible order history, current-menu reorder, privacy against another customer and customer-only sign-out.
+4. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table RPC denial with legitimate distinct principals; never use management SQL to impersonate users.
+5. Verify customer request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.
+6. Capture full responsive checks at 390×844, 768×1024 and 1440×900 when supported; physical-phone acceptance remains with the user.
+7. Continue Milestone 4 optional-account, loyalty completion and recommendation-intelligence work without expanding production scope.
 
 ## Verified this checkpoint · 30 November 2026
 - Code checkpoint `f3e3443` is deployed successfully to Cloudflare Pages preview (deployment `44dc33b3-d564-49fa-9742-1a0087e1c93f`) and targets isolated staging project `xhmjsqpegnmexqasjuvr`.
@@ -21,3 +22,4 @@
 ## Parked / Later
 - Reliable background/locked-phone notifications, WebSocket delivery, final POS billing, completed-order loyalty, and physical-phone acceptance remain open or deferred.
 - Preserve `dist-build-check/` and `mock-menu-upload.png`; do not merge PR #58 or change production.
+- Staging Auth URL Configuration may show a prior-cycle organization quota warning with restriction date 24 Dec 2026; confirm account usage separately if it affects staging access.

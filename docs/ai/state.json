@@ -288,20 +288,21 @@
   "currentTask": {
     "objective": "Validate customer retention, close authorization gaps and advance Milestone 4",
     "branch": "codex/commercial-demo",
-    "baseCommit": "a68c72a8cad731ca91c4da123fd2c373413ffd42",
-    "status": "customer_retention_implemented; duplicate_loyalty_code_guard_applied_to_staging; live_customer_auth_and_security_matrix_open",
-    "verification": "Optional custom customer auth, restaurant-scoped favorites, signed-in order history and current-price reorder implemented. Migration 20261201125500_optional_customer_accounts and loyalty guard 20261201132000_consume_duplicate_loyalty_code applied to isolated staging; own-user RLS and function metadata verified. The user opened the one authorized email link, but the in-app browser remained unsigned-in, so customer authentication is unverified. Duplicate award code fix preserves row locking, receipt uniqueness and authorization; no qualifying POS receipt was fabricated and no live duplicate/concurrent transaction test was run. Focused tests: 6 across MenuLoyalty and loyaltyMigration; TypeScript and production build/safety passed. Manager completed synthetic Table 1 water request 28741caf-5252-4382-b10f-df04ba0fbb6d; on return to the foreground, customer recent water rows showed Completed, but UI did not expose row IDs for UUID correlation.",
+    "baseCommit": "d4c5fb888124442880fb69c85ee5d19176911c29",
+    "latestCommit": "b70706f",
+    "status": "customer_redirect_cause_confirmed; staging_callback_allowlist_corrected; app_fix_committed; live_customer_auth_and_security_matrix_open",
+    "verification": "Staging Auth Site URL was the admin-sprint host and its only two redirect entries were that host's /owner and /reset-password paths. The default magic-link template uses {{ .ConfirmationURL }}. The app-generated emailRedirectTo correctly used the stable commercial preview restaurant menu, table query and customer_auth=1 marker, but was not allowlisted, so Supabase fell back to Site URL. Added only https://codex-commercial-demo.zaqoota-app.pages.dev/m/* to staging; existing Site URL and owner/reset entries unchanged. The shared auth client now declines customer callbacks and unclassified routes; customer storage handles only marked /m/ callbacks. Focused tests: 13 across two files; TypeScript, production build, build-safety and diff checks passed. User reported the one previous link opened, but it landed on the old Site URL and did not authenticate in the original customer page. No second email sent. Loyalty safeguard and previous request-status evidence remain as recorded; no qualifying POS receipt was fabricated.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "09cf75a7-0e7e-4f64-9cc5-0b0dde1499e2",
-      "commit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+      "deploymentId": "8bb76131-413a-4d93-9080-e462cbc22750",
+      "commit": "d4c5fb888124442880fb69c85ee5d19176911c29",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Hosted account route rendered; one authorized sign-in link was sent and user reported opening it, but the isolated in-app page remains unsigned-in, likely because the link opened in another browser context. After returning to the Table 1 menu, recent water rows showed Completed without exposing request IDs. Exact responsive target sizes and notification receipt remain unverified.",
-      "applicationCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a"
+      "browser": "Previous customer link was observed by the user landing on the staging Site URL, not the requested preview. Staging now allows the customer menu callback and application fix commit b70706f is not yet deployed. Exact callback/session acceptance awaits one separately authorized test email. Exact responsive target sizes and notification receipt remain unverified.",
+      "applicationCommit": "b70706f (preview deployment pending)"
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -332,12 +333,12 @@
       "staffPreparationNote": "A 240-character-limited note was saved separately and appeared in the staff summary. Customer endpoint was not actively retested; public batch summaries do not join the private notes table.",
       "responsiveViewport": "Current in-app browser exposes no explicit viewport resize control; 390x844, 768x1024 and 1440x900 screenshots remain unverified.",
       "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used",
-      "customerAccounts": "migration RLS/catalog and hosted account screen verified; no sign-in email sent, authenticated customer session, cross-device favorite readback, or signed-in order history/reorder browser workflow tested",
+      "customerAccounts": "own-user RLS/catalog verified. Redirect mismatch confirmed: staging Site URL was admin-sprint, only admin-sprint owner/reset routes were allowlisted, default magic-link template used {{ .ConfirmationURL }}, and the app requested a stable preview /m route. Added one fixed-host /m/* redirect entry to staging only. App client callback isolation tests pass; no signed-in customer, cross-device favorite readback, history or reorder tested.",
       "customerRequestRefresh": "manager completed synthetic request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still displayed Staff on the way at observation; foreground/poll reconciliation not retested",
       "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context",
       "loyaltyDuplicateGuard": "staging function metadata confirms locked-row duplicate code consumption; no live award was run without a qualifying receipt",
       "loyaltyConcurrentRedemption": "not runtime-tested with two authenticated sessions; function row-lock and one-time-code protections remain in place"
     },
-    "blockers": "The user opened the authorized sign-in link, but the in-app browser remains unsigned-in; no authenticated customer favorite/history/reorder flow was verified. Live authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open because distinct principals were unavailable in the supported in-app context. Loyalty duplicate guard is deployed to staging but receipt-backed duplicate and concurrent-redemption runtime tests were not performed without a verified qualifying receipt. Exact viewport screenshots, browser notification receipt, physical-phone/locked-screen behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
+    "blockers": "App callback fix commit b70706f is committed but preview deployment remains pending. After deployment, one separately authorized staging sign-in email is required to verify callback consumption and customer session. Live favorites sync, order history/reorder, authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open. Loyalty receipt-backed duplicate/concurrent transactions were not performed without a qualifying POS-settled receipt. Exact viewport screenshots, browser notification receipt, physical-phone/locked-screen behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
   }
 }
