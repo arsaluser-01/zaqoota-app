@@ -1,7 +1,7 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Deploy the current M5 analytics checkpoint to the existing protected Cloudflare preview and verify its owner Analytics page with a genuine owner session.
+1. Verify the deployed M5 analytics checkpoint in the owner Analytics page with a genuine owner session; the available in-app session is a manager at owner onboarding and cannot verify owner data.
 2. The user personally verified post-fix staging customer sign-in and account email display. Do not send another link or repeat callback diagnosis. Remaining customer checks: favorites save/remove/refresh, second authenticated context sync, private history, current-price reorder, customer/restaurant privacy and customer-only sign-out.
 3. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table denial with legitimate distinct principals; never use management SQL to impersonate users.
 4. Verify request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.

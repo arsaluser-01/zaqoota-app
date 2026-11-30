@@ -2,7 +2,7 @@
 
 <!-- state-summary:start -->
 - Verified state date: 2026-12-01
-- Active worktree: `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; latest committed checkpoint before this change `aafaafd`.
+- Active worktree: `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; latest commit `8de38b61552e9cde7c93a3e556e994f4872ce94a`.
 - Production release: prior approval/evidence remains separate from this staging-only work. No production change or release action in this checkpoint.
 - Backup scheduling: inactive.
 <!-- state-summary:end -->
@@ -17,9 +17,9 @@
 - Focused analytics parser tests: 4 passed. TypeScript passed. Production build and browser-output safety checks passed. No local PostgreSQL/PGlite runner was available, so the local SQL fixture was not run.
 - Existing menu-event analytics remains and now has a restaurant-operations companion panel in the owner Analytics tab. Deterministic prompts explain their source and suggested action; no AI-generated predictions or fabricated metrics.
 - Customer favorites persistence/history/reorder/privacy, two-principal tenant isolation, direct waiter unassigned-table denial, actual notification receipt, full-height responsive captures and physical-phone acceptance remain open. Background/locked-phone notification delivery is not guaranteed.
-- Current source changes are not yet committed or deployed. Existing protected Cloudflare preview is `https://codex-commercial-demo.zaqoota-app.pages.dev` and is staging-only.
+- The feature branch is pushed. Cloudflare Pages preview deployment `0d2bb821-4e06-4adb-a2a9-8e336e345b62` succeeded for commit `8de38b6`; stable preview is `https://codex-commercial-demo.zaqoota-app.pages.dev`. Live Pages settings confirm the preview Supabase URL is staging and the production branch remains `production` with a separate Supabase project. The in-app browser had a manager session at owner onboarding, not an owner account; new analytics UI/data remains unverified in an owner session.
 - No production write, merge, payment, paid AI, real WhatsApp send, backup/recovery, DNS, Hostinger or R2 operation occurred.
 
 ## Next
 
-Deploy the branch checkpoint to the protected preview, then verify the owner Analytics page with a genuine owner session. Continue the customer account data and security acceptance only in legitimate authenticated contexts; keep unavailable tests open rather than simulating identity through management SQL. Maintain PR #58 open/unmerged and the original 27-point tracker.
+Verify the deployed owner Analytics page with a genuine owner session. Continue customer account data and security acceptance only in legitimate authenticated contexts; keep unavailable tests open rather than simulating identity through management SQL. Maintain PR #58 open/unmerged and the original 27-point tracker.
