@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T20:24:49+05:00",
+  "updatedAt": "2026-12-01T00:58:06+05:00",
   "source": {
-    "commit": "a0fb62d9519d0178ef14b42bfd9d91ee86b9fb02",
-    "description": "Bill requests recovered in the assigned waiter queue after a suspended page resumed; cart replacement bundle eligibility corrected and focused regressions deployed. Authenticated two-tenant and device gates remain open."
+    "commit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+    "description": "Optional customer accounts, restaurant-scoped favorite sync, signed-in order history and current-price reorder added; staging migration and preview verified. Authenticated customer, two-tenant and device gates remain open."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -64,7 +64,8 @@
     "docs/ai/evidence/2026-11-19-pr47-static-verification.json",
     "docs/ai/evidence/2026-11-19-pr47-security-verification.json",
     "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json",
-    "docs/ai/evidence/2026-11-30-m3-preparation-notes.json"
+    "docs/ai/evidence/2026-11-30-m3-preparation-notes.json",
+    "docs/ai/evidence/2026-12-01-customer-retention.json"
   ],
   "environments": [
     {
@@ -83,8 +84,8 @@
       "project": "xhmjsqpegnmexqasjuvr",
       "commit": null,
       "releaseMigrationsApplied": 5,
-      "verifiedAt": "2026-11-29T16:39:37+05:00",
-      "evidence": "docs/ai/evidence/2026-11-29-m2-orders.json"
+      "verifiedAt": "2026-12-01T00:58:06+05:00",
+      "evidence": "docs/ai/evidence/2026-12-01-customer-retention.json"
     },
     {
       "id": "vercel-production",
@@ -127,10 +128,10 @@
       "id": "commercial-demo-cloudflare-preview",
       "kind": "staging",
       "project": "zaqoota-app Pages preview",
-      "commit": "e48dbfbf356a46ab32e864ba097802766437396e",
-      "deployment": "d4ebda59-7ac2-4f10-a9e4-9a5051332ec7",
-      "verifiedAt": "2026-11-30T15:26:37+05:00",
-      "evidence": "docs/ai/evidence/2026-11-30-m3-preparation-notes.json"
+      "commit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+      "deployment": "09cf75a7-0e7e-4f64-9cc5-0b0dde1499e2",
+      "verifiedAt": "2026-12-01T00:58:06+05:00",
+      "evidence": "docs/ai/evidence/2026-12-01-customer-retention.json"
     }
   ],
   "capabilities": [
@@ -197,6 +198,15 @@
       "production": "not_deployed",
       "active": false,
       "evidence": "docs/ai/evidence/2026-11-29-m2-orders.json"
+    },
+    {
+      "id": "milestone4-customer-accounts-retention",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "not_verified",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-12-01-customer-retention.json"
     }
   ],
   "continuity": {
@@ -266,22 +276,22 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Bill request recovery, remaining security acceptance and Milestone 4 slices",
+    "objective": "Close Milestone 3 security gates and advance Milestone 4 customer retention",
     "branch": "codex/commercial-demo",
-    "baseCommit": "a0fb62d9519d0178ef14b42bfd9d91ee86b9fb02",
-    "status": "bill_requests_recovered; queue_and_bundle_regressions_deployed; authenticated_security_and_viewport_gates_open",
-    "verification": "Requests af8a6d67-6df4-4d4a-8e4e-576bbe42fb2c and df59026d-b429-40dd-af8c-ff9bb70681fa appeared in the waiter queue after the suspended page resumed; the fresh request was accepted/completed and customer status updated. No backend/query defect or OS/audible alert receipt was confirmed. Added supported-kind queue normalization and cart-aware replacement-bundle eligibility. Twelve focused tests, TypeScript, production build and both bundle-safety checks passed.",
+    "baseCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+    "status": "customer_accounts_and_reorder_implemented; staging_schema_and_preview_deployed; live_customer_auth_and_security_matrix_open",
+    "verification": "Optional custom customer auth, restaurant-scoped favorite sync, signed-in order history and current-menu reorder implemented. Migration 20261201125500_optional_customer_accounts applied to isolated staging; catalog/RLS metadata verified. Deployed preview at commit 672d8c4 returned the account screen. Four focused test files (10 tests), TypeScript, production build and safety checks passed. No customer sign-in email was sent and no authenticated customer account session was tested. Manager completed synthetic Table 1 request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still showed Staff on the way before foreground reconciliation was retested. Authenticated cross-tenant and waiter-only direct-RPC gates remain open.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "f870cc9e-4355-40c6-b18d-2bedbf4542ab",
-      "commit": "a0fb62d9519d0178ef14b42bfd9d91ee86b9fb02",
+      "deploymentId": "09cf75a7-0e7e-4f64-9cc5-0b0dde1499e2",
+      "commit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Current in-app staff tab is authenticated as manager. Prior waiter flow showed both bill requests after resumption and completed the fresh request; no OS notification receipt. Native Edge is minimized and could not be inspected. Exact responsive target sizes remain unverified.",
-      "applicationCommit": "a0fb62d9519d0178ef14b42bfd9d91ee86b9fb02"
+      "browser": "Hosted customer account route rendered on Table 1 menu; no email was sent and no customer sign-in occurred. Manager completed a synthetic water request while customer menu tab was hidden; it still showed Staff on the way before foreground reconciliation. Exact responsive target sizes and notification receipt remain unverified.",
+      "applicationCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a"
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -293,7 +303,8 @@
       "20261130082307_staff_shift_assignments",
       "20261130100553_staff_order_preparation_notes",
       "20261130101111_staff_order_attribution_name",
-      "20261130101605_fix_staff_order_note_batch_scope"
+      "20261130101605_fix_staff_order_note_batch_scope",
+      "20261201125500_optional_customer_accounts"
     ],
     "securityChecks": {
       "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
@@ -309,8 +320,11 @@
       "crossTenantPrincipalProof": "pending: distinct authenticated M3 owner session required; no privileged SQL impersonation used",
       "staffPreparationNote": "A 240-character-limited note was saved separately and appeared in the staff summary. Customer endpoint was not actively retested; public batch summaries do not join the private notes table.",
       "responsiveViewport": "Current in-app browser exposes no explicit viewport resize control; 390x844, 768x1024 and 1440x900 screenshots remain unverified.",
-      "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used"
+      "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used",
+      "customerAccounts": "migration RLS/catalog and hosted account screen verified; no sign-in email sent, authenticated customer session, cross-device favorite readback, or signed-in order history/reorder browser workflow tested",
+      "customerRequestRefresh": "manager completed synthetic request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still displayed Staff on the way at observation; foreground/poll reconciliation not retested",
+      "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context"
     },
-    "blockers": "Live authenticated two-tenant read/write checks and direct unassigned-table RPC denial remain open because available in-app staff session is manager and native Edge is minimized. Foreground browser/OS notification receipt and target viewport screenshots remain unverified. Physical phone, locked-screen behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred."
+    "blockers": "Live customer Auth and signed-in order-history/reorder flow remain unverified; no email was sent. Live authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open because distinct principals were unavailable in supported browser contexts. Customer status reconciliation after foregrounding, browser/OS notification receipt, target viewport screenshots, physical-phone and locked-screen behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred."
   }
 }

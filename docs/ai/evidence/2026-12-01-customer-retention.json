@@ -1,0 +1,62 @@
+{
+  "verifiedAt": "2026-12-01T00:58:06+05:00",
+  "sourceCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+  "branch": "codex/commercial-demo",
+  "scope": "Optional customer retention feature and the immediately available hosted manager/customer workflow",
+  "preview": {
+    "project": "zaqoota-app",
+    "environment": "preview",
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "deploymentId": "09cf75a7-0e7e-4f64-9cc5-0b0dde1499e2",
+    "deployedCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
+    "backendProject": "xhmjsqpegnmexqasjuvr"
+  },
+  "implementation": {
+    "migration": "20261201125500_optional_customer_accounts",
+    "features": [
+      "Optional email-link customer account separate from owner/staff Supabase auth storage",
+      "Restaurant-scoped synchronized favorites while retaining guest device-local favorites",
+      "Order history is limited to eligible batches submitted while signed in and omits private staff notes and internal identifiers",
+      "Reorder reconstructs current available menu selections, removes unavailable items/expired bundles, observes cart caps, and revalidates prices through the existing central order submission"
+    ],
+    "authFlow": "Hosted account route rendered on the Arsal Staging Table 1 menu. No sign-in email was sent and no customer account session was created or authenticated."
+  },
+  "database": {
+    "environment": "isolated Supabase staging",
+    "migrationApplied": true,
+    "metadata": "customer_favorites has RLS enabled with own-user read/add/remove policies; order_batches.customer_user_id and the capture trigger exist; customer_order_history is security-definer with empty search_path, authenticated execute only; customer_submit_table_order is authenticated execute only.",
+    "linkedCustomerOrdersBeforeTest": 0,
+    "productionTouched": false
+  },
+  "localChecks": {
+    "vitest": "4 focused files, 10 tests passed: customerAccounts, customerReorder, customerFavorites, tableOrders",
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "buildSafety": "pre-build and post-build checks passed",
+    "gitDiffCheck": "passed",
+    "knownBuildWarning": "Existing large model-viewer/PDF chunks exceed Vite's advisory size threshold."
+  },
+  "hostedBrowser": {
+    "accountRoute": "Customer account screen loaded from https://codex-commercial-demo.zaqoota-app.pages.dev/account?restaurant=fdf1f480&t=1 and showed optional email-link sign-in. No email was submitted.",
+    "serviceRequest": {
+      "requestId": "28741caf-5252-4382-b10f-df04ba0fbb6d",
+      "table": 1,
+      "kind": "water",
+      "managerLifecycle": "Manager queue received request; manager accepted and completed it; completed count incremented.",
+      "customerObservation": "Customer tab was hidden during lifecycle. At observation it still showed Staff on the way; foreground/poll reconciliation for this request was not rechecked."
+    },
+    "alerts": "Browser permission prompt and actual OS/audible notification delivery were not observed.",
+    "responsive": "No exact 390x844, 768x1024 or 1440x900 capture was obtained in this pass; physical-phone acceptance is not claimed."
+  },
+  "securityGates": {
+    "authenticatedCustomerRls": "not tested with a signed-in customer principal",
+    "twoTenantReadWrite": "not tested with two distinct authenticated restaurant principals",
+    "waiterUnassignedTableDenial": "not tested with a genuine waiter-authenticated request",
+    "reason": "The available authenticated staff context was a manager; supported browser contexts for distinct customer/waiter/second-owner principals were unavailable. No privileged SQL impersonation or security bypass was used."
+  },
+  "safety": {
+    "productionChanges": "none",
+    "stagingChange": "one reviewed additive customer-retention migration was applied to the isolated staging project",
+    "mergesPaymentsPaidAiWhatsAppMessagesBackupsDnsOrR2": "none"
+  }
+}
