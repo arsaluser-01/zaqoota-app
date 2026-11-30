@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, ChevronRight, CircleDollarSign, Clock3, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
+import { summarizeStaffFloor } from '../../lib/staffFloorSummary';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import { supabase } from '../../lib/supabase';
 import { button, requestAgeMinutes, serviceRequestUrgency, type ServiceRequest, type ServiceRestaurant } from './service';
@@ -35,12 +36,26 @@ export default function StaffTableOverview({ restaurant, requests, staff, onAler
   const rows = (restaurant.tables ?? []).slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   const openRequests = requests.filter(request => request.status !== 'completed');
   const overdue = openRequests.filter(request => ['overdue', 'critical'].includes(serviceRequestUrgency(request)));
+  const floorSummary = summarizeStaffFloor({
+    tables: rows,
+    sessions,
+    requests: openRequests,
+    assignedTables: staff?.flatMap(member => member.tables),
+  });
 
   return <section className="space-y-5" aria-labelledby="staff-tables-title">
     <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">{restaurant.role === 'waiter' ? 'Your section' : 'Floor overview'}</p><h2 id="staff-tables-title" className="mt-1 font-heading text-2xl font-extrabold">Tables</h2><p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
       <button type="button" className={button + ' inline-flex items-center gap-2'} onClick={onAlerts}><Bell size={16} aria-hidden="true" /> Alerts <span className="rounded-full bg-[#F2E8CB] px-2 py-0.5 text-xs text-[#523E14] dark:bg-[#383221] dark:text-[#E4CB8B]">{openRequests.length}</span></button>
     </header>
     {overdue.length > 0 && <button type="button" onClick={onAlerts} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-50 px-4 py-3 text-left text-amber-950 dark:bg-amber-950/25 dark:text-amber-100"><span><strong>{overdue.length} request{overdue.length === 1 ? '' : 's'} need attention</strong><span className="block text-sm">Oldest waiting {requestAgeMinutes(overdue[0].created_at)} min</span></span><ChevronRight aria-hidden="true" /></button>}
+    {data && <div role="group" aria-label="Live floor summary" className={`grid gap-2 ${restaurant.role === 'waiter' ? 'grid-cols-3' : 'grid-cols-4'}`}>
+      <FloorMetric label="Active" value={floorSummary.activeSessions} />
+      <FloorMetric label="QR ready" value={floorSummary.qrReady} />
+      {restaurant.role !== 'waiter' && <FloorMetric label="Unassigned" value={floorSummary.unassigned ?? '—'} />}
+      <button type="button" onClick={onAlerts} aria-label={`Open ${floorSummary.openRequests} service requests`} className="min-h-16 rounded-2xl border border-[#E6E2D8] bg-white px-3 py-2 text-left dark:border-[#354037] dark:bg-[#1A201B]">
+        <span className="block text-[11px] font-bold uppercase tracking-wide text-[#687368] dark:text-[#AAB4AA]">Open requests</span><span className="mt-1 block text-xl font-extrabold">{floorSummary.openRequests}</span>
+      </button>
+    </div>}
     {!data ? <div role="status" className="rounded-2xl border border-dashed border-[#B8C0B5] p-5 text-sm text-[#636D64] dark:border-[#425044] dark:text-[#9BA69C]">Loading session and order details…</div> : rows.length === 0 ? <div className="rounded-3xl border border-dashed border-[#B8C0B5] p-8 text-center dark:border-[#425044]"><UtensilsCrossed className="mx-auto text-[#788178]" aria-hidden="true" /><h3 className="mt-3 font-heading font-extrabold">No tables assigned</h3><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Ask a manager to add tables to your section.</p></div> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {rows.map(table => {
         const session = sessions.find(item => item.table_key === table);
@@ -68,6 +83,12 @@ export default function StaffTableOverview({ restaurant, requests, staff, onAler
     {restaurant.role !== 'waiter' && staff && <section className="rounded-3xl border border-[#E2E4DC] bg-white p-4 dark:border-[#354037] dark:bg-[#1A201B] sm:p-5" aria-labelledby="team-load-title"><div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-wider text-[#8B6B2D] dark:text-[#D6B96D]">Live responsibility</p><h3 id="team-load-title" className="mt-1 font-heading text-lg font-extrabold">Team workload</h3></div><p className="text-xs text-[#687368] dark:text-[#AAB4AA]">Based on assigned sessions and open service requests</p></div>
       {staff.length === 0 ? <p className="mt-3 text-sm text-[#687368] dark:text-[#AAB4AA]">No waiters have joined this team yet.</p> : <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-3">{staff.map(member => <article key={member.id} className="rounded-2xl bg-[#F5F5F0] p-3 dark:bg-[#202720]"><div className="flex items-center justify-between gap-2"><strong className="truncate">{member.display_name || member.email}</strong><span className="rounded-full bg-white px-2 py-1 text-xs font-bold capitalize dark:bg-[#303A32]">{member.availability ?? 'available'}</span></div><p className="mt-2 text-sm">{member.active_sessions ?? 0} active sessions · {member.open_requests} open tasks</p>{(member.overdue_requests ?? 0) > 0 && <p className="mt-1 text-xs font-bold text-amber-800 dark:text-amber-200">{member.overdue_requests} overdue</p>}<p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">{member.completed_recent ?? 0} requests completed in the last hour · {member.tables.length} assigned tables</p></article>)}</div>}</section>}
   </section>;
+}
+
+function FloorMetric({ label, value }: { label: string; value: number | string }) {
+  return <div className="min-h-16 rounded-2xl border border-[#E6E2D8] bg-white px-3 py-2 dark:border-[#354037] dark:bg-[#1A201B]">
+    <span className="block text-[11px] font-bold uppercase tracking-wide text-[#687368] dark:text-[#AAB4AA]">{label}</span><span className="mt-1 block text-xl font-extrabold">{value}</span>
+  </div>;
 }
 
 function orderStatus(status: TableOrderBatch['status']) {
