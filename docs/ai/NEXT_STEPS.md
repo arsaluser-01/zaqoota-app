@@ -3,10 +3,10 @@
 ## Active
 1. Complete the authenticated two-tenant read/write matrix with distinct customer, owner, manager and waiter principals; never simulate users with privileged SQL.
 2. Test waiter-only navigation and direct unassigned-table RPC denial using the actual waiter principal.
-3. Test optional customer email-link authentication, cross-device favorite readback, eligible signed-in order history and current-price reorder. The account page is deployed, but no email was sent or customer session authenticated.
-4. Recheck request `28741caf-5252-4382-b10f-df04ba0fbb6d` after foregrounding the customer menu; the hidden page still showed “Staff on the way” at observation after manager completion.
-5. Verify foreground browser notification receipt and duplicate suppression, then capture 390×844, 768×1024 and 1440×900 screenshots with supported viewport sizing; locked-phone/physical-device behavior remains separate.
-6. Keep PR #58 open/unmerged and production unchanged. Customer account/order retention code is pushed and deployed; loyalty earning from settled POS remains deferred.
+3. Finish customer account acceptance after the user opened the one authorized email link. The isolated in-app context still shows signed out; do not request another link unless the user authorizes one. Test second-context favorite sync, eligible history and current-price reorder only with a real session.
+4. Manager completed request `28741caf-5252-4382-b10f-df04ba0fbb6d`; after returning the customer menu to foreground, recent water rows showed Completed, but the UI exposed no IDs for exact row correlation.
+5. Verify duplicate loyalty receipt handling and concurrent redemption with authorized authenticated users and a genuinely qualifying staging receipt; do not invent a paid order. Then verify browser notification receipt and exact responsive viewports.
+6. Keep PR #58 open/unmerged and production unchanged. Customer account code and the duplicate-code guard are in the branch; signed-in customer testing, cross-tenant authorization and POS-linked loyalty remain open.
 
 ## Verified checkpoint · 30 November 2026
 - Source/deployment is `a0fb62d` at the protected Cloudflare Pages preview, targeting isolated Supabase staging `xhmjsqpegnmexqasjuvr`; draft PR #58 remains open/unmerged.
@@ -28,6 +28,13 @@
 - Customer favorites sync, optional email-link account, signed-in eligible order history and current-menu reorder are implemented. Four focused test files (10 tests), TypeScript, production build, build-safety checks and `git diff --check` passed. Preview account screen rendered; no email was sent and no authenticated customer session was used.
 - Manager accepted/completed synthetic request `28741caf-5252-4382-b10f-df04ba0fbb6d`. Hidden customer menu still showed “Staff on the way” when observed; foreground reconciliation was not rechecked. No actual notification permission/delivery was observed.
 - Live customer RLS, two-tenant principals, waiter-only unassigned-table denial, exact viewports and physical phone behavior remain open. Evidence: [customer retention checkpoint](evidence/2026-12-01-customer-retention.json).
+
+## Verified checkpoint · 1 December 2026 · Milestone 4 retention
+- Customer account sync/history/reorder remains implemented; the preview account route rendered. One user-authorized sign-in link was sent to their provided inbox and the user reported opening it, but the in-app browser still showed signed out. No authenticated customer acceptance is claimed.
+- Staging migration `20261201132000_consume_duplicate_loyalty_code` replaces `loyalty_operate`: duplicate receipt conflict now invalidates the locked one-time code without changing balance. Catalog confirms security-definer, empty search path, anon execute denied and authenticated execute granted. No qualifying receipt or live concurrent redemption test was performed.
+- Focused local checks passed: 6 tests across 2 files, TypeScript, production build and safety checks. Existing >500 kB chunk warning remains.
+- After foregrounding the customer menu, its recent water status rows displayed Completed following manager completion of request `28741caf-5252-4382-b10f-df04ba0fbb6d`; the menu exposes no request ID for row-level correlation. No OS notification receipt.
+- Authenticated two-tenant/read-write and waiter unassigned-table RPC gates, live customer authentication, exact viewport screenshots and physical-device behavior remain open. Evidence: [M4 loyalty safeguard](evidence/2026-12-01-m4-loyalty-duplicate-guard.json).
 
 ## Parked / Later
 - Live customer Auth, two-tenant denials, direct unassigned-table RPC denial, foreground request reconciliation, actual browser/OS notification receipt, target viewport screenshots, physical-phone behavior, final POS billing and order-linked loyalty remain unverified or deferred.

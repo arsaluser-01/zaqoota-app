@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T00:58:06+05:00",
+  "updatedAt": "2026-12-01T01:23:48+05:00",
   "source": {
-    "commit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
-    "description": "Optional customer accounts, restaurant-scoped favorite sync, signed-in order history and current-price reorder added; staging migration and preview verified. Authenticated customer, two-tenant and device gates remain open."
+    "commit": "a68c72a8cad731ca91c4da123fd2c373413ffd42",
+    "description": "Optional customer retention is implemented; duplicate loyalty award codes are now invalidated after a duplicate receipt conflict. The staging function replacement and metadata are verified, but authenticated customer, cross-tenant, receipt-transaction and device gates remain open."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -65,7 +65,8 @@
     "docs/ai/evidence/2026-11-19-pr47-security-verification.json",
     "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json",
     "docs/ai/evidence/2026-11-30-m3-preparation-notes.json",
-    "docs/ai/evidence/2026-12-01-customer-retention.json"
+    "docs/ai/evidence/2026-12-01-customer-retention.json",
+    "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json"
   ],
   "environments": [
     {
@@ -84,8 +85,8 @@
       "project": "xhmjsqpegnmexqasjuvr",
       "commit": null,
       "releaseMigrationsApplied": 5,
-      "verifiedAt": "2026-12-01T00:58:06+05:00",
-      "evidence": "docs/ai/evidence/2026-12-01-customer-retention.json"
+      "verifiedAt": "2026-12-01T01:23:48+05:00",
+      "evidence": "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json"
     },
     {
       "id": "vercel-production",
@@ -207,6 +208,15 @@
       "production": "not_deployed",
       "active": false,
       "evidence": "docs/ai/evidence/2026-12-01-customer-retention.json"
+    },
+    {
+      "id": "milestone4-loyalty-duplicate-code-consumption",
+      "source": "implemented",
+      "local": "passed",
+      "staging": "not_verified",
+      "production": "not_deployed",
+      "active": false,
+      "evidence": "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json"
     }
   ],
   "continuity": {
@@ -276,11 +286,11 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Close Milestone 3 security gates and advance Milestone 4 customer retention",
+    "objective": "Validate customer retention, close authorization gaps and advance Milestone 4",
     "branch": "codex/commercial-demo",
-    "baseCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a",
-    "status": "customer_accounts_and_reorder_implemented; staging_schema_and_preview_deployed; live_customer_auth_and_security_matrix_open",
-    "verification": "Optional custom customer auth, restaurant-scoped favorite sync, signed-in order history and current-menu reorder implemented. Migration 20261201125500_optional_customer_accounts applied to isolated staging; catalog/RLS metadata verified. Deployed preview at commit 672d8c4 returned the account screen. Four focused test files (10 tests), TypeScript, production build and safety checks passed. No customer sign-in email was sent and no authenticated customer account session was tested. Manager completed synthetic Table 1 request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still showed Staff on the way before foreground reconciliation was retested. Authenticated cross-tenant and waiter-only direct-RPC gates remain open.",
+    "baseCommit": "a68c72a8cad731ca91c4da123fd2c373413ffd42",
+    "status": "customer_retention_implemented; duplicate_loyalty_code_guard_applied_to_staging; live_customer_auth_and_security_matrix_open",
+    "verification": "Optional custom customer auth, restaurant-scoped favorites, signed-in order history and current-price reorder implemented. Migration 20261201125500_optional_customer_accounts and loyalty guard 20261201132000_consume_duplicate_loyalty_code applied to isolated staging; own-user RLS and function metadata verified. The user opened the one authorized email link, but the in-app browser remained unsigned-in, so customer authentication is unverified. Duplicate award code fix preserves row locking, receipt uniqueness and authorization; no qualifying POS receipt was fabricated and no live duplicate/concurrent transaction test was run. Focused tests: 6 across MenuLoyalty and loyaltyMigration; TypeScript and production build/safety passed. Manager completed synthetic Table 1 water request 28741caf-5252-4382-b10f-df04ba0fbb6d; on return to the foreground, customer recent water rows showed Completed, but UI did not expose row IDs for UUID correlation.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
       "deploymentId": "09cf75a7-0e7e-4f64-9cc5-0b0dde1499e2",
@@ -290,7 +300,7 @@
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Hosted customer account route rendered on Table 1 menu; no email was sent and no customer sign-in occurred. Manager completed a synthetic water request while customer menu tab was hidden; it still showed Staff on the way before foreground reconciliation. Exact responsive target sizes and notification receipt remain unverified.",
+      "browser": "Hosted account route rendered; one authorized sign-in link was sent and user reported opening it, but the isolated in-app page remains unsigned-in, likely because the link opened in another browser context. After returning to the Table 1 menu, recent water rows showed Completed without exposing request IDs. Exact responsive target sizes and notification receipt remain unverified.",
       "applicationCommit": "672d8c4cd7be1ae25c75ce4dad780a9a1f7d1c2a"
     },
     "migrations": [
@@ -304,7 +314,8 @@
       "20261130100553_staff_order_preparation_notes",
       "20261130101111_staff_order_attribution_name",
       "20261130101605_fix_staff_order_note_batch_scope",
-      "20261201125500_optional_customer_accounts"
+      "20261201125500_optional_customer_accounts",
+      "20261201132000_consume_duplicate_loyalty_code"
     ],
     "securityChecks": {
       "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
@@ -323,8 +334,10 @@
       "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used",
       "customerAccounts": "migration RLS/catalog and hosted account screen verified; no sign-in email sent, authenticated customer session, cross-device favorite readback, or signed-in order history/reorder browser workflow tested",
       "customerRequestRefresh": "manager completed synthetic request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still displayed Staff on the way at observation; foreground/poll reconciliation not retested",
-      "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context"
+      "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context",
+      "loyaltyDuplicateGuard": "staging function metadata confirms locked-row duplicate code consumption; no live award was run without a qualifying receipt",
+      "loyaltyConcurrentRedemption": "not runtime-tested with two authenticated sessions; function row-lock and one-time-code protections remain in place"
     },
-    "blockers": "Live customer Auth and signed-in order-history/reorder flow remain unverified; no email was sent. Live authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open because distinct principals were unavailable in supported browser contexts. Customer status reconciliation after foregrounding, browser/OS notification receipt, target viewport screenshots, physical-phone and locked-screen behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred."
+    "blockers": "The user opened the authorized sign-in link, but the in-app browser remains unsigned-in; no authenticated customer favorite/history/reorder flow was verified. Live authenticated two-tenant reads/writes and direct unassigned-table waiter RPC denial remain open because distinct principals were unavailable in the supported in-app context. Loyalty duplicate guard is deployed to staging but receipt-backed duplicate and concurrent-redemption runtime tests were not performed without a verified qualifying receipt. Exact viewport screenshots, browser notification receipt, physical-phone/locked-screen behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
   }
 }

@@ -1,0 +1,46 @@
+{
+  "verifiedAt": "2026-12-01T01:23:48+05:00",
+  "sourceCommit": "a68c72a8cad731ca91c4da123fd2c373413ffd42",
+  "branch": "codex/commercial-demo",
+  "scope": "Staging duplicate loyalty award code safeguard; no receipt or payment transaction was fabricated.",
+  "defect": "When a loyalty award insert hit the restaurant-scoped unique receipt reference, the RPC returned duplicate_purchase but left the same short-lived one-time operator code valid. A holder could retry with a different reference before expiry.",
+  "fix": "After duplicate conflict, clear the locked member's code hash, action, expiry and program revision before returning duplicate_purchase. The duplicate branch does not change member balance or insert a ledger row. The operator UI clears stale code/reference/amount inputs and requests a fresh customer code.",
+  "safeguardsPreserved": [
+    "Authenticated restaurant operator authorization",
+    "Published and enabled program check",
+    "Member row SELECT FOR UPDATE",
+    "Unique restaurant and purchase-reference constraint",
+    "Confirmed-only balance adjustment and one-time code clearing",
+    "Security-definer function with empty search_path"
+  ],
+  "staging": {
+    "project": "xhmjsqpegnmexqasjuvr",
+    "migration": "20261201132000_consume_duplicate_loyalty_code",
+    "applied": true,
+    "catalog": "loyalty_operate remains security-definer with empty search_path; anon execute=false, authenticated execute=true; deployed definition contains duplicate-code clearing."
+  },
+  "localChecks": {
+    "vitest": "2 focused files, 6 tests passed, including SQL contract checks for row locking, unique receipt conflict and code consumption.",
+    "typescript": "passed",
+    "productionBuild": "passed",
+    "buildSafetyPreAndPost": "passed",
+    "runtimeReceiptTest": "not run; no verified POS receipt was available, and a fabricated paid receipt was prohibited. Concurrent authenticated redemption remains an open runtime check."
+  },
+  "customerAuthentication": {
+    "authorization": "User supplied a test inbox and authorized one staging sign-in link.",
+    "result": "User reported opening the link. The in-app browser remained at the unsigned-in account page, so authentication is not claimed; the link may have opened in another browser context.",
+    "credentialsStored": false
+  },
+  "serviceRequestRefresh": {
+    "requestId": "28741caf-5252-4382-b10f-df04ba0fbb6d",
+    "managerAction": "Accepted and completed synthetic Table 1 Ask for water request.",
+    "customerObservation": "After returning the customer tab to the foreground, its recent request list showed Ask for water entries as Completed. The customer UI does not expose request IDs, so the displayed row cannot be correlated to this UUID independently."
+  },
+  "openGates": [
+    "Authenticated customer favorites/history/reorder across a second browser",
+    "Distinct authenticated cross-tenant read/write tests and waiter direct unassigned-table denial",
+    "Live duplicate-receipt and concurrent redemption transaction tests with a verified staging receipt",
+    "Actual browser/OS notification receipt and target viewport/physical-device acceptance"
+  ],
+  "boundaries": "No production changes, merge, payment, paid AI, WhatsApp send, backup/recovery, DNS, Hostinger or R2 actions."
+}
