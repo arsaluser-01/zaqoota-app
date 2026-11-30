@@ -86,5 +86,14 @@
     "duplicateSuppression": "Customer request action disabled while pending",
     "analyticsRefreshedAfter": "No"
   },
-  "notificationDelivery": "Not verified. Manager page continued to display Enable browser alerts and Enable sound; no permission grant or foreground delivery was observed. Polling cadence displayed as 15 seconds active / 60 seconds background, but automatic refresh was not proven. Locked-phone Web Push remains unverified."
+  "notificationDelivery": "Not verified. The in-app page inspection reports Notification unavailable; Enable browser alerts remained visible after click and reload, with no observable permission change or notification. The page-inspection environment may limit browser globals, so this does not establish an application defect. No OS notification or audible alert was observed. Locked-phone Web Push remains unverified.",
+  "foregroundStatusTest": {
+    "requestId": "8c61b55e-f39c-4495-8718-436cff5932bc",
+    "source": "anonymous synthetic Table 1 Call waiter request",
+    "manager": "appeared in already-open manager queue without manual page reload; accepted and completed",
+    "customer": "showed Completed after customer tab returned to foreground",
+    "duplicateAction": "disabled while pending",
+    "mechanism": "Realtime vs polling not isolated"
+  },
+  "availableBrowserSessions": "The two existing staff tabs both showed Staging Manager; current customer account route showed the signed-out email-link form. No waiter-only, owner or signed-in customer context was present. No new sign-in email was sent."
 }
