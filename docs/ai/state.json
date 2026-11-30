@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T04:48:41+05:00",
+  "updatedAt": "2026-11-30T13:54:40+05:00",
   "source": {
-    "commit": "373215fe4f60c232ab07727db4e43f7bf86e6c77",
-    "description": "Staff-assisted orders verified on hosted staging. Milestone 3 profile, workload, escalation and dispatch code is staged and deployed; manager dispatch is browser-verified. Two-principal cross-tenant proof and waiter escalation/acceptance remain open."
+    "commit": "8ad231567e0fa96e97c6d1c1dffecebf636580a4",
+    "description": "Milestone 3 waiter navigation and opt-in browser notifications deployed to staging preview. Authenticated cross-tenant and waiter-only UX checks remain open."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -268,21 +268,27 @@
     "objective": "Milestone 3 staff operations and staging security verification",
     "branch": "codex/commercial-demo",
     "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
-    "status": "m3_staff_ordering_verified_manager_dispatch_deployed_cross_tenant_pending",
-    "verification": "Hosted manager-assisted batches 5 and 6 were confirmed at Rs 330 and Rs 850; the customer running summary displayed all six confirmed batches at Rs 8,953. A synthetic Table 1 Call waiter request reached the manager queue, was dispatched to the waiter assigned to Table 1, and manager workload showed 1 open request after page refresh. Manager display name saved as Staging Manager. Preview commit 373215fe targets isolated Supabase staging. Local focused tests (8 across 3 files), TypeScript and production build passed.",
+    "status": "m3_manager_dispatch_deployed_waiter_mobile_navigation_notifications_added_cross_tenant_pending",
+    "verification": "Hosted manager-assisted batches 5 and 6 were confirmed at Rs 330 and Rs 850; staging readback maps both submitted_by values to manager role/display name Staging Manager. The customer running summary displayed all six confirmed batches at Rs 8,953. A synthetic Table 1 Call waiter request reached the manager queue, was dispatched to the waiter assigned to Table 1, and manager workload showed 1 open request after page refresh. Preview commit 373215fe targets isolated Supabase staging. Local focused tests (8 across 3 files), TypeScript and production build passed. Latest increment adds a role-gated five-item mobile waiter bottom bar and opt-in request/escalation browser alerts, with 15-second active and 60-second background polling. Focused tests (8 across 4 files), TypeScript, Vite build and both build-safety checks passed.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "bd517f16-4d15-4280-b85b-ea698c20f8eb",
-      "commit": "373215fe4f60c232ab07727db4e43f7bf86e6c77",
+      "deploymentId": "2716351a-c374-4aa5-a87f-43846bbb0ccb",
+      "commit": "8ad231567e0fa96e97c6d1c1dffecebf636580a4",
+      "branch": "codex/commercial-demo",
+      "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
-      "browser": "Manager workspace `/staff` showed manager role, saved display name, assigned tables and a dispatched request. Customer Table 1 menu showed confirmed batches 1-6 and Rs 8,953 running estimate; its Call waiter status remained waiting until waiter acceptance."
+      "productionBranch": "production",
+      "productionDeploymentsEnabled": false,
+      "browser": "Authenticated manager workspace survived reload and showed the new browser-alert opt-in and 15s active / 60s background polling label; no waiter login or notification permission was exercised."
     },
     "migrations": [
       "20261129112240_central_table_orders",
       "20261129113535_retain_base_dish_price",
       "20261129124244_dish_options_and_structured_menu_import",
       "20261130100000_staff_assisted_ordering",
-      "20261129232646_staff_dispatch_profiles"
+      "20261129232646_staff_dispatch_profiles",
+      "20261130082254_staff_visual_catalog",
+      "20261130082307_staff_shift_assignments"
     ],
     "securityChecks": {
       "directTableGrants": "passed: anon SELECT and authenticated UPDATE/DELETE denied",
@@ -292,9 +298,10 @@
       "nonMemberStaffRpc": "previous synthetic non-member denial recorded; not equivalent to two authorized tenants",
       "managerWorkspace": "hosted manager-only workspace displayed Manager operations and no owner dashboard control",
       "serviceDispatch": "hosted synthetic Call waiter request dispatched to the Table 1-assigned waiter; after manager page refresh workload showed 1 open request, matching the staging count",
+      "staffOrderAttribution": "staging readback confirms batches 5 and 6 have submitted_by set and join to the authorized manager role/display name Staging Manager; Orders UI shows only a generic staff-assisted label",
       "crossTenantUiProbe": "manager URL carrying the M3 restaurant ID continued to show Arsal Staging; no direct authenticated cross-tenant RPC proof was performed",
       "crossTenantPrincipalProof": "pending: a separately authenticated M3 owner session is required; privileged SQL is not used as a substitute"
     },
-    "blockers": "Two-principal authenticated cross-tenant read/write checks are pending. Waiter-side acceptance/escalation, physical phone and screen-off notifications, WebSocket Realtime delivery, and loyalty/order earning are not verified. No production changes."
+    "blockers": "Two-principal authenticated cross-tenant reads/writes and a separate waiter-only browser session remain pending. Responsive screenshots at requested sizes, actual browser notification delivery, physical-phone/screen-off behavior, WebSocket delivery, final POS billing and order-linked loyalty remain unverified or deferred. No production changes."
   }
 }

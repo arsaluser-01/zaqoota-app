@@ -10,6 +10,7 @@
   "stagingMigration": "20261129232646_staff_dispatch_profiles",
   "verified": {
     "staffAssistedOrders": "Manager confirmed Table 1 batches 5 and 6: Mineral Water (Test), 1.5 L with Chilled with ice at Rs 330; Chicken Karahi, Half at Rs 850.",
+    "staffOrderAttribution": "Staging readback confirmed both batches have submitted_by set and join to the authorized manager role/display name Staging Manager. The hosted Orders UI labels them Staff-assisted order but does not show the submitter name.",
     "customerOrderVisibility": "Customer menu displayed confirmed batches 1-6 in one Table 1 running summary at Rs 8,953. POS remains the final bill authority.",
     "managerWorkspace": "Authenticated manager-only session showed Manager operations, assigned tables, profile name Staging Manager and no Owner dashboard control.",
     "serviceDispatch": "Customer submitted a synthetic Call waiter request. The manager queue displayed it as waiting and dispatched it to the waiter assigned to Table 1. After page refresh, workload showed 1 open request, consistent with the staging row count.",

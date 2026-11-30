@@ -1,0 +1,47 @@
+{
+  "date": "2026-11-30",
+  "branch": "codex/commercial-demo",
+  "sourceCommit": "8ad231567e0fa96e97c6d1c1dffecebf636580a4",
+  "preview": {
+    "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "deploymentId": "2716351a-c374-4aa5-a87f-43846bbb0ccb",
+    "environment": "Cloudflare Pages preview",
+    "supabaseHost": "xhmjsqpegnmexqasjuvr.supabase.co",
+    "productionBranch": "production",
+    "productionDeploymentsEnabled": false
+  },
+  "implemented": {
+    "waiterMobileNavigation": "Role-gated five-destination fixed bottom navigation for narrow screens; manager/owner header navigation and owner-only settings remain unchanged.",
+    "browserAlerts": "Staff opt in through a button before Notification permission is requested. New request/escalation copy includes request kind and table number only.",
+    "polling": "15-second active polling; 60-second background-tab check. Tab suspension can delay or stop browser delivery; locked-phone behavior is not guaranteed.",
+    "preflight": "PowerShell 5.1 compatible dev-preflight output; Node 24.22.3 and local Vitest/TypeScript paths confirmed."
+  },
+  "localVerification": {
+    "focusedTests": "8 tests across 4 files passed.",
+    "typescript": "node node_modules/typescript/bin/tsc --noEmit passed.",
+    "productionBuild": "Vite build and both browser build-safety checks passed; existing large model-viewer chunk warning remains."
+  },
+  "hostedBrowser": {
+    "authenticatedManager": "Reloaded the existing manager workspace successfully; role remained Manager operations and display name Staging Manager.",
+    "notificationControl": "Enable browser alerts appeared; permission was not requested/granted during verification.",
+    "pollingLabel": "Polling · 15s active / 60s background.",
+    "tableOverview": "Table 1 appeared with active session and Rs 8,953 running estimate; other tables were labeled QR enabled · no session. POS final-bill disclaimer remained present.",
+    "waiterMobileView": "Not hosted-verified because no separate waiter-only browser session was active.",
+    "viewportEvidence": "Current in-app browser screenshot was observed at its available viewport. Exact 390×844, 768×1024 and 1440×900 captures were not performed."
+  },
+  "competitorResearch": {
+    "dineBills": "Official full-service and waiter-app pages informed table-state labeling, compact role navigation and touch-oriented order actions; no visual assets or branding were copied.",
+    "centOps": "The specified centopsconsulting.com host was not accessible to the research tool.",
+    "webSolnLabs": "Official site describes a web design/development agency; no comparable restaurant waiter interface was found."
+  },
+  "notVerified": [
+    "Two-principal cross-tenant authenticated reads and writes",
+    "Waiter-only acceptance, escalation and staff-attributed order submission",
+    "Actual browser/OS notification receipt, physical phone and locked-screen behavior",
+    "Responsive screenshots at requested viewport sizes",
+    "Private Realtime message delivery"
+  ],
+  "databaseChanges": false,
+  "productionChanged": false,
+  "merged": false
+}

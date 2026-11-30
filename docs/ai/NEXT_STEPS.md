@@ -1,24 +1,21 @@
 # Next steps — Zaqoota Milestone 3
 
 ## Active
+1. Complete two-tenant checks with the separate authenticated M3 owner principal; test tenant-scoped orders, sessions, staff assignments and menu reads/writes.
+2. In a waiter-only session, verify assigned/unassigned table boundaries, service request accept/escalate/complete, staff-assisted order submission and attribution.
+3. Inspect waiter, manager and composer layouts at approximately 390×844, 768×1024 and 1440×900 in hosted preview; physical-phone notifications remain user testing.
+4. Keep PR #58 draft and unmerged; no production deploy or migration.
 
-1. Finish cross-tenant read/write checks using two distinct authenticated staging restaurant principals; do not use elevated SQL to impersonate users.
-2. In a separate waiter-only session, verify assigned request visibility, acceptance, escalation and completion attribution.
-3. Continue staff-assisted order lifecycle testing from a waiter session, including assigned-table denial and actor attribution. Owner/manager confirmation and customer visibility are already verified.
-4. Verify manager reassignment UI and request status refresh from a separate waiter/customer session; private Realtime remains unverified and polling fallback is in use.
-5. Keep PR #58 draft and unmerged; do not deploy to production.
-
-## Verified checkpoint
-
-- Branch `codex/commercial-demo`, code commit `373215fe4f60c232ab07727db4e43f7bf86e6c77`, deployed to the isolated Cloudflare Pages preview at https://codex-commercial-demo.zaqoota-app.pages.dev.
-- Staff-assisted Table 1 batches 5 and 6 were confirmed at Rs 330 and Rs 850. Customer menu showed batches 1–6, Rs 8,953 estimated total; POS remains final billing authority.
-- Hosted manager-only workspace saved display name “Staging Manager”, received a synthetic Call waiter request, dispatched it to the Table 1-assigned waiter, and showed one open request after refresh.
-- Migration `20261129232646_staff_dispatch_profiles` is applied to staging. Focused local checks: 8 tests across 3 files, TypeScript, Vite production build and build-safety passed. Existing large chunk warning remains.
-- Synthetic `M3 Isolation Demo` has a staging-only active Table 1 and open dining session. URL query selection on the Arsal manager session continued to show Arsal Staging; this is not a two-principal backend isolation proof.
-- Evidence: [hosted Milestone 3 manager and order verification](evidence/2026-11-30-m3-manager-dispatch.json).
+## Verified checkpoint · 30 November 2026
+- Branch `codex/commercial-demo`, commit `8ad231567e0fa96e97c6d1c1dffecebf636580a4`, deployed as a successful Cloudflare Pages preview. Preview URL: https://codex-commercial-demo.zaqoota-app.pages.dev.
+- Cloudflare reports preview branch include `codex/commercial-demo`, production branch `production`, production deployments disabled, and preview Supabase hostname `xhmjsqpegnmexqasjuvr.supabase.co`.
+- Added role-gated fixed mobile waiter navigation and explicit opt-in browser alerts. Visible polling is 15 seconds and background tab polling is 60 seconds; notification delivery may be delayed or unsupported when the browser suspends the tab or the phone is locked.
+- Hosted authenticated manager page survived refresh and showed Manager operations, the new browser alert option, polling cadence, active Table 1 session and accurate QR-enabled/no-session labels. Manager dispatch and existing staff-assisted batches were verified in the previous checkpoint.
+- Focused tests: 8 across four files; TypeScript, Vite production build and build-safety checks passed. Existing large model-viewer chunk warning remains. No migration needed for this source-only increment.
+- DineBills official pages describe bottom tabs, large targets, a visual table map, and table-side order/modifier flows; Zaqoota reused workflow patterns only. The named CentOps host was inaccessible in the research tool; WebSoln Labs' official site presents an agency rather than a comparable restaurant waiter product.
+- Evidence: [manager preview evidence](evidence/2026-11-30-m3-manager-dispatch.json); add responsive hosted screenshots after waiter access and viewport inspection.
 
 ## Parked / Later
-
-- Two-principal authenticated cross-tenant checks await an M3 owner browser session. Waiter-only request escalation/acceptance and attribution are not hosted-verified.
-- Physical phone, background/screen-off audio, WebSocket Realtime, POS billing integration, loyalty order earning and fairness scheduling remain incomplete or unverified.
+- Two-principal cross-tenant checks and distinct waiter acceptance/escalation/attribution are not verified. The manager's M3 URL query still resolved to Arsal Staging; that is UI-level evidence only.
+- Exact mobile/tablet/desktop screenshots, physical-phone behavior, locked-phone alerts, WebSocket delivery, POS final billing and completed-order loyalty remain unverified or deferred.
 - Preserve `dist-build-check/` and `mock-menu-upload.png`; keep PR #58 unmerged and production unchanged.
