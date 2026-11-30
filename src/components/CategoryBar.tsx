@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { Category } from '../types/menu';
-import { ChevronLeft, ChevronRight, Search, Sparkles, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Heart, Search, Sparkles, X } from 'lucide-react';
 
 interface CategoryBarProps {
   categories: Category[];
@@ -11,6 +11,9 @@ interface CategoryBarProps {
   hasOffers?: boolean;
   offersSelected?: boolean;
   onSelectOffers?: () => void;
+  favoriteCount?: number;
+  favoritesSelected?: boolean;
+  onSelectFavorites?: () => void;
 }
 
 export const CategoryBar: React.FC<CategoryBarProps> = ({
@@ -22,6 +25,9 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   hasOffers = false,
   offersSelected = false,
   onSelectOffers,
+  favoriteCount = 0,
+  favoritesSelected = false,
+  onSelectFavorites,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
@@ -107,6 +113,14 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           onScroll={updateScrollEdges}
           className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
         >
+          {onSelectFavorites && (
+            <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
+              className={`min-h-9 shrink-0 rounded-xl border px-3 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
+                ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
+                : 'bg-[#EEF3E9] text-[#283618] border-[#E6E2D8] dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#2F3B32]'}`}>
+              <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
+            </button>
+          )}
           {hasOffers && onSelectOffers && (
             <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
               className={`min-h-9 shrink-0 rounded-xl border px-3 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
@@ -116,7 +130,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
             </button>
           )}
           {categories.map((cat) => {
-            const isActive = cat.id === activeCategoryId && !searchQuery && !offersSelected;
+            const isActive = cat.id === activeCategoryId && !searchQuery && !offersSelected && !favoritesSelected;
             return (
               <button
                 key={cat.id}

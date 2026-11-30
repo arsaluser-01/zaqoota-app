@@ -3,7 +3,7 @@ import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React, { useState } from 'react';
 import { MenuItem } from '../types/menu';
 import { getPosterUrl } from '../lib/supabase';
-import { Box, ImageOff } from 'lucide-react';
+import { Box, Heart, ImageOff } from 'lucide-react';
 
 interface MenuItemGridCardProps {
   item: MenuItem;
@@ -12,6 +12,8 @@ interface MenuItemGridCardProps {
   quantity?: number;
   onAddToCart?: (item: MenuItem) => void;
   onUpdateQuantity?: (id: string | number, newQuantity: number) => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: (item: MenuItem) => void;
 }
 
 export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
@@ -21,6 +23,8 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
   quantity = 0,
   onAddToCart,
   onUpdateQuantity,
+  isFavorite = false,
+  onToggleFavorite,
 }) => {
   const [imgError, setImgError] = useState(false);
   const posterUrl = getPosterUrl(item.poster_path);
@@ -32,6 +36,9 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
       className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-left select-none group"
     >
       <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
+      {onToggleFavorite && <button type="button" aria-label={`${isFavorite ? 'Remove' : 'Save'} ${item.name} ${isFavorite ? 'from' : 'to'} favorites`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(item)} className="absolute right-2 top-2 z-10 grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E6E2D8] bg-white/95 text-[#7A5645] shadow-sm hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
+        <Heart aria-hidden="true" className={`h-5 w-5 ${isFavorite ? 'fill-[#C5A059] text-[#88621E] dark:text-[#EADCB9]' : ''}`} />
+      </button>}
       <div className="pointer-events-none">
         {/* Top Dish Photo */}
         <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] mb-2.5">

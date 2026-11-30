@@ -1,21 +1,22 @@
-# Next steps — Zaqoota Milestone 3
+# Next steps — Zaqoota
 
 ## Active
-1. In one waiter-only session, verify assigned versus unassigned tables, service request accept/complete/escalation, staff-assisted order, attribution and customer visibility.
-2. Use a distinct M3 owner session for authenticated cross-tenant reads and writes across menu, orders, sessions and assignments.
-3. Test actual browser notification delivery where supported and inspect waiter/manager/order composer at 390×844, 768×1024 and 1440×900. Physical phone acceptance remains a user test.
-4. Continue the approved staff operations scope only after the above gates; keep PR #58 draft and unmerged.
+1. Complete authenticated two-tenant backend read/write tests with the existing waiter and M3-owner principals; never use management SQL to impersonate users.
+2. Attempt a direct unassigned-table action using the authenticated waiter through an ordinary-user API/client; document the denial or fix a confirmed defect.
+3. Observe the outstanding synthetic bill request after waiter polling, verify actual foreground notification delivery if available, then accept/complete it and confirm persistent history.
+4. Capture full responsive checks for the waiter workspace at 390×844, 768×1024 and 1440×900 when the browser canvas supports those heights; physical-phone and locked-screen checks remain user acceptance.
+5. Review, commit and push the customer-local favorites slice to the existing preview branch; keep PR #58 draft/unmerged and verify only the protected staging preview.
+6. Continue Milestone 4 optional-account, loyalty completion and recommendation-intelligence requirements without expanding production scope.
 
-## Verified checkpoint · 30 November 2026
-- Application commit `e48dbfbf356a46ab32e864ba097802766437396e`; its source checkpoint is `6820f421dbf11d3714d9ea53ec06121b48c6962f`. Draft PR #58 is open and unmerged.
-- Cloudflare Pages preview deployment `d4ebda59-7ac2-4f10-a9e4-9a5051332ec7` succeeded for `codex/commercial-demo`; URL https://codex-commercial-demo.zaqoota-app.pages.dev. It uses isolated Supabase staging `xhmjsqpegnmexqasjuvr`.
-- Applied staging migrations `20261130100553_staff_order_preparation_notes`, `20261130101111_staff_order_attribution_name`, and `20261130101605_fix_staff_order_note_batch_scope`. Repository filenames match staging history.
-- Hosted manager submitted Table 1 Batch 7: Mint Lemonade, quantity 1, Rs 320, preparation note “QA-only: sauce on the side.” Status was submitted/awaiting confirmation; staging readback confirmed the price, note and `submitted_by`. Staff UI showed “Entered by Staging Manager” and the note.
-- The first RPC attempt exposed SQLSTATE 42702 from a `batch_id` variable/column collision and rolled back. The follow-up `v_saved_batch` migration was applied; the successful repeat and staging readback verify this fix. This was a manager-authored test, not waiter verification.
-- Focused tests (2 across 2 files), TypeScript, Vite build and bundle-safety passed on application commit 6820f42 before the SQL-only correction; the live corrected RPC was exercised. Build retains the existing large model-viewer chunk warning.
-- The in-app browser viewport override had no effect; only its approximately 742×744 manager view was measured. No exact responsive sizes, waiter-only screen, notification delivery, physical phone or locked-screen behavior is claimed.
+## Verified this checkpoint · 30 November 2026
+- Existing code checkpoint `8907d5c`; prior application deployment `e48dbfb` remains the only verified deployed revision.
+- Hosted waiter completed Table 1 call-waiter and water requests. The water request was escalated, dispatched by the manager to Staging Waiter, then accepted/completed by that waiter; history remained visible.
+- Waiter submitted Table 1 Batch 8 (Mineral Water Test, 1.5 L, ice modifier, Rs 330) with a preparation note; manager confirmed it. Customer saw the confirmed line/price, not the note. Staff attribution showed Staging Waiter.
+- Customer submitted a new synthetic bill request; customer side showed Waiting for staff. Waiter screen had not refreshed within the observed short interval. Browser permission is enabled; notification receipt is not verified.
+- Authenticated cross-tenant backend access and unassigned-table RPC denial remain open. Separate M3 owner browser is available but not used to impersonate.
+- Responsive emulation confirmed 390px and 768px widths and 1440×900. Height was constrained to 692px on mobile/tablet, so requested full-height screenshots are still open. No physical-device claim.
+- New uncommitted M4 device-local favorites implementation: 11 focused tests passed, TypeScript/build/safety checks passed. No migration or deployment. Large model-viewer warning remains.
 
 ## Parked / Later
-- Distinct waiter and M3-owner authenticated sessions are still required for role/table boundaries, request lifecycle and two-principal tenant isolation.
-- Browser notification delivery, responsive viewport checks, WebSocket Realtime delivery, physical-phone behavior, POS final billing and completed-order loyalty remain unverified or deferred.
-- Preserve untracked `dist-build-check/` and `mock-menu-upload.png`; do not merge PR #58 or change production.
+- Reliable background/locked-phone notifications, WebSocket delivery, final POS billing, completed-order loyalty, and physical-phone acceptance remain open or deferred.
+- Preserve `dist-build-check/` and `mock-menu-upload.png`; do not merge PR #58 or change production.

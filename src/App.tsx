@@ -31,6 +31,7 @@ import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
+import { getCustomerFavorites, toggleCustomerFavorite } from './lib/customerFavorites';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
@@ -148,6 +149,8 @@ function Application() {
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
+  const [customerFavorites, setCustomerFavorites] = useState<string[]>(() => route.code ? getCustomerFavorites(route.code) : []);
+  const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
     route.code ? getLocalCart(route.code) : []
@@ -156,6 +159,10 @@ function Application() {
   const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useEffect(() => { setOffersSelected(false); }, [route.code]);
+  useEffect(() => {
+    setCustomerFavorites(route.code ? getCustomerFavorites(route.code) : []);
+    setFavoritesSelected(false);
+  }, [route.code]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
@@ -493,6 +500,7 @@ function Application() {
         items: translatedMenu.items.filter((item) => {
           const matchesCategory = String(item.category_id) === String(category.id);
           if (!matchesCategory) return false;
+          if (favoritesSelected && !customerFavorites.includes(String(item.id))) return false;
           if (!query) return true;
           return (
             item.name.toLowerCase().includes(query) ||
@@ -501,7 +509,7 @@ function Application() {
         }),
       }))
       .filter((group) => group.items.length > 0);
-  }, [translatedMenu, customerSearchQuery]);
+  }, [translatedMenu, customerSearchQuery, customerFavorites, favoritesSelected]);
 
   // Selected item for customer dish page
   const selectedItem = useMemo(() => {
@@ -515,6 +523,7 @@ function Application() {
   // Scroll to category section (customer menu)
   const handleSelectCategory = (catId: string | number) => {
     setOffersSelected(false);
+    setFavoritesSelected(false);
     setActiveCategoryId(catId);
     const element = document.getElementById(`category-${catId}`);
     if (element) {
@@ -721,6 +730,13 @@ function Application() {
         hasOffers={hasOffers}
         offersSelected={offersSelected}
         onSelectOffers={handleSelectOffers}
+        favoriteCount={customerFavorites.length}
+        favoritesSelected={favoritesSelected}
+        onSelectFavorites={() => {
+          setCustomerSearchQuery('');
+          setOffersSelected(false);
+          setFavoritesSelected(value => !value);
+        }}
       />
 
       {/* Menu Categories and Dishes */}
@@ -780,7 +796,12 @@ function Application() {
           </div>
         </div>
 
-        {customerSearchQuery && categorizedItems.length === 0 ? (
+        {favoritesSelected && categorizedItems.length === 0 ? (
+          <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
+            <p className="font-bold">No saved dishes yet</p>
+            <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Tap the heart on a dish to save it on this device.</p>
+          </div>
+        ) : customerSearchQuery && categorizedItems.length === 0 ? (
           <div className="text-center py-12 px-4 bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs">
             <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">No dishes found</p>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5 max-w-xs mx-auto leading-relaxed">
@@ -825,6 +846,8 @@ function Application() {
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
+                      isFavorite={customerFavorites.includes(String(item.id))}
+                      onToggleFavorite={dish => setCustomerFavorites(toggleCustomerFavorite(route.code, dish.id))}
                     />
                   ))}
                 </div>
@@ -839,6 +862,8 @@ function Application() {
                       onAddToCart={handleAddToCart}
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
+                      isFavorite={customerFavorites.includes(String(item.id))}
+                      onToggleFavorite={dish => setCustomerFavorites(toggleCustomerFavorite(route.code, dish.id))}
                     />
                   ))}
                 </div>
