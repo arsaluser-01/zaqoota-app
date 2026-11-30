@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { customerSupabase, supabase } from './supabase';
 import type { CartItem } from '../types/cart';
 
 export type TableOrderLineInput = { id: string; quantity: number; selections?: { group_id: string; choice_ids: string[] }[]; preparation_note?: string };
@@ -118,7 +118,9 @@ export async function submitTableOrder(code: string, table: string, items: Pick<
   if (!supabase) throw new Error('Table ordering is unavailable.');
   const lines = toTableOrderLines(items);
   const key = idempotencyKey(code, table, lines);
-  const { data, error } = await supabase.rpc('submit_table_order', {
+  const customerSession = customerSupabase ? (await customerSupabase.auth.getSession()).data.session : null;
+  const client = customerSession && customerSupabase ? customerSupabase : supabase;
+  const { data, error } = await client!.rpc(customerSession ? 'customer_submit_table_order' : 'submit_table_order', {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
     p_idempotency_key: key, p_lines: lines,
   });

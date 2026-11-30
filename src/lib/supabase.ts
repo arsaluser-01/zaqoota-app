@@ -21,6 +21,15 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!)
   : null;
 
+// Customer identity is isolated from the shared owner/staff session. Guests
+// keep using the public client; customer links can never replace a staff login.
+export const customerSupabase: SupabaseClient | null = isSupabaseConfigured
+  ? createClient(supabaseUrl!, supabaseAnonKey!, {
+      auth: { storageKey: 'zaqoota.customer.auth', persistSession: true, autoRefreshToken: true,
+        detectSessionInUrl: new URLSearchParams(window.location.search).has('customer_auth') },
+    })
+  : null;
+
 /**
  * Builds the restaurant logo URL from the 'branding' bucket
  * or respects an already-specified bucket path / absolute URL.

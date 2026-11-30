@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
 import { ThemeToggle } from './ThemeToggle';
-import { UtensilsCrossed, Share2, Check, Sparkles } from 'lucide-react';
+import { UtensilsCrossed, Share2, Check, Sparkles, UserRound } from 'lucide-react';
 
 interface HeaderProps {
   restaurant: Restaurant;
@@ -10,9 +10,10 @@ interface HeaderProps {
   hasUrdu?: boolean;
   language?: 'original' | 'ur';
   onToggleLanguage?: () => void;
+  onOpenCustomerAccount?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage }) => {
+export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage, onOpenCustomerAccount }) => {
   const [logoError, setLogoError] = useState(false);
   const [copied, setCopied] = useState(false);
   const logoUrl = getLogoUrl(restaurant.logo_path);
@@ -99,6 +100,9 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
                 {language === 'ur' ? 'اردو' : 'English'}
               </button>
             )}
+            {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
+              aria-label="Customer account" title="Customer account"><UserRound className="h-4 w-4" aria-hidden="true" /></button>}
             <button
               type="button"
               onClick={handleShare}

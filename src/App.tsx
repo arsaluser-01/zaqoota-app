@@ -6,7 +6,7 @@ import { CURRENCY_CODE } from './lib/currency';
 
 import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type SelectedDishOption, type MenuItem } from './types/menu';
-import { logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
+import { customerSupabase, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { fetchPricedMenu } from './lib/offersApi';
 import { bundleCartItem, snapshotDelay, type OfferSnapshot } from './lib/offers';
 import { MenuOffers } from './components/MenuOffers';
@@ -32,6 +32,8 @@ import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { getCustomerFavorites, toggleCustomerFavorite } from './lib/customerFavorites';
+import { readCustomerFavorites, writeCustomerFavorite } from './lib/customerAccounts';
+import { buildCustomerReorder, mergeReorderItems } from './lib/customerReorder';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
@@ -42,10 +44,11 @@ const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => 
 const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
 const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').then(m => ({ default: m.OwnerDashboard })));
 const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then(m => ({ default: m.ResetPassword })));
+const CustomerAccount = lazy(() => import('./components/CustomerAccount').then(m => ({ default: m.CustomerAccount })));
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -63,6 +66,7 @@ function parseCurrentRoute(): RouteInfo {
   if (pathname === '/staff' || pathname === '/staff/') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(window.location.search);
   const tableId = searchParams.get('t') || searchParams.get('table');
+  if (pathname === '/account' || pathname === '/account/') return { type: 'customer-account', code: searchParams.get('restaurant') || '', tableId };
   if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
 
   if (pathname === '/reset-password') {
@@ -150,6 +154,8 @@ function Application() {
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
   const [customerFavorites, setCustomerFavorites] = useState<string[]>(() => route.code ? getCustomerFavorites(route.code) : []);
+  const [customerUserId, setCustomerUserId] = useState<string | null>(null);
+  const [favoriteSyncError, setFavoriteSyncError] = useState('');
   const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
@@ -160,9 +166,19 @@ function Application() {
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useEffect(() => { setOffersSelected(false); }, [route.code]);
   useEffect(() => {
-    setCustomerFavorites(route.code ? getCustomerFavorites(route.code) : []);
+    setFavoriteSyncError('');
     setFavoritesSelected(false);
-  }, [route.code]);
+    if (!route.code) { setCustomerFavorites([]); return; }
+    if (!customerUserId) { setCustomerFavorites(getCustomerFavorites(route.code)); return; }
+    let active = true;
+    setCustomerFavorites([]);
+    void readCustomerFavorites(route.code).then(rows => {
+      if (active && rows) setCustomerFavorites(rows);
+    }).catch(() => {
+      if (active) setFavoriteSyncError('Account favorites could not be synced.');
+    });
+    return () => { active = false; };
+  }, [route.code, customerUserId]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
@@ -341,6 +357,18 @@ function Application() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!customerSupabase) return;
+    let active = true;
+    void customerSupabase.auth.getSession().then(({ data: { session } }) => {
+      if (active) setCustomerUserId(session?.user.id ?? null);
+    });
+    const { data: { subscription } } = customerSupabase.auth.onAuthStateChange((_event, session) => {
+      if (active) setCustomerUserId(session?.user.id ?? null);
+    });
+    return () => { active = false; subscription.unsubscribe(); };
+  }, []);
+
   // Listen to browser forward/back buttons
   useEffect(() => {
     const handlePopState = () => {
@@ -466,6 +494,27 @@ function Application() {
   }, [route.code]);
 
   useEffect(() => {
+    const pending = window.history.state?.customerReorder;
+    if (route.type !== 'menu' || !menuData || menuDataCode !== route.code || !pending || !Array.isArray(pending.lines)) return;
+    window.history.replaceState({}, '', window.location.href);
+    const rebuilt = buildCustomerReorder(pending, menuData.items, offerSnapshot, CURRENCY_CODE);
+    const merged = mergeReorderItems(cartItemsRef.current, rebuilt.items);
+    if (!merged) {
+      setCartNotice('This order is above the current table-order limits. Your existing selection was kept.');
+      setIsCartOpen(true);
+      return;
+    }
+    cartItemsRef.current = merged;
+    setCartItems(merged);
+    saveLocalCart(route.code, merged);
+    setCartNotice(rebuilt.unavailable
+      ? `${rebuilt.unavailable} previous item${rebuilt.unavailable === 1 ? ' was' : 's were'} unavailable and skipped. Current menu prices and options were restored for the rest.`
+      : 'Previous items were added. Current menu prices and options were restored; review before submitting.');
+    setIsCartOpen(true);
+    void refreshPricing();
+  }, [route.type, route.code, menuData, menuDataCode, offerSnapshot, refreshPricing]);
+
+  useEffect(() => {
     const delay = snapshotDelay(offerSnapshot);
     if (menuDataCode !== route.code || !isCustomerRoute || delay === null || !Number.isFinite(delay)) return;
     const wait = Math.min(2147483647, Math.max(delay, 100));
@@ -543,8 +592,24 @@ function Application() {
     menuData && (menuData.items.some(item => item.offer) || menuData.promotions?.some(promotion => promotion.is_active !== false))
   ) || Boolean(offerSnapshot?.bundles.length || offerSnapshot?.discounts.length);
 
+  const handleToggleFavorite = (dishId: string | number) => {
+    const next = toggleCustomerFavorite(route.code, dishId);
+    setCustomerFavorites(next);
+    setFavoriteSyncError('');
+    if (customerUserId) {
+      void writeCustomerFavorite(route.code, dishId, next.includes(String(dishId))).catch(() => {
+        setFavoriteSyncError('Favorite saved on this device, but account sync failed. Check your connection.');
+      });
+    }
+  };
+
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
+  if (route.type === 'customer-account') return <CustomerAccount
+    restaurantCode={route.code} table={route.tableId}
+    onBack={() => navigate(route.code ? `/m/${encodeURIComponent(route.code)}${route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''}` : '/')}
+    onReorder={order => navigate(`/m/${encodeURIComponent(route.code)}${route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''}`, { state: { customerReorder: order } })}
+  />;
   if (route.type === 'reset') {
     return (
       <ResetPassword
@@ -720,6 +785,7 @@ function Application() {
           setCustomerSearchQuery('');
           setOffersSelected(false);
         }}
+        onOpenCustomerAccount={() => navigate(`/account?restaurant=${encodeURIComponent(route.code)}${route.tableId ? `&t=${encodeURIComponent(route.tableId)}` : ''}`)}
       />
 
       {/* Sticky Category Bar with Customer Search and Category Chips */}
@@ -740,6 +806,7 @@ function Application() {
           setFavoritesSelected(value => !value);
         }}
       />
+      {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-[#C5A059]/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-[#242D26] dark:text-[#EADCB9]">{favoriteSyncError}</p>}
 
       {/* Menu Categories and Dishes */}
       <main id="menu-main" className="menu-container scroll-mt-24 pt-3 md:pt-4 space-y-4 md:space-y-6">
@@ -849,7 +916,7 @@ function Application() {
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
                       isFavorite={customerFavorites.includes(String(item.id))}
-                      onToggleFavorite={dish => setCustomerFavorites(toggleCustomerFavorite(route.code, dish.id))}
+                      onToggleFavorite={dish => handleToggleFavorite(dish.id)}
                     />
                   ))}
                 </div>
@@ -865,7 +932,7 @@ function Application() {
                       onUpdateQuantity={handleUpdateCartQuantity}
                       onClick={() => openDish(item.id)}
                       isFavorite={customerFavorites.includes(String(item.id))}
-                      onToggleFavorite={dish => setCustomerFavorites(toggleCustomerFavorite(route.code, dish.id))}
+                      onToggleFavorite={dish => handleToggleFavorite(dish.id)}
                     />
                   ))}
                 </div>
