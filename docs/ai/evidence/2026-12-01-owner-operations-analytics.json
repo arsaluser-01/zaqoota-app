@@ -3,23 +3,64 @@
   "branch": "codex/commercial-demo",
   "baseCheckpoint": "b73622e",
   "sourceCommit": "02516976d65bf7adfc9e6a5c3367dc4d9d0645f8",
-  "previewDeployment": { "status": "success", "id": "e9e3aab9-f7fa-40df-9d27-e24490073c4e", "url": "https://e9e3aab9.zaqoota-app.pages.dev", "branchUrl": "https://codex-commercial-demo.zaqoota-app.pages.dev", "branch": "codex/commercial-demo", "environment": "preview" },
+  "previewDeployment": {
+    "status": "success",
+    "id": "e9e3aab9-f7fa-40df-9d27-e24490073c4e",
+    "url": "https://e9e3aab9.zaqoota-app.pages.dev",
+    "branchUrl": "https://codex-commercial-demo.zaqoota-app.pages.dev",
+    "branch": "codex/commercial-demo",
+    "environment": "preview"
+  },
   "environment": "isolated Supabase staging xhmjsqpegnmexqasjuvr; disposable local PGlite test database",
   "analytics": {
     "migration": "owner_operations_analytics_status_breakdown",
     "stagingApplied": true,
     "metadata": "SECURITY DEFINER; search_path empty; anon EXECUTE false; authenticated EXECUTE true",
     "readOnlyArsalStagingAggregates7dAnd30d": {
-      "orderBatches": { "total": 9, "confirmed": 7, "submitted": 1, "cancelled": 1 },
-      "serviceRequests": { "total": 21, "completed": 18, "pending": 3, "validAcceptanceSamples": 18, "averageAcceptanceMinutes": 11.6 },
-      "feedback": { "responses": 1, "averageRating": 5.0 },
-      "loyalty": { "awards": 0, "redemptions": 0, "pointsAwarded": 0, "pointsRedeemed": 0 },
+      "orderBatches": {
+        "total": 9,
+        "confirmed": 7,
+        "submitted": 1,
+        "cancelled": 1
+      },
+      "serviceRequests": {
+        "total": 21,
+        "completed": 18,
+        "pending": 3,
+        "validAcceptanceSamples": 18,
+        "averageAcceptanceMinutes": 11.6
+      },
+      "feedback": {
+        "responses": 1,
+        "averageRating": 5.0
+      },
+      "loyalty": {
+        "awards": 0,
+        "redemptions": 0,
+        "pointsAwarded": 0,
+        "pointsRedeemed": 0
+      },
       "topOrderedItems": [
-        { "name": "Beef Pulao", "quantity": 1 },
-        { "name": "Beef Seekh Kabab", "quantity": 1 },
-        { "name": "Chicken Karahi — Half", "quantity": 2 },
-        { "name": "Mineral Water (Test) — 1.5 L, Chilled with ice", "quantity": 3 },
-        { "name": "Mint Lemonade", "quantity": 3 }
+        {
+          "name": "Beef Pulao",
+          "quantity": 1
+        },
+        {
+          "name": "Beef Seekh Kabab",
+          "quantity": 1
+        },
+        {
+          "name": "Chicken Karahi — Half",
+          "quantity": 2
+        },
+        {
+          "name": "Mineral Water (Test) — 1.5 L, Chilled with ice",
+          "quantity": 3
+        },
+        {
+          "name": "Mint Lemonade",
+          "quantity": 3
+        }
       ],
       "interpretation": "Counts are current batch/request states for records created in each UTC range; response average uses only accepted_at >= created_at. 7-day and 30-day aggregates currently match."
     }
@@ -32,9 +73,18 @@
     "productionBuildAndOutputSafety": "Passed; existing large model-viewer chunk warning remains."
   },
   "hostedOwnerDashboard": "Not verified: no owner-authorized in-app browser session was available. The protected preview opened to a Cloudflare consent screen instead of the owner dashboard. Read-only aggregates and database metadata are not owner-session proof.",
-  "responsiveVisual": "Not completed: local Vite service exited/not reachable from the in-app browser (connection timeout); no phone/tablet/desktop screenshots produced. Physical-device acceptance remains open.",
+  "responsiveVisual": "Actual in-app browser viewport override verified for customer menu and authenticated manager workspace at 390x844, 768x1024 and 1440x900. Browser-reported document widths did not exceed viewport widths. Customer categories use horizontal scrolling and order preview remains anchored; manager metrics stack on phone and use three columns on desktop. Screenshots were captured in the in-app browser but not saved as repository files. Owner Analytics and waiter-only views remain unverified; no physical phone was used.",
   "attribution": "No offer conversion or recommendation engagement was added because reliable impression/acceptance events are not recorded.",
   "productionChanged": false,
   "merged": false,
-  "personalAcceptance": false
+  "personalAcceptance": false,
+  "hostedServiceRequest": {
+    "id": "613948e6-c16b-48e4-bc5d-39ff3c079398",
+    "table": 1,
+    "kind": "Call waiter",
+    "observed": "Waiting for staff, manager accepted, manager completed, customer menu displayed Completed on return",
+    "duplicateSuppression": "Customer request action disabled while pending",
+    "analyticsRefreshedAfter": "No"
+  },
+  "notificationDelivery": "Not verified. Manager page continued to display Enable browser alerts and Enable sound; no permission grant or foreground delivery was observed. Polling cadence displayed as 15 seconds active / 60 seconds background, but automatic refresh was not proven. Locked-phone Web Push remains unverified."
 }
