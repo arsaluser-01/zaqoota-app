@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
+import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
 import { validStaffOptionSelections } from '../../lib/staffOrders';
+import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
 import type { DishOptionGroup, DishOptionSelections } from '../../types/menu';
-import { supabase } from '../../lib/supabase';
 import { button, input } from './service';
 
-type AssistedDish = { id: string; name: string; name_ur: string | null; price: number; order_options: DishOptionGroup[] };
+type AssistedCategory = { id: string; name: string; name_ur: string | null; sort_order: number };
+type AssistedDish = { id: string; category_id: string; category_name: string; name: string; name_ur: string | null; description: string | null; price: number; poster_path: string | null; order_options: DishOptionGroup[] };
 type AssistedBundle = { id: string; title: string; price: number; original: number; contents: { id: string; name: string; quantity: number }[] };
-type AssistedCatalog = { currency: string; tables: string[]; items: AssistedDish[]; bundles: AssistedBundle[] };
+type AssistedCatalog = { currency: string; tables: string[]; categories: AssistedCategory[]; items: AssistedDish[]; bundles: AssistedBundle[] };
 type DraftLine = { id: string; type: 'dish' | 'bundle'; name: string; quantity: number; price: number; selections: DishOptionSelections; optionLabel: string };
 
-export default function StaffAssistedOrder({ restaurant, onSubmitted }: { restaurant: string; onSubmitted: () => void }) {
+export default function StaffAssistedOrder({ restaurant, preferredTable = '', onSubmitted }: { restaurant: string; preferredTable?: string; onSubmitted: () => void }) {
   const [catalog, setCatalog] = useState<AssistedCatalog | null>(null);
   const [loading, setLoading] = useState(true);
   const [table, setTable] = useState('');
@@ -20,6 +23,8 @@ export default function StaffAssistedOrder({ restaurant, onSubmitted }: { restau
   const [quantity, setQuantity] = useState(1);
   const [selections, setSelections] = useState<DishOptionSelections>({});
   const [lines, setLines] = useState<DraftLine[]>([]);
+  const [category, setCategory] = useState('all');
+  const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -34,35 +39,30 @@ export default function StaffAssistedOrder({ restaurant, onSubmitted }: { restau
       else {
         const result = data as AssistedCatalog;
         setCatalog(result);
-        setTable(current => result.tables.includes(current) ? current : result.tables[0] ?? '');
+        setTable(current => result.tables.includes(preferredTable) ? preferredTable : result.tables.includes(current) ? current : result.tables[0] ?? '');
         setMessage('');
       }
       setLoading(false);
     })();
     return () => { active = false; };
-  }, [restaurant]);
+  }, [preferredTable, restaurant]);
 
   const [kind, id] = choice.split(':');
   const dish = kind === 'dish' ? catalog?.items.find(item => item.id === id) : undefined;
   const bundle = kind === 'bundle' ? catalog?.bundles.find(item => item.id === id) : undefined;
   const optionGroups = useMemo(() => dish?.order_options?.filter(group => group.is_available) ?? [], [dish]);
-  const optionsValid = !dish || (
-    !dish.order_options?.some(group => group.required && !group.is_available) &&
-    validStaffOptionSelections(optionGroups, selections)
-  );
+  const optionsValid = !dish || (!dish.order_options?.some(group => group.required && !group.is_available) && validStaffOptionSelections(optionGroups, selections));
+  const visibleItems = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return (catalog?.items ?? []).filter(item => (category === 'all' || String(item.category_id) === category) &&
+      (!query || `${item.name} ${item.name_ur ?? ''} ${item.description ?? ''}`.toLocaleLowerCase().includes(query)));
+  }, [catalog?.items, category, search]);
 
-  function choose(value: string) {
-    setChoice(value);
-    setSelections({});
-    setMessage('');
-  }
-
+  function choose(value: string) { setChoice(value); setSelections({}); setMessage(''); setQuantity(1); }
   function updateChoice(group: DishOptionGroup, choiceId: string, checked: boolean) {
     setSelections(current => {
       const prior = current[group.id] ?? [];
-      const next = group.max_select === 1
-        ? (checked ? [choiceId] : [])
-        : checked ? [...prior, choiceId] : prior.filter(id => id !== choiceId);
+      const next = group.max_select === 1 ? (checked ? [choiceId] : []) : checked ? [...prior, choiceId] : prior.filter(id => id !== choiceId);
       return { ...current, [group.id]: next };
     });
   }
@@ -72,20 +72,22 @@ export default function StaffAssistedOrder({ restaurant, onSubmitted }: { restau
     if (dish && !optionsValid) { setMessage('Choose the required dish options first.'); return; }
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) { setMessage('Quantity must be between 1 and 20.'); return; }
     const product = dish ?? bundle!;
-    const selectedNames = dish ? optionGroups.flatMap(group =>
-      (selections[group.id] ?? []).map(choiceId => group.choices.find(choice => choice.id === choiceId)?.name ?? '')).filter(Boolean) : [];
-    const optionLabel = selectedNames.join(', ');
-    const line: DraftLine = {
-      id: product.id, type: dish ? 'dish' : 'bundle', name: dish ? dish.name : bundle!.title,
-      quantity, price: Number(product.price), selections: dish ? selections : {}, optionLabel,
-    };
+    let resolvedPrice = Number(product.price);
+    if (dish) {
+      try { resolvedPrice = resolveDishOptionPrice(dish.price, dish.order_options ?? [], selections).unitPrice; }
+      catch { setMessage('Choose the required dish options first.'); return; }
+    }
+    const selectedNames = dish ? optionGroups.flatMap(group => (selections[group.id] ?? [])
+      .map(choiceId => group.choices.find(option => option.id === choiceId)?.name ?? '').filter(Boolean)) : [];
+    const line: DraftLine = { id: product.id, type: dish ? 'dish' : 'bundle', name: dish ? dish.name : bundle!.title,
+      quantity, price: resolvedPrice, selections: dish ? selections : {}, optionLabel: selectedNames.join(', ') };
     setLines(current => {
       const fingerprint = (entry: DraftLine) => JSON.stringify([entry.id, entry.type, entry.selections]);
       const existing = current.find(entry => fingerprint(entry) === fingerprint(line));
       if (existing) return current.map(entry => entry === existing ? { ...entry, quantity: Math.min(20, entry.quantity + line.quantity) } : entry);
       return [...current, line];
     });
-    setMessage('Added to this table’s order. Prices are checked again when submitted.');
+    setMessage('Added to this table’s order. Final prices are checked again when submitted.');
   }
 
   async function submit() {
@@ -95,72 +97,77 @@ export default function StaffAssistedOrder({ restaurant, onSubmitted }: { restau
       currency: catalog.currency, poster_path: null, quantity: line.quantity,
       optionSelections: Object.fromEntries(Object.entries(line.selections).filter(([, ids]) => ids.length)),
     }));
-    setBusy(true);
-    setMessage('Checking current availability and prices…');
+    setBusy(true); setMessage('Checking current availability and prices…');
     let result: Awaited<ReturnType<typeof submitStaffTableOrder>>;
     try { result = await submitStaffTableOrder(restaurant, table, items); }
-    catch { setBusy(false); setMessage('The connection interrupted this order. Retry to check the same submission safely.'); return; }
+    catch { setBusy(false); setMessage('Connection interrupted. Retry safely to check this submission.'); return; }
     setBusy(false);
-    if (result.errorCode) {
-      setMessage(result.errorCode === '42501' ? 'This table is not assigned to your account.' : 'The order could not be submitted. Refresh the menu and try again.');
-      return;
-    }
+    if (result.errorCode) { setMessage(result.errorCode === '42501' ? 'This table is not assigned to your account.' : 'The order could not be submitted. Refresh the menu and try again.'); return; }
     if (result.data?.status === 'unavailable') { setMessage('This table or menu is not available for ordering.'); return; }
     if (result.data?.status === 'limited') { setMessage('Please wait a moment before sending another order for this table.'); return; }
     const batch = result.data?.batch;
     setMessage(batch ? `Submitted · Batch ${batch.batch_no} · ${formatPrice(batch.estimated_total)}. Awaiting restaurant confirmation.` : 'Order submitted.');
-    setLines([]);
-    onSubmitted();
+    setLines([]); onSubmitted();
   }
 
-  return <section className="space-y-3 rounded-2xl border border-[#C5A059]/35 bg-[#FFFCF5] p-4 dark:bg-[#202720]" aria-labelledby="assisted-order-title">
-    <div><h3 id="assisted-order-title" className="font-heading font-extrabold">Take a table order</h3>
-      <p className="mt-1 text-xs text-[#636D64] dark:text-[#AAB4AA]">Submitted to the same table session and validated against live menu prices. Final billing stays with the POS.</p></div>
-    {loading ? <p role="status" className="text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 ?
-      <p role="status" className="rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">No active tables are assigned to this account.</p> : <>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <label className="space-y-1 text-xs font-semibold"><span>Table</span><select className={input} value={table} onChange={event => setTable(event.target.value)}>
-          {catalog.tables.map(value => <option key={value} value={value}>Table {value}</option>)}
-        </select></label>
-        <label className="space-y-1 text-xs font-semibold"><span>Dish or meal bundle</span><select className={input} value={choice} onChange={event => choose(event.target.value)}>
-          <option value="">Choose a menu item</option>
-          <optgroup label="Dishes">{catalog.items.map(item => <option key={item.id} value={`dish:${item.id}`}>{item.name} · {formatPrice(item.price)}</option>)}</optgroup>
-          {catalog.bundles.length > 0 && <optgroup label="Meal bundles">{catalog.bundles.map(item => <option key={item.id} value={`bundle:${item.id}`}>{item.title} · {formatPrice(item.price)}</option>)}</optgroup>}
+  return <section className="overflow-hidden rounded-3xl border border-[#D9C99F] bg-white shadow-sm dark:border-[#3A463D] dark:bg-[#1A201B]" aria-labelledby="assisted-order-title">
+    <header className="border-b border-[#E6E2D8] bg-[#F7F3E9] px-4 py-4 dark:border-[#2F3B32] dark:bg-[#202720] sm:px-5">
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Table-side service</p><h3 id="assisted-order-title" className="mt-1 font-heading text-xl font-extrabold">Build an order</h3>
+        <p className="mt-1 text-sm text-[#636D64] dark:text-[#AAB4AA]">Choose dishes, review options, and submit to the existing table session.</p></div>
+        <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} onChange={event => setTable(event.target.value)}>
+          {catalog?.tables.map(value => <option key={value} value={value}>Table {value}</option>)}
         </select></label>
       </div>
-      {dish?.order_options?.some(group => group.required && !group.is_available) && <p role="alert" className="rounded-xl bg-amber-500/10 p-3 text-sm">This dish has a required option that is unavailable. Ask the owner to update it before ordering.</p>}
-      {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
-        <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend>
-        <div className="flex flex-wrap gap-2">{group.choices.filter(choice => choice.is_available).map(choice => {
-          const selected = selections[group.id]?.includes(choice.id) ?? false;
-          const controlId = `staff-option-${group.id}-${choice.id}`;
-          return <label key={choice.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
-            <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`}
-              checked={selected} disabled={!selected && (selections[group.id]?.length ?? 0) >= group.max_select}
-              onChange={event => updateChoice(group, choice.id, event.target.checked)} />
-            <span>{choice.name}</span>
-            {group.kind === 'size' && choice.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(choice.price_override)}</span>}
-            {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(choice.price_adjustment ?? 0)}</span>}
-          </label>;
-        })}</div>
-      </fieldset>)}
-      {bundle && <p className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]">Includes {bundle.contents.map(item => `${item.quantity} × ${item.name}`).join(' · ')}. The bundle price is rechecked on submit.</p>}
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="w-28 space-y-1 text-xs font-semibold"><span>Quantity</span><input className={input} type="number" min={1} max={20} step={1} value={quantity} onChange={event => setQuantity(Number(event.target.value))} /></label>
-        <button type="button" className={button} disabled={!choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add to order</button>
-      </div>
-      {lines.length > 0 && <div className="space-y-2 rounded-xl border border-current/15 p-3">
-        <h4 className="text-sm font-bold">Order to submit</h4>
-        {lines.map((line, index) => <div key={`${line.id}-${line.type}-${index}`} className="flex items-start justify-between gap-2 text-sm">
-          <span>{line.quantity} × {line.name}{line.optionLabel ? ` — ${line.optionLabel}` : ''}</span>
-          <button type="button" className="min-h-9 px-2 text-xs font-semibold text-rose-700 dark:text-rose-300" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove</button>
-        </div>)}
-        <p className="text-xs text-[#636D64] dark:text-[#AAB4AA]">Discounts and bundle pricing are validated by the order service. No customer charge is collected here.</p>
-        <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy} onClick={() => void submit()}>
-          {busy ? 'Submitting…' : `Submit order for Table ${table}`}
-        </button>
+    </header>
+    {loading ? <p role="status" className="p-5 text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 ?
+      <p role="status" className="m-4 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">No active tables are assigned to this account.</p> : <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(300px,.8fr)] sm:p-5">
+        <div className="min-w-0 space-y-4">
+          <label className="relative block"><Search aria-hidden="true" className="absolute left-3 top-3.5 text-[#788178]" size={18} /><span className="sr-only">Search menu</span><input className={input + ' pl-10'} value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a dish…" /></label>
+          <nav aria-label="Menu categories" className="flex gap-2 overflow-x-auto pb-1">
+            <button type="button" className={`${button} shrink-0 ${category === 'all' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-pressed={category === 'all'} onClick={() => setCategory('all')}>All dishes</button>
+            {catalog.categories.map(value => <button type="button" key={value.id} className={`${button} shrink-0 ${category === String(value.id) ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-pressed={category === String(value.id)} onClick={() => setCategory(String(value.id))}>{value.name}</button>)}
+          </nav>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {visibleItems.map(item => {
+              const image = getPosterUrl(item.poster_path);
+              const selected = choice === `dish:${item.id}`;
+              return <button type="button" key={item.id} aria-pressed={selected} onClick={() => choose(`dish:${item.id}`)} className={`group overflow-hidden rounded-2xl border text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A67C2F] ${selected ? 'border-[#A67C2F] ring-2 ring-[#C5A059]/30' : 'border-[#E6E2D8] hover:border-[#C5A059] dark:border-[#354037]'}`}>
+                <div className="relative aspect-[16/9] overflow-hidden bg-[#EEF0EA] dark:bg-[#242D26]">{image ? <img src={image} alt="" loading="lazy" className="h-full w-full object-cover transition duration-200 group-hover:scale-[1.02]" /> : <div className="flex h-full items-center justify-center text-[#7C877D]"><UtensilsCrossed aria-hidden="true" size={28} /></div>}
+                  <span className="absolute bottom-2 right-2 rounded-full bg-[#151B16]/90 px-3 py-1 text-sm font-extrabold text-white">{formatPrice(item.price)}</span>
+                </div>
+                <span className="block p-3"><span className="block text-xs font-semibold text-[#788178] dark:text-[#AAB4AA]">{item.category_name}</span><span className="mt-1 block font-heading font-extrabold">{item.name}</span>{item.description && <span className="mt-1 line-clamp-2 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{item.description}</span>}
+                  {item.order_options?.some(group => group.required) && <span className="mt-2 inline-flex rounded-full bg-[#F6F0DF] px-2 py-1 text-[11px] font-bold text-[#72551C] dark:bg-[#383221] dark:text-[#E4CB8B]">Choose options</span>}
+                </span>
+              </button>;
+            })}
+            {visibleItems.length === 0 && <p role="status" className="rounded-2xl bg-[#F3EFEA] p-5 text-sm dark:bg-[#242D26]">No dishes match this search.</p>}
+          </div>
+          {catalog.bundles.length > 0 && <div className="space-y-2"><h4 className="font-heading font-extrabold">Meal bundles</h4><div className="grid gap-2 sm:grid-cols-2">{catalog.bundles.map(item => <button key={item.id} type="button" aria-pressed={choice === `bundle:${item.id}`} onClick={() => choose(`bundle:${item.id}`)} className={`min-h-16 rounded-2xl border p-3 text-left ${choice === `bundle:${item.id}` ? 'border-[#A67C2F] bg-[#FBF6E9] dark:bg-[#292B20]' : 'border-[#E6E2D8] dark:border-[#354037]'}`}><span className="flex items-start justify-between gap-3"><span className="font-bold">{item.title}<span className="mt-1 block text-xs font-normal text-[#69736A] dark:text-[#AAB4AA]">{item.contents.map(part => `${part.quantity} × ${part.name}`).join(' · ')}</span></span><span className="whitespace-nowrap font-extrabold">{formatPrice(item.price)}</span></span></button>)}</div></div>}
+        </div>
+        <aside className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-[#FBFAF7] p-4 dark:border-[#354037] dark:bg-[#202720] lg:sticky lg:top-4 lg:self-start">
+          <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
+          {dish?.order_options?.some(group => group.required && !group.is_available) && <p role="alert" className="rounded-xl bg-amber-500/10 p-3 text-sm">A required option is unavailable. Ask the owner to update this dish.</p>}
+          {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
+            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">{group.choices.filter(option => option.is_available).map(option => {
+              const selected = selections[group.id]?.includes(option.id) ?? false;
+              const controlId = `staff-option-${group.id}-${option.id}`;
+              return <label key={option.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
+                <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`} checked={selected}
+                  disabled={!selected && (selections[group.id]?.length ?? 0) >= group.max_select} onChange={event => updateChoice(group, option.id, event.target.checked)} />
+                <span>{option.name}</span>{group.kind === 'size' && option.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(option.price_override)}</span>}
+                {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(option.price_adjustment ?? 0)}</span>}
+              </label>;
+            })}</div>
+          </fieldset>)}
+          {bundle && <p className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]">Includes {bundle.contents.map(item => `${item.quantity} × ${item.name}`).join(' · ')}.</p>}
+          {(dish || bundle) && <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Quantity</span><div className="flex items-center gap-2"><button type="button" aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}><Minus size={16} /></button><span className="min-w-8 text-center font-extrabold" aria-live="polite">{quantity}</span><button type="button" aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity >= 20} onClick={() => setQuantity(value => Math.min(20, value + 1))}><Plus size={16} /></button></div></div>}
+          <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
+          <div className="border-t border-[#E6E2D8] pt-3 dark:border-[#354037]"><div className="flex items-center justify-between gap-2"><h4 className="font-heading font-extrabold">Draft order</h4><span className="text-xs font-semibold text-[#788178]">{lines.reduce((sum, line) => sum + line.quantity, 0)} items</span></div>
+            {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="flex items-start justify-between gap-2 rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove</button></li>)}</ul>}
+            {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
+          </div>
+        </aside>
       </div>}
-    </>}
-    {message && <p role="status" className="text-sm">{message}</p>}
+    {message && <p role="status" aria-live="polite" className="border-t border-[#E6E2D8] px-4 py-3 text-sm dark:border-[#354037]">{message}</p>}
   </section>;
 }

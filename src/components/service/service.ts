@@ -29,9 +29,23 @@ export type ServiceRequest = Receipt & {
   dispatched_by?: string | null;
   dispatched_at?: string | null;
   completed_by?: string | null;
+  escalation_level?: 'normal' | 'reminder' | 'overdue' | 'critical';
 };
+export function serviceRequestUrgency(request: ServiceRequest, now = Date.now()) {
+  return request.escalation_level ?? requestUrgency(request.created_at, now);
+}
 export type ServiceRole = 'owner' | 'manager' | 'waiter';
-export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[]; display_name?: string };
+export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[]; display_name?: string; availability?: 'available' | 'break' | 'off_shift' };
+
+export function requestAgeMinutes(createdAt: string, now = Date.now()): number {
+  const value = Date.parse(createdAt);
+  return Number.isFinite(value) ? Math.max(0, Math.floor((now - value) / 60_000)) : 0;
+}
+
+export function requestUrgency(createdAt: string, now = Date.now()): 'normal' | 'reminder' | 'overdue' | 'critical' {
+  const age = requestAgeMinutes(createdAt, now);
+  return age >= 15 ? 'critical' : age >= 10 ? 'overdue' : age >= 5 ? 'reminder' : 'normal';
+}
 
 export function parseServiceTokens(raw: string | null): string[] {
   if (!raw) return [];

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isServiceActionDisabled, parseServiceTokens, serializeServiceTokens, type ServiceKind } from './service';
+import { isServiceActionDisabled, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, type ServiceKind } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -25,4 +25,13 @@ it('locks only the request type currently submitting', () => {
   expect(isServiceActionDisabled('bill', busy, false)).toBe(true);
   expect(isServiceActionDisabled('water', busy, false)).toBe(false);
   expect(isServiceActionDisabled('waiter', busy, true)).toBe(true);
+});
+
+it('uses transparent waiting-time bands for reminders and escalations', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  expect(requestAgeMinutes('2026-11-30T11:57:00Z', now)).toBe(3);
+  expect(requestUrgency('2026-11-30T11:56:00Z', now)).toBe('normal');
+  expect(requestUrgency('2026-11-30T11:55:00Z', now)).toBe('reminder');
+  expect(requestUrgency('2026-11-30T11:50:00Z', now)).toBe('overdue');
+  expect(requestUrgency('2026-11-30T11:45:00Z', now)).toBe('critical');
 });
