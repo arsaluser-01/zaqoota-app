@@ -4,9 +4,10 @@
   "sourceCommit": "f41a908eb50fe96c8d6e3f207035ace636775786",
   "preview": {
     "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-    "deploymentId": "23bb9432-588b-42d3-9f45-7dae1d37ab2e",
+    "deploymentId": "2f1a4537-ec62-4e7a-95e0-958b4e5680d1",
     "environment": "Cloudflare Pages preview",
-    "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr"
+    "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
+    "latestDeploymentCommit": "7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585"
   },
   "implementation": [
     "Manager floor summary derived from authorized tables, open sessions, requests and staff assignments.",
@@ -21,7 +22,7 @@
   },
   "hostedBrowser": {
     "authenticatedRole": "manager",
-    "verified": "After reload the live floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0; active Table 1 and QR-enabled/no-session states were visible.",
+    "verified": "After reload the live floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0; active Table 1 and QR-enabled/no-session states were visible. The composer was exercised without submitting: a synthetic Mint Lemonade draft at Rs 320 appeared in the persistent strip and was removed; no database write occurred.",
     "beforeAfterScreenshots": "Captured in the in-app browser during this session at its available viewport; not exported as repository artifacts.",
     "requestedViewports": "390x844, 768x1024 and 1440x900 were not individually set or verified.",
     "waiterWorkflow": "Not verified; current browser sessions are manager sessions."

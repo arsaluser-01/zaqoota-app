@@ -4,8 +4,8 @@
 Complete remaining Milestone 3 waiter operations and authenticated tenant/role checks on isolated staging.
 
 ## Current checkpoint
-- Worktree `.model-artifacts/commercial-demo`, branch `codex/commercial-demo`, commit `f41a908eb50fe96c8d6e3f207035ace636775786`.
-- Protected preview: https://codex-commercial-demo.zaqoota-app.pages.dev, deployment `23bb9432-588b-42d3-9f45-7dae1d37ab2e`; it targets isolated Supabase staging. Production branch is `production` and production deployments are disabled.
+- Worktree `.model-artifacts/commercial-demo`, branch `codex/commercial-demo`, head `7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585` (application commit `f41a908eb50fe96c8d6e3f207035ace636775786`).
+- Protected preview: https://codex-commercial-demo.zaqoota-app.pages.dev, latest deployment `2f1a4537-ec62-4e7a-95e0-958b4e5680d1`; its docs commit has the same app bundle and targets isolated Supabase staging. Production branch is `production` and production deployments are disabled.
 - Applied staff operations migrations: `20261129232646_staff_dispatch_profiles`, `20261130082254_staff_visual_catalog`, `20261130082307_staff_shift_assignments`.
 - New increment: live manager floor summary, denser tableside catalog, tablet side-by-side ordering and a persistent mobile draft estimate/submit strip. Seven focused tests across four files, TypeScript, production build and bundle-safety passed.
 

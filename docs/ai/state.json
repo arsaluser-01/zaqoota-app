@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T14:19:21+05:00",
+  "updatedAt": "2026-11-30T14:24:41+05:00",
   "source": {
     "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
     "description": "Milestone 3 adds live manager floor metrics and responsive staff ordering; authenticated cross-tenant and waiter-only UX checks remain open."
@@ -126,9 +126,9 @@
       "id": "commercial-demo-cloudflare-preview",
       "kind": "staging",
       "project": "zaqoota-app Pages preview",
-      "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
-      "deployment": "23bb9432-588b-42d3-9f45-7dae1d37ab2e",
-      "verifiedAt": "2026-11-30T14:19:21+05:00",
+      "commit": "7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585",
+      "deployment": "2f1a4537-ec62-4e7a-95e0-958b4e5680d1",
+      "verifiedAt": "2026-11-30T14:24:41+05:00",
       "evidence": "docs/ai/evidence/2026-11-30-m3-staff-ux.json"
     }
   ],
@@ -269,17 +269,18 @@
     "branch": "codex/commercial-demo",
     "baseCommit": "f898ac018ff80dbd95cdb85473e03c291520f74c",
     "status": "m3_floor_summary_and_mobile_order_composer_deployed_waiter_and_two_tenant_checks_pending",
-    "verification": "Hosted manager-assisted batches 5 and 6 and prior customer visibility remain verified. Preview commit f41a908 targets isolated Supabase staging. The manager workspace now shows data-derived Active 1, QR ready 6, Unassigned 5 and Open requests 0 after reload. Order composer has tablet side-by-side layout and a mobile pre-promotion draft estimate/submit strip. Seven focused tests across four files, TypeScript, Vite build and output bundle-safety passed; build retains the existing large model-viewer warning. No migration or staging data change was needed.",
+    "verification": "Hosted manager-assisted batches 5 and 6 and prior customer visibility remain verified. Application commit f41a908 targets isolated Supabase staging; latest successful Pages deployment is docs commit 7d1f7dd with the application bundle unchanged. The manager workspace showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. A local Mint Lemonade draft at Rs 320 appeared in the mobile draft strip, then was removed before submit; no order write occurred. Seven focused tests across four files, TypeScript, Vite build and output bundle-safety passed; build retains the existing large model-viewer warning. No migration or staging data write was needed.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "23bb9432-588b-42d3-9f45-7dae1d37ab2e",
-      "commit": "f41a908eb50fe96c8d6e3f207035ace636775786",
+      "deploymentId": "2f1a4537-ec62-4e7a-95e0-958b4e5680d1",
+      "commit": "7d1f7dd48cd989d29b75f9a6e219bd7f39dc7585",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "Authenticated manager workspace survived reload; floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. No waiter login or notification permission was exercised."
+      "browser": "Authenticated manager workspace survived reload; floor summary showed Active 1, QR ready 6, Unassigned 5 and Open requests 0. A Rs 320 Mint Lemonade item appeared in the local draft strip and was removed without submitting. No waiter login or notification permission was exercised.",
+      "applicationCommit": "f41a908eb50fe96c8d6e3f207035ace636775786"
     },
     "migrations": [
       "20261129112240_central_table_orders",
