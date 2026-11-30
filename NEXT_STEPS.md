@@ -1,13 +1,13 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Commit and deploy the menu-route-only customer callback fallback. The user confirms the commercial preview URL is their regular test site and reports the new link reached its Table 1 menu; the inspected `/account` tab still showed signed out, so callback/session acceptance remains unverified. Do not send another link without separate approval.
+1. Ask approval for one fresh staging sign-in email: Auth logs prove the prior link was consumed at 20:47:42 UTC, before the marker-tolerant callback fix deployed at 20:59 UTC. If approved, have the user open it in the same ChatGPT in-app browser; expect `/m/fdf1f480?t=1`, then open Customer account and verify “Signed in as”. Do not send until approved.
 2. With a genuine customer session, test restaurant-scoped favorites across contexts, eligible order history, current-menu reorder, privacy against another customer and customer-only sign-out.
 3. Complete authenticated two-tenant read/write checks and direct waiter unassigned-table RPC denial with legitimate distinct principals; never use management SQL to impersonate users.
 4. Verify customer request status refresh, foreground browser notification receipt and duplicate suppression; retain background/locked-phone limitations.
 5. Capture full responsive checks at 390×844, 768×1024 and 1440×900 when supported; physical-phone acceptance remains with the user.
 6. Continue Milestone 4 optional-account, loyalty completion and recommendation-intelligence work without expanding production scope.
-7. Keep PR #58 open/unmerged and production unchanged; current deployed preview is `be75251` until the callback hardening checkpoint deploys.
+7. Keep PR #58 open/unmerged and production unchanged; callback application fix `33cfb8d` is deployed on the stable preview.
 
 ## Verified this checkpoint · 30 November 2026
 - Code checkpoint `f3e3443` is deployed successfully to Cloudflare Pages preview (deployment `44dc33b3-d564-49fa-9742-1a0087e1c93f`) and targets isolated staging project `xhmjsqpegnmexqasjuvr`.

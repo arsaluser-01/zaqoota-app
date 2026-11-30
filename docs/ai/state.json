@@ -289,20 +289,20 @@
     "objective": "Validate customer retention, close authorization gaps and advance Milestone 4",
     "branch": "codex/commercial-demo",
     "baseCommit": "d4c5fb888124442880fb69c85ee5d19176911c29",
-    "latestCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298",
-    "status": "staging_redirect_allowlist_corrected; menu_callback_hardening_deployed; live_customer_session_unverified",
-    "verification": "Staging Auth used the admin-sprint Site URL and had only owner/reset redirects; the default magic-link template uses {{ .ConfirmationURL }}. The app requested the stable commercial preview menu with table context and customer_auth=1, but it was not allowlisted, so Auth fell back to Site URL. Added only https://codex-commercial-demo.zaqoota-app.pages.dev/m/* to staging; existing Site URL and owner/reset entries remain unchanged. The user reports the new link reached the stable preview Table 1 menu, which is their normal testing site. The inspected in-app account tab still shows signed out, so callback/session completion is not verified. Callback handling now recognizes auth response parameters only on /m/<restaurant> and routes those to isolated customer storage; shared owner/staff auth remains disabled there. Focused auth tests: 13 passed; TypeScript, build-safety, production build and diff checks passed. No further email was sent.",
+    "latestCommit": "35b70b6ac2545a66ab87994ae131df7745924193",
+    "status": "previous magic link verified by Auth before callback fallback deployment; live post-fix acceptance needs a fresh authorized link",
+    "verification": "Staging Auth metadata for the authorized synthetic customer shows the account confirmed and last_sign_in_at 2026-11-30 20:47:42 UTC. Read-only auth logs show user_recovery_requested at 20:47:23 and login at 20:47:42. The marker-tolerant callback application commit 33cfb8d deployed at 20:59:00 UTC, about 11 minutes after that successful login; therefore the last link was used before the corrected callback was deployed. The user-reported landing URL retained restaurant/table context but did not show customer_auth. The then-deployed routing required that marker, while the shared auth client was disabled on menu routes, explaining why Supabase verified the link but the app did not expose a customer session. The browser page's read-only evaluation scope does not expose localStorage; no storage values were read. A synthetic integration test now exercises the real Supabase client with a markerless menu token callback: session is persisted under zaqoota.customer.auth, read back by getSession, and not written to the shared staff key. Focused auth tests: 14 passed across 3 files; TypeScript passed. CustomerAccount remains signed out for the live attempt, which occurred before the fix. No further email sent.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "a16815de-0a5a-4346-9f1f-d1513732c58c",
-      "commit": "33cfb8d03c4d532ff2dcc818d08959faf200c298",
+      "deploymentId": "f0af599d-042f-4755-bf8b-e766c4452a90",
+      "commit": "60969033cd66d12a6072c3c077d6be3b7ee0ecfa",
       "branch": "codex/commercial-demo",
       "environment": "preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
       "productionBranch": "production",
       "productionDeploymentsEnabled": false,
-      "browser": "The user confirmed the stable commercial preview is their normal test site and reports the new link destination as its Table 1 menu. The separate in-app account tab still displays signed out, and no callback/session was observed there. Auth completion remains unverified. The menu-route-only callback fallback is deployed.",
-      "applicationCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298 (active preview)"
+      "browser": "The user personally confirms the same browser and account route still showed the sign-in form. Supabase login event and auth.users.last_sign_in_at prove the prior email was successfully verified before the callback fix deployed. Current markerless-callback integration test passes with the real Supabase SDK and synthetic responses; no post-fix live customer session has been attempted.",
+      "applicationCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298 (callback fix active in branch preview)"
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -333,12 +333,12 @@
       "staffPreparationNote": "A 240-character-limited note was saved separately and appeared in the staff summary. Customer endpoint was not actively retested; public batch summaries do not join the private notes table.",
       "responsiveViewport": "Current in-app browser exposes no explicit viewport resize control; 390x844, 768x1024 and 1440x900 screenshots remain unverified.",
       "unassignedTableRpc": "pending: requires a genuine waiter-authenticated client; no privileged SQL impersonation used",
-      "customerAccounts": "Own-user RLS/catalog verified. Staging redirect mismatch corrected with fixed-host /m/* allowlist. User reports the new link reached the stable commercial preview Table 1 menu; the inspected account tab remains signed out, so live sign-in, cross-device favorites, history and reorder remain unverified. Auth parameters on /m/<restaurant> now route only to isolated customer storage, even without the marker; shared owner/staff callback routes remain unchanged. Focused tests (13), TypeScript, safety checks and production build pass; deployed to preview.",
+      "customerAccounts": "Staging Auth confirmed one successful login at 2026-11-30 20:47:42 UTC; link was used before callback fallback deployment at 20:59 UTC. User-reported final destination omitted customer_auth marker. Previous app routing required marker; customer client did not process a markerless menu callback, shared staff client was disabled there. The account page still shows signed out for this pre-fix attempt. Direct localStorage inspection was unavailable in browser automation, so only the SDK/UI session read was assessed. Synthetic real-Supabase-client integration test verifies markerless callback stores/reads a session under zaqoota.customer.auth while staff remains unauthenticated. Live post-fix auth and customer privacy/account acceptance remain open.",
       "customerRequestRefresh": "manager completed synthetic request 28741caf-5252-4382-b10f-df04ba0fbb6d; hidden customer tab still displayed Staff on the way at observation; foreground/poll reconciliation not retested",
       "notificationReceipt": "not verified; enable control did not produce a permission prompt in the available browser context",
       "loyaltyDuplicateGuard": "staging function metadata confirms locked-row duplicate code consumption; no live award was run without a qualifying receipt",
       "loyaltyConcurrentRedemption": "not runtime-tested with two authenticated sessions; function row-lock and one-time-code protections remain in place"
     },
-    "blockers": "Customer session acceptance is unresolved: the user reports landing on the stable Table 1 menu, while the inspected in-app account tab remains signed out. No further email was sent; request user approval before another link. Favorites sync, order history/reorder, authenticated two-tenant reads/writes and direct waiter unassigned-table denial remain open. Loyalty receipt-backed transactions, exact responsive captures, browser notification receipt, physical-phone behavior, WebSocket delivery, final POS billing and settled-order loyalty remain unverified or deferred."
+    "blockers": "A fresh one-use staging sign-in email is needed to verify the post-fix live callback because Auth logs prove the previous link was consumed before the callback fallback deployed. Do not send until user approves; tell them to open it in the same in-app browser and expect /m/fdf1f480?t=1, then open Customer account and see Signed in as. Direct localStorage inspection is unavailable in browser evaluation scope, but app SDK getSession returns no live session. Favorites sync, order history/reorder, authenticated two-tenant reads/writes, waiter unassigned-table denial and remaining device/notification/loyalty gates remain open."
   }
 }
