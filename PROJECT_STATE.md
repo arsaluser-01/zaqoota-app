@@ -7,6 +7,8 @@
 
 ## Active work · Milestone 5 commercial acceptance and pilot closeout
 
+- Owner navigation review: the overview now links to live operations for the selected restaurant, and the existing owner-role workspace has a return link to `/owner`. Customer account entry and customer-only sign-out already exist; the customer auth client remains separate. This code change passed TypeScript and production build, but the updated hosted interaction has not been browser-checked. The direct waiter authorization test remains unverified because the Edge waiter window is minimized and the computer-use tool could not establish its active URL.
+
 - Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
 - Customer sign-in and account email display were personally verified after the callback fix. Do not repeat callback diagnosis or send another email. Favorites persistence/sync, private order history, current-price reorder, customer privacy and sign-out isolation remain open.
 - Staging customer redirect remains restricted to the commercial preview menu route. Customer callback handling remains isolated from staff/owner auth.

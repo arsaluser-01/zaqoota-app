@@ -86,6 +86,14 @@ export const OwnerOverview: React.FC<OwnerOverviewProps> = ({
 
           <div className="flex items-center gap-2.5 flex-wrap">
             <a
+              href={`/staff?restaurant=${encodeURIComponent(restaurant.id)}`}
+              aria-label="Open live restaurant operations"
+              className="min-h-[42px] px-3.5 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+            >
+              <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Live operations</span>
+            </a>
+            <a
               href={publicUrl}
               target="_blank"
               rel="noopener noreferrer"
