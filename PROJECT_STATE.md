@@ -2,7 +2,7 @@
 
 ## Active work — commercial demo and PR #58
 - Remote source of truth: branch codex/commercial-demo, head 2c8b002843d064583d4fbb101fca0d3ad8363c64; latest application source commit 275179937194fee3aa2c95060c66dac32a246c2e. PR #58 is open, draft and unmerged.
-- Protected staging preview: https://codex-commercial-demo.zaqoota-app.pages.dev. Staging Supabase project: xhmjsqpegnmexqasjuvr. No hosted configuration or database change occurred in this acceptance pass.
+- Protected staging preview: https://codex-commercial-demo.zaqoota-app.pages.dev. Staging Supabase project: xhmjsqpegnmexqasjuvr. No schema, hosting or Access configuration changed. One synthetic staging service request was created and completed.
 - Local .model-artifacts/commercial-demo remains at stale commit 4690e44 with existing modifications and untracked files; it was left untouched. Use the remote branch as source before future source edits.
 
 ## Verified acceptance — 1 Dec 2026
@@ -21,4 +21,4 @@
 - Mausbot/Lens proposal: keep the current Access-protected preview and synthetic staging data; give each reviewer a named, preview-only Access identity and separate app role/session. A public demo needs a distinct isolated database/access policy; confirm recurring database or bandwidth cost before creation.
 
 ## Guardrails
-No production/staging schema writes, deployment, merge, payment, paid AI, real WhatsApp send, backup, Hostinger, DNS, R2 or security-policy change occurred. One synthetic staging service request was completed as part of the notification/status check.
+No production deployment, staging schema change, hosting or Access policy change, merge, payment, paid AI, real WhatsApp send, backup, Hostinger, DNS or R2 operation occurred. One synthetic staging service request was created and completed. The documentation-only branch update was not manually deployed; automatic preview build status was not checked.
