@@ -2,7 +2,7 @@
 
 <!-- state-summary:start -->
 - Verified snapshot: 2026-12-01; active worktree `.model-artifacts/commercial-demo`; branch `codex/commercial-demo`; latest stable source checkpoint before the temporary diagnostic was `e57b5ab`.
-- A temporary fixed-purpose authorization page was deployed to the protected branch preview as commit `7f9221f`. It was removed after the owner checks; cleanup is being pushed as a separate checkpoint. No database, production or main-branch changes were made. PR #58 remains open, draft and unmerged.
+- A temporary fixed-purpose authorization page was deployed to the protected branch preview as commit `7f9221f`. It was removed after the owner checks; cleanup was pushed in `ce4de50`. The clean preview deployment is active and the route was confirmed absent in the authenticated browser. No database, production or main-branch changes were made. PR #58 remains open, draft and unmerged.
 <!-- state-summary:end -->
 
 ## Active work · Milestone 5 commercial acceptance and pilot closeout
