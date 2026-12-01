@@ -7,7 +7,7 @@
 
 ## Active work · Milestone 5 commercial acceptance and pilot closeout
 
-- Owner navigation review: the overview now links to live operations for the selected restaurant, and the existing owner-role workspace has a return link to `/owner`. Customer account entry and customer-only sign-out already exist; the customer auth client remains separate. This code change passed TypeScript and production build, but the updated hosted interaction has not been browser-checked. The direct waiter authorization test remains unverified because the Edge waiter window is minimized and the computer-use tool could not establish its active URL.
+- Hosted navigation acceptance (1 Dec 2026): in the authenticated Arsal owner session on the protected Pages preview, Live operations opened `/staff?restaurant=be40a7a4-1fa6-4818-bc86-6cb120eca493` as Arsal Staging without another login; Owner dashboard returned to `/owner` without signing out. Changing the staff `restaurant` query to synthetic M3 ID `94621038-d891-48c2-836d-c644ce2a3295` still displayed Arsal Staging. This is UI scope behavior, not a direct backend authorization test. No requests or orders were created. Direct waiter unassigned-table RPC denial remains an essential open gate; do not repeat accepted owner-denial or customer-to-manager workflows.
 
 - Preserve untracked `dist-build-check/` and `mock-menu-upload.png`.
 - Customer sign-in and account email display were personally verified after the callback fix. Do not repeat callback diagnosis or send another email. Favorites persistence/sync, private order history, current-price reorder, customer privacy and sign-out isolation remain open.

@@ -1,7 +1,7 @@
 # Next steps — Zaqoota
 
 ## Active
-1. Resume the existing waiter authorization check only when the authenticated Edge waiter session is accessible; test assigned Table 1 and direct unassigned Table 3 with the fixed staging diagnostic, then remove it and verify the clean preview. The current Edge window is minimized and its active URL was not safely identifiable. Do not repeat accepted owner cross-tenant queue denials. Owner overview now includes a selected-restaurant Live operations link; verify it in an owner session when browser access is available.
+1. Complete the direct waiter authorization check only when the existing authenticated Edge waiter session is accessible: verify assigned Table 1 and denied unassigned Table 3 with the fixed staging diagnostic, then remove it and confirm the clean preview. Do not repeat accepted owner queue denials, owner Live operations navigation, or customer-to-manager request workflows.
 2. Customer account: sign-in and email display are personally verified. Keep favorites persistence/sync, private order history, current-price reorder, customer privacy and sign-out isolation open until actual customer sessions exercise them.
 3. Verify actual foreground browser notification receipt only in a browser with a supported Notification API. Existing polling/status behavior is not proof of OS alert delivery; locked-phone delivery remains unverified.
 4. Prepare a controlled restaurant demo using the verified customer-to-staff flow and owner analytics. Label POS billing, background alerts and unverified account features as limitations; address missing synthetic menu photos before a commercial presentation.
