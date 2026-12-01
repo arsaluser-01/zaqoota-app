@@ -5,11 +5,6 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
-    define: {
-      __STAGING_AUTHZ_DIAGNOSTICS__: JSON.stringify(
-        process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH === 'codex/commercial-demo'
-      ),
-    },
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

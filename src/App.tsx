@@ -36,8 +36,6 @@ import { readCustomerFavorites, writeCustomerFavorite } from './lib/customerAcco
 import { buildCustomerReorder, mergeReorderItems } from './lib/customerReorder';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
-declare const __STAGING_AUTHZ_DIAGNOSTICS__: boolean;
-
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
 const StaffService = lazy(() => import('./components/service/StaffService'));
@@ -48,12 +46,9 @@ const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').th
 const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const CustomerAccount = lazy(() => import('./components/CustomerAccount').then(m => ({ default: m.CustomerAccount })));
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
-const StagingAuthzDiagnostic = __STAGING_AUTHZ_DIAGNOSTICS__
-  ? lazy(() => import('./components/qa/StagingAuthzDiagnostic'))
-  : () => null;
 
 interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account' | 'staging-authz';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -67,7 +62,6 @@ interface NavigationOptions {
 
 function parseCurrentRoute(): RouteInfo {
   const pathname = window.location.pathname;
-  if (__STAGING_AUTHZ_DIAGNOSTICS__ && pathname === '/__qa/staging-authz') return { type: 'staging-authz', code: '', tableId: null };
   if (pathname === '/admin' || pathname === '/admin/') return {type:'admin',code:'',tableId:null};
   if (pathname === '/staff' || pathname === '/staff/') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(window.location.search);
@@ -611,9 +605,6 @@ function Application() {
 
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
-  if (route.type === 'staging-authz' && __STAGING_AUTHZ_DIAGNOSTICS__) {
-    return <StagingAuthzDiagnostic />;
-  }
   if (route.type === 'customer-account') return <CustomerAccount
     restaurantCode={route.code} table={route.tableId}
     onBack={() => navigate(route.code ? `/m/${encodeURIComponent(route.code)}${route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''}` : '/')}
