@@ -257,3 +257,13 @@ Cloudflare Pages API reports preview deployment `d818e8f5-21d5-446f-9dc6-0dc205b
 - Local checks passed: 6 focused tests across the loyalty UI and migration-contract files; TypeScript; Vite production build; build-safety precheck and output check. Existing large PDF/model-viewer chunks trigger the known Vite warning. No live loyalty award or redemption transaction was run because no verified qualifying receipt was available; no synthetic paid order was fabricated.
 - The user supplied a test inbox and authorized one email-link sign-in; the user reports opening it, but the in-app customer account page still shows unsigned-in. Do not claim authenticated account acceptance; the link may have opened in another browser context. No second link was sent.
 - Authenticated two-tenant read/write checks, direct waiter unassigned-table denial, actual notification receipt, live duplicate/concurrent loyalty tests, exact target viewport screenshots and physical-device behavior remain open. See [loyalty safeguard evidence](evidence/2026-12-01-m4-loyalty-duplicate-guard.json).
+
+
+## 3 December 2026 · Requirement 15 and measured staging sample
+
+- Confirmed manual assignments, availability, manager workload metrics and timed escalation/dispatch already existed; no load-aware assignment action was present.
+- Added a manager-triggered suggestion for an unassigned table. It ranks available waiters by active sessions + open requests, then assigned tables and stable user ID; it refreshes manager data before using the existing manager-protected reassignment RPC.
+- Five focused ranking tests passed. TypeScript passed with the current remote component in a temporary probe and the helper. No staging assignment, migration or deployment was performed/verified.
+- Read-only `/owner` asset inventory: 9 scripts, 2 stylesheets, one Supabase token resource, no image/font/video assets observed. Deferred model-viewer remains in source. One-hour staging edge log counts: 29 service queue, 14 staff order queue, 7 manager settings. Response byte metadata and browser Resource Timing were unavailable/incomplete; no egress total or mobile speed is claimed.
+- Operator code review found package/capacity/expiry and charge/receipt verification controls; the reviewed operator route did not expose restaurant creation, and per-feature entitlements for all eight feature groups were not evidenced. No operator MFA, billing or package action was performed.
+- No staging data/schema, Access policy, production or deployment configuration changed. Customer account/loyalty acceptance remains founder-assisted; PR #58 remains draft and unmerged.

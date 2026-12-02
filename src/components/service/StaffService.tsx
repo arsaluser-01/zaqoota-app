@@ -6,6 +6,7 @@ import { actions, button, input, listenForQueueWake, requestAgeMinutes, serviceR
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import StaffTableOverview from './StaffTableOverview';
+import { recommendLightestAvailableWaiter } from '../../lib/staffWorkloadBalance';
 
 export default function StaffService({ userId, onLogout }: { userId: string; onLogout: () => void }) {
   const params = new URLSearchParams(location.search);
@@ -415,6 +416,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   useEffect(() => { void load(); }, [load]);
 
   const tableMembers = data?.staff.filter(member => member.tables.includes(table)) ?? [];
+  const recommendation = data ? recommendLightestAvailableWaiter(data.staff, table) : null;
 
   async function reassign(target: string | null) {
     if (!table || !supabase) return;
@@ -423,6 +425,26 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
     if (error) setMessage(error.code === '22023' ? 'Choose an active waiter and table, then try again.' : 'Could not update this table assignment.');
     else { await load(); setMessage(target ? 'Table responsibility updated.' : 'Table responsibility released.'); setWaiter(''); }
     setBusy(false);
+  }
+
+  async function assignLightest() {
+    if (!table || !supabase) return;
+    setBusy(true); setMessage('');
+    try {
+      const { data: latest, error: readError } = await supabase.rpc('service_manager_settings', { p_restaurant: restaurantId });
+      if (readError || !latest) { setMessage('Could not check the current waiter workload.'); return; }
+      const snapshot = latest as ManagerData;
+      setData(snapshot);
+      const target = recommendLightestAvailableWaiter(snapshot.staff, table);
+      if (!target) { setMessage('No available waiter is ready for a new assignment.'); return; }
+      const { error } = await supabase.rpc('service_reassign_table', { p_restaurant: restaurantId, p_table: table, p_user: target.id });
+      if (error) { setMessage(error.code === '22023' ? 'This table or waiter changed. Refresh and try again.' : 'Could not assign this table.'); return; }
+      setWaiter('');
+      await load();
+      setMessage(`Table ${table} assigned to ${target.display_name || target.email} using current workload counts.`);
+    } catch {
+      setMessage('Could not balance this table. Refresh workload and try again.');
+    } finally { setBusy(false); }
   }
 
   async function saveRules() {
@@ -446,7 +468,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
         <label className="block space-y-1 text-xs font-bold"><span>Table</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={table} onChange={event => { setTable(event.target.value); setWaiter(''); }}><option value="">Choose a table</option>{data.tables.map(value => <option key={value} value={value}>Table {value}</option>)}</select></label>
         <p className="rounded-xl bg-[#F5F5F0] p-3 text-sm dark:bg-[#202720]">Current responsibility: <strong>{tableMembers.length ? tableMembers.map(member => member.display_name || member.email).join(', ') : 'Unassigned'}</strong></p>
         <label className="block space-y-1 text-xs font-bold"><span>Available waiter</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={waiter} onChange={event => setWaiter(event.target.value)}><option value="">Choose a waiter</option>{data.staff.filter(member => member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email} · {member.open_requests} open tasks</option>)}</select></label>
-        <div className="flex flex-wrap gap-2"><button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !waiter} onClick={() => void reassign(waiter)}>{busy ? 'Saving…' : tableMembers.length ? 'Transfer table' : 'Assign table'}</button>{tableMembers.length > 0 && <button type="button" className={button} disabled={busy} onClick={() => void reassign(null)}>Release assignment</button>}</div>
+        {table && tableMembers.length === 0 && recommendation && <aside className="rounded-2xl border border-[#C5A059]/40 bg-[#F8F4E7] p-3 dark:bg-[#29271F]"><p className="text-xs font-extrabold uppercase tracking-wide text-[#735A25] dark:text-[#D6B96D]">Lightest current workload</p><p className="mt-1 text-sm"><strong>{recommendation.display_name || recommendation.email}</strong> · {recommendation.active_sessions ?? 0} active tables · {recommendation.open_requests} open tasks · {recommendation.tables.length} assigned tables</p><p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">Sorted by active sessions + open tasks; assigned table count breaks ties. Counts refresh before assignment.</p><button type="button" className={button + ' mt-3 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy} onClick={() => void assignLightest()}>Assign to recommended waiter</button></aside>}{table && tableMembers.length === 0 && data.staff.length > 0 && !recommendation && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">No available waiter is ready for a new assignment.</p>}<div className="flex flex-wrap gap-2"><button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !waiter} onClick={() => void reassign(waiter)}>{busy ? 'Saving…' : tableMembers.length ? 'Transfer table' : 'Assign table'}</button>{tableMembers.length > 0 && <button type="button" className={button} disabled={busy} onClick={() => void reassign(null)}>Release assignment</button>}</div>
       </section>
       <section className="space-y-2"><h3 className="font-heading font-extrabold">Waiter workload</h3>{data.staff.map(member => <article key={member.id} className="rounded-2xl border border-[#E2E4DC] bg-white p-3 dark:border-[#354037] dark:bg-[#1A201B]"><div className="flex items-center justify-between gap-2"><strong className="truncate">{member.display_name || member.email}</strong><span className={`rounded-full px-2 py-1 text-xs font-bold capitalize ${member.availability === 'available' ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100' : 'bg-[#ECEDE8] text-[#424C43] dark:bg-[#303A32] dark:text-[#D8DFD6]'}`}>{member.availability ?? 'available'}</span></div><p className="mt-2 text-sm">{member.active_sessions ?? 0} active sessions · {member.open_requests} open tasks · {member.tables.length} assigned tables</p><p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">{member.overdue_requests ?? 0} overdue · {member.completed_recent ?? 0} completed in last hour</p></article>)}
         {data.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">Invite staff from Settings to assign a section.</p>}</section>

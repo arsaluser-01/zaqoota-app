@@ -1,8 +1,8 @@
 # Zaqoota project state
 
 ## Active work — commercial demo and PR #58
-- Remote source of truth: branch codex/commercial-demo, head 2c8b002843d064583d4fbb101fca0d3ad8363c64; latest application source commit 275179937194fee3aa2c95060c66dac32a246c2e. PR #58 is open, draft and unmerged.
-- Protected staging preview: https://codex-commercial-demo.zaqoota-app.pages.dev. Staging Supabase project: xhmjsqpegnmexqasjuvr. No schema, hosting or Access configuration changed. One synthetic staging service request was created and completed.
+- Remote source of truth: PR #58 branch codex/commercial-demo is open, draft and unmerged. This update is based on prior head 61b4a8fee6c6aca5ae4f634e5954d69cd53e30ab; check the PR for the new exact head SHA.
+- Protected staging preview: https://codex-commercial-demo.zaqoota-app.pages.dev. Staging Supabase project: xhmjsqpegnmexqasjuvr. No staging schema/data or Access configuration changed. Preview status after this source update is not checked.
 - Local .model-artifacts/commercial-demo remains at stale commit 4690e44 with existing modifications and untracked files; it was left untouched. Use the remote branch as source before future source edits.
 
 ## Verified acceptance — 1 Dec 2026
@@ -15,9 +15,9 @@
 ## Code review and open acceptance
 - Customer-account source/migration reviewed: favorites are RLS-scoped to the authenticated user and restaurant; history filters by user and restaurant; reorder rebuilds from current menu/offer data and normal server repricing. Current in-app customer context was signed out, so favorites persistence/sync, private history, reorder, customer isolation and customer-only sign-out remain untested live.
 - Loyalty duplicate-code safeguard migration and prior SQL-contract results remain. Live award, duplicate receipt, redemption and reward-history acceptance require a legitimate qualifying settled purchase; none was fabricated.
-- Manager escalation/dispatch was previously hosted-verified. Automatic workload balancing/fairness is not implemented.
-- Admin portal source review confirms operator MFA gating, restaurant search/status filters, versioned package/capacity assignment, expiry/renewal state, charge/receipt history, payment verification, suspension/restoration and audit actions. No operator/MFA session was available for live acceptance; no payment or package change was made. Separate entitlements for each of the eight feature areas were not verified.
-- Commercial limitations: genuine restaurant photography is needed; physical-device acceptance is open. Prior production builds warned about the large model-viewer chunk; this pass made no bundle, Lighthouse, Supabase egress or request-volume measurement.
+- Manager escalation/dispatch was previously hosted-verified. Added a manager-triggered one-click assignment recommendation for an unassigned table, ranking available waiters by active sessions + open tasks, then assigned-table count. Five focused tests and TypeScript passed; hosted acceptance remains open. This is assisted assignment, not continuous or atomic fairness.
+- Admin portal review confirms operator MFA, restaurant search/status filters, package/capacity assignment, expiry/renewal, charge/receipt history, payment verification, suspend/restore and audit actions. No create-restaurant control appears in the reviewed operator UI; onboarding is separate. Per-feature entitlements for all eight groups were not evidenced. No live operator session or billing change.
+- Performance sample (3 Dec): hosted /owner inventory had 9 scripts, 2 stylesheets, one Supabase token resource, and no observed image/font/video assets. Source still defers model-viewer. One-hour staging edge logs counted 29 service_queue, 14 get_staff_order_queue and 7 service_manager_settings calls project-wide. Response byte metadata was incomplete and browser timing was unavailable, so no total egress or mobile-speed claim is made. No poll change was justified. Genuine food photography and physical-device acceptance remain open.
 - Mausbot/Lens proposal: keep the current Access-protected preview and synthetic staging data; give each reviewer a named, preview-only Access identity and separate app role/session. A public demo needs a distinct isolated database/access policy; confirm recurring database or bandwidth cost before creation.
 
 ## Guardrails

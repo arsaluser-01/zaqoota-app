@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-01T01:23:48+05:00",
+  "updatedAt": "2026-12-02T21:56:21+00:00",
   "source": {
-    "commit": "a68c72a8cad731ca91c4da123fd2c373413ffd42",
-    "description": "Optional customer retention is implemented; duplicate loyalty award codes are now invalidated after a duplicate receipt conflict. The staging function replacement and metadata are verified, but authenticated customer, cross-tenant, receipt-transaction and device gates remain open."
+    "commit": "61b4a8fee6c6aca5ae4f634e5954d69cd53e30ab",
+    "description": "Baseline before current PR #58 update. Added manager-triggered least-load assignment for an unassigned table; focused tests/TypeScript pass; hosted acceptance pending."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -286,23 +286,18 @@
     "executionEvidence": "docs/ai/evidence/2026-11-19-pr47-production-release.json"
   },
   "currentTask": {
-    "objective": "Validate customer retention, close authorization gaps and advance Milestone 4",
+    "objective": "Close requirement 15 gap and prepare founder-assisted customer, loyalty, notification, operator and independent-review acceptance",
     "branch": "codex/commercial-demo",
-    "baseCommit": "d4c5fb888124442880fb69c85ee5d19176911c29",
-    "latestCommit": "5c81b6de767342c467e76bb724593bb5ba2d0822",
-    "status": "post-fix staging Auth login confirmed; user reports signed-in site; in-app customer session context still inconsistent",
-    "verification": "Staging Auth metadata showed the earlier successful login at 20:47:42 UTC, before callback fix 33cfb8d deployed at 20:59 UTC. The user approved one fresh link; the app confirmed the request and the user reports the destination showed the site signed in. A new staging Auth login event and last_sign_in_at were recorded at 21:27:49 UTC, after the fix. However, the available ChatGPT in-app customer account tab remained signed out after reload. The browser automation page-evaluation scope does not expose localStorage, so live key contents were not read. Synthetic integration test with the real Supabase client verifies markerless callback processing and session persistence/read under zaqoota.customer.auth without touching shared staff storage. Focused auth tests: 14 across 3 files; TypeScript passed. No further email sent.",
+    "baseCommit": "61b4a8fee6c6aca5ae4f634e5954d69cd53e30ab",
+    "latestCommit": "See current PR #58 head",
+    "status": "Workload-aware manager assignment added; focused tests and TypeScript pass; hosted assignment check pending",
+    "verification": "Five focused ranking tests and TypeScript passed against the current remote component probe/helper. One-hour staging RPC counts and hosted owner asset inventory recorded; total egress/page bytes unavailable. No staging data/schema, Access-policy or production changes.",
     "deployment": {
       "url": "https://codex-commercial-demo.zaqoota-app.pages.dev",
-      "deploymentId": "41f730f8-9d4e-45d8-9bef-2f5235b01145",
-      "commit": "5c81b6de767342c467e76bb724593bb5ba2d0822",
       "branch": "codex/commercial-demo",
-      "environment": "preview",
+      "environment": "protected preview",
       "backend": "isolated Supabase staging xhmjsqpegnmexqasjuvr",
-      "productionBranch": "production",
-      "productionDeploymentsEnabled": false,
-      "browser": "User reports the authorized post-fix customer link opened the site signed in; staging Auth confirms login at 21:27:49 UTC. The available in-app /account tab remains signed out after reload, so same-browser customer session persistence is not yet verified. The browser automation API does not expose localStorage.",
-      "applicationCommit": "33cfb8d03c4d532ff2dcc818d08959faf200c298 (callback fix; latest preview active)"
+      "status": "current source preview build not checked"
     },
     "migrations": [
       "20261129112240_central_table_orders",
@@ -339,6 +334,9 @@
       "loyaltyDuplicateGuard": "staging function metadata confirms locked-row duplicate code consumption; no live award was run without a qualifying receipt",
       "loyaltyConcurrentRedemption": "not runtime-tested with two authenticated sessions; function row-lock and one-time-code protections remain in place"
     },
-    "blockers": "Post-fix Auth login succeeded and the user reports a signed-in site, but the available in-app account tab still shows signed out after reload. Verify /account?restaurant=fdf1f480&t=1 in the exact browser context where the link opened; no additional email is needed unless that context remains signed out. Direct live localStorage inspection is unavailable in browser evaluation scope. Favorites sync, order history/reorder, second-customer privacy/sign-out, authenticated two-tenant checks, waiter unassigned-table denial and remaining notification/device/loyalty acceptance remain open."
+    "blockers": "Founder acceptance: existing customer context for favorites/history/reorder/sign-out and a second customer context for isolation/sync; a qualifying real receipt or explicit approval for a clearly labeled non-financial staging loyalty fixture; physical browser notification permission and phone observations; existing operator identity plus MFA; manager testing after preview build; named reviewer inbox for Access OTP.",
+    "workloadAssignment": "Manager-triggered recommendation for a selected unassigned table; latest workload is read before using existing manager-authorized reassignment RPC. Not hosted-verified; no continuous or atomic fairness claim.",
+    "performance": "Hosted owner asset inventory 9 scripts/2 stylesheets/1 Supabase token resource; one-hour staging counts 29 service_queue, 14 get_staff_order_queue, 7 service_manager_settings. Response-byte logging incomplete and page timing API unavailable.",
+    "adminReview": "Code review: restaurant list/detail and package/capacity/expiry/payment workflows; no create-restaurant control in reviewed operator UI; per-feature entitlements for all eight feature groups not evidenced; no live MFA."
   }
 }
