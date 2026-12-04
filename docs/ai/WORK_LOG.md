@@ -1,5 +1,11 @@
 # Work log
 
+## 4 December 2026 · cart and staff draft regressions
+
+- Fixed stale saved carts when a restaurant adds a required option, preserving valid lines and telling diners to re-add affected dishes and select the new options.
+- Made staff draft line identity independent of modifier selection order, while keeping different portions, modifiers and product types separate. Added four automated regression cases. Initial application CI passed 358 tests across 72 files and built successfully.
+- Confirmed staging manager Overview and Orders load in the existing preview without changing any records. Follow-up staging deployment and signed-in regression checks are tracked separately.
+
 ## 4 December 2026 · order recovery and queue visibility
 
 - Preserved existing Windows work and production. Preflight verified the protected preview version, automatic preview branch, isolated staging Supabase target and production build hold.

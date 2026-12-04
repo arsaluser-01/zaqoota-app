@@ -1,3 +1,8 @@
+# Next · confirm staging order validation fixes
+
+1. Require successful application and continuity workflows, then publish only to the protected commercial-demo staging preview.
+2. Verify restored cart handling and canonical staff draft line identity in the browser using only suitable synthetic staging fixtures; do not modify existing customer orders. Keep physical-device and migration reconciliation gates open.
+
 # Next · verify and publish the staging recovery candidate
 
 1. Require the full application and continuity checks on the candidate. Publish only to the existing protected commercial-demo preview, built against isolated staging.

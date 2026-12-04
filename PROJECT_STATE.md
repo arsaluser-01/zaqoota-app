@@ -8,6 +8,11 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · cart and staff order regressions
+- The previous recovery changes are deployed to the protected staging preview. This follow-up validates required options on restored customer carts and combines equivalent staff order lines regardless of extras selection order.
+- The initial application workflow passed 358 tests across 72 files and built successfully. The signed-in staging manager verified Overview, Orders and role navigation on the existing preview without changing any records. Confirm the follow-up build on staging before signed-in acceptance of the fixes.
+- No production or database changes are part of this follow-up.
+
 ## 4 December · staging order recovery
 - Approved staging-only scope: bound cart connection waits and add retry, recover damaged menu links, and preserve the open staff order queue. WhatsApp change corrects a test assertion only.
 - Staging database queue migration was applied and verified; permissions are unchanged. Frontend build and preview deployment are pending. No production changes or merge.
