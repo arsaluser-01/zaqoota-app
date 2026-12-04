@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
+import { mergeStaffDraftLine, staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
 import { resolveDishOptionPrice } from './dishOptions';
 import type { DishOptionGroup } from '../types/menu';
 
@@ -49,5 +49,19 @@ describe('staff assisted order line identity', () => {
     expect(key).not.toBe(staffDraftLineKey('pizza', 'dish', { size: ['full'], extras: ['cheese'] }));
     expect(key).not.toBe(staffDraftLineKey('other', 'dish', { size: ['full'] }));
     expect(staffDraftLineKey('pizza', 'dish', {})).not.toBe(staffDraftLineKey('pizza', 'bundle', {}));
+  });
+});
+
+describe('staff draft row merging', () => {
+  const line = { id: 'dish', type: 'dish' as const, quantity: 1, selections: { extras: ['a', 'b'] }, preparationNote: 'No chilli' };
+  it('merges the same choices in either order into one row without replacing its note', () => {
+    const first = mergeStaffDraftLine([], line);
+    const second = mergeStaffDraftLine(first, { ...line, selections: { extras: ['b', 'a'] }, preparationNote: '' });
+    expect(second).toEqual([{ ...line, quantity: 2 }]);
+    expect(first).toEqual([line]);
+  });
+  it('retains a separate row for truly different extras', () => {
+    const other = { ...line, selections: { extras: ['b'] } };
+    expect(mergeStaffDraftLine([line], other)).toEqual([line, other]);
   });
 });

@@ -11,6 +11,11 @@ Baseline: protected Cloudflare staging `9b3b2bbbec8d3994599d93d56759760840290f76
 | D05 | Shared neutral dish illustration for unconfigured or failed images; retry new URLs. | Staging metadata: 0 of 11 visible synthetic dishes have configured photos. Genuine approved dish assets are still needed; no stock substitutes passed off as food photos. |
 | D06 | Only verified discounts and bundles in Offers; localized labels and empty/error state. Separate owner-written announcements from verified prices. | Component regressions; verify real Offers and narrow Urdu layout; owner-written announcement text is not represented as a price. |
 
+## Assisted-order follow-up
+
+- Owner-side staged draft produced two rows during the reverse-extras trial. Both rows contained both extras at the same price, confirmed by visible labels; the runtime cause remains open.
+- Staff UI independently retained a blocking disabled-required guard over the corrected shared pricing rule. Follow-up removes the guard and resets form selections after adding. Verify both in the exact staged browser build before closure.
+
 ## Release checkpoints
 
 1. Verify exact head, candidate application and continuity CI; promote only the staging branch with a non-forced expected-SHA update. Confirm the Cloudflare alias and exact deployed SHA before testing.

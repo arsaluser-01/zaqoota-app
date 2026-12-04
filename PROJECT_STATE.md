@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · assisted-order browser follow-up
+- The owner-side staged draft exposed a remaining component guard for disabled required groups and a two-row browser regression despite the canonical unit check. Validate every group in the shared helper, reset the option controls after Add, and test row merging without submitting any order.
+- The temporary synthetic fixture was hidden after the previous QA pass. No production or database migration changes.
+
 ## 4 December · independent remediation candidate
 - Code changes cover D01–D06, with official photos and full live acceptance still open. [Remediation and acceptance ledger](docs/ai/REMEDIATION_BACKLOG.md).
 - Source branch starts from the exact staged audit baseline. No database migrations, production changes, payment/marketing actions, or unrelated local edits.

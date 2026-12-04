@@ -3,7 +3,7 @@ import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
-import { staffDraftLineKey, validStaffOptionSelections } from '../../lib/staffOrders';
+import { mergeStaffDraftLine, validStaffOptionSelections } from '../../lib/staffOrders';
 import { summarizeStaffDraft } from '../../lib/staffOrderDraft';
 import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
@@ -53,7 +53,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   const dish = kind === 'dish' ? catalog?.items.find(item => item.id === id) : undefined;
   const bundle = kind === 'bundle' ? catalog?.bundles.find(item => item.id === id) : undefined;
   const optionGroups = useMemo(() => dish?.order_options?.filter(group => group.is_available) ?? [], [dish]);
-  const optionsValid = !dish || (!dish.order_options?.some(group => group.required && !group.is_available) && validStaffOptionSelections(optionGroups, selections));
+  const optionsValid = !dish || validStaffOptionSelections(dish.order_options ?? [], selections);
   const visibleItems = useMemo(() => {
     const query = search.trim().toLocaleLowerCase();
     return (catalog?.items ?? []).filter(item => (category === 'all' || String(item.category_id) === category) &&
@@ -84,14 +84,10 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
       .map(choiceId => group.choices.find(option => option.id === choiceId)?.name ?? '').filter(Boolean)) : [];
     const line: DraftLine = { id: product.id, type: dish ? 'dish' : 'bundle', name: dish ? dish.name : bundle!.title,
       quantity, price: resolvedPrice, selections: dish ? selections : {}, optionLabel: selectedNames.join(', '), preparationNote: '' };
-    setLines(current => {
-      // The central order API rejects duplicate item/option configurations;
-      // quantities share one preparation instruction per configuration.
-      const key = staffDraftLineKey(line.id, line.type, line.selections);
-      const existing = current.find(entry => staffDraftLineKey(entry.id, entry.type, entry.selections) === key);
-      if (existing) return current.map(entry => entry === existing ? { ...entry, quantity: Math.min(20, entry.quantity + line.quantity) } : entry);
-      return [...current, line];
-    });
+    setLines(current => mergeStaffDraftLine(current, line));
+    // Start customizations for the next addition unchecked, without disturbing existing draft rows.
+    setSelections({});
+    setQuantity(1);
     setMessage('Added to this table’s order. Final prices are checked again when submitted.');
   }
 

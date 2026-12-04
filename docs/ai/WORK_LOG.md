@@ -1,5 +1,10 @@
 # Work log
 
+## 4 December · assisted-order follow-up
+
+- Owner-side draft showed two lines while testing reversed extras; no order was submitted and the synthetic fixture was hidden. The shared canonical key was already present. Made its real draft merge callable under test and reset option controls after successful Add to make each configuration explicit.
+- Removed the staff component guard that contradicted the shared disabled-required-group rule. Hosted retest must check both visible extras on each addition and record actual role/snapshot.
+
 ## 4 December · master audit remediation
 
 - Reproduced two-decimal option rejection, guest/staff availability mismatch, malformed-route recovery and render-time owner redirect. Integrated focused fixes and regressions.

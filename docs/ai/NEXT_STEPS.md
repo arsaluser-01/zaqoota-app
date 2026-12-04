@@ -1,3 +1,8 @@
+# Next · independently retest the assisted-order draft
+
+- Use only the isolated synthetic dish. Verify both extras before each Add, compare both directions, and confirm one row of quantity two. Discard without submitting and hide the fixture after the test.
+- Verify disabled required options no longer prevent a staff draft; use only a synthetic owner fixture, preserve existing orders and production.
+
 # Next · stage the master audit remediation candidate
 
 1. Verify full application and continuity CI and publish only to the existing protected commercial-demo preview. Record exact deployed commit.

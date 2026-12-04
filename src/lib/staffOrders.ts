@@ -8,6 +8,23 @@ export function staffDraftLineKey(id: string, type: 'dish' | 'bundle', selection
   return JSON.stringify([type, id, options]);
 }
 
+type StaffDraftIdentity = {
+  id: string;
+  type: 'dish' | 'bundle';
+  selections: DishOptionSelections;
+  quantity: number;
+};
+
+/** Central ordering allows one row per configuration, sharing its first preparation note. */
+export function mergeStaffDraftLine<T extends StaffDraftIdentity>(lines: T[], added: T): T[] {
+  const key = staffDraftLineKey(added.id, added.type, added.selections);
+  const index = lines.findIndex(line => staffDraftLineKey(line.id, line.type, line.selections) === key);
+  if (index < 0) return [...lines, added];
+  return lines.map((line, position) => position === index
+    ? { ...line, quantity: Math.min(20, line.quantity + added.quantity) }
+    : line);
+}
+
 export function validStaffOptionSelections(
   groups: DishOptionGroup[],
   selections: DishOptionSelections,
