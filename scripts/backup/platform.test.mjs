@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inventoryFingerprint } from './storage.mjs';
-import { validatePlatformTarget } from './platform.mjs';
+import { applicationArchiveOptions, selectApplicationSchemas, validatePlatformTarget } from './platform.mjs';
 import { postgresInvocation } from './postgres.mjs';
 import { notifyBackup } from './operations.mjs';
 import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
@@ -128,4 +128,21 @@ await test('freshness authenticates encrypted latest metadata and rejects stale 
     );
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+await test('the format-2 application dump covers the staged product schemas, not managed Auth or Storage', () => {
+  const privateSchemas = [
+    'zaqoota_analytics','zaqoota_billing','zaqoota_feedback','zaqoota_loyalty','zaqoota_menu_import',
+    'zaqoota_offers','zaqoota_ordering','zaqoota_orders','zaqoota_recommendations','zaqoota_service','zaqoota_traffic',
+  ];
+  const expected = ['public', ...privateSchemas];
+  const current = selectApplicationSchemas(['auth', 'storage', ...privateSchemas.slice().reverse(), 'public', 'extensions']);
+  assert.deepEqual(current, expected);
+  assert.deepEqual(applicationArchiveOptions(current), expected.flatMap(schema => ['--schema', schema]));
+  assert.deepEqual(selectApplicationSchemas(['public','zaqoota_billing']), ['public','zaqoota_billing']);
+});
+await test('refuses incomplete catalog results or a future private app schema rather than omitting it', () => {
+  assert.throws(() => selectApplicationSchemas({ public: true }), /schema coverage/);
+  assert.throws(() => selectApplicationSchemas(['zaqoota_orders']), /schema coverage/);
+  assert.throws(() => applicationArchiveOptions(['public', 'zaqoota_future']), /reviewed recovery manifest/);
 });

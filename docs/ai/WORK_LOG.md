@@ -1,5 +1,9 @@
 # Work log
 
+## 4 December · preserve the current application schema in backups
+
+- Found format-2 export could omit eight current app-owned schemas. Expanded a single reviewed allowlist, selected only present schemas, guarded schema inventory drift, and extended local restore comparison to each application schema. Focused offline suite passed 32 tests. No credentials, permissions, schedules or hosted data changed.
+
 ## 4 December · closed status visibility
 
 - The on-demand panel initially displayed the previously served batch in a closed session. Filter the read-only status to open sessions and test a served batch with both session states. No SQL, order, or permission changes.

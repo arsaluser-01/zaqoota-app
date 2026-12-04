@@ -1,3 +1,9 @@
+# Next · verify recovery coverage before enabling backups
+
+1. Review the stage-only recovery tool changes and keep the schedule inactive. Run a timed disposable Supabase restore with synthetic data and current schema versions, using reviewed local PostgreSQL/Supabase toolchain.
+2. Confirm designated backup role reads every included schema, independent key custody and alerts separately. Do not grant permissions or connect a hosted production target through the restore workflow.
+3. See [program release gates](REMEDIATION_PROGRAM.md) for remaining device and finance acceptance.
+
 # Next · retest closed session visibility
 
 - On the existing Table 2 route, reopen the read-only status and verify closed history is not shown as a current order and no new session is started. Continue role/device gates without mutating the staged test data.

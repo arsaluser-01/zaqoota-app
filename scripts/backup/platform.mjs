@@ -7,12 +7,41 @@ import { pipeline } from 'node:stream/promises';
 import { encrypt, keyFromEnvironment } from './crypto.mjs';
 import { inside, validateRestoreTarget, safeStoragePath } from './safety.mjs';
 import { postgresProcess, postgresQuery, processFinished } from './postgres.mjs';
-export const applicationSchemas = [
+export const applicationSchemas = Object.freeze([
   'public',
   'zaqoota_analytics',
-  'zaqoota_traffic',
   'zaqoota_billing',
-];
+  'zaqoota_feedback',
+  'zaqoota_loyalty',
+  'zaqoota_menu_import',
+  'zaqoota_offers',
+  'zaqoota_ordering',
+  'zaqoota_orders',
+  'zaqoota_recommendations',
+  'zaqoota_service',
+  'zaqoota_traffic',
+]);
+
+export function selectApplicationSchemas(inventory) {
+  if (!Array.isArray(inventory) || inventory.some(name => typeof name !== 'string') || !inventory.includes('public'))
+    throw Error('Could not determine application schema coverage');
+  const unknown = inventory.filter(name => name.startsWith('zaqoota_') && !applicationSchemas.includes(name));
+  if (unknown.length) throw Error('New application schemas require a reviewed recovery manifest: ' + unknown.join(', '));
+  const present = new Set(inventory);
+  return applicationSchemas.filter(name => present.has(name));
+}
+
+export function applicationArchiveOptions(schemas) {
+  return selectApplicationSchemas(schemas).flatMap(schema => ['--schema', schema]);
+}
+
+export async function readApplicationSchemas(env) {
+  const list = await postgresQuery(
+    "select coalesce(json_agg(nspname::text order by nspname),'[]'::json) from pg_catalog.pg_namespace where nspname='public' or nspname ~ '^zaqoota_'",
+    { ...env, PGOPTIONS: '-c default_transaction_read_only=on' },
+  );
+  return selectApplicationSchemas(JSON.parse(list));
+}
 export async function exportArchive(repo, id, name, args, key, env) {
   const child = postgresProcess('pg_dump', args, {
     ...env,
@@ -36,13 +65,8 @@ export async function exportArchive(repo, id, name, args, key, env) {
     throw e;
   }
 }
-export async function capturePlatform(repo, id, key, env) {
-  const schemas = JSON.parse(
-    await postgresQuery(
-      "select coalesce(json_agg(schema_name),'[]') from information_schema.schemata where schema_name in ('public','zaqoota_analytics','zaqoota_traffic','zaqoota_billing')",
-      env,
-    ),
-  );
+export async function capturePlatform(repo, id, key, env, selectedSchemas) {
+  const schemas = selectApplicationSchemas(selectedSchemas);
   const auth = await exportArchive(
     repo,
     id,
@@ -61,7 +85,7 @@ export async function capturePlatform(repo, id, key, env) {
     await postgresQuery(
       `select json_build_object(
  'policies',(select coalesce(json_agg(row_to_json(p)),'[]') from pg_policies p where schemaname='storage' and tablename in ('objects','buckets')),
- 'auth_triggers',(select coalesce(json_agg(pg_get_triggerdef(t.oid)),'[]') from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc f on f.oid=t.tgfoid join pg_namespace fn on fn.oid=f.pronamespace where n.nspname='auth' and fn.nspname in ('public','zaqoota_analytics') and not t.tgisinternal),
+ 'auth_triggers',(select coalesce(json_agg(pg_get_triggerdef(t.oid)),'[]') from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc f on f.oid=t.tgfoid join pg_namespace fn on fn.oid=f.pronamespace where n.nspname='auth' and fn.nspname in (${schemas.map(schema => "'" + schema + "'").join(',')}) and not t.tgisinternal),
  'objects',(select coalesce(json_agg(json_build_object('bucket',bucket_id,'name',name,'owner_id',owner_id)),'[]') from storage.objects),
  'custom_roles',(select coalesce(json_agg(rolname),'[]') from pg_roles where rolname !~ '^(pg_|supabase_|postgres$|authenticator$|anon$|authenticated$|service_role$|dashboard_user$|pgbouncer$|cli_login_postgres$|cli_login_supabase_read_only_user$)'),
  'auth_schema_versions',(select coalesce(json_agg(version),'[]') from auth.schema_migrations))`,
@@ -342,3 +366,11 @@ export async function restoreSupabase(directory, env = process.env) {
     cron_and_outbound_providers_enabled: false,
   };
 }
+
+export const applicationSchemaVerificationQuery = `
+select coalesce(json_object_agg(n.nspname, json_build_object(
+  'tables', (select count(*) from pg_class c where c.relnamespace=n.oid and c.relkind in ('r','p')),
+  'rls', (select count(*) from pg_class c where c.relnamespace=n.oid and c.relkind in ('r','p') and c.relrowsecurity),
+  'constraints', (select count(*) from pg_constraint c where c.connamespace=n.oid),
+  'functions', (select count(*) from pg_proc p where p.pronamespace=n.oid)
+)), '{}'::json) from pg_namespace n where n.nspname='public' or n.nspname ~ '^zaqoota_'`;

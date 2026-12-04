@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
 import { createHash } from 'node:crypto';
 import { postgresQuery } from './postgres.mjs';
-import { restoreSupabase } from './platform.mjs';
+import { applicationSchemaVerificationQuery, readApplicationSchemas, restoreSupabase } from './platform.mjs';
 export async function verifyLocalRecovery(source, target, dir, env = process.env) {
   for (const s of [source, target])
     assert(['127.0.0.1', 'localhost'].includes(new URL(s.API_URL).hostname));
@@ -92,6 +92,12 @@ export async function verifyLocalRecovery(source, target, dir, env = process.env
     before = JSON.parse(await postgresQuery(sql, sourceEnv)),
     after = JSON.parse(await postgresQuery(sql, targetEnv));
   assert.deepEqual(after, before);
+  const expectedSchemas = await readApplicationSchemas(sourceEnv);
+  assert.deepEqual(await readApplicationSchemas(targetEnv), expectedSchemas);
+  const sourceBySchema = JSON.parse(await postgresQuery(applicationSchemaVerificationQuery, sourceEnv));
+  const targetBySchema = JSON.parse(await postgresQuery(applicationSchemaVerificationQuery, targetEnv));
+  assert.deepEqual(Object.keys(sourceBySchema).sort(), [...expectedSchemas].sort());
+  assert.deepEqual(targetBySchema, sourceBySchema);
   assert(before.events > 0, 'Fixture must include recorded analytics activity');
   const report = await clients[0].rpc('get_owner_analytics', {
     p_restaurant: restaurants[0].id,
@@ -128,7 +134,7 @@ export async function verifyLocalRecovery(source, target, dir, env = process.env
     real_auth_login: true,
     tenant_read_and_storage_denials: true,
     menu_and_owner_edit: true,
-    source_target_schema_and_analytics: after,
+    source_target_schema_and_analytics: { ...after, by_schema: targetBySchema },
     repeat_restore_refused: true,
   };
   await fs.writeFile(path.join(dir, 'evidence.json'), JSON.stringify(evidence, null, 2));

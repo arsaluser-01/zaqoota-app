@@ -2,12 +2,15 @@ import {mkdir,readFile,writeFile,rename,unlink,access} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';import {Readable} from 'node:stream';import {spawn} from 'node:child_process';import {randomBytes,createHmac} from 'node:crypto';import path from 'node:path';
 import {encrypt,decrypt,keyFromEnvironment,verifyArchive} from './crypto.mjs';import {validateSourceDatabase,validateRestoreTarget,safeSnapshotId,safeObjectHash,inside} from './safety.mjs';import {storageSource,inventoryFingerprint} from './storage.mjs';
 import {postgresProcess} from './postgres.mjs';
-import {applicationSchemas,capturePlatform} from './platform.mjs';
+import {applicationArchiveOptions,capturePlatform,readApplicationSchemas} from './platform.mjs';
 export async function command(binary,args,env=process.env){return new Promise((resolve,reject)=>{const child=spawn(binary,args,{env,stdio:['ignore','pipe','pipe'],shell:false});let output='',diagnostics='';child.stdout.on('data',b=>{output+=b;if(output.length>1024*1024){child.kill();reject(Error('Command output exceeded safety bound'));}});child.stderr.on('data',b=>{diagnostics+=b;if(diagnostics.length>65536)diagnostics=diagnostics.slice(-65536);});child.on('error',()=>reject(Error(binary+' is not available')));child.on('close',code=>code===0?resolve(output):reject(Error(binary+' failed; inspect locally without publishing credential-bearing diagnostics')));});}
 async function loadManifest(repo,id,key){safeSnapshotId(id);const temp=inside(repo,'snapshots',id+'.read-'+randomBytes(8).toString('hex'));try{await decrypt(inside(repo,'snapshots',id+'.manifest.enc'),temp,key,'manifest:'+id);return JSON.parse(await readFile(temp,'utf8'));}finally{await unlink(temp).catch(()=>{});}}
 export async function snapshotMetadata(repo,env=process.env){const key=await keyFromEnvironment(env);try{return await loadManifest(repo,(await readFile(path.join(repo,'LATEST'),'utf8')).trim(),key);}finally{key.fill(0);}}
 export async function capture(repo,env=process.env){
- validateSourceDatabase(env);const source=storageSource(env),key=await keyFromEnvironment(env);await mkdir(inside(repo,'objects'),{recursive:true,mode:0o700});await mkdir(inside(repo,'snapshots'),{recursive:true,mode:0o700});
+ validateSourceDatabase(env);
+ const platformMode=env.ZAQOOTA_BACKUP_MODE==='supabase';
+ const appSchemas=platformMode?await readApplicationSchemas(env):undefined;
+ const source=storageSource(env),key=await keyFromEnvironment(env);await mkdir(inside(repo,'objects'),{recursive:true,mode:0o700});await mkdir(inside(repo,'snapshots'),{recursive:true,mode:0o700});
  const id=new Date().toISOString().replace(/[:.]/g,'-')+'-'+randomBytes(8).toString('hex');let previous=[];try{const prior=(await readFile(path.join(repo,'LATEST'),'utf8')).trim();const manifest=await loadManifest(repo,prior,key);if(manifest.project_ref!==env.ZAQOOTA_SOURCE_PROJECT_REF)throw Error('Backup repository belongs to another project');previous=manifest.objects;}catch(error){if(error.code!=='ENOENT')throw error;}
  const inventory=await source.inventory(),objects=[];
  const maxSource=Number(env.ZAQOOTA_BACKUP_MAX_SOURCE_BYTES??2000000000);
@@ -25,12 +28,13 @@ export async function capture(repo,env=process.env){
   objects.push({...file,...result,fingerprint});
  }
  // PGOPTIONS forces source sessions read-only. No dump password or DSN is passed on the command line.
- const platformMode=env.ZAQOOTA_BACKUP_MODE==='supabase';
- const args=['--format=custom','--no-owner',...(platformMode?applicationSchemas.flatMap(s=>['--schema',s]):[])];
+ const args=['--format=custom','--no-owner',...(appSchemas?applicationArchiveOptions(appSchemas):[])];
  const child=postgresProcess('pg_dump',args,{...env,PGAPPNAME:'zaqoota-readonly-backup',PGOPTIONS:'-c default_transaction_read_only=on'});child.stdin.end();
  let processError;child.stderr.resume();const finished=new Promise((resolve,reject)=>{child.on('error',()=>reject(Error('pg_dump is unavailable')));child.on('close',code=>code===0?resolve():reject(Error('pg_dump failed; no source changes made')));});finished.catch(e=>{processError=e;});
  let database;try{database=await encrypt(child.stdout,inside(repo,'snapshots',id+'.db.enc'),key,'database:'+id);await finished;}catch(error){child.kill();await unlink(inside(repo,'snapshots',id+'.db.enc')).catch(()=>{});throw processError??error;}
- const platform=platformMode?await capturePlatform(repo,id,key,env):undefined;
+ const platform=appSchemas?await capturePlatform(repo,id,key,env,appSchemas):undefined;
+ if(appSchemas&&JSON.stringify(appSchemas)!==JSON.stringify(await readApplicationSchemas(env)))
+  throw Error('Application schemas changed during capture; snapshot not promoted');
  if(inventoryFingerprint(inventory)!==inventoryFingerprint(await source.inventory()))throw Error('Storage versions changed during capture; snapshot not promoted');
  const manifest={format:platformMode?2:1,backup_kind:platformMode?'supabase':'database',platform,id,project_ref:env.ZAQOOTA_SOURCE_PROJECT_REF,captured_at:new Date().toISOString(),database,objects,buckets:inventory.buckets,consistency:'Database dump is transaction-consistent; Auth and Storage exports require a quiet edit window. Before/after Storage version inventories matched.'};
  await encrypt(Readable.from([JSON.stringify(manifest)]),inside(repo,'snapshots',id+'.manifest.enc'),key,'manifest:'+id);

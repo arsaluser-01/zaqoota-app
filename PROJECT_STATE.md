@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · recovery coverage remediation
+- Recovery code selected only the original four application schemas. Read-only staging inventory shows eight later app schemas were excluded by that allowlist, including authoritative order/service and loyalty data (25 tables). The candidate inventories reviewed schema names, includes them in the archive/metadata, and refuses unsupported or changing inventories. No hosted backup or restore was run.
+
 ## 4 December · status visibility follow-up
 - Browser test proved read-only status does not start a new session, but showed the previous closed batch. The RPC can return closed history; the current-order view now checks session_status before rendering. Retest this distinction in staging without a new order.
 
