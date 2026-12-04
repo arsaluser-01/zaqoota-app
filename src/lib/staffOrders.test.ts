@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validStaffOptionSelections } from './staffOrders';
+import { staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
 import type { DishOptionGroup } from '../types/menu';
 
 const groups: DishOptionGroup[] = [
@@ -21,5 +21,22 @@ describe('staff assisted order option selection', () => {
     expect(validStaffOptionSelections(groups, { size: ['half', 'full'] })).toBe(false);
     expect(validStaffOptionSelections(groups, { size: ['half'], extras: ['cheese', 'cheese'] })).toBe(false);
     expect(validStaffOptionSelections(groups, { size: ['half'], unknown: ['x'] })).toBe(false);
+  });
+});
+
+describe('staff assisted order line identity', () => {
+  it('combines equivalent selections regardless of group or extra click order', () => {
+    const first = { size: ['full'], extras: ['cheese', 'olives'] };
+    const second = { extras: ['olives', 'cheese'], size: ['full'], sauce: [] };
+    expect(staffDraftLineKey('pizza', 'dish', first)).toBe(staffDraftLineKey('pizza', 'dish', second));
+    expect(second.extras).toEqual(['olives', 'cheese']);
+  });
+
+  it('keeps different choices, products and line types separate', () => {
+    const key = staffDraftLineKey('pizza', 'dish', { size: ['full'] });
+    expect(key).not.toBe(staffDraftLineKey('pizza', 'dish', { size: ['half'] }));
+    expect(key).not.toBe(staffDraftLineKey('pizza', 'dish', { size: ['full'], extras: ['cheese'] }));
+    expect(key).not.toBe(staffDraftLineKey('other', 'dish', { size: ['full'] }));
+    expect(staffDraftLineKey('pizza', 'dish', {})).not.toBe(staffDraftLineKey('pizza', 'bundle', {}));
   });
 });

@@ -3,7 +3,7 @@ import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
-import { validStaffOptionSelections } from '../../lib/staffOrders';
+import { staffDraftLineKey, validStaffOptionSelections } from '../../lib/staffOrders';
 import { summarizeStaffDraft } from '../../lib/staffOrderDraft';
 import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
@@ -87,8 +87,8 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     setLines(current => {
       // The central order API rejects duplicate item/option configurations;
       // quantities share one preparation instruction per configuration.
-      const fingerprint = (entry: DraftLine) => JSON.stringify([entry.id, entry.type, entry.selections]);
-      const existing = current.find(entry => fingerprint(entry) === fingerprint(line));
+      const key = staffDraftLineKey(line.id, line.type, line.selections);
+      const existing = current.find(entry => staffDraftLineKey(entry.id, entry.type, entry.selections) === key);
       if (existing) return current.map(entry => entry === existing ? { ...entry, quantity: Math.min(20, entry.quantity + line.quantity) } : entry);
       return [...current, line];
     });

@@ -1,5 +1,13 @@
 import type { DishOptionGroup, DishOptionSelections } from '../types/menu';
 
+/** A draft line is identified by its product and unordered set of selected options. */
+export function staffDraftLineKey(id: string, type: 'dish' | 'bundle', selections: DishOptionSelections): string {
+  const options = Object.keys(selections).sort()
+    .filter(groupId => selections[groupId].length > 0)
+    .map(groupId => [groupId, [...selections[groupId]].sort()]);
+  return JSON.stringify([type, id, options]);
+}
+
 export function validStaffOptionSelections(
   groups: DishOptionGroup[],
   selections: DishOptionSelections,

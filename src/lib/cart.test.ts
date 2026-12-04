@@ -23,6 +23,34 @@ describe('saved local selection reconciliation', () => {
     const cart = { ...saved, ...item, id: '42', currency: 'PKR' };
     expect(reconcileLocalCart([cart], [item], 'PKR').changed).toBe(false);
   });
+
+  const portion: NonNullable<MenuItem['order_options']>[number] = {
+    id: 'portion', name: 'Portion', kind: 'size', required: true, min_select: 1, max_select: 1, is_available: true,
+    choices: [{ id: 'family', name: 'Family', is_available: true, price_override: 900 }],
+  };
+  it('removes only the old lines that now need a required portion', () => {
+    const current = { ...dish, order_options: [portion] };
+    const item = { ...saved, name: dish.name, price: dish.price, poster_path: dish.poster_path };
+    const other = { ...dish, id: 'other' };
+    expect(reconcileLocalCart([item, { ...saved, id: 'other' }], [current, other], 'PKR')).toMatchObject({
+      changed: true, items: [{ id: 'other', quantity: 2 }],
+    });
+    expect(reconcileLocalCart([{ ...item, optionSelections: { portion: [] } }], [current], 'PKR').items).toEqual([]);
+  });
+
+  it('keeps quantities for a valid portion and for a plain item with only optional extras', () => {
+    const optional: NonNullable<MenuItem['order_options']>[number] = {
+      id: 'extras', name: 'Extras', kind: 'modifier', required: false, min_select: 0, max_select: 1,
+      is_available: true, choices: [{ id: 'cheese', name: 'Cheese', is_available: true, price_adjustment: 80 }],
+    };
+    expect(reconcileLocalCart([{ ...saved, optionSelections: { portion: ['family'] } }],
+      [{ ...dish, order_options: [portion] }], 'PKR').items).toMatchObject([
+        { id: 'dish', name: 'Fresh name · Family', price: 900, quantity: 2 },
+      ]);
+    expect(reconcileLocalCart([saved], [{ ...dish, order_options: [optional] }], 'PKR').items)
+      .toMatchObject([{ id: 'dish', price: 550, quantity: 2 }]);
+  });
+
   it('rejects malformed persisted quantities and invalid current prices', () => {
     for (const quantity of [NaN, Infinity, 0, -1, 0.5]) {
       expect(reconcileLocalCart([{ ...saved, quantity }], [dish], 'PKR').items).toEqual([]);

@@ -21,9 +21,12 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
     let offer = item.offer;
     let selectedOptions = undefined;
     let name = item.name;
-    if (previous.optionSelections && Object.values(previous.optionSelections).some(ids => ids.length)) {
+    const groups = item.order_options ?? [];
+    const selections = previous.optionSelections ?? {};
+    if (groups.length || Object.keys(selections).length) {
       try {
-        const resolved = resolveDishOptionPrice(item.offer?.original ?? item.price, item.order_options ?? [], previous.optionSelections, dishDiscountRule(item.offer, item.price));
+        // A newly required option must be validated even for a previously plain line.
+        const resolved = resolveDishOptionPrice(item.offer?.original ?? item.price, groups, selections, dishDiscountRule(item.offer, item.price));
         price = resolved.unitPrice;
         offer = item.offer ? { ...item.offer, original: resolved.originalUnitPrice } : undefined;
         selectedOptions = resolved.selectedOptions;

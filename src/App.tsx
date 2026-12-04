@@ -369,7 +369,7 @@ function Application() {
         setCartItems(reconciled.items);
         saveLocalCart(route.code, reconciled.items);
         setCartNotice(reconciled.changed
-          ? 'Your saved selection was updated to the current menu. Prices and details may have changed, and dishes no longer offered were removed. Please confirm your selection with staff.'
+          ? 'Your saved selection was updated to the current menu. Prices or availability may have changed. If a dish needs new options, add it again and choose them.'
           : null);
         setMenuData(data);
         setOfferSnapshot(snapshot);
@@ -416,7 +416,7 @@ function Application() {
     setMenuData(data);
     setOfferSnapshot(snapshot);
     const message = !snapshot && (hadOffers || code.toLowerCase() !== 'demo') ? unavailable
-      : reconciled.changed ? 'Prices or availability changed. Review the updated selection.'
+      : reconciled.changed ? 'Prices, availability, or required options changed. Review your cart and add any removed dish again if it’s still available.'
       : 'Selection checked against the current menu.';
     setCartReviewNotice(message);
     if (reconciled.changed) setCartNotice(message);
