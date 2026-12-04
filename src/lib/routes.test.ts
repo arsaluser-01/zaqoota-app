@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, it, expect, test } from 'vitest';
 import { parseRoute } from './routes';
 
 test('valid QR links preserve the restaurant and table context', () => {
