@@ -475,13 +475,11 @@ function Application() {
     return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
   }, [offerSnapshot, menuDataCode, route.code, isCustomerRoute, refreshPricing]);
 
-  // Trigger customer menu fetch only on customer menu routes
+  // A table switch must revalidate that table’s saved draft against the current menu.
   useEffect(() => {
-    if (isCustomerRoute && menuDataCode !== route.code) {
-      loadMenu();
-    }
+    if (isCustomerRoute) loadMenu();
     return () => { menuRequestId.current += 1; };
-  }, [isCustomerRoute, route.code, loadMenu, menuDataCode]);
+  }, [isCustomerRoute, loadMenu]);
 
   // Group items by category (customer menu) with search filtering
   const categorizedItems = useMemo(() => {
