@@ -5,7 +5,7 @@ import { parseRoute, type RouteInfo } from './lib/routes';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { lazy, Suspense, useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
 import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type SelectedDishOption, type MenuItem } from './types/menu';
 import { customerSupabase, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { fetchPricedMenu } from './lib/offersApi';
@@ -30,7 +30,7 @@ import { MenuFeedback } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
-import { getLocalCart, saveLocalCart, clearLocalCart, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
+import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { getCustomerFavorites, toggleCustomerFavorite } from './lib/customerFavorites';
 import { readCustomerFavorites, writeCustomerFavorite } from './lib/customerAccounts';
@@ -88,8 +88,12 @@ function Application() {
   const [favoriteSyncError, setFavoriteSyncError] = useState('');
   const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
+  const cartScope = localCartScope(route.code, route.tableId);
+  const cartScopeRef = useRef(cartScope);
+  cartScopeRef.current = cartScope;
+  const [hasSavedBrowseDraft, setHasSavedBrowseDraft] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
-    route.code ? getLocalCart(route.code) : []
+    route.code ? getLocalCart(route.code, route.tableId) : []
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
@@ -130,15 +134,17 @@ function Application() {
     return () => { active = false; };
   }, [isCustomerRoute, route.code]);
 
-  // Sync local cart when restaurant code changes
-  useEffect(() => {
-    if (route.code) {
-      const saved = getLocalCart(route.code);
-      cartItemsRef.current = saved;
-      setCartItems(saved);
-    }
+  // Swap drafts before paint, so one table never exposes another table's items.
+  useLayoutEffect(() => {
+    const saved = route.code ? getLocalCart(route.code, route.tableId) : [];
+    cartItemsRef.current = saved;
+    setCartItems(saved);
+    setHasSavedBrowseDraft(Boolean(route.code && route.tableId && getLocalCart(route.code).length));
+    setOptionPickerItem(null);
     setCartNotice(null);
-  }, [route.code]);
+    setCartReviewNotice('');
+    setReviewingCart(false);
+  }, [route.code, route.tableId]);
 
   // Purely local-only Add to Cart handler (no backend writes)
   const handleAddToCart = useCallback(
@@ -160,6 +166,7 @@ function Application() {
       const unitPrice = selected?.unitPrice ?? (typeof item.price === 'number' ? item.price : 0);
       const cartOffer = item.offer && selected ? { ...item.offer, original: selected.originalUnitPrice } : item.offer;
       setCartItems((prev) => {
+        if (cartScopeRef.current !== cartScope) return prev;
         const existingIdx = prev.findIndex((i) => (i.lineKey ?? String(i.id)) === lineKey);
         let updated: CartItem[];
         if (existingIdx >= 0) {
@@ -183,12 +190,12 @@ function Application() {
             },
           ];
         }
-        saveLocalCart(route.code, updated);
+        saveLocalCart(route.code, updated, route.tableId);
         cartItemsRef.current = updated;
         return updated;
       });
     },
-    [route.code, menuData]
+    [route.code, route.tableId, cartScope, menuData]
   );
 
   // Purely local-only quantity update handler (no backend writes)
@@ -196,6 +203,7 @@ function Application() {
     (id: string | number, newQuantity: number) => {
       if (!route.code) return;
       setCartItems((prev) => {
+        if (cartScopeRef.current !== cartScope) return prev;
         let updated: CartItem[];
         if (newQuantity <= 0) {
           updated = prev.filter((i) => (i.lineKey ?? String(i.id)) !== String(id));
@@ -204,22 +212,23 @@ function Application() {
             (i.lineKey ?? String(i.id)) === String(id) ? { ...i, quantity: newQuantity } : i
           );
         }
-        saveLocalCart(route.code, updated);
+        saveLocalCart(route.code, updated, route.tableId);
         cartItemsRef.current = updated;
         return updated;
       });
     },
-    [route.code]
+    [route.code, route.tableId, cartScope]
   );
 
   // Clear local cart
   const handleClearCart = useCallback(() => {
     if (!route.code) return;
-    clearLocalCart(route.code);
+    clearLocalCart(route.code, route.tableId);
+    if (cartScopeRef.current !== cartScope) return;
     cartItemsRef.current = [];
     setCartItems([]);
     setCartNotice(null);
-  }, [route.code]);
+  }, [route.code, route.tableId, cartScope]);
 
   const handleUpgradeBundle = useCallback((bundleId: string) => {
     const bundle = offerSnapshot?.bundles.find(candidate => candidate.id === bundleId);
@@ -233,10 +242,10 @@ function Application() {
       return;
     }
     cartItemsRef.current = upgraded;
-    saveLocalCart(route.code, upgraded);
+    saveLocalCart(route.code, upgraded, route.tableId);
     setCartItems(upgraded);
     setCartNotice('Bundle applied. Review the updated selection and current prices before opening WhatsApp.');
-  }, [offerSnapshot, route.code]);
+  }, [offerSnapshot, route.code, route.tableId]);
 
   // Compute cart totals (local only)
   const cartTotals = useMemo(() => calculateCartTotals(cartItems), [cartItems]);
@@ -361,7 +370,7 @@ function Application() {
     setErrorType(null);
 
     fetchPricedMenu(route.code).then(({ data, errorType, snapshot }) => {
-      if (requestId !== menuRequestId.current) return;
+      if (requestId !== menuRequestId.current || cartScopeRef.current !== cartScope) return;
       setLoading(false);
 
       if (errorType || !data) {
@@ -372,7 +381,7 @@ function Application() {
           [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
         cartItemsRef.current = reconciled.items;
         setCartItems(reconciled.items);
-        saveLocalCart(route.code, reconciled.items);
+        saveLocalCart(route.code, reconciled.items, route.tableId);
         setCartNotice(reconciled.changed
           ? 'Your saved selection was updated to the current menu. Prices or availability may have changed. If a dish needs new options, add it again and choose them.'
           : null);
@@ -387,18 +396,18 @@ function Application() {
         logEvent(route.code, 'menu_open', route.tableId, null);
       }
     });
-  }, [route.code, route.tableId]);
+  }, [route.code, route.tableId, cartScope]);
 
   const refreshPricing = useCallback(async (scheduled = false, code = route.code): Promise<string | null> => {
     const unavailable = 'Prices and offers could not be verified. Check again before ordering.';
-    if (routeCodeRef.current !== code) return unavailable;
+    if (routeCodeRef.current !== code || cartScopeRef.current !== cartScope) return unavailable;
     const requestId = ++menuRequestId.current;
     if (!scheduled) {
       setReviewingCart(true);
       setCartReviewNotice('');
     }
     const { data, snapshot } = await fetchPricedMenu(code);
-    if (requestId !== menuRequestId.current || routeCodeRef.current !== code) return unavailable;
+    if (requestId !== menuRequestId.current || routeCodeRef.current !== code || cartScopeRef.current !== cartScope) return unavailable;
     setReviewingCart(false);
     if (!data) {
       setOfferSnapshot(null);
@@ -408,7 +417,7 @@ function Application() {
         .map(item => item.offer ? { ...item, price: item.offer.original, offer: undefined } : item);
       cartItemsRef.current = withoutOffers;
       setCartItems(withoutOffers);
-      saveLocalCart(route.code, withoutOffers);
+      saveLocalCart(route.code, withoutOffers, route.tableId);
       setCartReviewNotice('Prices could not be checked. Refresh before showing this selection to staff.');
       return unavailable;
     }
@@ -417,7 +426,7 @@ function Application() {
       [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
     cartItemsRef.current = reconciled.items;
     setCartItems(reconciled.items);
-    saveLocalCart(route.code, reconciled.items);
+    saveLocalCart(route.code, reconciled.items, route.tableId);
     setMenuData(data);
     setOfferSnapshot(snapshot);
     const message = !snapshot && (hadOffers || code.toLowerCase() !== 'demo') ? unavailable
@@ -426,7 +435,7 @@ function Application() {
     setCartReviewNotice(message);
     if (reconciled.changed) setCartNotice(message);
     return !snapshot || reconciled.changed ? message : null;
-  }, [route.code]);
+  }, [route.code, route.tableId, cartScope]);
 
   useEffect(() => {
     const pending = window.history.state?.customerReorder;
@@ -441,13 +450,13 @@ function Application() {
     }
     cartItemsRef.current = merged;
     setCartItems(merged);
-    saveLocalCart(route.code, merged);
+    saveLocalCart(route.code, merged, route.tableId);
     setCartNotice(rebuilt.unavailable
       ? `${rebuilt.unavailable} previous item${rebuilt.unavailable === 1 ? ' was' : 's were'} unavailable and skipped. Current menu prices and options were restored for the rest.`
       : 'Previous items were added. Current menu prices and options were restored; review before submitting.');
     setIsCartOpen(true);
     void refreshPricing();
-  }, [route.type, route.code, menuData, menuDataCode, offerSnapshot, refreshPricing]);
+  }, [route.type, route.code, route.tableId, menuData, menuDataCode, offerSnapshot, refreshPricing]);
 
   useEffect(() => {
     const delay = snapshotDelay(offerSnapshot);
@@ -744,6 +753,14 @@ function Application() {
             <CustomerService key={JSON.stringify([route.code, route.tableId])} code={route.code} table={route.tableId} />
           </Suspense>
         )}
+        {hasSavedBrowseDraft && (
+          <p className="rounded-xl border border-[#D9C99F] p-3 text-sm">
+            A saved menu draft is kept separately from this table.{' '}
+            <a href={`/m/${encodeURIComponent(route.code)}`} className="font-semibold underline underline-offset-2">
+              View saved menu draft
+            </a>
+          </p>
+        )}
         {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
         {offersSelected ? (
           <MenuOffers snapshot={offerSnapshot} dishes={translatedMenu?.items ?? menuData.items}
@@ -916,7 +933,7 @@ function Application() {
 
       {/* Local Order Selection Modal / Drawer */}
       <CartDrawer
-        key={route.code}
+        key={cartScope}
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}

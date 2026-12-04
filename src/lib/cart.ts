@@ -4,6 +4,14 @@ import { toMinor } from './offers';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './dishOptions';
 
 const STORAGE_PREFIX = 'zaqoota_local_cart_';
+const TABLE_STORAGE_PREFIX = 'zaqoota_local_table_cart_';
+
+/** Preserve restaurant-only drafts under their original key; never guess which table owns one. */
+export function localCartScope(restaurantCode: string, tableId: string | null = null): string {
+  const table = tableId?.trim();
+  return table ? `${TABLE_STORAGE_PREFIX}${JSON.stringify([restaurantCode, table])}`
+    : `${STORAGE_PREFIX}${restaurantCode}`;
+}
 
 /** Only items returned by the current public menu remain selectable. */
 export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], currency: string): { items: CartItem[]; changed: boolean } {
@@ -151,10 +159,10 @@ function isSavedCartItem(value: unknown): value is CartItem {
     (value.offer === undefined || isSavedOffer(value.offer));
 }
 
-export function getLocalCart(restaurantCode: string): CartItem[] {
+export function getLocalCart(restaurantCode: string, tableId: string | null = null): CartItem[] {
   if (typeof window === 'undefined' || !restaurantCode) return [];
   try {
-    const raw = localStorage.getItem(`${STORAGE_PREFIX}${restaurantCode}`);
+    const raw = localStorage.getItem(localCartScope(restaurantCode, tableId));
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -176,19 +184,19 @@ export function getLocalCart(restaurantCode: string): CartItem[] {
   }
 }
 
-export function saveLocalCart(restaurantCode: string, items: CartItem[]): void {
+export function saveLocalCart(restaurantCode: string, items: CartItem[], tableId: string | null = null): void {
   if (typeof window === 'undefined' || !restaurantCode) return;
   try {
-    localStorage.setItem(`${STORAGE_PREFIX}${restaurantCode}`, JSON.stringify(items));
+    localStorage.setItem(localCartScope(restaurantCode, tableId), JSON.stringify(items));
   } catch {
     // Ignore storage quota errors
   }
 }
 
-export function clearLocalCart(restaurantCode: string): void {
+export function clearLocalCart(restaurantCode: string, tableId: string | null = null): void {
   if (typeof window === 'undefined' || !restaurantCode) return;
   try {
-    localStorage.removeItem(`${STORAGE_PREFIX}${restaurantCode}`);
+    localStorage.removeItem(localCartScope(restaurantCode, tableId));
   } catch {
     // Ignore storage quota errors
   }

@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · customer draft isolation candidate
+- Hosted confirmation: staging waiter, manager and owner sign-ins work sequentially; Table 2 QR opens correctly. No order was submitted because the original customer cart was shared by restaurant, showing the existing Table 1 preview on Table 2.
+- Candidate separates dine-in cart storage by restaurant/table, keeps legacy restaurant drafts under the original keys, and retains a visible link to those drafts. No orders or database migrations.
+
 ## 4 December · program acceptance and draft safety checkpoint
 - Safe staged preflight confirmed no sessions or batches for synthetic Table 2. No hosted order was submitted because current customer and staff tabs do not provide isolated role contexts. [Program checkpoints and exit criteria](docs/ai/REMEDIATION_PROGRAM.md).
 - Candidate: keep nonempty staff drafts bound to the chosen table; reject additions over 20 without silently dropping units, validate persisted/repriced cart rows, explain malformed links, and measure static startup bytes in a private temporary build. CI and upcoming browser evidence remain distinct.

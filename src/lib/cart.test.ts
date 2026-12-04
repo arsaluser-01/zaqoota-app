@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade, getLocalCart, saveLocalCart } from './cart';
+import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade, getLocalCart, saveLocalCart, clearLocalCart, localCartScope } from './cart';
 import { MenuItem } from '../types/menu';
 import { CartItem } from '../types/cart';
 
@@ -107,6 +107,7 @@ describe('persisted cart hydration', () => {
     vi.stubGlobal('localStorage', {
       getItem: (name: string) => storage.get(name) ?? null,
       setItem: (name: string, value: string) => { storage.set(name, value); },
+      removeItem: (name: string) => { storage.delete(name); },
     });
   });
 
@@ -145,6 +146,24 @@ describe('persisted cart hydration', () => {
     const rows = getLocalCart('demo');
     expect(rows).toEqual([saved]);
     expect(reconcileLocalCart(rows, [dish], 'PKR').items).toMatchObject([{ id: 'dish', quantity: 2, price: 550 }]);
+  });
+
+  it('keeps two table carts and a legacy restaurant draft separate, even when the second is cleared', () => {
+    storage.set(key, JSON.stringify([saved]));
+    const tableOne = { ...saved, quantity: 1 };
+    const tableTwo = { ...saved, quantity: 3 };
+    expect(getLocalCart('demo', '2')).toEqual([]);
+    saveLocalCart('demo', [tableOne], '1');
+    saveLocalCart('demo', [tableTwo], '2');
+    expect(getLocalCart('demo', '1')).toEqual([tableOne]);
+    expect(getLocalCart('demo', ' 2 ')).toEqual([tableTwo]);
+    expect(getLocalCart('other', '2')).toEqual([]);
+    expect(localCartScope('a:b', 'c')).not.toBe(localCartScope('a', 'b:c'));
+    clearLocalCart('demo', '2');
+    expect(getLocalCart('demo', '2')).toEqual([]);
+    expect(getLocalCart('demo', '1')).toEqual([tableOne]);
+    expect(getLocalCart('demo')).toEqual([saved]);
+    expect(storage.get(key)).toBe(JSON.stringify([saved]));
   });
 
   it('handles bad JSON, non-array data and unavailable storage without throwing', () => {

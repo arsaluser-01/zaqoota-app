@@ -19,6 +19,10 @@ Baseline: commit 683f1b47dccfdb524bb68332efce565abd70c2a8; protected Cloudflare 
 | K — quality assurance | Pinned CI and isolated PostgreSQL parity; neither substitutes for native hosted behavior. | Maintain CI with regressions and keep clean cross-role and device evidence in the acceptance matrix. |
 | L — maintainability | Draft PRs, expected-SHA staging promotion, evidence ledger, and rollback checkpoint. | Pin exact CI/build and deployments, update audit workbook and scores only with new evidence, and hold production. |
 
+## Table 2 acceptance continuation
+
+Staging waiter, manager and owner passed sequential normal sign-ins. The owner draft check and malformed QR recovery passed. Full hosted dining was blocked by the original restaurant-wide cart. Candidate adds per-table carts with access to the separate legacy browse draft. Validation remains open until the protected browser run confirms isolation, locked amount, confirmation/serving, and closure.
+
 ## Release gate
 
 Internal demo remains allowed; a supervised demo requires a curated menu and disclosed limitations. Controlled and unsupervised pilots and launch remain NO-GO until the relevant acceptance criteria above have passed. Operations requiring authorized roles, physical devices, financial fixtures/commercial policies, or separate recovery access should be listed together for the founder only after independent work is exhausted.

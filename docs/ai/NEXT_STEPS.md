@@ -1,3 +1,9 @@
+# Next · accept table-scoped customer drafts
+
+1. Confirm in the browser: Table 2 starts with its own draft, and the original saved menu draft is still retrievable without transferring it.
+2. Run the authorized synthetic Table 2 customer → waiter → manager/owner lifecycle via normal sequential staging sign-in. Preserve Table 1, re-hide the fixture and close only the new test session.
+3. Continue other [program gates](REMEDIATION_PROGRAM.md) independently.
+
 # Next · engineering program acceptance
 
 1. Record exact candidate CI and verify protected preview only. Repeat reversible customer and staff draft regressions before closing these findings.

@@ -1,5 +1,10 @@
 # Work log
 
+## 4 December · customer draft isolation
+
+- Verified link recovery and staff draft protection on the previous staging build. Confirmed three staging roles sequentially without signing out of Cloudflare Access or touching orders. Documented the shared-cart blocker.
+- Added table-scoped cart persistence and guarded old menu/pricing requests. Test covers keeping a legacy restaurant draft intact when a different table cart is created and cleared.
+
 ## 4 December · continued engineering program
 
 - Verified exact protected stage and independent order counts. The dining test did not submit: existing customer browser held a Table 1 cart; available operations identity was the owner, not a dedicated waiter or manager. See the [program ledger](REMEDIATION_PROGRAM.md).
