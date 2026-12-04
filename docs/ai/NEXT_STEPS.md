@@ -1,3 +1,7 @@
+# Next · verify read-only customer status
+
+- Finish the existing staged Table 2 flow before changing its preview version. Then verify that reopening status with an empty cart does not open a new dining session after closure.
+
 # Next · accept table-scoped customer drafts
 
 1. Confirm in the browser: Table 2 starts with its own draft, and the original saved menu draft is still retrievable without transferring it.

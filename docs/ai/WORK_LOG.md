@@ -1,5 +1,9 @@
 # Work log
 
+## 4 December · independent table order status
+
+- Added an on-demand read-only customer status view for table QR routes, with deadline, retry, polling, and separate empty/error states without reopening a session. Closed orders are not presented as active. No database changes.
+
 ## 4 December · customer draft isolation
 
 - Verified link recovery and staff draft protection on the previous staging build. Confirmed three staging roles sequentially without signing out of Cloudflare Access or touching orders. Documented the shared-cart blocker.

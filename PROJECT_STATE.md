@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · order-status continuity candidate
+- Customer previously could read table progress only in a cart drawer whose floating trigger disappears after submission or refresh. Add an independent read-only status view that does not create a session. Do not promote while current hosted dining QA is using the prior exact preview.
+
 ## 4 December · customer draft isolation candidate
 - Hosted confirmation: staging waiter, manager and owner sign-ins work sequentially; Table 2 QR opens correctly. No order was submitted because the original customer cart was shared by restaurant, showing the existing Table 1 preview on Table 2.
 - Candidate separates dine-in cart storage by restaurant/table, keeps legacy restaurant drafts under the original keys, and retains a visible link to those drafts. No orders or database migrations.

@@ -41,6 +41,7 @@ const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
 const StaffService = lazy(() => import('./components/service/StaffService'));
 const CustomerService = lazy(() => import('./components/service/CustomerService'));
+const CustomerOrderStatus = lazy(() => import('./components/service/CustomerOrderStatus'));
 const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => ({ default: m.OwnerLogin })));
 const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
 const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').then(m => ({ default: m.OwnerDashboard })));
@@ -749,6 +750,11 @@ function Application() {
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={JSON.stringify([route.code, route.tableId])} code={route.code} table={route.tableId} />
+          </Suspense>
+        )}
+        {route.tableId && supabase && route.code.toLowerCase() !== 'demo' && (
+          <Suspense fallback={null}>
+            <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} />
           </Suspense>
         )}
         {hasSavedBrowseDraft && (
