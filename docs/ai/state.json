@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-02T21:56:21+00:00",
+  "updatedAt": "2026-12-04T14:14:09.496Z",
   "source": {
-    "commit": "61b4a8fee6c6aca5ae4f634e5954d69cd53e30ab",
-    "description": "Baseline before current PR #58 update. Added manager-triggered least-load assignment for an unassigned table; focused tests/TypeScript pass; hosted acceptance pending."
+    "commit": "1c7dca8f8f001be83c639679926e45a7c38dac48",
+    "description": "Reviewed commercial-demo staging baseline before cart connection and deep-link recovery changes. Staging queue migration verified; frontend CI and deployment pending."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -66,7 +66,8 @@
     "docs/ai/evidence/2026-11-30-m3-manager-dispatch.json",
     "docs/ai/evidence/2026-11-30-m3-preparation-notes.json",
     "docs/ai/evidence/2026-12-01-customer-retention.json",
-    "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json"
+    "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json",
+    "docs/ai/evidence/2026-12-04-staging-order-recovery.json"
   ],
   "environments": [
     {

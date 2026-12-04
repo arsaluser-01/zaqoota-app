@@ -1,5 +1,19 @@
 # Zaqoota project state
 
+<!-- state-summary:start -->
+- Verified state date: 2026-12-04T14:14:09.496Z
+- Reviewed source baseline: 1c7dca8f8f001be83c639679926e45a7c38dac48
+- Production release: verified
+- Release approval: granted
+- Backup scheduling: inactive
+<!-- state-summary:end -->
+
+## 4 December · staging order recovery
+- Approved staging-only scope: bound cart connection waits and add retry, recover damaged menu links, and preserve the open staff order queue. WhatsApp change corrects a test assertion only.
+- Staging database queue migration was applied and verified; permissions are unchanged. Frontend build and preview deployment are pending. No production changes or merge.
+- [Staging preflight evidence](docs/ai/evidence/2026-12-04-staging-order-recovery.json).
+
+
 ## Active work — commercial demo and PR #58
 - Remote source of truth: PR #58 branch codex/commercial-demo is open, draft and unmerged. This update is based on prior head 61b4a8fee6c6aca5ae4f634e5954d69cd53e30ab; check the PR for the new exact head SHA.
 - Protected staging preview: https://codex-commercial-demo.zaqoota-app.pages.dev. Staging Supabase project: xhmjsqpegnmexqasjuvr. No staging schema/data or Access configuration changed. Preview status after this source update is not checked.

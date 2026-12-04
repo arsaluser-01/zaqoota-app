@@ -1,4 +1,5 @@
 import { CURRENCY_CODE } from './lib/currency';
+import { parseRoute, type RouteInfo } from './lib/routes';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -47,13 +48,6 @@ const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then
 const CustomerAccount = lazy(() => import('./components/CustomerAccount').then(m => ({ default: m.CustomerAccount })));
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
-interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account';
-  code: string;
-  itemId?: string;
-  tableId: string | null;
-}
-
 interface NavigationOptions {
   preserveScroll?: boolean;
   replace?: boolean;
@@ -61,71 +55,7 @@ interface NavigationOptions {
 }
 
 function parseCurrentRoute(): RouteInfo {
-  const pathname = window.location.pathname;
-  if (pathname === '/admin' || pathname === '/admin/') return {type:'admin',code:'',tableId:null};
-  if (pathname === '/staff' || pathname === '/staff/') return { type: 'staff', code: '', tableId: null };
-  const searchParams = new URLSearchParams(window.location.search);
-  const tableId = searchParams.get('t') || searchParams.get('table');
-  if (pathname === '/account' || pathname === '/account/') return { type: 'customer-account', code: searchParams.get('restaurant') || '', tableId };
-  if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
-
-  if (pathname === '/reset-password') {
-    return { type: 'reset', code: '', tableId: null };
-  }
-
-  if (pathname === '/login') {
-    return {
-      type: 'login',
-      code: '',
-      tableId: null,
-    };
-  }
-
-  if (pathname === '/signup') {
-    return {
-      type: 'signup',
-      code: '',
-      tableId: null,
-    };
-  }
-
-  if (pathname === '/owner') {
-    return {
-      type: 'owner',
-      code: '',
-      tableId: null,
-    };
-  }
-
-  const loyaltyStaffMatch = pathname.match(/^\/loyalty\/staff\/([^/]+)\/?$/);
-  if (loyaltyStaffMatch) return { type: 'loyalty-staff', code: decodeURIComponent(loyaltyStaffMatch[1]), tableId: null };
-
-  // Match /m/:code/item/:id
-  const dishMatch = pathname.match(/^\/m\/([^/]+)\/item\/([^/]+)/);
-  if (dishMatch) {
-    return {
-      type: 'dish',
-      code: decodeURIComponent(dishMatch[1]),
-      itemId: decodeURIComponent(dishMatch[2]),
-      tableId,
-    };
-  }
-
-  // Match /m/:code
-  const menuMatch = pathname.match(/^\/m\/([^/]+)/);
-  if (menuMatch) {
-    return {
-      type: 'menu',
-      code: decodeURIComponent(menuMatch[1]),
-      tableId,
-    };
-  }
-
-  return {
-    type: 'home',
-    code: '',
-    tableId,
-  };
+  return parseRoute(window.location.pathname, window.location.search);
 }
 
 export default function App() {

@@ -52,6 +52,8 @@ describe('WhatsApp ordering', () => {
     const dish: MenuItem = { ...cart[0], category_id: 'menu', description: '', glb_path: null, usdz_path: null };
     const menu = [{ ...dish, price: 800 }, { ...dish, id: '2', is_available: false }];
     const result = reconcileLocalCart([...cart, { ...cart[0], id: '2' }], menu, 'PKR');
-    expect(result).toEqual({ changed: true, items: [{ ...cart[0], price: 800 }] });
+    expect(result.changed).toBe(true);
+    expect(result.items).toHaveLength(1);
+    expect(result.items[0]).toMatchObject({ ...cart[0], price: 800, lineKey: '1', sourceId: '1' });
   });
 });

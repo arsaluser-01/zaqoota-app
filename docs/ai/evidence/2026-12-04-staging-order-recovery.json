@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-04T14:14:09.496Z",
+  "sourceBaseline": "1c7dca8f8f001be83c639679926e45a7c38dac48",
+  "environment": "staging",
+  "stagingProject": "xhmjsqpegnmexqasjuvr",
+  "databaseMigration": "20261204141314",
+  "queueFunctionVerified": true,
+  "queuePermissionsUnchanged": true,
+  "frontendDeployment": "pending full source checks",
+  "productionChanged": false,
+  "rollback": "Restore the earlier queue function in a new staging migration only if required. Existing preview baseline was 20d64c5a-10a7-4165-9d16-286911600697."
+}

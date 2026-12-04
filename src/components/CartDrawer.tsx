@@ -9,6 +9,7 @@ import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'luci
 import { fetchPublicOrdering } from '../lib/orderingApi';
 import type { ActiveOrdering } from '../lib/whatsappOrder';
 import { WhatsAppCheckout } from './WhatsAppCheckout';
+import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { getCustomerTableOrder, openTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
@@ -64,6 +65,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [tableOrderReady, setTableOrderReady] = useState(false);
   const [tableOrderNotice, setTableOrderNotice] = useState('');
   const [tableOrderBusy, setTableOrderBusy] = useState(false);
+  const [tableConnectionAttempt, setTableConnectionAttempt] = useState(0);
+  const [canRetryTableConnection, setCanRetryTableConnection] = useState(false);
   useEffect(() => {
     if (!isOpen || !restaurantCode) {
       setOrdering(null);
@@ -75,6 +78,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return () => { active = false; };
   }, [isOpen, restaurantCode]);
   useEffect(() => {
+    setCanRetryTableConnection(false);
     if (!isOpen || !restaurantCode || !tableId || restaurantCode.toLowerCase() === 'demo') {
       setTableOrder(null);
       setTableOrderReady(false);
@@ -82,43 +86,60 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
     let active = true;
+    const scope = new AbortController();
     let loading = false;
+    let opening = true;
     const refresh = async () => {
-      if (!active || loading || document.hidden) return;
+      if (!active || opening || loading || document.hidden) return;
       loading = true;
       try {
-        const data = await getCustomerTableOrder(restaurantCode, tableId);
+        const data = await withTableConnectionDeadline(signal => getCustomerTableOrder(restaurantCode, tableId, signal), scope.signal);
         if (!active) return;
         setTableOrder(data);
         setTableOrderReady(Boolean(data?.session_id));
-        if (data) setTableOrderNotice('');
+        if (data?.session_id) {
+          setTableOrderNotice('');
+          setCanRetryTableConnection(false);
+        }
       } catch {
-        if (active) setTableOrderNotice('Could not refresh your table order. Check your connection.');
+        if (active) {
+          setTableOrderNotice('Could not refresh your table order. Check your connection.');
+          setCanRetryTableConnection(true);
+        }
       } finally { loading = false; }
     };
     setTableOrder(null);
     setTableOrderReady(false);
     setTableOrderNotice('Connecting to this table…');
-    void openTableOrderSession(restaurantCode, tableId).then(result => {
+    void withTableConnectionDeadline(signal => openTableOrderSession(restaurantCode, tableId, signal), scope.signal).then(result => {
+      opening = false;
       if (!active) return;
       if (result.status === 'ready') {
         setTableOrderReady(true);
+        setTableOrderNotice('');
         void refresh();
       } else {
         setTableOrderReady(false);
         setTableOrderNotice('Table ordering is unavailable for this QR code.');
       }
-    }).catch(() => { if (active) setTableOrderNotice('Could not connect to this table. Check your connection.'); });
+    }).catch(() => {
+      opening = false;
+      if (active) {
+        setTableOrderNotice('Could not connect to this table. Check your connection and try again.');
+        setCanRetryTableConnection(true);
+      }
+    });
     const timer = window.setInterval(() => { void refresh(); }, 10000);
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       active = false;
+      scope.abort();
       window.clearInterval(timer);
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [isOpen, restaurantCode, tableId]);
+  }, [isOpen, restaurantCode, tableId, tableConnectionAttempt]);
   useEffect(() => {
     if (!isOpen || !dialogRef.current) return;
     return activateModal(dialogRef.current, '[data-cart-close]', '[aria-label="Search dishes"]');
@@ -245,6 +266,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               {tableOrder && <span className="shrink-0 text-sm font-extrabold text-[#9E7B35] dark:text-[#C5A059]">{formatPrice(tableOrder.estimated_total)}</span>}
             </div>
             {tableOrderNotice && <p role="status" className="text-xs">{tableOrderNotice}</p>}
+            {canRetryTableConnection && <button type="button" className="min-h-11 rounded-lg border border-current/25 px-3 text-sm font-semibold" onClick={() => setTableConnectionAttempt(attempt => attempt + 1)}>Retry table connection</button>}
             {!tableOrder?.batches.length && tableOrderReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">No submitted items yet. Add dishes below and send your first batch.</p>}
             {tableOrder?.batches.map(batch => <article key={batch.id} className="rounded-xl border border-current/15 p-3">
               <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">Batch {batch.batch_no} · {tableOrderStatus(batch.status)}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>

@@ -1,5 +1,11 @@
 # Work log
 
+## 4 December 2026 · order recovery and queue visibility
+
+- Preserved existing Windows work and production. Preflight verified the protected preview version, automatic preview branch, isolated staging Supabase target and production build hold.
+- Replaced only the staging staff queue function so an open table stays visible irrespective of age. Verified the deployed function matches and execute grants are unchanged. Added the migration using the applied staging version.
+- Prepared cart timeouts/retry and damaged-link recovery on the staging baseline, plus tests. Frontend CI/deployment and signed-in UI acceptance are pending.
+
 ## 29 November 2026 · M2 variants, category ordering and structured import
 
 - Preserved the central table-order slice. Added owner-managed reusable sizes/modifiers, customer selection, option-ID-only order payloads, server-validated current prices and locked option components. Fixed/percentage offers use the existing pricing engine; bundle carts leave customized dishes out of automatic replacement.

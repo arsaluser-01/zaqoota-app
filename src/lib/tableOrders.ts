@@ -96,20 +96,22 @@ export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sou
   }));
 }
 
-export async function openTableOrderSession(code: string, table: string) {
+export async function openTableOrderSession(code: string, table: string, signal?: AbortSignal) {
   if (!supabase) throw new Error('Table ordering is unavailable.');
-  const { data, error } = await supabase.rpc('open_table_order_session', {
+  const request = supabase.rpc('open_table_order_session', {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
   });
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
   if (error) throw new Error('Could not connect to this table.');
   return data as { status: 'ready' | 'unavailable'; session_id?: string; table_key?: string };
 }
 
-export async function getCustomerTableOrder(code: string, table: string): Promise<CustomerTableOrder | null> {
+export async function getCustomerTableOrder(code: string, table: string, signal?: AbortSignal): Promise<CustomerTableOrder | null> {
   if (!supabase) return null;
-  const { data, error } = await supabase.rpc('get_customer_table_order', {
+  const request = supabase.rpc('get_customer_table_order', {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
   });
+  const { data, error } = await (signal ? request.abortSignal(signal) : request);
   if (error) throw new Error('Could not refresh your table order.');
   return data as CustomerTableOrder | null;
 }

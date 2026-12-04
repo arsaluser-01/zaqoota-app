@@ -1,3 +1,10 @@
+# Next · verify and publish the staging recovery candidate
+
+1. Require the full application and continuity checks on the candidate. Publish only to the existing protected commercial-demo preview, built against isolated staging.
+2. Verify current preview deployment and test broken-link recovery, the cart retry control and the restored open queue in the authorized test role. Do not change production or merge the demo into main.
+
+## Earlier handoff
+
 # Next steps — Zaqoota
 
 ## Active
@@ -23,4 +30,3 @@
 ## Parked / Later
 - Reliable background/locked-phone notifications, Web Push, final POS billing, recommendation attribution, physical-phone acceptance and genuine menu photos.
 - Do not merge PR #58 or modify production. No staging migration was applied in this checkpoint.
-
