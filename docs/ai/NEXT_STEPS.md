@@ -1,3 +1,9 @@
+# Next · stage the master audit remediation candidate
+
+1. Verify full application and continuity CI and publish only to the existing protected commercial-demo preview. Record exact deployed commit.
+2. Smoke the visible staging fixes. Keep official dish photos, clean multi-role ordering, physical phones, exact migration replay and timed restore open until measured.
+3. See [remediation ledger](REMEDIATION_BACKLOG.md) for scope and remaining gates. Do not deploy to production.
+
 # Next · confirm staging order validation fixes
 
 1. Require successful application and continuity workflows, then publish only to the protected commercial-demo staging preview.

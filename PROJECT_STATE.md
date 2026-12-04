@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · independent remediation candidate
+- Code changes cover D01–D06, with official photos and full live acceptance still open. [Remediation and acceptance ledger](docs/ai/REMEDIATION_BACKLOG.md).
+- Source branch starts from the exact staged audit baseline. No database migrations, production changes, payment/marketing actions, or unrelated local edits.
+
 ## 4 December · cart and staff order regressions
 - The previous recovery changes are deployed to the protected staging preview. This follow-up validates required options on restored customer carts and combines equivalent staff order lines regardless of extras selection order.
 - The initial application workflow passed 358 tests across 72 files and built successfully. The signed-in staging manager verified Overview, Orders and role navigation on the existing preview without changing any records. Confirm the follow-up build on staging before signed-in acceptance of the fixes.

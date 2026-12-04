@@ -316,6 +316,11 @@ function Application() {
     if (!options.preserveScroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
+  const shouldRedirectToOwner = !authChecking && Boolean(session) && (route.type === 'login' || route.type === 'signup');
+  useEffect(() => {
+    if (shouldRedirectToOwner) navigate('/owner', { replace: true });
+  }, [navigate, shouldRedirectToOwner]);
+
   const openDish = useCallback((itemId: string | number) => {
     const query = route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : '';
     navigate(`/m/${encodeURIComponent(route.code)}/item/${encodeURIComponent(itemId)}${query}`, {
@@ -518,9 +523,8 @@ function Application() {
     requestAnimationFrame(() => document.getElementById('menu-main')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
-  const hasOffers = Boolean(
-    menuData && (menuData.items.some(item => item.offer) || menuData.promotions?.some(promotion => promotion.is_active !== false))
-  ) || Boolean(offerSnapshot?.bundles.length || offerSnapshot?.discounts.length);
+  const hasOffers = Boolean(offerSnapshot &&
+    (menuData?.items.some(item => item.offer) || offerSnapshot.bundles.length));
 
   const handleToggleFavorite = (dishId: string | number) => {
     const next = toggleCustomerFavorite(route.code, dishId);
@@ -556,10 +560,7 @@ function Application() {
 
   // 1. Owner Login Route (/login)
   if (route.type === 'login') {
-    if (!authChecking && session) {
-      navigate('/owner');
-      return null;
-    }
+    if (shouldRedirectToOwner) return null;
     return (
       <OwnerLogin
         onSuccess={() => navigate('/owner')}
@@ -571,10 +572,7 @@ function Application() {
 
   // 2. Owner Signup Route (/signup)
   if (route.type === 'signup') {
-    if (!authChecking && session) {
-      navigate('/owner');
-      return null;
-    }
+    if (shouldRedirectToOwner) return null;
     return (
       <OwnerSignup
         onSuccess={() => navigate('/owner')}
@@ -747,12 +745,13 @@ function Application() {
         )}
         {cartNotice && <p role="status" className="rounded-xl border border-amber-400/40 bg-amber-100/70 dark:bg-amber-900/20 p-4 text-sm">{cartNotice}</p>}
         {offersSelected ? (
-          <section aria-label="Restaurant offers" className="space-y-3">
-            <PromotionsBanner promotions={menuData.promotions} />
-            <MenuOffers snapshot={offerSnapshot} dishes={menuData.items} quantities={cartQuantities}
-              onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
-          </section>
+          <MenuOffers snapshot={offerSnapshot} dishes={translatedMenu?.items ?? menuData.items}
+            quantities={cartQuantities} language={menuLanguage}
+            onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
         ) : <>
+        {!customerSearchQuery && !favoritesSelected &&
+          <PromotionsBanner key={route.code} promotions={menuData.promotions} />
+        }
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">

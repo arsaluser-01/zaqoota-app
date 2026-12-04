@@ -1,0 +1,22 @@
+# FoodLantern remediation ledger
+
+Baseline: protected Cloudflare staging `9b3b2bbbec8d3994599d93d56759760840290f76`, release branch `codex/commercial-demo`, isolated staging Supabase. Production is not authorized. This ledger extends the existing [27-point tracker](REQUIREMENTS_TRACKER.md); prior findings/acceptance remain unless replaced by scoped evidence.
+
+| ID | Candidate implementation | Evidence and next acceptance |
+|---|---|---|
+| D01 | Validate exact two-decimal options by canonical minor-unit round trip and existing range. | TypeScript regressions for 0.29/1.13 and invalid precision; compare normal customer/staff entry points on staged synthetic options. No snapshot or SQL changes. |
+| D02 | Skip disabled option groups consistently with customer pricing and existing SQL; reject stale selected options. | Staff/customer regression. Verify on a safe draft fixture, not by modifying a live order. |
+| D03 | Match complete routes, accept one trailing slash consistently, preserve valid table aliases and recover unknown paths via scanner. | Route matrix regression; smoke invalid paths and valid QR links with a current browser. |
+| D04 | Move authenticated owner login/signup navigation to a post-render replace. | Code review; need signed-in owner browser smoke and back behavior. Staff/customer/auth recovery paths intentionally unchanged. |
+| D05 | Shared neutral dish illustration for unconfigured or failed images; retry new URLs. | Staging metadata: 0 of 11 visible synthetic dishes have configured photos. Genuine approved dish assets are still needed; no stock substitutes passed off as food photos. |
+| D06 | Only verified discounts and bundles in Offers; localized labels and empty/error state. Separate owner-written announcements from verified prices. | Component regressions; verify real Offers and narrow Urdu layout; owner-written announcement text is not represented as a price. |
+
+## Release checkpoints
+
+1. Verify exact head, candidate application and continuity CI; promote only the staging branch with a non-forced expected-SHA update. Confirm the Cloudflare alias and exact deployed SHA before testing.
+2. Stage a clean nonfinancial scenario for customer → staff and table turnover without touching existing orders. Test full role boundaries only through approved ordinary workflows. Use physical Android and iPhone to check AR, notifications, keyboard/touch/Urdu, and QR-to-menu timing.
+3. Compare expected migration definitions, grants and behavior in a disposable database. Staging already contains the core objects for the three unmatched names; do not repair/replay on staging based on migration labels. No DB migration in the candidate.
+4. Verify current backup freshness, failure alert delivery, and a timed restore in isolation before a pilot. Preserve existing scheduling and access policies.
+5. Commercial grace, downgrade, grandfathering, real pricing and payment policy require founder decisions. Test operator/MFA and qualifying loyalty only with authorized separate fixtures. Do not equate replay/unit tests with full launch certification.
+
+The audit baseline scores and controlled-pilot hold remain in force until evidence warrants reassessment. New functional and architecture work must satisfy the listed acceptance conditions, not silently expand product scope.

@@ -1,9 +1,9 @@
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
-import React, { useState } from 'react';
+import React from 'react';
 import { MenuItem } from '../types/menu';
-import { getPosterUrl } from '../lib/supabase';
-import { Box, Heart, ImageOff } from 'lucide-react';
+import { DishCardPhoto } from './DishCardPhoto';
+import { Box, Heart } from 'lucide-react';
 
 interface MenuItemCardProps {
   item: MenuItem;
@@ -26,10 +26,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
 }) => {
-  const [imgError, setImgError] = useState(false);
-  const posterUrl = getPosterUrl(item.poster_path);
   const has3D = Boolean(item.glb_path && item.glb_path.trim() !== '');
-
 
   return (
     <article
@@ -86,20 +83,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
 
       {/* Dish Photo / Clean Placeholder */}
       <div className="pointer-events-none relative w-20 h-20 sm:w-24 sm:h-24 rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
-        {posterUrl && !imgError ? (
-          <img
-            src={posterUrl}
-            alt={item.name}
-            loading="lazy"
-            onError={() => setImgError(true)}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] p-2 text-center bg-[#F3EFEA] dark:bg-[#242D26]">
-            <ImageOff className="w-6 h-6 stroke-[1.5] text-[#636D64]/60 dark:text-[#9BA69C]/60" />
-            <span className="text-[10px] mt-1 font-medium">No photo</span>
-          </div>
-        )}
+        <DishCardPhoto posterPath={item.poster_path} />
 
         {has3D && (
           <div className="absolute bottom-1 right-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-1 rounded-md backdrop-blur-xs">

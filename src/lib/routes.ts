@@ -6,11 +6,13 @@ export interface RouteInfo {
 }
 
 export function parseRoute(pathname: string, search: string): RouteInfo {
-  if (pathname === '/admin' || pathname === '/admin/') return {type:'admin',code:'',tableId:null};
-  if (pathname === '/staff' || pathname === '/staff/') return { type: 'staff', code: '', tableId: null };
+  if (pathname.endsWith('//')) return invalidRoute;
+  if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
+  if (pathname === '/admin') return {type:'admin',code:'',tableId:null};
+  if (pathname === '/staff') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(search);
   const tableId = searchParams.get('t') || searchParams.get('table');
-  if (pathname === '/account' || pathname === '/account/') return { type: 'customer-account', code: searchParams.get('restaurant') || '', tableId };
+  if (pathname === '/account') return { type: 'customer-account', code: searchParams.get('restaurant') || '', tableId };
   if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
 
   if (pathname === '/reset-password') {
@@ -41,14 +43,14 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
     };
   }
 
-  const loyaltyStaffMatch = pathname.match(/^\/loyalty\/staff\/([^/]+)\/?$/);
+  const loyaltyStaffMatch = pathname.match(/^\/loyalty\/staff\/([^/]+)$/);
   if (loyaltyStaffMatch) {
     const code = decodeRouteSegment(loyaltyStaffMatch[1]);
     return code ? { type: 'loyalty-staff', code, tableId: null } : invalidRoute;
   }
 
   // Match /m/:code/item/:id
-  const dishMatch = pathname.match(/^\/m\/([^/]+)\/item\/([^/]+)/);
+  const dishMatch = pathname.match(/^\/m\/([^/]+)\/item\/([^/]+)$/);
   if (dishMatch) {
     const code = decodeRouteSegment(dishMatch[1]);
     const itemId = decodeRouteSegment(dishMatch[2]);
@@ -62,7 +64,7 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   }
 
   // Match /m/:code
-  const menuMatch = pathname.match(/^\/m\/([^/]+)/);
+  const menuMatch = pathname.match(/^\/m\/([^/]+)$/);
   if (menuMatch) {
     const code = decodeRouteSegment(menuMatch[1]);
     if (!code) return invalidRoute;
@@ -73,11 +75,7 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
     };
   }
 
-  return {
-    type: 'home',
-    code: '',
-    tableId,
-  };
+  return pathname === '/' ? { type: 'home', code: '', tableId } : invalidRoute;
 }
 
 

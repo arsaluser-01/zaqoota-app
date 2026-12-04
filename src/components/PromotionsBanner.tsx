@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Promotion } from '../types/menu';
 import { getPromotionImageUrl } from '../lib/supabase';
-import { Tag, Sparkles, X, ChevronRight } from 'lucide-react';
+import { Megaphone, X } from 'lucide-react';
 
 interface PromotionsBannerProps {
   promotions?: Promotion[];
@@ -15,7 +15,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
 
   return (
     <aside
-      aria-label="Current promotions and offers"
+      aria-label="Restaurant announcements"
       className="menu-container pt-3 md:pt-5 pb-1"
     >
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#283618] via-[#354720] to-[#283618] text-[#FAF8F5] border border-[#C5A059]/50 p-3.5 shadow-sm">
@@ -24,7 +24,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
           type="button"
           onClick={() => setDismissed(true)}
           className="absolute top-2.5 right-2.5 p-1 text-[#EADCB9]/70 hover:text-[#FAF8F5] cursor-pointer rounded-lg hover:bg-[#FFFFFF]/10 transition-colors"
-          aria-label="Dismiss promotion banner"
+          aria-label="Dismiss restaurant announcements"
         >
           <X className="w-3.5 h-3.5" />
         </button>
@@ -38,7 +38,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
                   <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#C5A059]/40 bg-[#182019]">
                     <img
                       src={imgUrl}
-                      alt={promo.title}
+                      alt=""
                       className="w-full h-full object-cover"
                       loading="lazy"
                     />
@@ -47,8 +47,8 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
 
                 <div className="flex-1 min-w-0 pr-6">
                   <div className="inline-flex items-center gap-1 text-[10px] font-bold text-[#EADCB9] uppercase tracking-wider bg-[#182019]/60 px-2 py-0.5 rounded-full border border-[#C5A059]/30 mb-1">
-                    <Tag className="w-2.5 h-2.5 text-[#C5A059]" />
-                    <span>Special Offer</span>
+                    <Megaphone className="w-2.5 h-2.5 text-[#C5A059]" aria-hidden="true" />
+                    <span>Restaurant announcement</span>
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-[#FAF8F5] font-heading leading-tight truncate">
                     {promo.title}

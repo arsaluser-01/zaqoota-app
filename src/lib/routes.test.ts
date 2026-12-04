@@ -16,3 +16,18 @@ test('valid staff and loyalty links keep their routes', () => {
 test.each(['/m/test%', '/m/demo/item/dish%', '/loyalty/staff/demo%/'])('returns to the scanner for a damaged route: %s', path => {
   expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null });
 });
+
+describe('complete route matching', () => {
+  it.each(['/admin','/staff','/account','/pilot-model-preview','/login','/signup','/owner','/reset-password','/loyalty/staff/demo','/m/demo','/m/demo/item/dish'])('allows one trailing slash on %s', path => {
+    const expected = parseRoute(path, '?t=4');
+    expect(expected.type).not.toBe('home');
+    expect(parseRoute(path + '/', '?t=4')).toEqual(expected);
+  });
+  it.each(['/m/demo/extra','/m/demo/item','/m/demo/item/','/m/demo/item/dish/extra','/m/demo//','/m/demo/item/dish//','/m//item/dish','/loyalty/staff/demo/extra','/login/extra','/unknown','//'])('rejects malformed path %s without carrying the table', path => {
+    expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null });
+  });
+  it('keeps valid table links and both table query spellings', () => {
+    expect(parseRoute('/m/demo', '?t=4&table=3').tableId).toBe('4');
+    expect(parseRoute('/m/demo/item/half%20portion', '?table=3')).toMatchObject({ itemId: 'half portion', tableId: '3' });
+  });
+});

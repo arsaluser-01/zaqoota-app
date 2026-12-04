@@ -1,5 +1,11 @@
 # Work log
 
+## 4 December · master audit remediation
+
+- Reproduced two-decimal option rejection, guest/staff availability mismatch, malformed-route recovery and render-time owner redirect. Integrated focused fixes and regressions.
+- Confirmed the sampled synthetic restaurant has no configured poster for any of 11 visible dishes. Applied a non-photographic fallback and separated verified current offers from owner announcements. No existing media or restaurant records changed.
+- See [remediation ledger](REMEDIATION_BACKLOG.md) for acceptance, environments and release gates.
+
 ## 4 December 2026 · cart and staff draft regressions
 
 - Fixed stale saved carts when a restaurant adds a required option, preserving valid lines and telling diners to re-add affected dishes and select the new options.

@@ -21,6 +21,23 @@ describe('dish option configuration and pricing', () => {
     expect(validateDishOptionGroups([{ ...groups[0], required: false, min_select: 0 }])).toContain('Bottle size must require exactly one size.');
   });
 
+  it('accepts exact two-decimal option prices and rejects invalid precision or range', () => {
+    const withPrices = (size: number, addon: number): DishOptionGroup[] => [
+      { ...groups[0], choices: [{ ...groups[0].choices[0], price_override: size }] },
+      { ...groups[1], choices: groups[1].choices.map(choice => ({ ...choice, price_adjustment: addon })) },
+    ];
+    const priced = withPrices(1.13, 0.29);
+    expect(validateDishOptionGroups(priced)).toEqual([]);
+    expect(resolveDishOptionPrice(1, priced, { size: ['small'], extras: ['lemon'] }))
+      .toMatchObject({ unitPrice: 1.42, originalUnitPrice: 1.42 });
+    expect(validateDishOptionGroups(withPrices(10000000, 0))).toEqual([]);
+    for (const value of [0.291, -0.01, 10000000.01, Infinity, NaN]) {
+      expect(validateDishOptionGroups(withPrices(value, value))).toEqual([
+        '500 ml needs a valid price.', 'Extra ice needs a valid add-on price.', 'Lemon needs a valid add-on price.',
+      ]);
+    }
+  });
+
   it('prices a selected size and extras, then applies the current base discount factor', () => {
     expect(resolveDishOptionPrice(100, groups, { size: ['large'], extras: ['lemon'] }, 0.9)).toEqual({
       unitPrice: 164,

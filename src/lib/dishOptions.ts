@@ -16,6 +16,12 @@ export function discountedDishBasePrice(basePrice: number, discount: DishDiscoun
   return Math.round(discounted * 100) / 100;
 }
 
+// Validate in minor units without rejecting ordinary binary artifacts from multiplying a decimal by 100.
+function validOptionPrice(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10000000 &&
+    Math.round(value * 100) / 100 === value;
+}
+
 export function validateDishOptionGroups(groups: DishOptionGroup[]): string[] {
   const errors: string[] = [];
   if (!Array.isArray(groups) || groups.length > 12) return ['Use no more than 12 option groups.'];
@@ -50,8 +56,8 @@ export function validateDishOptionGroups(groups: DishOptionGroup[]): string[] {
       if (!choice.name.trim() || choice.name.trim().length > 80) errors.push('Choice names must be 1–80 characters.');
       if (choice.name_ur && choice.name_ur.length > 120) errors.push('Urdu choice names must be 120 characters or fewer.');
       if (group.kind === 'size') {
-        if (!Number.isFinite(choice.price_override) || Number(choice.price_override) < 0 || Number(choice.price_override) > 10000000 || Math.round(Number(choice.price_override) * 100) !== Number(choice.price_override) * 100) errors.push(`${choice.name || 'Size'} needs a valid price.`);
-      } else if (!Number.isFinite(choice.price_adjustment) || Number(choice.price_adjustment) < 0 || Number(choice.price_adjustment) > 10000000 || Math.round(Number(choice.price_adjustment) * 100) !== Number(choice.price_adjustment) * 100) {
+        if (!validOptionPrice(choice.price_override)) errors.push(`${choice.name || 'Size'} needs a valid price.`);
+      } else if (!validOptionPrice(choice.price_adjustment)) {
         errors.push(`${choice.name || 'Modifier'} needs a valid add-on price.`);
       }
     }

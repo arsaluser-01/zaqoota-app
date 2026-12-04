@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
+import { resolveDishOptionPrice } from './dishOptions';
 import type { DishOptionGroup } from '../types/menu';
 
 const groups: DishOptionGroup[] = [
@@ -14,6 +15,16 @@ describe('staff assisted order option selection', () => {
     expect(validStaffOptionSelections(groups, {})).toBe(false);
     expect(validStaffOptionSelections(groups, { size: ['half'] })).toBe(true);
     expect(validStaffOptionSelections(groups, { size: ['full'], extras: ['cheese'] })).toBe(true);
+  });
+
+  it('matches guest ordering when a previously required option group is disabled', () => {
+    const disabled = [{ ...groups[0], is_available: false }, groups[1]];
+    expect(validStaffOptionSelections(disabled, {})).toBe(true);
+    expect(validStaffOptionSelections(disabled, { size: [], extras: ['cheese'] })).toBe(true);
+    expect(validStaffOptionSelections(disabled, { size: ['half'] })).toBe(false);
+    expect(resolveDishOptionPrice(600, disabled, {})).toMatchObject({ unitPrice: 600, selectedOptions: [] });
+    expect(resolveDishOptionPrice(600, disabled, { extras: ['cheese'] }).unitPrice).toBe(680);
+    expect(() => resolveDishOptionPrice(600, disabled, { size: ['half'] })).toThrow('An option is no longer available.');
   });
 
   it('rejects unavailable, duplicate and out-of-range selections', () => {

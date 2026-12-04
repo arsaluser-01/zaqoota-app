@@ -17,7 +17,7 @@ export function validStaffOptionSelections(
 
   return groups.every(group => {
     const ids = selections[group.id] ?? [];
-    if (!group.is_available) return ids.length === 0 && !group.required;
+    if (!group.is_available) return ids.length === 0;
     if (ids.length < group.min_select || ids.length > group.max_select) return false;
     if (new Set(ids).size !== ids.length) return false;
     const available = new Set(group.choices.filter(choice => choice.is_available).map(choice => choice.id));
