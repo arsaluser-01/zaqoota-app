@@ -1,4 +1,5 @@
 import type { DishOptionGroup, DishOptionSelections, OfferPresentation, SelectedDishOption } from '../types/menu';
+import { toMinor } from './offers';
 
 export type DishDiscountRule = number | { kind: 'percent' | 'fixed'; amount: number };
 export function dishDiscountRule(offer: OfferPresentation | null | undefined, currentPrice: number): DishDiscountRule {
@@ -10,10 +11,18 @@ export function dishDiscountRule(offer: OfferPresentation | null | undefined, cu
 }
 
 export function discountedDishBasePrice(basePrice: number, discount: DishDiscountRule): number {
-  const discounted = typeof discount === 'number'
-    ? basePrice * discount
-    : discount.kind === 'percent' ? basePrice * (100 - discount.amount) / 100 : Math.max(0, basePrice - discount.amount);
-  return Math.round(discounted * 100) / 100;
+  // Legacy offers may only provide a multiplier, not an exact typed rule.
+  if (typeof discount === 'number') return Math.round(basePrice * discount * 100) / 100;
+  const baseMinor = toMinor(basePrice);
+  const amountMinor = toMinor(discount.amount);
+  if (discount.kind === 'fixed') return Math.max(0, baseMinor - amountMinor) / 100;
+
+  // Split quotient and remainder so cent × basis-point products stay exact
+  // even at the PostgreSQL numeric(12,2) limit. Half a cent rounds up.
+  const remainingBps = 10000 - amountMinor;
+  const whole = Math.floor(baseMinor / 10000) * remainingBps;
+  const remainder = (baseMinor % 10000) * remainingBps;
+  return (whole + Math.round(remainder / 10000)) / 100;
 }
 
 // Validate in minor units without rejecting ordinary binary artifacts from multiplying a decimal by 100.
@@ -74,7 +83,7 @@ export function resolveDishOptionPrice(
   const configErrors = validateDishOptionGroups(groups);
   if (configErrors.length) throw new Error('Dish options need owner review.');
   let selectedBase = basePrice;
-  let modifierTotal = 0;
+  let modifierMinor = 0;
   const selectedOptions: SelectedDishOption[] = [];
   const knownGroups = new Set(groups.map(group => group.id));
   if (Object.keys(selections).some(id => !knownGroups.has(id))) throw new Error('An option is no longer available.');
@@ -89,7 +98,7 @@ export function resolveDishOptionPrice(
       const choice = group.choices.find(item => item.id === id && item.is_available);
       if (!choice) throw new Error('An option is no longer available.');
       if (group.kind === 'size') selectedBase = Number(choice.price_override);
-      else modifierTotal += Number(choice.price_adjustment);
+      else modifierMinor += toMinor(Number(choice.price_adjustment));
       selectedOptions.push({
         group_id: group.id,
         group_name: group.name,
@@ -101,9 +110,9 @@ export function resolveDishOptionPrice(
     }
   }
   const discountedBase = discountedDishBasePrice(selectedBase, discount);
-  const unitPrice = Math.round((discountedBase + modifierTotal) * 100) / 100;
+  const unitPrice = (toMinor(discountedBase) + modifierMinor) / 100;
   if (!Number.isFinite(unitPrice) || unitPrice < 0) throw new Error('This option price is unavailable.');
-  return { unitPrice, originalUnitPrice: Math.round((selectedBase + modifierTotal) * 100) / 100, selectedOptions };
+  return { unitPrice, originalUnitPrice: (toMinor(selectedBase) + modifierMinor) / 100, selectedOptions };
 }
 
 export function optionSelectionKey(selections: DishOptionSelections = {}): string {

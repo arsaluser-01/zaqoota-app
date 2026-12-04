@@ -4,7 +4,7 @@ Baseline: protected Cloudflare staging `9b3b2bbbec8d3994599d93d56759760840290f76
 
 | ID | Candidate implementation | Evidence and next acceptance |
 |---|---|---|
-| D01 | Validate exact two-decimal options by canonical minor-unit round trip and existing range. | TypeScript regressions for 0.29/1.13 and invalid precision; compare normal customer/staff entry points on staged synthetic options. No snapshot or SQL changes. |
+| D01 | Validate exact two-decimal options by canonical minor-unit round trip and existing range. Typed fixed/percentage discounts and add-ons use cents and basis points, rounding nonnegative half-cents up to match PostgreSQL. Legacy multiplier compatibility preserved. | TypeScript regressions for 0.29/1.13 and invalid precision; compare normal customer/staff entry points on staged synthetic options. No snapshot or SQL changes. |
 | D02 | Skip disabled option groups consistently with customer pricing and existing SQL; reject stale selected options. | Staff/customer regression. Verify on a safe draft fixture, not by modifying a live order. |
 | D03 | Match complete routes, accept one trailing slash consistently, preserve valid table aliases and recover unknown paths via scanner. | Route matrix regression; smoke invalid paths and valid QR links with a current browser. |
 | D04 | Move authenticated owner login/signup navigation to a post-render replace. | Code review; need signed-in owner browser smoke and back behavior. Staff/customer/auth recovery paths intentionally unchanged. |

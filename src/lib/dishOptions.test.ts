@@ -38,6 +38,19 @@ describe('dish option configuration and pricing', () => {
     }
   });
 
+  it('matches PostgreSQL half-up discount rounding before summing exact-cent extras', () => {
+    expect(resolveDishOptionPrice(1.34, [], {}, { kind: 'percent', amount: 25 }).unitPrice).toBe(1.01);
+    expect(resolveDishOptionPrice(1.34, [], {}, { kind: 'fixed', amount: 0.29 }).unitPrice).toBe(1.05);
+    const priced = [
+      { ...groups[0], choices: [{ ...groups[0].choices[0], price_override: 1.34 }] },
+      { ...groups[1], choices: groups[1].choices.map(choice => ({ ...choice, price_adjustment: 0.29 })) },
+    ];
+    expect(resolveDishOptionPrice(1, priced, { size: ['small'], extras: ['lemon'] }, { kind: 'percent', amount: 25 }))
+      .toMatchObject({ unitPrice: 1.30, originalUnitPrice: 1.63 });
+    expect(resolveDishOptionPrice(9999999999.99, [], {}, { kind: 'percent', amount: 0.01 }).unitPrice)
+      .toBe(9998999999.99);
+  });
+
   it('prices a selected size and extras, then applies the current base discount factor', () => {
     expect(resolveDishOptionPrice(100, groups, { size: ['large'], extras: ['lemon'] }, 0.9)).toEqual({
       unitPrice: 164,
