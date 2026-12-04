@@ -7,6 +7,13 @@ type CurrentStatus =
   | { kind: 'loading' | 'empty' | 'error' }
   | { kind: 'ready'; order: CustomerTableOrder };
 
+/** The RPC can return the previous closed session; it is not a current table order. */
+export function currentCustomerOrderStatus(order: CustomerTableOrder | null): CurrentStatus {
+  return order?.session_status === 'open' && order.batches.length
+    ? { kind: 'ready', order }
+    : { kind: 'empty' };
+}
+
 const labels: Record<string, string> = {
   submitted: 'Waiting for restaurant', confirmed: 'Confirmed', served: 'Served', cancelled: 'Cancelled',
 };
@@ -42,7 +49,7 @@ export default function CustomerOrderStatus({ code, table }: { code: string; tab
       busy = true;
       try {
         const order = await withTableConnectionDeadline(signal => getCustomerTableOrder(code, table, signal), control.signal);
-        if (!control.signal.aborted) setStatus(order?.batches.length ? { kind: 'ready', order } : { kind: 'empty' });
+        if (!control.signal.aborted) setStatus(currentCustomerOrderStatus(order));
       } catch {
         if (!control.signal.aborted) setStatus({ kind: 'error' });
       } finally { busy = false; }

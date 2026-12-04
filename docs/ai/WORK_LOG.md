@@ -1,5 +1,9 @@
 # Work log
 
+## 4 December · closed status visibility
+
+- The on-demand panel initially displayed the previously served batch in a closed session. Filter the read-only status to open sessions and test a served batch with both session states. No SQL, order, or permission changes.
+
 ## 4 December · one complete hosted dine-in lifecycle
 
 - Arsal Staging Table 2: one customer dish with two extras for PKR 130, one submitted batch, waiter confirmation/serve, manager close. Customer draft emptied and the fixture was hidden again. Table 1 and production remained untouched. [Observed evidence](evidence/2026-12-04-staging-table-two-lifecycle.json).

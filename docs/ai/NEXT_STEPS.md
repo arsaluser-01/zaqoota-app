@@ -1,3 +1,7 @@
+# Next · retest closed session visibility
+
+- On the existing Table 2 route, reopen the read-only status and verify closed history is not shown as a current order and no new session is started. Continue role/device gates without mutating the staged test data.
+
 # Next · after Table 2 hosted acceptance
 
 1. Verify the independent customer status view on protected staging without reopening closed Table 2 or making a new order.

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · status visibility follow-up
+- Browser test proved read-only status does not start a new session, but showed the previous closed batch. The RPC can return closed history; the current-order view now checks session_status before rendering. Retest this distinction in staging without a new order.
+
 ## 4 December · hosted Table 2 acceptance
 - Customer submitted one PKR 130 optioned dish on clean Table 2, waiter confirmed and served the batch, and manager closed the session. The database independently confirmed one served batch, no open Table 2 session, eight original Table 1 batches, and the hidden fixture. [Sanitized acceptance evidence](docs/ai/evidence/2026-12-04-staging-table-two-lifecycle.json).
 - The result clears that staged sequential-role dining scenario, not physical devices, multi-device concurrency, qualifying loyalty, operator billing or production.
