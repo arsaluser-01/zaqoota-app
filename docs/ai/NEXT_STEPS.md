@@ -1,3 +1,8 @@
+# Next · after Table 2 hosted acceptance
+
+1. Verify the independent customer status view on protected staging without reopening closed Table 2 or making a new order.
+2. Continue [program gates](REMEDIATION_PROGRAM.md): physical iOS/Android, multi-device turnover, accessibility, notifications, scoped design, isolated migration replay and operational recovery. Customer retention and privileged billing remain separate.
+
 # Next · verify read-only customer status
 
 - Finish the existing staged Table 2 flow before changing its preview version. Then verify that reopening status with an empty cart does not open a new dining session after closure.

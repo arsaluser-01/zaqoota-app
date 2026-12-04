@@ -1,0 +1,28 @@
+{
+  "environment": "protected_cloudflare_staging",
+  "software_commit": "80cd65b235ea95f71d23aafa1470a0201f92de7f",
+  "deployment": "08db9462-97f6-4e65-862a-912923120ba1",
+  "scope": "one nonfinancial synthetic dine-in order; sequential separate role identities in one QA browser",
+  "browser": {
+    "customer": "Table 2, one dish, quantity 1, Extra A and Extra B, PKR 130; submitted",
+    "waiter": "confirmed and served only new batch",
+    "manager": "closed the new Table 2 session; served batch preserved",
+    "cleanup": "owner hid fixture; removed from reloaded customer menu; Table 2 draft empty; prior Table 1 cart unchanged"
+  },
+  "independent_postcheck": {
+    "table2_open_sessions": 0,
+    "table2_closed_sessions": 1,
+    "table2_batches": 1,
+    "batch_status": "served",
+    "locked_total_pkr": "130.00",
+    "table1_historical_batches": 8,
+    "qa_fixture_hidden": true
+  },
+  "not_verified": [
+    "concurrent devices",
+    "physical AR / OS notification acceptance",
+    "operator billing or qualifying loyalty",
+    "new read-only order status UI",
+    "production"
+  ]
+}

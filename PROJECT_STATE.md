@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · hosted Table 2 acceptance
+- Customer submitted one PKR 130 optioned dish on clean Table 2, waiter confirmed and served the batch, and manager closed the session. The database independently confirmed one served batch, no open Table 2 session, eight original Table 1 batches, and the hidden fixture. [Sanitized acceptance evidence](docs/ai/evidence/2026-12-04-staging-table-two-lifecycle.json).
+- The result clears that staged sequential-role dining scenario, not physical devices, multi-device concurrency, qualifying loyalty, operator billing or production.
+
 ## 4 December · order-status continuity candidate
 - Customer previously could read table progress only in a cart drawer whose floating trigger disappears after submission or refresh. Add an independent read-only status view that does not create a session. Do not promote while current hosted dining QA is using the prior exact preview.
 

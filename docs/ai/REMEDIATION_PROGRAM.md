@@ -23,6 +23,10 @@ Baseline: commit 683f1b47dccfdb524bb68332efce565abd70c2a8; protected Cloudflare 
 
 Staging waiter, manager and owner passed sequential normal sign-ins. The owner draft check and malformed QR recovery passed. Full hosted dining was blocked by the original restaurant-wide cart. Candidate adds per-table carts with access to the separate legacy browse draft. Validation remains open until the protected browser run confirms isolation, locked amount, confirmation/serving, and closure.
 
+## Verified sequential dining lifecycle
+
+One safe hosted customer → waiter → manager → served/closed workflow passed on protected staging. Locked total PKR 130; one served batch and no open Table 2 session. See [evidence](evidence/2026-12-04-staging-table-two-lifecycle.json). This is not proof of physical-device, simultaneous-diner, or recovery/finance readiness. The prior missing role and shared-cart prerequisites are resolved for this sequential test.
+
 ## Release gate
 
 Internal demo remains allowed; a supervised demo requires a curated menu and disclosed limitations. Controlled and unsupervised pilots and launch remain NO-GO until the relevant acceptance criteria above have passed. Operations requiring authorized roles, physical devices, financial fixtures/commercial policies, or separate recovery access should be listed together for the founder only after independent work is exhausted.

@@ -1,5 +1,9 @@
 # Work log
 
+## 4 December · one complete hosted dine-in lifecycle
+
+- Arsal Staging Table 2: one customer dish with two extras for PKR 130, one submitted batch, waiter confirmation/serve, manager close. Customer draft emptied and the fixture was hidden again. Table 1 and production remained untouched. [Observed evidence](evidence/2026-12-04-staging-table-two-lifecycle.json).
+
 ## 4 December · independent table order status
 
 - Added an on-demand read-only customer status view for table QR routes, with deadline, retry, polling, and separate empty/error states without reopening a session. Closed orders are not presented as active. No database changes.
