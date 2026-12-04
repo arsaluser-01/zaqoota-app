@@ -1,5 +1,5 @@
-import { CartItem } from '../types/cart';
-import { MenuItem } from '../types/menu';
+import type { CartItem } from '../types/cart';
+import type { MenuItem } from '../types/menu';
 import { toMinor } from './offers';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './dishOptions';
 
@@ -10,10 +10,12 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
   const current = new Map(menuItems.map(item => [String(item.id), item]));
   const items: CartItem[] = [];
   let changed = false;
+  let count = 0;
+  let totalMinor = 0;
   for (const previous of saved) {
     const item = current.get(String(previous.sourceId ?? previous.id));
     if (!item || item.is_archived || item.is_available === false || !Number.isSafeInteger(previous.quantity) || previous.quantity <= 0 ||
-      !Number.isFinite(item.price) || item.price < 0) {
+      !isPrice(item.price)) {
       changed = true;
       continue;
     }
@@ -36,6 +38,15 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
         continue;
       }
     }
+    const nextCount = count + previous.quantity;
+    const nextTotal = totalMinor + toMinor(price) * previous.quantity;
+    if (!Number.isSafeInteger(nextCount) || !Number.isSafeInteger(nextTotal)) {
+      changed = true;
+      continue;
+    }
+    count = nextCount;
+    totalMinor = nextTotal;
+
     const lineKey = previous.optionSelections ? cartLineKey(item.id, previous.optionSelections) : String(item.id);
     const next = { id: item.id, sourceId: item.id, lineKey, name, price, currency,
       poster_path: item.poster_path, quantity: previous.quantity, optionSelections: previous.optionSelections,
@@ -85,18 +96,81 @@ export function applyBundleUpgrade(cart: CartItem[], bundle: MenuItem, currency:
   }];
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function isCartId(value: unknown): value is CartItem['id'] {
+  return isNonEmptyString(value) || (typeof value === 'number' && Number.isSafeInteger(value));
+}
+
+function isQuantity(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
+}
+
+function isPrice(value: unknown): value is number {
+  return typeof value === 'number' && value >= 0 && Number.isSafeInteger(toMinor(value));
+}
+
+function isSavedOffer(value: unknown): boolean {
+  if (!isRecord(value) || typeof value.title !== 'string' || !isPrice(value.original)) return false;
+  if (value.kind !== undefined && value.kind !== 'percent' && value.kind !== 'fixed') return false;
+  if (value.amount !== undefined && !isPrice(value.amount)) return false;
+  return value.contents === undefined || (Array.isArray(value.contents) && value.contents.every(part =>
+    isRecord(part) && (part.id === undefined || isNonEmptyString(part.id)) &&
+    typeof part.name === 'string' && isQuantity(part.quantity)));
+}
+
+function isSavedSelection(value: unknown): boolean {
+  return isRecord(value) && Object.entries(value).every(([group, choices]) =>
+    isNonEmptyString(group) && Array.isArray(choices) && choices.every(isNonEmptyString) &&
+    new Set(choices).size === choices.length);
+}
+
+function isSavedSelectedOption(value: unknown): boolean {
+  return isRecord(value) && isNonEmptyString(value.group_id) && isNonEmptyString(value.choice_id) &&
+    typeof value.group_name === 'string' && typeof value.choice_name === 'string' &&
+    isPrice(value.price_adjustment) && (value.price_override == null || isPrice(value.price_override));
+}
+
+/** Shape validation only. The current menu remains authoritative for item, option and offer validity. */
+function isSavedCartItem(value: unknown): value is CartItem {
+  return isRecord(value) && isCartId(value.id) && typeof value.name === 'string' &&
+    isNonEmptyString(value.currency) && (value.poster_path === null || typeof value.poster_path === 'string') &&
+    isQuantity(value.quantity) && isPrice(value.price) &&
+    (value.sourceId === undefined || isCartId(value.sourceId)) &&
+    (value.lineKey === undefined || isNonEmptyString(value.lineKey)) &&
+    (value.preparationNote === undefined || typeof value.preparationNote === 'string') &&
+    (value.optionSelections === undefined || isSavedSelection(value.optionSelections)) &&
+    (value.selectedOptions === undefined ||
+      (Array.isArray(value.selectedOptions) && value.selectedOptions.every(isSavedSelectedOption))) &&
+    (value.offer === undefined || isSavedOffer(value.offer));
+}
+
 export function getLocalCart(restaurantCode: string): CartItem[] {
   if (typeof window === 'undefined' || !restaurantCode) return [];
   try {
     const raw = localStorage.getItem(`${STORAGE_PREFIX}${restaurantCode}`);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.filter(
-        (item) => item && item.id != null && typeof item.quantity === 'number' && item.quantity > 0
-      );
-    }
-    return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    // Keep storage order, but do not hydrate rows that would overflow a numeric estimate.
+    let count = 0;
+    let totalMinor = 0;
+    return parsed.filter((item): item is CartItem => {
+      if (!isSavedCartItem(item)) return false;
+      const nextCount = count + item.quantity;
+      const nextTotal = totalMinor + toMinor(item.price) * item.quantity;
+      if (!Number.isSafeInteger(nextCount) || !Number.isSafeInteger(nextTotal)) return false;
+      count = nextCount;
+      totalMinor = nextTotal;
+      return true;
+    });
   } catch {
     return [];
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeStaffDraftLine, staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
+import { mergeStaffDraftLine, preferredStaffDraftTable, staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
 import { resolveDishOptionPrice } from './dishOptions';
 import type { DishOptionGroup } from '../types/menu';
 
@@ -56,12 +56,31 @@ describe('staff draft row merging', () => {
   const line = { id: 'dish', type: 'dish' as const, quantity: 1, selections: { extras: ['a', 'b'] }, preparationNote: 'No chilli' };
   it('merges the same choices in either order into one row without replacing its note', () => {
     const first = mergeStaffDraftLine([], line);
-    const second = mergeStaffDraftLine(first, { ...line, selections: { extras: ['b', 'a'] }, preparationNote: '' });
+    const second = mergeStaffDraftLine(first!, { ...line, selections: { extras: ['b', 'a'] }, preparationNote: '' });
     expect(second).toEqual([{ ...line, quantity: 2 }]);
     expect(first).toEqual([line]);
   });
+  it('rejects a whole addition above twenty without changing the existing line or note', () => {
+    const draft = [{ ...line, quantity: 19 }];
+    const added = { ...line, quantity: 2, selections: { extras: ['b', 'a'] } };
+    expect(mergeStaffDraftLine(draft, added)).toBeNull();
+    expect(draft).toEqual([{ ...line, quantity: 19 }]);
+    expect(mergeStaffDraftLine(draft, { ...added, quantity: 1 })).toEqual([{ ...line, quantity: 20 }]);
+  });
+
   it('retains a separate row for truly different extras', () => {
     const other = { ...line, selections: { extras: ['b'] } };
     expect(mergeStaffDraftLine([line], other)).toEqual([line, other]);
+  });
+});
+
+describe('staff draft table preference', () => {
+  it('never applies a preferred table while a draft or submission is locked', () => {
+    expect(preferredStaffDraftTable(['1', '2'], '1', '2', true)).toBe('1');
+  });
+
+  it('allows an assigned preferred table only when unlocked', () => {
+    expect(preferredStaffDraftTable(['1', '2'], '1', '2', false)).toBe('2');
+    expect(preferredStaffDraftTable(['1', '2'], '1', '3', false)).toBe('1');
   });
 });

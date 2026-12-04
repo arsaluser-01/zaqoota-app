@@ -66,7 +66,7 @@ export default function StaffOrderQueue({ restaurant, role, preferredTable = '' 
       <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection} · Updates check every 15 seconds</p>
       <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
     {notice && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm">{notice}</p>}
-    <StaffAssistedOrder key={restaurant + ':' + preferredTable} restaurant={restaurant} preferredTable={preferredTable} onSubmitted={() => void refresh()} />
+    <StaffAssistedOrder key={restaurant} restaurant={restaurant} preferredTable={preferredTable} onSubmitted={() => void refresh()} />
     {queue?.sessions.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">No table orders yet.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Customer orders sent from an active table QR will appear here.</p></div>}
     {queue?.sessions.map(session => {
       const orders = queue.orders.filter(order => order.session_id === session.id);

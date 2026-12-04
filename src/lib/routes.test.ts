@@ -14,7 +14,7 @@ test('valid staff and loyalty links keep their routes', () => {
   expect(parseRoute('/loyalty/staff/demo/', '')).toEqual({ type: 'loyalty-staff', code: 'demo', tableId: null });
 });
 test.each(['/m/test%', '/m/demo/item/dish%', '/loyalty/staff/demo%/'])('returns to the scanner for a damaged route: %s', path => {
-  expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null });
+  expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null, invalidLink: true });
 });
 
 describe('complete route matching', () => {
@@ -24,10 +24,14 @@ describe('complete route matching', () => {
     expect(parseRoute(path + '/', '?t=4')).toEqual(expected);
   });
   it.each(['/m/demo/extra','/m/demo/item','/m/demo/item/','/m/demo/item/dish/extra','/m/demo//','/m/demo/item/dish//','/m//item/dish','/loyalty/staff/demo/extra','/login/extra','/unknown','//'])('rejects malformed path %s without carrying the table', path => {
-    expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null });
+    expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null, invalidLink: true });
   });
   it('keeps valid table links and both table query spellings', () => {
     expect(parseRoute('/m/demo', '?t=4&table=3').tableId).toBe('4');
     expect(parseRoute('/m/demo/item/half%20portion', '?table=3')).toMatchObject({ itemId: 'half portion', tableId: '3' });
   });
+});
+
+test('the normal scanner entry is not treated as broken', () => {
+  expect(parseRoute('/', '')).toEqual({ type: 'home', code: '', tableId: null });
 });

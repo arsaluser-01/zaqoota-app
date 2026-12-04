@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade } from './cart';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade, getLocalCart, saveLocalCart } from './cart';
 import { MenuItem } from '../types/menu';
 import { CartItem } from '../types/cart';
 
@@ -94,5 +94,75 @@ describe('saved local selection reconciliation', () => {
         { id: 'cooler', name: 'Mint Lemonade', quantity: 1 },
       ] } };
     expect(applyBundleUpgrade([{ ...saved, id: 'biryani' }], bundle, 'PKR')).toBeNull();
+  });
+});
+
+describe('persisted cart hydration', () => {
+  const key = 'zaqoota_local_cart_demo';
+  let storage: Map<string, string>;
+
+  beforeEach(() => {
+    storage = new Map();
+    vi.stubGlobal('window', {});
+    vi.stubGlobal('localStorage', {
+      getItem: (name: string) => storage.get(name) ?? null,
+      setItem: (name: string, value: string) => { storage.set(name, value); },
+    });
+  });
+
+  afterEach(() => { vi.unstubAllGlobals(); });
+
+  it('round-trips legacy minimal rows and current option and offer snapshots', () => {
+    const rows = [
+      { ...saved, id: 42, price: 0, poster_path: null },
+      { ...saved, sourceId: 'dish', lineKey: 'dish::portion:family',
+        optionSelections: { portion: ['family'], extras: [] },
+        selectedOptions: [{ group_id: 'portion', group_name: 'Portion', choice_id: 'family',
+          choice_name: 'Family', price_override: 900, price_adjustment: 0 }],
+        offer: { title: 'Deal', original: 900, kind: 'fixed' as const, amount: 100 } },
+      { ...saved, id: 'bundle:test', offer: { title: 'Bundle', original: 550,
+        contents: [{ name: 'Legacy bundle part', quantity: 2 }] } },
+    ];
+    saveLocalCart('demo', rows);
+    expect(getLocalCart('demo')).toEqual(rows);
+    expect(getLocalCart('other')).toEqual([]);
+  });
+
+  it('drops malformed records independently, then reconciles the remaining snapshots', () => {
+    const patches = [
+      { quantity: 0 }, { quantity: -1 }, { quantity: 1.5 }, { quantity: '2' },
+      { quantity: Number.MAX_SAFE_INTEGER + 1 }, { quantity: Infinity },
+      { quantity: Number.MAX_SAFE_INTEGER },
+      { id: {} }, { id: '' }, { id: [] }, { sourceId: false }, { lineKey: [] },
+      { name: null }, { price: '450' }, { price: -5 }, { price: NaN }, { currency: 77 }, { poster_path: {} },
+      { optionSelections: [] }, { optionSelections: { portion: 'family' } },
+      { optionSelections: { portion: [7] } }, { optionSelections: { portion: ['family', 'family'] } },
+      { selectedOptions: [{ group_id: 'portion' }] }, { offer: { contents: 'not an array', title: '', original: 550 } },
+      { offer: { title: 'Bundle', original: 450, contents: [{ name: 'Part', quantity: 0 }] } },
+      { preparationNote: [] },
+    ];
+    storage.set(key, JSON.stringify([null, [], ...patches.map(patch => ({ ...saved, ...patch })), saved]));
+    const rows = getLocalCart('demo');
+    expect(rows).toEqual([saved]);
+    expect(reconcileLocalCart(rows, [dish], 'PKR').items).toMatchObject([{ id: 'dish', quantity: 2, price: 550 }]);
+  });
+
+  it('handles bad JSON, non-array data and unavailable storage without throwing', () => {
+    for (const malformed of ['[', '{}', 'null']) {
+      storage.set(key, malformed);
+      expect(getLocalCart('demo')).toEqual([]);
+    }
+    vi.stubGlobal('localStorage', { getItem: () => { throw new Error('Storage disabled'); } });
+    expect(getLocalCart('demo')).toEqual([]);
+  });
+
+  it('drops a row that would make the saved aggregate unrepresentable without dropping later valid rows', () => {
+    const zero = { ...saved, quantity: Number.MAX_SAFE_INTEGER - 1, price: 0 };
+    storage.set(key, JSON.stringify([zero, saved, { ...saved, quantity: 1 }]));
+    const allowed = getLocalCart('demo');
+    expect(allowed).toEqual([zero, { ...saved, quantity: 1 }]);
+    expect(reconcileLocalCart(allowed, [dish], 'PKR')).toMatchObject({
+      changed: true, items: [{ quantity: 1, price: 550 }],
+    });
   });
 });

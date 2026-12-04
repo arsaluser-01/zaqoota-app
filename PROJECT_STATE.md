@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 4 December · program acceptance and draft safety checkpoint
+- Safe staged preflight confirmed no sessions or batches for synthetic Table 2. No hosted order was submitted because current customer and staff tabs do not provide isolated role contexts. [Program checkpoints and exit criteria](docs/ai/REMEDIATION_PROGRAM.md).
+- Candidate: keep nonempty staff drafts bound to the chosen table; reject additions over 20 without silently dropping units, validate persisted/repriced cart rows, explain malformed links, and measure static startup bytes in a private temporary build. CI and upcoming browser evidence remain distinct.
+
 ## 4 December · assisted-order browser follow-up
 - The owner-side staged draft exposed a remaining component guard for disabled required groups and a two-row browser regression despite the canonical unit check. Validate every group in the shared helper, reset the option controls after Add, and test row merging without submitting any order.
 - The temporary synthetic fixture was hidden after the previous QA pass. No production or database migration changes.

@@ -1,3 +1,9 @@
+# Next · engineering program acceptance
+
+1. Record exact candidate CI and verify protected preview only. Repeat reversible customer and staff draft regressions before closing these findings.
+2. In separate authorized browser profiles, run the clean Table 2 customer → waiter → manager/owner scenario; no test is submitted while the only customer profile contains an existing Table 1 cart.
+3. Continue [program exit criteria](REMEDIATION_PROGRAM.md): physical devices, commercial roles and policy, isolated migration replay, performance field measurements, and recovery evidence.
+
 # Next · independently retest the assisted-order draft
 
 - Use only the isolated synthetic dish. Verify both extras before each Add, compare both directions, and confirm one row of quantity two. Discard without submitting and hide the fixture after the test.

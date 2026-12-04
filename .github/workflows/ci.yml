@@ -24,3 +24,9 @@ jobs:
       - run: bun run lint
       - run: bun run test
       - run: bun run build
+      - run: node --test scripts/startup-budget.test.mjs
+      - name: Measure static startup assets (staging PRs only)
+        if: github.event_name == 'pull_request' && github.base_ref == 'codex/commercial-demo'
+        run: |
+          ./node_modules/.bin/vite build --manifest --outDir "$RUNNER_TEMP/foodlantern-startup"
+          node scripts/startup-budget.mjs "$RUNNER_TEMP/foodlantern-startup"

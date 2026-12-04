@@ -5,11 +5,13 @@ import { ThemeToggle } from './ThemeToggle';
 interface HomeScannerProps {
   onNavigateToCode: (code: string, table?: string) => void;
   onNavigateToOwner?: () => void;
+  invalidLink?: boolean;
 }
 
 export const HomeScanner: React.FC<HomeScannerProps> = ({
   onNavigateToCode,
   onNavigateToOwner,
+  invalidLink = false,
 }) => {
   const [codeInput, setCodeInput] = useState('');
   const [tableInput, setTableInput] = useState('');
@@ -38,7 +40,13 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
         </p>
       </header>
 
-      <div className="my-auto py-6 space-y-4">
+      <main className="my-auto py-6 space-y-4">
+        {invalidLink && (
+          <div role="alert" id="menu-link-recovery" className="rounded-xl border border-[#987038] bg-[#FFF5DF] p-4 text-sm text-[#4D351B] dark:border-[#C5A059] dark:bg-[#35281B] dark:text-[#FFEDC5]">
+            <p className="font-bold">This link couldn’t be opened.</p>
+            <p className="mt-1">Scan the restaurant’s QR code again or enter the restaurant code below.</p>
+          </div>
+        )}
         {/* Quick Demo Preview Action */}
         <div className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 shadow-xs transition-colors">
           <div className="flex items-center gap-2 mb-2">
@@ -90,10 +98,14 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
               <input
                 id="restaurant-code-input"
                 type="text"
+                autoCapitalize="none"
+                autoComplete="off"
+                spellCheck={false}
+                aria-describedby={invalidLink ? 'menu-link-recovery' : undefined}
                 placeholder="e.g. bistro-paris, demo"
                 value={codeInput}
                 onChange={(e) => setCodeInput(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]"
               />
             </div>
 
@@ -107,10 +119,12 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
               <input
                 id="table-id-input"
                 type="text"
+                autoComplete="off"
+                spellCheck={false}
                 placeholder="e.g. 5"
                 value={tableInput}
                 onChange={(e) => setTableInput(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]"
               />
             </div>
 
@@ -124,7 +138,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
             </button>
           </div>
         </form>
-      </div>
+      </main>
 
       <footer className="text-center pb-4 text-xs text-[#636D64] dark:text-[#9BA69C] flex flex-col items-center gap-1.5">
         <span>No login required • Mobile-first WebAR</span>

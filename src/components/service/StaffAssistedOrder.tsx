@@ -3,7 +3,7 @@ import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
-import { mergeStaffDraftLine, validStaffOptionSelections } from '../../lib/staffOrders';
+import { mergeStaffDraftLine, preferredStaffDraftTable, validStaffOptionSelections } from '../../lib/staffOrders';
 import { summarizeStaffDraft } from '../../lib/staffOrderDraft';
 import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
@@ -29,6 +29,10 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const draftRef = useRef<HTMLDivElement>(null);
+  const submittedRef = useRef(false);
+  const handledPreference = useRef<string | null>(null);
+  const tableLocked = busy || lines.length > 0;
+  const canSubmit = Boolean(table && catalog?.tables.includes(table)) && !busy;
 
   useEffect(() => {
     let active = true;
@@ -41,13 +45,20 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
       else {
         const result = data as AssistedCatalog;
         setCatalog(result);
-        setTable(current => result.tables.includes(preferredTable) ? preferredTable : result.tables.includes(current) ? current : result.tables[0] ?? '');
+        setTable(current => result.tables.includes(current) ? current : result.tables[0] ?? '');
         setMessage('');
       }
       setLoading(false);
     })();
     return () => { active = false; };
-  }, [preferredTable, restaurant]);
+  }, [restaurant]);
+
+  useEffect(() => {
+    if (!catalog || handledPreference.current === preferredTable) return;
+    // A preference received during an active draft must not apply after it clears.
+    handledPreference.current = preferredTable;
+    setTable(current => preferredStaffDraftTable(catalog.tables, current, preferredTable, tableLocked));
+  }, [catalog, preferredTable, tableLocked]);
 
   const [kind, id] = choice.split(':');
   const dish = kind === 'dish' ? catalog?.items.find(item => item.id === id) : undefined;
@@ -71,6 +82,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   }
 
   function addLine() {
+    if (submittedRef.current || !table || !catalog?.tables.includes(table)) return;
     if (!dish && !bundle) { setMessage('Choose a dish or meal bundle first.'); return; }
     if (dish && !optionsValid) { setMessage('Choose the required dish options first.'); return; }
     if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20) { setMessage('Quantity must be between 1 and 20.'); return; }
@@ -84,7 +96,9 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
       .map(choiceId => group.choices.find(option => option.id === choiceId)?.name ?? '').filter(Boolean)) : [];
     const line: DraftLine = { id: product.id, type: dish ? 'dish' : 'bundle', name: dish ? dish.name : bundle!.title,
       quantity, price: resolvedPrice, selections: dish ? selections : {}, optionLabel: selectedNames.join(', '), preparationNote: '' };
-    setLines(current => mergeStaffDraftLine(current, line));
+    const next = mergeStaffDraftLine(lines, line);
+    if (!next) { setMessage('This addition would exceed 20 for this item and options. Reduce the quantity.'); return; }
+    setLines(next);
     // Start customizations for the next addition unchecked, without disturbing existing draft rows.
     setSelections({});
     setQuantity(1);
@@ -92,7 +106,8 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   }
 
   async function submit() {
-    if (!catalog || !table || lines.length === 0 || busy) return;
+    if (!catalog || !canSubmit || lines.length === 0 || submittedRef.current) return;
+    submittedRef.current = true;
     const items: CartItem[] = lines.map(line => ({
       id: `${line.type}:${line.id}`, sourceId: line.id, name: line.name, price: line.price,
       currency: catalog.currency, poster_path: null, quantity: line.quantity,
@@ -102,8 +117,8 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     setBusy(true); setMessage('Checking current availability and prices…');
     let result: Awaited<ReturnType<typeof submitStaffTableOrder>>;
     try { result = await submitStaffTableOrder(restaurant, table, items); }
-    catch { setBusy(false); setMessage('Connection interrupted. Retry safely to check this submission.'); return; }
-    setBusy(false);
+    catch { setMessage('Connection interrupted. Retry safely to check this submission.'); return; }
+    finally { submittedRef.current = false; setBusy(false); }
     if (result.errorCode) { setMessage(result.errorCode === '42501' ? 'This table is not assigned to your account.' : 'The order could not be submitted. Refresh the menu and try again.'); return; }
     if (result.data?.status === 'unavailable') { setMessage('This table or menu is not available for ordering.'); return; }
     if (result.data?.status === 'limited') { setMessage('Please wait a moment before sending another order for this table.'); return; }
@@ -116,9 +131,9 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     <header className="rounded-t-3xl border-b border-[#E6E2D8] bg-[#F7F3E9] px-4 py-4 dark:border-[#2F3B32] dark:bg-[#202720] sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Table-side service</p><h3 id="assisted-order-title" className="mt-1 font-heading text-xl font-extrabold">Build an order</h3>
         <p className="mt-1 text-sm text-[#636D64] dark:text-[#AAB4AA]">Choose dishes, review options, and submit to the existing table session.</p></div>
-        <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} onChange={event => setTable(event.target.value)}>
+        <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} disabled={tableLocked} onChange={event => { if (!tableLocked && !submittedRef.current) setTable(event.target.value); }}>
           {catalog?.tables.map(value => <option key={value} value={value}>Table {value}</option>)}
-        </select></label>
+        </select>{tableLocked && <span className="block font-normal text-[#636D64] dark:text-[#AAB4AA]">{busy ? 'Sending this order to the selected table.' : 'Remove all draft items to change tables.'}</span>}</label>
       </div>
     </header>
     {loading ? <p role="status" className="p-5 text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 ?
@@ -138,7 +153,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
                   <span className="absolute bottom-2 right-2 rounded-full bg-[#151B16]/90 px-3 py-1 text-sm font-extrabold text-white">{formatPrice(item.price)}</span>
                 </div>
                 <span className="block p-3"><span className="block text-xs font-semibold text-[#788178] dark:text-[#AAB4AA]">{item.category_name}</span><span className="mt-1 block font-heading font-extrabold">{item.name}</span>{item.description && <span className="mt-1 line-clamp-2 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{item.description}</span>}
-                  {item.order_options?.some(group => group.required) && <span className="mt-2 inline-flex rounded-full bg-[#F6F0DF] px-2 py-1 text-[11px] font-bold text-[#72551C] dark:bg-[#383221] dark:text-[#E4CB8B]">Choose options</span>}
+                  {item.order_options?.some(group => group.required && group.is_available) && <span className="mt-2 inline-flex rounded-full bg-[#F6F0DF] px-2 py-1 text-[11px] font-bold text-[#72551C] dark:bg-[#383221] dark:text-[#E4CB8B]">Choose options</span>}
                 </span>
               </button>;
             })}
@@ -148,7 +163,6 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
         </div>
         <aside className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-[#FBFAF7] p-4 dark:border-[#354037] dark:bg-[#202720] md:sticky md:top-4 md:self-start">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
-          {dish?.order_options?.some(group => group.required && !group.is_available) && <p role="alert" className="rounded-xl bg-amber-500/10 p-3 text-sm">A required option is unavailable. Ask the owner to update this dish.</p>}
           {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
             <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">{group.choices.filter(option => option.is_available).map(option => {
               const selected = selections[group.id]?.includes(option.id) ?? false;
@@ -163,10 +177,10 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
           </fieldset>)}
           {bundle && <p className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]">Includes {bundle.contents.map(item => `${item.quantity} × ${item.name}`).join(' · ')}.</p>}
           {(dish || bundle) && <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Quantity</span><div className="flex items-center gap-2"><button type="button" aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}><Minus size={16} /></button><span className="min-w-8 text-center font-extrabold" aria-live="polite">{quantity}</span><button type="button" aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity >= 20} onClick={() => setQuantity(value => Math.min(20, value + 1))}><Plus size={16} /></button></div></div>}
-          <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
+          <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
           <div ref={draftRef} className="scroll-mt-24 border-t border-[#E6E2D8] pt-3 dark:border-[#354037]"><div className="flex items-center justify-between gap-2"><h4 className="font-heading font-extrabold">Draft order</h4><span className="text-xs font-semibold text-[#788178]">{draftSummary.itemCount} items</span></div>
-            {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><div className="flex items-start justify-between gap-2"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" onClick={() => setLines(current => current.filter((_, i) => i !== index))}>Remove</button></div><label className="mt-2 block space-y-1 text-xs font-semibold"><span>Preparation notes <span className="font-normal text-[#788178]">(optional, visible to restaurant staff)</span></span><textarea className={input + ' min-h-16 resize-y'} maxLength={240} value={line.preparationNote} onChange={event => setLines(current => current.map((entry, lineIndex) => lineIndex === index ? { ...entry, preparationNote: event.target.value } : entry))} placeholder="Example: no chilli, sauce on the side" /></label></li>)}</ul>}
-            {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
+            {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><div className="flex items-start justify-between gap-2"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" disabled={busy} onClick={() => { if (!submittedRef.current) setLines(current => current.filter((_, i) => i !== index)); }}>Remove</button></div><label className="mt-2 block space-y-1 text-xs font-semibold"><span>Preparation notes <span className="font-normal text-[#788178]">(optional, visible to restaurant staff)</span></span><textarea className={input + ' min-h-16 resize-y'} maxLength={240} disabled={busy} value={line.preparationNote} onChange={event => { if (!submittedRef.current) { const preparationNote = event.target.value; setLines(current => current.map((entry, lineIndex) => lineIndex === index ? { ...entry, preparationNote } : entry)); } }} placeholder="Example: no chilli, sauce on the side" /></label></li>)}</ul>}
+            {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!canSubmit} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
           </div>
         </aside>
       </div>}
@@ -176,7 +190,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
         <span className="block text-xs font-semibold text-[#D8C89E]">Draft · {draftSummary.itemCount} {draftSummary.itemCount === 1 ? 'item' : 'items'}</span>
         <span className="block truncate text-sm font-extrabold">Estimate {formatPrice(draftSummary.subtotal)} · before offers</span>
       </button>
-      <button type="button" className="min-h-12 shrink-0 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714] disabled:opacity-50" disabled={busy} onClick={() => void submit()}>{busy ? 'Sending…' : 'Submit'}</button>
+      <button type="button" className="min-h-12 shrink-0 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714] disabled:opacity-50" disabled={!canSubmit} onClick={() => void submit()}>{busy ? 'Sending…' : `Send to Table ${table}`}</button>
     </div>}
   </section>;
 }

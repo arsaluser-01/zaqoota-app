@@ -3,6 +3,7 @@ export interface RouteInfo {
   code: string;
   itemId?: string;
   tableId: string | null;
+  invalidLink?: true;
 }
 
 export function parseRoute(pathname: string, search: string): RouteInfo {
@@ -79,7 +80,7 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
 }
 
 
-const invalidRoute: RouteInfo = { type: 'home', code: '', tableId: null };
+const invalidRoute: RouteInfo = { type: 'home', code: '', tableId: null, invalidLink: true };
 
 function decodeRouteSegment(segment: string): string | null {
   try {

@@ -631,6 +631,7 @@ function Application() {
   if (route.type === 'home') {
     return (
       <HomeScanner
+        invalidLink={route.invalidLink}
         onNavigateToCode={(code, table) => {
           const query = table ? `?t=${encodeURIComponent(table)}` : '';
           navigate(`/m/${encodeURIComponent(code)}${query}`);

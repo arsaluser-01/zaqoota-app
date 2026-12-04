@@ -15,13 +15,20 @@ type StaffDraftIdentity = {
   quantity: number;
 };
 
+/** A preferred table is a starting point, never a destination change for an existing draft. */
+export function preferredStaffDraftTable(tables: string[], current: string, preferred: string, locked: boolean): string {
+  return !locked && tables.includes(preferred) ? preferred : current;
+}
+
 /** Central ordering allows one row per configuration, sharing its first preparation note. */
-export function mergeStaffDraftLine<T extends StaffDraftIdentity>(lines: T[], added: T): T[] {
+export function mergeStaffDraftLine<T extends StaffDraftIdentity>(lines: T[], added: T): T[] | null {
   const key = staffDraftLineKey(added.id, added.type, added.selections);
   const index = lines.findIndex(line => staffDraftLineKey(line.id, line.type, line.selections) === key);
+  const quantity = (lines[index]?.quantity ?? 0) + added.quantity;
+  if (quantity > 20) return null;
   if (index < 0) return [...lines, added];
   return lines.map((line, position) => position === index
-    ? { ...line, quantity: Math.min(20, line.quantity + added.quantity) }
+    ? { ...line, quantity }
     : line);
 }
 

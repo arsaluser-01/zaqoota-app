@@ -1,5 +1,10 @@
 # Work log
 
+## 4 December · continued engineering program
+
+- Verified exact protected stage and independent order counts. The dining test did not submit: existing customer browser held a Table 1 cart; available operations identity was the owner, not a dedicated waiter or manager. See the [program ledger](REMEDIATION_PROGRAM.md).
+- Added staff table/draft safeguards, cart hydration and repricing validation, accessible malformed-link guidance, and measurement-only staging PR checks. This candidate does not change SQL, billing, production or existing restaurant records.
+
 ## 4 December · assisted-order follow-up
 
 - Owner-side draft showed two lines while testing reversed extras; no order was submitted and the synthetic fixture was hidden. The shared canonical key was already present. Made its real draft merge callable under test and reset option controls after successful Add to make each configuration explicit.

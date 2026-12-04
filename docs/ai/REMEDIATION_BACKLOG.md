@@ -16,6 +16,10 @@ Baseline: protected Cloudflare staging `9b3b2bbbec8d3994599d93d56759760840290f76
 - Owner-side staged draft produced two rows during the reverse-extras trial. Both rows contained both extras at the same price, confirmed by visible labels; the runtime cause remains open.
 - Staff UI independently retained a blocking disabled-required guard over the corrected shared pricing rule. Follow-up removes the guard and resets form selections after adding. Verify both in the exact staged browser build before closure.
 
+## Continued remediation program
+
+See [the 12-workstream ledger](REMEDIATION_PROGRAM.md). Staff table preference could discard or retarget draft state, and quantity above 20 could be silently truncated; the follow-up stages explicit protection. The prior "reverse extras" and disabled required group drafts passed as owner. Independent manager/guest live acceptance remains separate.
+
 ## Release checkpoints
 
 1. Verify exact head, candidate application and continuity CI; promote only the staging branch with a non-forced expected-SHA update. Confirm the Cloudflare alias and exact deployed SHA before testing.
