@@ -66,22 +66,36 @@ function orderAccessToken(code: string, table: string): string {
   }
 }
 
+function loadOrderKeys(context: string): Record<string, string> {
+  const inMemory = memoryKeys.get(context);
+  if (inMemory) return inMemory;
+  let storedKeys: Record<string, string> = {};
+  try {
+    const stored: unknown = JSON.parse(sessionStorage.getItem(`zaqoota.order.keys:${context}`) || '{}');
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) {
+      storedKeys = Object.fromEntries(Object.entries(stored)
+        .filter(([, value]) => typeof value === 'string' && value.length > 0).slice(-10));
+    }
+  } catch { /* A tab can keep trying safely when browser storage is unavailable. */ }
+  memoryKeys.set(context, storedKeys);
+  return storedKeys;
+}
+
+function persistOrderKeys(context: string, entries: Record<string, string>) {
+  memoryKeys.set(context, entries);
+  try { sessionStorage.setItem(`zaqoota.order.keys:${context}`, JSON.stringify(entries)); }
+  catch { /* Keep the live tab's keys authoritative when its storage cannot be written. */ }
+}
+
 function idempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
   const context = contextKey(code, table);
-  const storageKey = `zaqoota.order.keys:${context}`;
   const fingerprint = JSON.stringify(lines);
-  let entries = memoryKeys.get(context) ?? {};
-  try {
-    const stored: unknown = JSON.parse(sessionStorage.getItem(storageKey) || '{}');
-    if (stored && typeof stored === 'object' && !Array.isArray(stored)) entries = stored as Record<string, string>;
-  } catch { /* Keep a short-lived in-memory key if browser storage is unavailable. */ }
-  const existing = entries[fingerprint];
-  if (existing) return existing;
-  const next = { ...entries, [fingerprint]: uuid() };
-  const bounded = Object.fromEntries(Object.entries(next).slice(-10));
-  memoryKeys.set(context, bounded);
-  try { sessionStorage.setItem(storageKey, JSON.stringify(bounded)); } catch { /* Keep the key in memory. */ }
-  return next[fingerprint];
+  const entries = loadOrderKeys(context);
+  if (entries[fingerprint]) return entries[fingerprint];
+  const key = uuid();
+  const next = { ...entries, [fingerprint]: key };
+  persistOrderKeys(context, Object.fromEntries(Object.entries(next).slice(-10)));
+  return key;
 }
 
 export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections' | 'preparationNote'>[]): TableOrderLineInput[] {
@@ -137,14 +151,9 @@ export async function submitTableOrder(code: string, table: string, items: Pick<
 function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
   const fingerprint = JSON.stringify(lines);
   const context = contextKey(code, table);
-  const storageKey = `zaqoota.order.keys:${context}`;
-  try {
-    const entries = JSON.parse(sessionStorage.getItem(storageKey) || '{}') as Record<string, string>;
-    delete entries[fingerprint];
-    sessionStorage.setItem(storageKey, JSON.stringify(entries));
-  } catch { /* A successful submission remains authoritative. */ }
-  const entries = memoryKeys.get(context);
-  if (entries) delete entries[fingerprint];
+  const entries = { ...loadOrderKeys(context) };
+  delete entries[fingerprint];
+  persistOrderKeys(context, entries);
 }
 
 export type StaffTableOrderResult = {

@@ -3,7 +3,7 @@
 ## 4 December · continued engineering program
 
 - Verified exact protected stage and independent order counts. The dining test did not submit: existing customer browser held a Table 1 cart; available operations identity was the owner, not a dedicated waiter or manager. See the [program ledger](REMEDIATION_PROGRAM.md).
-- Added staff table/draft safeguards, cart hydration and repricing validation, accessible malformed-link guidance, and measurement-only staging PR checks. This candidate does not change SQL, billing, production or existing restaurant records.
+- Added staff table/draft safeguards, cart hydration and repricing validation, accessible malformed-link guidance, and measurement-only staging PR checks. Fixed same-tab retry keys being regenerated if storage reads succeed but writes fail; an intentionally new order still gets a new key after a confirmed result. This candidate does not change SQL, billing, production or existing restaurant records.
 
 ## 4 December · assisted-order follow-up
 

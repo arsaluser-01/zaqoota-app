@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
-import { toTableOrderLines } from './tableOrders';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { submitStaffTableOrder, toTableOrderLines } from './tableOrders';
 import type { CartItem } from '../types/cart';
 
-vi.mock('./supabase', () => ({ supabase: null }));
+const rpc = vi.hoisted(() => vi.fn());
+vi.mock('./supabase', () => ({ supabase: { rpc }, customerSupabase: null }));
+afterEach(() => { rpc.mockReset(); vi.unstubAllGlobals(); });
 
 describe('table order submission payload', () => {
   it('sends dish identity, quantity and selected option IDs only, never client-supplied prices or labels', () => {
@@ -28,5 +30,27 @@ describe('table order submission payload', () => {
       { id: 'dish-a', quantity: 1, preparation_note: 'sauce on the side' },
       { id: 'dish-b', quantity: 1 },
     ]);
+  });
+});
+
+describe('order retry with storage that can be read but not written', () => {
+  it('reuses the pending key after a lost response, then gives a deliberate new order a new key', async () => {
+    vi.stubGlobal('sessionStorage', {
+      getItem: () => '{}',
+      setItem: () => { throw new Error('Browser storage is full'); },
+    });
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'TIMEOUT' } })
+      .mockResolvedValueOnce({ data: { status: 'submitted', replayed: true }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'submitted' }, error: null });
+    const items = [{ id: 'demo-dish', quantity: 1 }];
+    await expect(submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items)).resolves
+      .toMatchObject({ errorCode: 'TIMEOUT' });
+    await expect(submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items)).resolves
+      .toMatchObject({ data: { status: 'submitted', replayed: true } });
+    await submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items);
+    const keys = rpc.mock.calls.map(([, request]) => request.p_idempotency_key);
+    expect(keys).toHaveLength(3);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
   });
 });
