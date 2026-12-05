@@ -32,8 +32,8 @@ The actual FoodLantern `capture`, `extract` and `restoreSupabase` code ran end t
 - A second restore into the populated target was refused. Temporary containers and local extracted artifacts were removed.
 - The optional Windows rehearsal adapter inspects only non-sensitive Docker metadata, requires an immutable container ID, matching fresh role/label, no network or published ports, no host mounts, and an automatically removed temporary-data container. It leaves the legacy path and all core target checks intact. A total of 35 backup unit tests passed locally.
 
-This fixture primarily verifies capture and recovery. Ordinary owner vs nonmember access after restore is checked separately. It is not a current offsite backup, deployment, schedule activation, or real alert delivery. The application's default branch currently has backup-tool CI, not a live backup schedule.
+A second passing run included two fake Auth accounts, a restaurant membership and a draft menu item. Before capture the owner had normal direct private-file access. After restore the owner signed in and fetched identical file bytes; a signed-in nonmember of that restaurant was denied by the same ordinary endpoint. A repeat restore into the populated target was again refused. No package was activated. The local Auth fixtures must set `GOTRUE_JWT_DEFAULT_GROUP_NAME=authenticated` so issued user tokens carry the standard role; without it source access was already denied, independently of backup. It is not a current offsite backup, deployment, schedule activation, or real alert delivery. The application's default branch currently has backup-tool CI, not a live backup schedule.
 
 ## Next gate
 
-Verify ordinary restored tenant behavior, offsite backup freshness and independent failure alert delivery in separately approved scope. Local native and integrated app recovery proofs do not activate or verify a hosted backup schedule.
+Verify offsite backup freshness and independent failure alert delivery in separately approved scope. Local native and integrated app recovery proofs do not activate or verify a hosted backup schedule.
