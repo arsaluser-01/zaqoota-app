@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { inspectIsolatedRehearsal, usesIsolatedRehearsal } from './isolated-rehearsal.mjs';
 /** Container transport is restricted to the two disposable rehearsal stacks. Never a hosted DB. */
 export function postgresInvocation(tool, args, env = process.env) {
   // The provider's narrower temporary role can read RLS-protected recovery data
@@ -25,17 +26,19 @@ export function postgresInvocation(tool, args, env = process.env) {
       throw Error('Temporary CLI login is supported only for source exports');
     env = { ...env, PGOPTIONS: '-c role=postgres -c default_transaction_read_only=on' };
   }
-  const container = env.ZAQOOTA_DOCKER_DB_CONTAINER;
+  const isolated = usesIsolatedRehearsal(env) ? inspectIsolatedRehearsal(env) : null;
+  const container = isolated?.id ?? env.ZAQOOTA_DOCKER_DB_CONTAINER;
   if (container) {
     if (
       env.ZAQOOTA_LOCAL_FIXTURE !== 'YES' ||
-      !/^supabase_db_zaqoota_recovery_(source|target)$/.test(container) ||
+      (!isolated && !/^supabase_db_zaqoota_recovery_(source|target)$/.test(container)) ||
       !['localhost', '127.0.0.1'].includes(env.PGHOST)
     )
       throw Error('Unapproved local PostgreSQL container');
     return {
-      binary: env.ZAQOOTA_DOCKER ?? 'docker',
+      binary: isolated?.binary ?? env.ZAQOOTA_DOCKER ?? 'docker',
       args: [
+        ...(isolated?.prefix ?? []),
         'exec',
         '-i',
         '--env',

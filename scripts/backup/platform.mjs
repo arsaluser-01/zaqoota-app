@@ -1,3 +1,4 @@
+import { inspectIsolatedRehearsal, usesIsolatedRehearsal } from './isolated-rehearsal.mjs';
 import { createReadStream } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -156,9 +157,10 @@ async function restoreArchive(file, args, env) {
     let tocFile = hostFile;
     if (env.ZAQOOTA_DOCKER_DB_CONTAINER) {
       tocFile = '/tmp/zaqoota-' + randomUUID() + '.list';
+      const isolated = usesIsolatedRehearsal(env) ? inspectIsolatedRehearsal(env, 'target') : null;
       const copy = spawn(
-        env.ZAQOOTA_DOCKER ?? 'docker',
-        ['cp', hostFile, env.ZAQOOTA_DOCKER_DB_CONTAINER + ':' + tocFile],
+        isolated?.binary ?? env.ZAQOOTA_DOCKER ?? 'docker',
+        [...(isolated?.prefix ?? []), 'cp', hostFile, (isolated?.id ?? env.ZAQOOTA_DOCKER_DB_CONTAINER) + ':' + tocFile],
         { stdio: ['ignore', 'ignore', 'pipe'], shell: false },
       );
       copy.stderr.resume();
@@ -218,7 +220,8 @@ export function validatePlatformTarget(env) {
     !env.ZAQOOTA_RESTORE_SERVICE_KEY
   )
     throw Error('Use a disposable local Supabase target with independent credentials');
-  if (
+  if (usesIsolatedRehearsal(env)) inspectIsolatedRehearsal(env, 'target');
+  else if (
     env.ZAQOOTA_DOCKER_DB_CONTAINER &&
     env.ZAQOOTA_DOCKER_DB_CONTAINER !== 'supabase_db_zaqoota_recovery_target'
   )

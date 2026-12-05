@@ -22,6 +22,18 @@ The read-only staging and offline replay catalogs were compared with the same Po
 
 This is not a complete privilege parity proof: owners, all ACLs, cron jobs, and full managed-service behavior were outside this comparison. The specific actual FoodLantern capture, extract, and restore workflow remains unverified.
 
+## Pass 3: project-format encrypted backup and restore
+
+The actual FoodLantern `capture`, `extract` and `restoreSupabase` code ran end to end against two separate disposable Supabase installations with no published ports. The source contained 12 app schemas, one synthetic restaurant, one fake Auth account and one binary object in the private models bucket. The fresh target had independent credentials and no existing app records.
+
+- Format-2 encrypted capture and authenticated offline extraction passed.
+- The restored restaurant row matched. The original fake password signed in, returning the same user ID with a new access token.
+- Storage returned identical binary bytes and the expected private models policy was present.
+- A second restore into the populated target was refused. Temporary containers and local extracted artifacts were removed.
+- The optional Windows rehearsal adapter inspects only non-sensitive Docker metadata, requires an immutable container ID, matching fresh role/label, no network or published ports, no host mounts, and an automatically removed temporary-data container. It leaves the legacy path and all core target checks intact. A total of 35 backup unit tests passed locally.
+
+This fixture primarily verifies capture and recovery. Ordinary owner vs nonmember access after restore is checked separately. It is not a current offsite backup, deployment, schedule activation, or real alert delivery. The application's default branch currently has backup-tool CI, not a live backup schedule.
+
 ## Next gate
 
-Verify app catalog differences beyond counts and exercise the actual encrypted FoodLantern backup, extraction, and restore path against this bootstrap, including normal tenant permissions and application-level post-restore checks. The current legacy harness restricts container identities; any adapter must prove fresh target ownership and loopback isolation rather than weaken those protections.
+Verify ordinary restored tenant behavior, offsite backup freshness and independent failure alert delivery in separately approved scope. Local native and integrated app recovery proofs do not activate or verify a hosted backup schedule.
