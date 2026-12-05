@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · staff request connection recovery
+- Keep the last confirmed queue through network errors or invalid replies, retry automatically, and do not confuse a realtime subscription with a successful queue read. Clear prior rows on explicit loss of access.
+
 ## 6 December · staff response notifications
 - A refresh could miss simultaneous requests and count a new urgent request twice. The candidate summarizes arrivals and urgency changes without changing delivery transport. The assignment protection is already verified on protected staging.
 

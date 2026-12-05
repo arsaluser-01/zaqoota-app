@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · staff request connection recovery
+- Reproduced failed recovery/status behavior in the actual queue component with mocked network and child views. Four cases failed before and passed after: invalid reply, rejected fetch, subscription callback during a failed snapshot, and loss of access followed by recovery. No hosted orders, requests, or alerts sent.
+
 ## 6 December · staff alert grouping
 - Classify every new pending request once and only already-known requests as escalations when urgency rises. Group batches to avoid a burst, and leave the first/unchanged snapshot quiet. Seven local notification tests passed. No push, screen-lock, or actual mobile guarantee.
 - Protected assignment rollout: Cloudflare preview 78de7f47-e78a-4da6-98c4-1ebbd88b28f5 at 9d01e70edb07cd3f7548838d6b006ad48430cf59. Repo migration 20261205233000 matches staging migration 20261205233812. No live assignments changed for the test.

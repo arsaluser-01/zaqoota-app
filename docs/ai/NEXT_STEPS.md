@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+After deploying the staff request recovery fix, verify with an authorized isolated staff browser session and no existing request mutations. Native phone notification and screen-lock acceptance remain separate.
+
 For alert grouping, verify green app/continuity checks. In a future authorized staff UI fixture, check simultaneous arrivals and multiple escalations with the page open. Keep permission and phone-lock behavior separate; don't send hosted notification fixtures without distinct approval.
 
 For the staff assignment guard, run `node assignment-proof.mjs` in `scripts/admin/cart-session-qa` after installing its pinned dependencies. Review the additive migration, require green combined CI and separately verify on a new isolated staging table if that rollout is authorized. Do not change existing table assignments.

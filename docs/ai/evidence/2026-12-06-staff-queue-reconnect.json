@@ -1,0 +1,12 @@
+{
+  "baseline": "5f8a78a6306bb2d0ed573c5dc59d35772c908d39",
+  "scope": "Local React DOM with mock network and child views; no hosted mutating operations",
+  "cases": [
+    "preserve last confirmed requests on invalid response and retry online",
+    "handle rejected fetch and recover",
+    "subscription callback does not mask failed data fetch",
+    "clear on access loss and recover"
+  ],
+  "baseline_failed": 4,
+  "candidate_passed": 4
+}

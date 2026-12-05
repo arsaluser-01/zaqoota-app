@@ -129,7 +129,14 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     let loading = false;
     let refreshAgain = false;
     let knownUrgency: Map<string, string> | undefined;
+    let live = false;
+    let queueHealth: 'loading' | 'ready' | 'retrying' | 'denied' = 'loading';
     const client = supabase!;
+    const showConnection = () => {
+      if (queueHealth === 'retrying') setConnection('Queue could not refresh. Retrying…');
+      else if (queueHealth === 'denied') setConnection('Restaurant access unavailable');
+      else if (queueHealth === 'ready') setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
+    };
     const load = async (allowHidden = false) => {
       if (!active || (document.hidden && !allowHidden)) return;
       if (loading) {
@@ -142,16 +149,25 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         if (!active) return;
         if (error) {
           if (error.code === '42501') {
+            knownUrgency = undefined;
             setRequests(null);
-            setConnection('Restaurant access unavailable');
-          } else setConnection('Queue could not refresh. Retrying…');
+            queueHealth = 'denied';
+          } else if (queueHealth !== 'denied') queueHealth = 'retrying';
+          showConnection();
+          return;
+        }
+        if (!Array.isArray(data)) {
+          if (queueHealth !== 'denied') queueHealth = 'retrying';
+          showConnection();
           return;
         }
         const rows = supportedServiceRequests(data);
         const activeRows = rows.filter(row => row.status !== 'completed');
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
         const { newRequests, escalatedRequests } = classifyStaffQueueAlerts(activeRows, knownUrgency, urgency);
-        if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') playAlert(audio.current);
+        if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') {
+          try { playAlert(audio.current); } catch { /* Optional sound must never prevent a queue update. */ }
+        }
         const [freshRequest] = newRequests;
         if (newRequests.length > 1) showStaffNotification(
           'New customer requests', `${newRequests.length} new requests. Open the service queue.`, `service-request-batch-${restaurant.id}`,
@@ -164,7 +180,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         else if (escalatedRequest) showStaffNotification('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
         knownUrgency = urgency;
         setRequests(rows);
-        setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
+        queueHealth = 'ready';
+        showConnection();
+      } catch {
+        if (active && queueHealth !== 'denied') {
+          queueHealth = 'retrying';
+          showConnection();
+        }
       } finally {
         loading = false;
         if (refreshAgain) {
@@ -173,14 +195,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         }
       }
     };
-    let live = false;
     refresh.current = () => { void load(); };
     const channel = client.channel('table-service:' + restaurant.id, { config: { private: true } })
       .on('broadcast', { event: 'queue_changed' }, refresh.current)
       .subscribe(status => {
         if (!active) return;
         live = status === 'SUBSCRIBED';
-        setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
+        showConnection();
         if (live) void load();
       });
     void load();
