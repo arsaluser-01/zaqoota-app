@@ -3,7 +3,7 @@ import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
-import { mergeStaffDraftLine, preferredStaffDraftTable, validStaffOptionSelections } from '../../lib/staffOrders';
+import { mergeStaffDraftLine, preferredStaffDraftTable, staffOptionChoiceDisabled, validStaffOptionSelections } from '../../lib/staffOrders';
 import { summarizeStaffDraft } from '../../lib/staffOrderDraft';
 import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
@@ -164,12 +164,18 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
         <aside className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-[#FBFAF7] p-4 dark:border-[#354037] dark:bg-[#202720] md:sticky md:top-4 md:self-start">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
           {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
-            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">{group.choices.filter(option => option.is_available).map(option => {
+            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">
+            {group.max_select === 1 && group.min_select === 0 && <label className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
+              <input type="radio" name={`staff-${group.id}`} checked={!selections[group.id]?.length}
+                onChange={event => { if (event.target.checked) updateChoice(group, '', false); }} />
+              <span>None</span>
+            </label>}
+            {group.choices.filter(option => option.is_available).map(option => {
               const selected = selections[group.id]?.includes(option.id) ?? false;
               const controlId = `staff-option-${group.id}-${option.id}`;
               return <label key={option.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
                 <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`} checked={selected}
-                  disabled={!selected && (selections[group.id]?.length ?? 0) >= group.max_select} onChange={event => updateChoice(group, option.id, event.target.checked)} />
+                  disabled={staffOptionChoiceDisabled(group.max_select, selections[group.id]?.length ?? 0, selected)} onChange={event => updateChoice(group, option.id, event.target.checked)} />
                 <span>{option.name}</span>{group.kind === 'size' && option.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(option.price_override)}</span>}
                 {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(option.price_adjustment ?? 0)}</span>}
               </label>;

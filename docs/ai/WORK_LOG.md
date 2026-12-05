@@ -1,5 +1,9 @@
 # Work log
 
+## 6 December · staff option controls
+
+- Reproduced two staff configurator failures using the actual React component in a local DOM with a fixture catalog: changing a required portion and replacing/clearing an optional choice. After the fix both passed; the existing multi-checkbox cap still passed. All 15 focused UI and unit tests passed. No order was submitted.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.

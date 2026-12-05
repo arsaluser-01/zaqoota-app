@@ -1,3 +1,8 @@
+# Next · verify staff option changes
+
+1. Require green application and handoff checks for the draft. In a legitimate protected staging staff session, use an isolated draft to switch between two portions, clear an optional extra, and verify the resulting line before sending. A hosted order is not necessary.
+2. Local DOM results do not replace native keyboard, touch, and hosted catalog checks. Staging remains unchanged by this draft.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.

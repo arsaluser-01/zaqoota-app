@@ -32,6 +32,11 @@ export function mergeStaffDraftLine<T extends StaffDraftIdentity>(lines: T[], ad
     : line);
 }
 
+/** A single-choice radio replaces the previous choice; a full checkbox group cannot add another. */
+export function staffOptionChoiceDisabled(max: number, selectionCount: number, selected: boolean): boolean {
+  return max !== 1 && !selected && selectionCount >= max;
+}
+
 export function validStaffOptionSelections(
   groups: DishOptionGroup[],
   selections: DishOptionSelections,

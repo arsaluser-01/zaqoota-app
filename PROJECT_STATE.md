@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · staff option changes
+- Staff could not change a selected portion without reopening the dish. The draft keeps other single-choice options selectable and lets staff clear an optional choice. Multi-choice limits and server validation are unchanged. Local synthetic checks passed; no staging or production deployment.
+
 ## 5 December · defer optional menu recommendations
 - Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
 
