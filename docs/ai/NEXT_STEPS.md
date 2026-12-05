@@ -1,3 +1,8 @@
+# Next · verify guest order-limit feedback
+
+1. Require green application and continuity CI. Promote only through the known protected staging branch; pin the deployed commit. Check an isolated oversized guest draft without submitting any hosted order. Reduce it and verify the size notice clears without losing the other items.
+2. Real-phone AR and two-diner checks remain distinct. The founder will supply device results; start the approved nonfinancial demo access window only when needed for that test. Preserve the original Table 2 records and production.
+
 # Next · localized menu retest
 
 1. On verified staging, retest English and Urdu at 360 and 390 pixels: translated headings and cards should read right to left, fallback and English chrome should remain readable, and the page should not overflow horizontally.

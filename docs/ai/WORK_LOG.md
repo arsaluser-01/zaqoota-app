@@ -1,5 +1,10 @@
 # Work log
 
+## 5 December · oversized dine-in drafts
+
+- Matched the guest preflight to the SQL limits, added a notice next to the cart's submit button, and left the draft editable without clipping any quantities. The same validation guides reorder. Fourteen focused Vitest cases passed, including no submit call for an invalid payload and one normal call after reducing it.
+- Confirmed official application CI measured the previous protected commit's static HTML-entry closure at 122,991 gzip JS bytes and 17,069 gzip CSS bytes. Optional 3D/PDF/admin files are not in that closure. This is build size, not mobile or field timings.
+
 ## 5 December · customer menu reading direction
 
 - On protected staging, login and signup with an existing owner session returned to the dashboard; Back returned to the prior Table 2 QR. Keyboard opened read-only order status and switched language. Created no orders or sessions.

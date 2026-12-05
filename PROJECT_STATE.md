@@ -8,6 +8,10 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · guest dine-in limit feedback
+- Candidate: show actionable limits for a large guest cart before sending. No cart truncation, server, billing, or production change. Fourteen focused tests passed locally; full CI and a protected-preview UI check are separate gates.
+- The prior Urdu preview passed the desktop browser checks at 360 and 390 px. Native concurrent ordering and full encrypted restore passed in isolation; that is not physical-phone, live backup scheduling or pilot acceptance.
+
 ## 5 December · customer menu Urdu accessibility
 - On protected staging, the 360- and 390-pixel menu had no page-wide overflow. Urdu customer content lacked scoped right-to-left and language metadata. The candidate corrects translated section and text direction without relabeling English fallbacks and controls. The candidate needs staged browser and physical mobile retests.
 
