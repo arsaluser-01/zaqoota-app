@@ -1,3 +1,8 @@
+# Next · localized menu retest
+
+1. On verified staging, retest English and Urdu at 360 and 390 pixels: translated headings and cards should read right to left, fallback and English chrome should remain readable, and the page should not overflow horizontally.
+2. Keep actual mobile screen reader/AR and simultaneous-device acceptance separate. No staged orders are needed for this retest.
+
 # Next · verify recovery coverage before enabling backups
 
 1. Review the stage-only recovery tool changes and keep the schedule inactive. Run a timed disposable Supabase restore with synthetic data and current schema versions, using reviewed local PostgreSQL/Supabase toolchain.

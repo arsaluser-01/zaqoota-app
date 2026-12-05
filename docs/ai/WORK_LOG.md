@@ -1,5 +1,10 @@
 # Work log
 
+## 5 December · customer menu reading direction
+
+- On protected staging, login and signup with an existing owner session returned to the dashboard; Back returned to the prior Table 2 QR. Keyboard opened read-only order status and switched language. Created no orders or sessions.
+- Found missing scoped Urdu reading direction while checking narrow English and Urdu menus. Added RTL to translated menu sections and marked known Urdu strings while preserving English fallback and mixed-input behavior. Added fallback and Urdu-text regression cases.
+
 ## 4 December · preserve the current application schema in backups
 
 - Found format-2 export could omit eight current app-owned schemas. Expanded a single reviewed allowlist, selected only present schemas, guarded schema inventory drift, and extended local restore comparison to each application schema. Focused offline suite passed 32 tests. No credentials, permissions, schedules or hosted data changed.

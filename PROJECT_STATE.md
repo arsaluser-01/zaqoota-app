@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · customer menu Urdu accessibility
+- On protected staging, the 360- and 390-pixel menu had no page-wide overflow. Urdu customer content lacked scoped right-to-left and language metadata. The candidate corrects translated section and text direction without relabeling English fallbacks and controls. The candidate needs staged browser and physical mobile retests.
+
 ## 4 December · recovery coverage remediation
 - Recovery code selected only the original four application schemas. Read-only staging inventory shows eight later app schemas were excluded by that allowlist, including authoritative order/service and loyalty data (25 tables). The candidate inventories reviewed schema names, includes them in the archive/metadata, and refuses unsupported or changing inventories. No hosted backup or restore was run.
 
