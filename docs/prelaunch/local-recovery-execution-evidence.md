@@ -16,6 +16,12 @@ This is progress toward the FoodLantern restore gate, not a completed app restor
 - Applied 31 pinned app migrations in recorded staging order, excluding two production-style scheduled-job registration blocks. Reached the staging smoke-check totals of **12 schemas and 59 base tables**, with zero restaurants in the local fixture. All temporary containers were confirmed removed.
 - This matches app schema/table counts, not a definitions, grants, or policy parity certification. No hosted data, existing containers, working checkout, or deployed app was changed.
 
+## Catalog fingerprint result
+
+The read-only staging and offline replay catalogs were compared with the same PostgreSQL search path. The check covered 1,120 definitions grouped by kind and schema, including relation settings, columns, constraints, indexes, triggers, views, routines and the sampled scope of Storage policies on `storage.objects`. **65 of 66 groups matched.** The one known routine difference is `public.service_transition(uuid, uuid, boolean)`: staging adds parentheses around the same existing AND predicate before OR, which does not change operator precedence. The unnormalized check initially flagged 21 additional differences in foreign-key and policy formatting; these disappeared with the shared search path.
+
+This is not a complete privilege parity proof: owners, all ACLs, cron jobs, and full managed-service behavior were outside this comparison. The specific actual FoodLantern capture, extract, and restore workflow remains unverified.
+
 ## Next gate
 
 Verify app catalog differences beyond counts and exercise the actual encrypted FoodLantern backup, extraction, and restore path against this bootstrap, including normal tenant permissions and application-level post-restore checks. The current legacy harness restricts container identities; any adapter must prove fresh target ownership and loopback isolation rather than weaken those protections.
