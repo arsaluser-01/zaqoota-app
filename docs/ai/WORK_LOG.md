@@ -1,5 +1,9 @@
 # Work log
 
+## 5 December · defer optional recommendations
+
+- Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.
+
 ## 5 December · oversized dine-in drafts
 
 - Matched the guest preflight to the SQL limits, added a notice next to the cart's submit button, and left the draft editable without clipping any quantities. The same validation guides reorder. Fourteen focused Vitest cases passed, including no submit call for an invalid payload and one normal call after reducing it.

@@ -24,7 +24,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { DishOptionsDialog } from './components/DishOptionsDialog';
 import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
-import { fetchMenuRecommendations } from './lib/recommendationApi';
+import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './lib/recommendationApi';
 import { hasUrduMenuText, localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
@@ -126,14 +126,16 @@ function Application() {
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
   const routeCodeRef = useRef(route.code);
   routeCodeRef.current = route.code;
+  // Recommendations are only rendered in the dish dialog and cart.
+  const wantsRecommendations = shouldLoadMenuRecommendations(route, menuDataCode, isCartOpen, recommendationContext?.code);
   useEffect(() => {
-    if (!isCustomerRoute) return;
+    if (!wantsRecommendations) return;
     let active = true;
     void fetchMenuRecommendations(route.code).then(plan => {
       if (active) setRecommendationContext({ code: route.code, plan });
     });
     return () => { active = false; };
-  }, [isCustomerRoute, route.code]);
+  }, [wantsRecommendations, route.code]);
 
   // Swap drafts before paint, so one table never exposes another table's items.
   useLayoutEffect(() => {

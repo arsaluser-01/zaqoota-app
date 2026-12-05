@@ -1,3 +1,8 @@
+# Next · verify optional menu requests
+
+1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.
+2. Treat skipped requests and build payload as engineering metrics, not physical QR-to-menu timings. Keep mobile tests separate.
+
 # Next · verify guest order-limit feedback
 
 1. Require green application and continuity CI. Promote only through the known protected staging branch; pin the deployed commit. Check an isolated oversized guest draft without submitting any hosted order. Reduce it and verify the size notice clears without losing the other items.

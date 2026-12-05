@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · defer optional menu recommendations
+- Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
+
 ## 5 December · guest dine-in limit feedback
 - Candidate: show actionable limits for a large guest cart before sending. No cart truncation, server, billing, or production change. Fourteen focused tests passed locally; full CI and a protected-preview UI check are separate gates.
 - The prior Urdu preview passed the desktop browser checks at 360 and 390 px. Native concurrent ordering and full encrypted restore passed in isolation; that is not physical-phone, live backup scheduling or pilot acceptance.
