@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · staff roles and table closure
+- Checked the exact staging definitions of seven staff role and workflow functions (two differ only by line endings). Eight isolated PostgreSQL scenarios passed, including manager close after service, assigned waiter queue scope and private notes. Simulated React views expose Close to owners and managers, not waiters. See [sanitized evidence](evidence/2026-12-06-staff-role-lifecycle.json). No hosted sign-in or data changes.
+
 ## 6 December · combined staging candidate
 - Unified draft fixes #74–#77 without changing their business rules. The staging migration is additive and retains the legacy cart entry point for installed clients. Check the combined CI, exact staging database definitions, and exact protected Pages build before recording deployment.
 
