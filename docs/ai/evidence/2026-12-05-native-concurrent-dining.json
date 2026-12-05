@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-05",
+  "staging_reference": "29f809ef17e336b272d357a0b07c38141fb37a23",
+  "scope": "Disposable native PostgreSQL with local Auth and Storage and 31 reviewed application migrations; no hosted traffic",
+  "postgres": "17.11.0.011",
+  "actual_database_functions": "Two independent sessions using the anonymous application role and current RPCs",
+  "same_table": {
+    "result": "pass",
+    "behaviour": "Two concurrent diners shared one table session. One was accepted, the other paced; the second retried with its original key and got batch 2 at the server-locked price.",
+    "accepted_order_replay": "Returned the same batch ID without duplication"
+  },
+  "separate_tables": {
+    "result": "pass",
+    "behaviour": "Two overlapping requests at different table keys were both accepted in separate sessions"
+  },
+  "same_request_replay": {
+    "result": "pass",
+    "behaviour": "Two concurrent copies of one request created one batch; one result reported replay"
+  },
+  "catalog_audit": {
+    "open_sessions": 4,
+    "submitted_batches": 5
+  },
+  "temporary_resources_removed": true,
+  "not_verified": [
+    "Two physical devices and networks",
+    "Hosted concurrency",
+    "Performance under more than two simultaneous requests"
+  ]
+}

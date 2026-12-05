@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · concurrent dining rehearsal
+- Offline PostgreSQL accepted two overlapping requests on separate tables, paced the second request on the same table and accepted its retry, and deduplicated an overlapping copy of one request. Physical phones and hosted concurrency remain separate. [Synthetic evidence](docs/ai/evidence/2026-12-05-native-concurrent-dining.json).
+
 ## 5 December · customer menu Urdu accessibility
 - On protected staging, the 360- and 390-pixel menu had no page-wide overflow. Urdu customer content lacked scoped right-to-left and language metadata. The candidate corrects translated section and text direction without relabeling English fallbacks and controls. The candidate needs staged browser and physical mobile retests.
 
