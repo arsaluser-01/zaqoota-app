@@ -1,3 +1,4 @@
+import { menuTextAttributes } from '../lib/menuLanguage';
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React from 'react';
@@ -30,7 +31,7 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
 
   return (
     <article
-      className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-left select-none group"
+      className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-start select-none group"
     >
       <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
       {onToggleFavorite && <button type="button" aria-label={`${isFavorite ? 'Remove' : 'Save'} ${item.name} ${isFavorite ? 'from' : 'to'} favorites`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(item)} className="absolute right-2 top-2 z-10 grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E6E2D8] bg-white/95 text-[#7A5645] shadow-sm hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
@@ -52,12 +53,12 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
 
         {/* Dish Title & Description */}
         <h3 className="text-sm sm:text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words [overflow-wrap:anywhere] group-hover:text-[#283618] dark:group-hover:text-[#EADCB9] transition-colors">
-          <bdi>{item.name}</bdi>
+          <bdi {...menuTextAttributes(item.name, item.name_ur)}>{item.name}</bdi>
         </h3>
 
         {item.description && (
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 mt-1 leading-snug font-normal">
-            <bdi>{item.description}</bdi>
+            <bdi {...menuTextAttributes(item.description, item.description_ur)}>{item.description}</bdi>
           </p>
         )}
 

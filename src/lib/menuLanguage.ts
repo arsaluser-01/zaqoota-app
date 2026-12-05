@@ -29,3 +29,13 @@ export function localizeMenu(menu: PublicMenuResponse, language: MenuLanguage): 
     })),
   };
 }
+
+/** Keep untranslated interface and fallback strings in their original language. */
+export function menuTextAttributes(text?: string | null, urdu?: string | null):
+  { dir: 'auto' | 'rtl'; lang?: 'ur' } {
+  const rendered = text?.trim();
+  if (rendered && rendered === urdu?.trim() && /\p{Script=Arabic}/u.test(rendered)) {
+    return { dir: 'rtl', lang: 'ur' };
+  }
+  return { dir: 'auto' };
+}

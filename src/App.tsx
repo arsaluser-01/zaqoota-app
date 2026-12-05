@@ -25,7 +25,7 @@ import { DishOptionsDialog } from './components/DishOptionsDialog';
 import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations } from './lib/recommendationApi';
-import { hasUrduMenuText, localizeMenu, type MenuLanguage } from './lib/menuLanguage';
+import { hasUrduMenuText, localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
@@ -840,11 +840,12 @@ function Application() {
             <section
               key={category.id}
               id={`category-${category.id}`}
+              dir={menuLanguage === 'ur' ? 'rtl' : undefined}
               className="scroll-mt-36"
             >
               <div className="flex items-center gap-2 mb-3">
                 <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight capitalize">
-                  <bdi>{category.name}</bdi>
+                  <bdi {...menuTextAttributes(category.name, category.name_ur)}>{category.name}</bdi>
                 </h2>
                 <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
                   {items.length}

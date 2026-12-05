@@ -1,3 +1,4 @@
+import { menuTextAttributes } from '../lib/menuLanguage';
 import React, { useRef, useEffect } from 'react';
 import { Category } from '../types/menu';
 import { ChevronLeft, ChevronRight, Heart, Search, Sparkles, X } from 'lucide-react';
@@ -84,6 +85,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search dish names or descriptions…"
+              dir="auto"
               aria-label="Search dishes"
               className="w-full min-h-10 pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#C5A059] shadow-2xs transition-colors"
             />
@@ -148,7 +150,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
                     : 'bg-[#F3EFEA] text-[#283618] border-[#E6E2D8] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:border-[#2F3B32] dark:hover:border-[#C5A059]/50'
                 }`}
               >
-                <bdi>{cat.name}</bdi>
+                <bdi {...menuTextAttributes(cat.name, cat.name_ur)}>{cat.name}</bdi>
               </button>
             );
           })}

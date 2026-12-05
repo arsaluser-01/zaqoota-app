@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicMenuResponse } from '../types/menu';
-import { hasUrduMenuText, localizeMenu } from './menuLanguage';
+import { hasUrduMenuText, localizeMenu, menuTextAttributes } from './menuLanguage';
 
 const menu: PublicMenuResponse = {
   restaurant: { name: 'Test Kitchen', logo_path: null, currency: 'PKR' },
@@ -26,6 +26,16 @@ describe('public menu language', () => {
     });
     expect(menu.items[0].name).toBe('Rice');
     expect(localizeMenu(menu, 'original')).toBe(menu);
+  });
+
+  it('marks only rendered Urdu translations as Urdu and right to left', () => {
+    const localized = localizeMenu(menu, 'ur');
+    const { name, name_ur, description, description_ur } = localized.items[0];
+    expect(menuTextAttributes(name, name_ur)).toEqual({ dir: 'rtl', lang: 'ur' });
+    expect(menuTextAttributes(description, description_ur)).toEqual({ dir: 'auto' });
+    expect(menuTextAttributes(menu.items[0].name, name_ur)).toEqual({ dir: 'auto' });
+    expect(menuTextAttributes('Lassi', 'Lassi')).toEqual({ dir: 'auto' });
+    expect(menuTextAttributes(undefined, undefined)).toEqual({ dir: 'auto' });
   });
 
   it('hides the language selector for missing or blank translations', () => {
