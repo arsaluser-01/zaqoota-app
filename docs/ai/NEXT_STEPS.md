@@ -1,3 +1,7 @@
+# Next · physical simultaneous dining verification
+
+- Offline concurrent guest calls passed. Repeat the scenario independently on two physical phones before clearing the multi-device gate, including visible cart retention and retry feedback. Use explicit synthetic fixtures and a clean table, preserve existing staged orders, and do not generalize to peak load.
+
 # Next · localized menu retest
 
 1. On verified staging, retest English and Urdu at 360 and 390 pixels: translated headings and cards should read right to left, fallback and English chrome should remain readable, and the page should not overflow horizontally.

@@ -1,5 +1,9 @@
 # Work log
 
+## 5 December · concurrent guest orders in a disposable setup
+
+- Replayed current migrations and exercised concurrent requests with independent local database sessions using the app's anonymous role. Verified same-table pacing and accepted retry, separate-table isolation, and concurrent retry deduplication. Verified four sessions and five intended batches, with no hosted activity. Added a customer retry-key regression.
+
 ## 5 December · customer menu reading direction
 
 - On protected staging, login and signup with an existing owner session returned to the dashboard; Back returned to the prior Table 2 QR. Keyboard opened read-only order status and switched language. Created no orders or sessions.
