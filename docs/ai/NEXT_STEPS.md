@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Run `npm ci --ignore-scripts` then `node role-proof.mjs` in `scripts/admin/cart-session-qa` to reproduce the isolated role checks. Normal signed-in smoke on the current protected preview remains open; do not touch existing tables or orders.
+
 1. Verify the exact integrated commitment and run the isolated cart SQL fixture plus combined app and continuity CI.
 2. Check definitions against staging; apply the reviewed additive migration before advancing the staging branch. Verify the migration and the exact protected Pages deployment. Do not touch production.
 3. Keep hosted staff/cart smoke and physical-phone acceptance separate. Do not modify existing orders or start the phone fixture before the device test is ready.

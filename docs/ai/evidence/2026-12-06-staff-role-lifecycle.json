@@ -1,0 +1,29 @@
+{
+  "database": "PostgreSQL 17.5 on aarch64-unknown-linux-gnu, compiled by emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 3.1.74 (1092ec30a3fb1d46b1782ff1b4db5094d3d06ae5), 32-bit",
+  "scope": "Current order, role and queue SQL on representative isolated fixtures. Signed-in identities simulated via PostgreSQL roles; no hosted sign-in, data changes, or real orders.",
+  "deployed_source": "732cc2313e9089d88bebb37db5b4601166ae7620",
+  "passed": [
+    "owner sees both active tables in their restaurant",
+    "manager sees both tables and the assigned waiter workload",
+    "assigned waiter dashboard shows just their table and can confirm the order",
+    "only staff view includes the preparation note and staff attribution",
+    "manager cannot close a table before its pending order is served",
+    "waiter can mark the assigned order served, but only manager or owner can close",
+    "owner can cancel with a reason and close a separate table",
+    "the other restaurant’s owner still sees only their own open order"
+  ],
+  "staging_function_bodies_match_source": 7,
+  "stage_line_ending_difference_only": [
+    "is_owner",
+    "can_work"
+  ],
+  "simulated_ui_roles_passed": [
+    "owner: Close table available",
+    "manager: Close table available",
+    "waiter: Close table not shown"
+  ],
+  "unverified": [
+    "Signed-in protected-staging manager and waiter UI on current build",
+    "Physical Android and iPhone"
+  ]
+}

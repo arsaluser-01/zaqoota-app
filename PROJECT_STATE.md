@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · staff role rehearsal
+- Eight isolated PostgreSQL role checks passed for owner, manager, and assigned waiter. The same seven role, queue, and transition function bodies were confirmed on protected staging. Signed-in staging UI is not claimed.
+
 ## 6 December · combined staging candidate
 - Combines the four reviewed fixes for idle dine-in sessions, staff single-choice editing, staff order confirmation/limits, and staff queue refresh ordering. Keep production unchanged. Verify the combined CI before applying the additive staging migration and publishing the protected client.
 
