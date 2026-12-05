@@ -1,5 +1,9 @@
 # Work log
 
+## 5 December · isolated no-charge entitlement rules
+
+- Staging read-only metadata matched the start, expiry and AR-cap rules. Loaded the existing demo migration in embedded PostgreSQL with representative disposable rows, the exact publication/capacity guards and entitlement wrappers, and stubbed downstream menu/media builders. Eleven boundary, state preservation and rollback checks passed; no payment, charge or subscription was created.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.
