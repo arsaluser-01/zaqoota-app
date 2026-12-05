@@ -1,5 +1,25 @@
 # Work log
 
+## 6 December · combined staging candidate
+- Unified draft fixes #74–#77 without changing their business rules. The staging migration is additive and retains the legacy cart entry point for installed clients. Check the combined CI, exact staging database definitions, and exact protected Pages build before recording deployment.
+
+## 5 December · idle dine-in carts
+
+- Reproduced a false active table in the queue and waiter workload with the previous SQL. The new cart path waits for the first actual order, while a second diner joins an existing active table. Legacy empty rows stay in history but no longer show in staff projections. Owner order analytics already count batches, not opened sessions.
+- Nine local PostgreSQL lifecycle checks passed. See [evidence](evidence/2026-12-05-cart-session-lifecycle.json); the fixture runs real source SQL with isolated sample data and representative prerequisites. A separate local DOM harness passed 23 focused tests, including first send on an idle QR, another diner appearing during polling, and an unavailable QR. No hosted orders, migration, or rollout.
+
+## 6 December · staff option controls
+
+- Reproduced two staff configurator failures using the actual React component in a local DOM with a fixture catalog: changing a required portion and replacing/clearing an optional choice. After the fix both passed; the existing multi-checkbox cap still passed. All 15 focused UI and unit tests passed. No order was submitted.
+
+## 6 December · staff draft limits and confirmation
+
+- Local DOM baseline reproduced an enabled 51-unit send and a cleared draft after an empty acknowledgement. The candidate blocks both buttons at 51, sends once after reduction to 50, and keeps the draft after an uncertain result. A retry reuses the pending key until the server returns a batch. Eight focused UI and transport tests passed locally. No hosted cart/order or schema changes.
+
+## 6 December · staff queue refresh ordering
+
+- Keep the latest completed queue response, discard delayed responses after a newer one renders, and invalidate pending results when the polling effect stops. Three regressions cover out-of-order, in-order and stopped effects. No schema, hosted order, or deployment changes.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.

@@ -8,6 +8,21 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · combined staging candidate
+- Combines the four reviewed fixes for idle dine-in sessions, staff single-choice editing, staff order confirmation/limits, and staff queue refresh ordering. Keep production unchanged. Verify the combined CI before applying the additive staging migration and publishing the protected client.
+
+## 5 December · idle dine-in carts
+- An abandoned cart could mark a table active without an order, including in the staff queue and assigned waiter workload. The draft adds a cart connection that validates an idle QR without starting a session and joins an existing order for a second diner. A separate filter hides legacy empty sessions without deleting them. Batch-based owner metrics were not affected. No staging changes.
+
+## 6 December · staff option changes
+- Staff could not change a selected portion without reopening the dish. The draft keeps other single-choice options selectable and lets staff clear an optional choice. Multi-choice limits and server validation are unchanged. Local synthetic checks passed; no staging or production deployment.
+
+## 6 December · staff draft limits and confirmation
+- A staff order could exceed the shared total limits with valid individual selections. The draft shows the limit before sending from either staff button and keeps uncertain submissions editable until a confirmed batch is returned. No SQL or deployment changes.
+
+## 6 December · staff queue refresh ordering
+- Scheduled, reconnect, and post-action refreshes could overlap. The draft prevents a slower older response from replacing a newer order view. The server and role checks remain unchanged; no deployment.
+
 ## 5 December · defer optional menu recommendations
 - Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
 

@@ -11,7 +11,7 @@ import type { ActiveOrdering } from '../lib/whatsappOrder';
 import { WhatsAppCheckout } from './WhatsAppCheckout';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { tableOrderLimitNotice } from '../lib/tableOrderLimits';
-import { getCustomerTableOrder, openTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
+import { getCustomerTableOrder, connectTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -89,22 +89,48 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     let active = true;
     const scope = new AbortController();
     let loading = false;
-    let opening = true;
+    let sessionId: string | undefined;
+    let connected = false;
+    let connectionNotice = true;
     const refresh = async () => {
-      if (!active || opening || loading || document.hidden) return;
+      if (!active || loading || document.hidden) return;
       loading = true;
       try {
+        if (!sessionId) {
+          const result = await withTableConnectionDeadline(signal => connectTableOrderSession(restaurantCode, tableId, signal), scope.signal);
+          if (!active) return;
+          if (result.status !== 'ready') {
+            setTableOrderReady(false);
+            setTableOrderNotice('Table ordering is unavailable for this QR code.');
+            setCanRetryTableConnection(false);
+            connectionNotice = true;
+            return;
+          }
+          connected = true;
+          sessionId = result.session_id;
+          // A valid QR is ready to send even when the first batch has yet to be placed.
+          setTableOrderReady(true);
+          if (!sessionId) {
+            if (connectionNotice) setTableOrderNotice('');
+            connectionNotice = false;
+            setCanRetryTableConnection(false);
+            return;
+          }
+        }
         const data = await withTableConnectionDeadline(signal => getCustomerTableOrder(restaurantCode, tableId, signal), scope.signal);
         if (!active) return;
         setTableOrder(data);
-        setTableOrderReady(Boolean(data?.session_id));
-        if (data?.session_id) {
-          setTableOrderNotice('');
-          setCanRetryTableConnection(false);
-        }
+        sessionId = data?.session_status === 'open' ? data.session_id : undefined;
+        setTableOrderReady(true);
+        if (connectionNotice) setTableOrderNotice('');
+        connectionNotice = false;
+        setCanRetryTableConnection(false);
       } catch {
         if (active) {
-          setTableOrderNotice('Could not refresh your table order. Check your connection.');
+          setTableOrderNotice(connected
+            ? 'Could not refresh your table order. Check your connection.'
+            : 'Could not connect to this table. Check your connection and try again.');
+          connectionNotice = true;
           setCanRetryTableConnection(true);
         }
       } finally { loading = false; }
@@ -112,24 +138,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setTableOrder(null);
     setTableOrderReady(false);
     setTableOrderNotice('Connecting to this table…');
-    void withTableConnectionDeadline(signal => openTableOrderSession(restaurantCode, tableId, signal), scope.signal).then(result => {
-      opening = false;
-      if (!active) return;
-      if (result.status === 'ready') {
-        setTableOrderReady(true);
-        setTableOrderNotice('');
-        void refresh();
-      } else {
-        setTableOrderReady(false);
-        setTableOrderNotice('Table ordering is unavailable for this QR code.');
-      }
-    }).catch(() => {
-      opening = false;
-      if (active) {
-        setTableOrderNotice('Could not connect to this table. Check your connection and try again.');
-        setCanRetryTableConnection(true);
-      }
-    });
+    void refresh();
     const timer = window.setInterval(() => { void refresh(); }, 10000);
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', refresh);

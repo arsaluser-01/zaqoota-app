@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeStaffDraftLine, preferredStaffDraftTable, staffDraftLineKey, validStaffOptionSelections } from './staffOrders';
+import { mergeStaffDraftLine, preferredStaffDraftTable, staffDraftLineKey, staffOptionChoiceDisabled, validStaffOptionSelections } from './staffOrders';
 import { resolveDishOptionPrice } from './dishOptions';
 import type { DishOptionGroup } from '../types/menu';
 
@@ -32,6 +32,20 @@ describe('staff assisted order option selection', () => {
     expect(validStaffOptionSelections(groups, { size: ['half', 'full'] })).toBe(false);
     expect(validStaffOptionSelections(groups, { size: ['half'], extras: ['cheese', 'cheese'] })).toBe(false);
     expect(validStaffOptionSelections(groups, { size: ['half'], unknown: ['x'] })).toBe(false);
+  });
+});
+
+describe('staff option controls', () => {
+  it('lets staff replace a selected portion without enabling additional checkboxes at the limit', () => {
+    expect(staffOptionChoiceDisabled(1, 1, false)).toBe(false);
+    expect(staffOptionChoiceDisabled(2, 2, false)).toBe(true);
+    expect(staffOptionChoiceDisabled(2, 2, true)).toBe(false);
+    expect(staffOptionChoiceDisabled(2, 1, false)).toBe(false);
+  });
+  it('allows no selection only when the group minimum permits it', () => {
+    const optionalSize = { ...groups[0], required: false, min_select: 0 };
+    expect(validStaffOptionSelections([optionalSize], {})).toBe(true);
+    expect(validStaffOptionSelections([groups[0]], {})).toBe(false);
   });
 });
 

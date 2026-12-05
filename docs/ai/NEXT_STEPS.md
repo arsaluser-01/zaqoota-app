@@ -1,3 +1,30 @@
+# Next · deploy the combined protected staging candidate
+
+1. Verify the exact integrated commitment and run the isolated cart SQL fixture plus combined app and continuity CI.
+2. Check definitions against staging; apply the reviewed additive migration before advancing the staging branch. Verify the migration and the exact protected Pages deployment. Do not touch production.
+3. Keep hosted staff/cart smoke and physical-phone acceptance separate. Do not modify existing orders or start the phone fixture before the device test is ready.
+
+# Next · validate the idle cart patch before rollout
+
+1. Run `npm ci --ignore-scripts` and `npm test` in `scripts/admin/cart-session-qa` for the isolated SQL proof. Require full application and continuity CI as separate checks.
+2. Only after staging schema rollout is approved, apply the additive migration before publishing the new cart bundle. The old RPC remains for cached clients; their legacy empty rows are hidden from the staff queue/workload. Frontend rollback can use that old RPC without reverting the migration.
+3. Retest a new isolated staging table: opening/abandoning creates no session; first Send creates one; another open cart joins the same table; assigned waiter can serve and manager can close. Real phones and hosted tests are separate gates. Do not modify the original Table 2 or production.
+
+# Next · verify staff option changes
+
+1. Require green application and handoff checks for the draft. In a legitimate protected staging staff session, use an isolated draft to switch between two portions, clear an optional extra, and verify the resulting line before sending. A hosted order is not necessary.
+2. Local DOM results do not replace native keyboard, touch, and hosted catalog checks. Staging remains unchanged by this draft.
+
+# Next · verify staff submission
+
+1. Require green application and handoff checks before considering a protected preview. Test the two disabled staff Send controls and visible correction on a scoped staging draft without submitting a hosted order.
+2. Synthetic local tests cover missing acknowledgements and draft retention. No hosted orders, data or schema changes are required by this verification.
+
+# Next · verify staff order refresh ordering
+
+1. After draft checks are green, use an isolated authorized fixture to verify that an older queue refresh cannot undo a more recent order status. Keep existing staged orders and production untouched.
+2. Check the waiter and manager views separately from native phone acceptance.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.

@@ -111,9 +111,9 @@ export function toTableOrderLines(items: Pick<CartItem, 'id' | 'quantity' | 'sou
   }));
 }
 
-export async function openTableOrderSession(code: string, table: string, signal?: AbortSignal) {
+export async function connectTableOrderSession(code: string, table: string, signal?: AbortSignal) {
   if (!supabase) throw new Error('Table ordering is unavailable.');
-  const request = supabase.rpc('open_table_order_session', {
+  const request = supabase.rpc('connect_table_order_session', {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
   });
   const { data, error } = await (signal ? request.abortSignal(signal) : request);
@@ -182,8 +182,8 @@ export async function submitStaffTableOrder(
     p_idempotency_key: key,
     p_lines: lines,
   });
-  if (error) return { data: null, errorCode: error.code };
-  const result = data as StaffTableOrderResult;
-  if (result.status === 'submitted') clearIdempotencyKey(context, table, lines);
+  if (error) return { data: null, errorCode: error.code || 'REQUEST_FAILED' };
+  const result = data as StaffTableOrderResult | null;
+  if (result?.status === 'submitted' && result.batch?.id) clearIdempotencyKey(context, table, lines);
   return { data: result };
 }

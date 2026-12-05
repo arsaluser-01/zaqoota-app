@@ -3,7 +3,8 @@ import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
-import { mergeStaffDraftLine, preferredStaffDraftTable, validStaffOptionSelections } from '../../lib/staffOrders';
+import { tableOrderLimitNotice } from '../../lib/tableOrderLimits';
+import { mergeStaffDraftLine, preferredStaffDraftTable, staffOptionChoiceDisabled, validStaffOptionSelections } from '../../lib/staffOrders';
 import { summarizeStaffDraft } from '../../lib/staffOrderDraft';
 import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
@@ -32,7 +33,8 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   const submittedRef = useRef(false);
   const handledPreference = useRef<string | null>(null);
   const tableLocked = busy || lines.length > 0;
-  const canSubmit = Boolean(table && catalog?.tables.includes(table)) && !busy;
+  const limitNotice = tableOrderLimitNotice(lines);
+  const canSubmit = Boolean(table && catalog?.tables.includes(table)) && !busy && !limitNotice;
 
   useEffect(() => {
     let active = true;
@@ -123,7 +125,15 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     if (result.data?.status === 'unavailable') { setMessage('This table or menu is not available for ordering.'); return; }
     if (result.data?.status === 'limited') { setMessage('Please wait a moment before sending another order for this table.'); return; }
     const batch = result.data?.batch;
-    setMessage(batch ? `Submitted · Batch ${batch.batch_no} · ${formatPrice(batch.estimated_total)}. Awaiting restaurant confirmation.` : 'Order submitted.');
+    if (result.data?.status !== 'submitted' || !batch?.id) {
+      setMessage('Could not confirm this submission. Your draft is still here. Retry to check before starting another order.');
+      return;
+    }
+    if (batch.status === 'cancelled') {
+      setMessage('The previous attempt was cancelled. Review this draft before submitting again.');
+      return;
+    }
+    setMessage(`Submitted · Batch ${batch.batch_no} · ${formatPrice(batch.estimated_total)}. Awaiting restaurant confirmation.`);
     setLines([]); onSubmitted();
   }
 
@@ -164,12 +174,18 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
         <aside className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-[#FBFAF7] p-4 dark:border-[#354037] dark:bg-[#202720] md:sticky md:top-4 md:self-start">
           <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
           {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
-            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">{group.choices.filter(option => option.is_available).map(option => {
+            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">
+            {group.max_select === 1 && group.min_select === 0 && <label className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
+              <input type="radio" name={`staff-${group.id}`} checked={!selections[group.id]?.length}
+                onChange={event => { if (event.target.checked) updateChoice(group, '', false); }} />
+              <span>None</span>
+            </label>}
+            {group.choices.filter(option => option.is_available).map(option => {
               const selected = selections[group.id]?.includes(option.id) ?? false;
               const controlId = `staff-option-${group.id}-${option.id}`;
               return <label key={option.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
                 <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`} checked={selected}
-                  disabled={!selected && (selections[group.id]?.length ?? 0) >= group.max_select} onChange={event => updateChoice(group, option.id, event.target.checked)} />
+                  disabled={staffOptionChoiceDisabled(group.max_select, selections[group.id]?.length ?? 0, selected)} onChange={event => updateChoice(group, option.id, event.target.checked)} />
                 <span>{option.name}</span>{group.kind === 'size' && option.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(option.price_override)}</span>}
                 {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(option.price_adjustment ?? 0)}</span>}
               </label>;
@@ -180,7 +196,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
           <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
           <div ref={draftRef} className="scroll-mt-24 border-t border-[#E6E2D8] pt-3 dark:border-[#354037]"><div className="flex items-center justify-between gap-2"><h4 className="font-heading font-extrabold">Draft order</h4><span className="text-xs font-semibold text-[#788178]">{draftSummary.itemCount} items</span></div>
             {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><div className="flex items-start justify-between gap-2"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" disabled={busy} onClick={() => { if (!submittedRef.current) setLines(current => current.filter((_, i) => i !== index)); }}>Remove</button></div><label className="mt-2 block space-y-1 text-xs font-semibold"><span>Preparation notes <span className="font-normal text-[#788178]">(optional, visible to restaurant staff)</span></span><textarea className={input + ' min-h-16 resize-y'} maxLength={240} disabled={busy} value={line.preparationNote} onChange={event => { if (!submittedRef.current) { const preparationNote = event.target.value; setLines(current => current.map((entry, lineIndex) => lineIndex === index ? { ...entry, preparationNote } : entry)); } }} placeholder="Example: no chilli, sauce on the side" /></label></li>)}</ul>}
-            {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!canSubmit} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
+            {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><p id="staff-draft-limit" role="status" className={limitNotice ? 'mt-2 text-sm font-semibold text-rose-700 dark:text-rose-300' : 'sr-only'}>{limitNotice}</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!canSubmit} aria-describedby={limitNotice ? 'staff-draft-limit' : undefined} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
           </div>
         </aside>
       </div>}
@@ -188,9 +204,9 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     {lines.length > 0 && table && <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[#C5A059] bg-[#172019]/95 p-2 pl-4 text-white shadow-xl backdrop-blur sm:bottom-4 md:hidden" aria-label="Current order draft">
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => draftRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
         <span className="block text-xs font-semibold text-[#D8C89E]">Draft · {draftSummary.itemCount} {draftSummary.itemCount === 1 ? 'item' : 'items'}</span>
-        <span className="block truncate text-sm font-extrabold">Estimate {formatPrice(draftSummary.subtotal)} · before offers</span>
+        <span className="block truncate text-sm font-extrabold">{limitNotice ? 'Review draft limits' : `Estimate ${formatPrice(draftSummary.subtotal)} · before offers`}</span>
       </button>
-      <button type="button" className="min-h-12 shrink-0 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714] disabled:opacity-50" disabled={!canSubmit} onClick={() => void submit()}>{busy ? 'Sending…' : `Send to Table ${table}`}</button>
+      <button type="button" className="min-h-12 shrink-0 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714] disabled:opacity-50" disabled={!canSubmit} aria-describedby={limitNotice ? 'staff-draft-limit' : undefined} onClick={() => void submit()}>{busy ? 'Sending…' : `Send to Table ${table}`}</button>
     </div>}
   </section>;
 }

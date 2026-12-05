@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
+import { createOrderQueueRefreshGate } from '../../lib/orderQueueRefresh';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import type { ServiceRole } from './service';
 import { button } from './service';
@@ -15,27 +16,41 @@ export default function StaffOrderQueue({ restaurant, role, preferredTable = '' 
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
+  const [refreshGate] = useState(createOrderQueueRefreshGate);
+  const active = useRef(false);
   const canClose = role === 'owner' || role === 'manager';
 
   const refresh = useCallback(async () => {
-    if (!supabase || document.hidden) return;
-    const { data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant });
-    if (error) { setConnection(error.code === '42501' ? 'Restaurant access unavailable' : 'Could not refresh orders. Retrying…'); return; }
-    setQueue(data as StaffQueue);
-    setConnection('Refreshing automatically');
-  }, [restaurant]);
+    if (!supabase || document.hidden || !active.current) return;
+    const acceptResult = refreshGate.begin();
+    try {
+      const { data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant });
+      if (!active.current || !acceptResult()) return;
+      if (error) {
+        setConnection(error.code === '42501' ? 'Restaurant access unavailable' : 'Could not refresh orders. Retrying…');
+        return;
+      }
+      setQueue(data as StaffQueue);
+      setConnection('Refreshing automatically');
+    } catch {
+      if (active.current && acceptResult()) setConnection('Could not refresh orders. Retrying…');
+    }
+  }, [refreshGate, restaurant]);
 
   useEffect(() => {
+    active.current = true;
     void refresh();
     const timer = window.setInterval(() => { void refresh(); }, 15000);
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
+      active.current = false;
+      refreshGate.invalidate();
       window.clearInterval(timer);
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [refresh]);
+  }, [refresh, refreshGate]);
 
   async function transition(batch: TableOrderBatch, action: 'accept' | 'serve' | 'cancel') {
     if (!supabase || busy) return;
