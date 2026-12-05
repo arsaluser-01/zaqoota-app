@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For the staff assignment guard, run `node assignment-proof.mjs` in `scripts/admin/cart-session-qa` after installing its pinned dependencies. Review the additive migration, require green combined CI and separately verify on a new isolated staging table if that rollout is authorized. Do not change existing table assignments.
+
 1. Verify the exact integrated commitment and run the isolated cart SQL fixture plus combined app and continuity CI.
 2. Check definitions against staging; apply the reviewed additive migration before advancing the staging branch. Verify the migration and the exact protected Pages deployment. Do not touch production.
 3. Keep hosted staff/cart smoke and physical-phone acceptance separate. Do not modify existing orders or start the phone fixture before the device test is ready.

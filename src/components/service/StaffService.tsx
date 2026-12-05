@@ -435,10 +435,19 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       if (readError || !latest) { setMessage('Could not check the current waiter workload.'); return; }
       const snapshot = latest as ManagerData;
       setData(snapshot);
+      if (!snapshot.tables.includes(table) || snapshot.staff.some(member => member.tables.includes(table))) {
+        setMessage('This table changed or was already assigned. Review the updated roster.');
+        return;
+      }
       const target = recommendLightestAvailableWaiter(snapshot.staff, table);
       if (!target) { setMessage('No available waiter is ready for a new assignment.'); return; }
-      const { error } = await supabase.rpc('service_reassign_table', { p_restaurant: restaurantId, p_table: table, p_user: target.id });
+      const { data: assigned, error } = await supabase.rpc('service_assign_unoccupied_table', { p_restaurant: restaurantId, p_table: table, p_user: target.id });
       if (error) { setMessage(error.code === '22023' ? 'This table or waiter changed. Refresh and try again.' : 'Could not assign this table.'); return; }
+      if (assigned !== true) {
+        await load();
+        setMessage(assigned === false ? 'Another manager already assigned this table. No transfer was made.' : 'Could not confirm this assignment.');
+        return;
+      }
       setWaiter('');
       await load();
       setMessage(`Table ${table} assigned to ${target.display_name || target.email} using current workload counts.`);

@@ -1,0 +1,12 @@
+{
+  "scope": "Current assignment SQL and candidate on isolated PostgreSQL fixtures. Sequential stale-snapshot reproduction, not a hosted or simultaneous-session run.",
+  "passed": [
+    "baseline transfer overwrites an assignment even if started as an unoccupied-table recommendation",
+    "a stale recommendation no longer transfers an occupied table or writes history",
+    "first assignment keeps existing dispatch and audit behavior",
+    "a deliberate manual transfer still works",
+    "the legacy writer still works and its assigned table is not overwritten by a recommendation",
+    "break and off-shift waiters cannot receive recommendations",
+    "inactive tables cannot be assigned"
+  ]
+}

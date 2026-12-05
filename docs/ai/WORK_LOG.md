@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · protect existing staff table assignments
+- Reproduced a stale recommendation overwriting a first assignment with the old manual transfer routine. The draft checks the current roster and makes the final empty-table decision under the same table lock as both assignment writers. Seven isolated PostgreSQL checks passed; see [evidence](evidence/2026-12-06-assignment-recommendation.json). No hosted concurrent run or deployment.
+
 ## 6 December · combined staging candidate
 - Unified draft fixes #74–#77 without changing their business rules. The staging migration is additive and retains the legacy cart entry point for installed clients. Check the combined CI, exact staging database definitions, and exact protected Pages build before recording deployment.
 

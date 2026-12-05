@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · protect existing staff table assignments
+- A workload recommendation could invoke a transfer after another manager had already assigned the table. The draft makes recommendations assign empty tables only and leaves deliberate transfers separate. No staging change.
+
 ## 6 December · combined staging candidate
 - Combines the four reviewed fixes for idle dine-in sessions, staff single-choice editing, staff order confirmation/limits, and staff queue refresh ordering. Keep production unchanged. Verify the combined CI before applying the additive staging migration and publishing the protected client.
 
