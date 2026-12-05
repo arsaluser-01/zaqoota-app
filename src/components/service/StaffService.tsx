@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
+import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, input, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
@@ -150,14 +150,18 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         const rows = supportedServiceRequests(data);
         const activeRows = rows.filter(row => row.status !== 'completed');
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
-        const level = (value: string) => ({ normal: 0, reminder: 1, overdue: 2, critical: 3 } as Record<string, number>)[value] ?? 0;
-        const freshRequest = knownUrgency && activeRows.find(row => row.status === 'pending' && !knownUrgency!.has(row.id));
-        const escalatedRequest = knownUrgency && activeRows.find(row => level(urgency.get(row.id) ?? 'normal') > level(knownUrgency!.get(row.id) ?? 'normal'));
-        const newRequest = Boolean(freshRequest);
-        const escalationChanged = Boolean(escalatedRequest);
-        if ((newRequest || escalationChanged) && audio.current?.state === 'running') playAlert(audio.current);
-        if (freshRequest) showStaffNotification('New customer request', `${actions[freshRequest.kind]} · Table ${freshRequest.table_key}`, `service-request-${freshRequest.id}`);
-        if (escalatedRequest) showStaffNotification('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
+        const { newRequests, escalatedRequests } = classifyStaffQueueAlerts(activeRows, knownUrgency, urgency);
+        if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') playAlert(audio.current);
+        const [freshRequest] = newRequests;
+        if (newRequests.length > 1) showStaffNotification(
+          'New customer requests', `${newRequests.length} new requests. Open the service queue.`, `service-request-batch-${restaurant.id}`,
+        );
+        else if (freshRequest) showStaffNotification('New customer request', `${actions[freshRequest.kind]} · Table ${freshRequest.table_key}`, `service-request-${freshRequest.id}`);
+        const [escalatedRequest] = escalatedRequests;
+        if (escalatedRequests.length > 1) showStaffNotification(
+          'Service requests need attention', `${escalatedRequests.length} requests became more urgent. Open the service queue.`, `service-escalation-batch-${restaurant.id}`,
+        );
+        else if (escalatedRequest) showStaffNotification('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
         knownUrgency = urgency;
         setRequests(rows);
         setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');

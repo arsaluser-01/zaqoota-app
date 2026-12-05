@@ -26,3 +26,23 @@ export function showStaffNotification(title: string, body: string, tag: string):
     return false;
   }
 }
+
+const urgencyRank: Readonly<Record<string, number>> = { normal: 0, reminder: 1, overdue: 2, critical: 3 };
+
+/** The initial snapshot sets a baseline. New requests are not also escalations. */
+export function classifyStaffQueueAlerts<T extends { id: string; status: string }>(
+  active: readonly T[], previous: ReadonlyMap<string, string> | undefined, next: ReadonlyMap<string, string>,
+): { newRequests: T[]; escalatedRequests: T[] } {
+  const newRequests: T[] = [];
+  const escalatedRequests: T[] = [];
+  if (previous) for (const row of active) {
+    if (row.status === 'completed') continue;
+    const oldUrgency = previous.get(row.id);
+    if (oldUrgency === undefined) {
+      if (row.status === 'pending') newRequests.push(row);
+    } else if ((urgencyRank[next.get(row.id) ?? 'normal'] ?? 0) > (urgencyRank[oldUrgency] ?? 0)) {
+      escalatedRequests.push(row);
+    }
+  }
+  return { newRequests, escalatedRequests };
+}

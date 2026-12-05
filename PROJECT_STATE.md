@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · staff response notifications
+- A refresh could miss simultaneous requests and count a new urgent request twice. The candidate summarizes arrivals and urgency changes without changing delivery transport. The assignment protection is already verified on protected staging.
+
 ## 6 December · protect existing staff table assignments
 - A workload recommendation could invoke a transfer after another manager had already assigned the table. The draft makes recommendations assign empty tables only and leaves deliberate transfers separate. No staging change.
 
