@@ -29,3 +29,9 @@ See [the 12-workstream ledger](REMEDIATION_PROGRAM.md). Staff table preference c
 5. Commercial grace, downgrade, grandfathering, real pricing and payment policy require founder decisions. Test operator/MFA and qualifying loyalty only with authorized separate fixtures. Do not equate replay/unit tests with full launch certification.
 
 The audit baseline scores and controlled-pilot hold remain in force until evidence warrants reassessment. New functional and architecture work must satisfy the listed acceptance conditions, not silently expand product scope.
+
+## D07 · Oversized guest table selections
+
+The dine-in cart could exceed the database's limit of 20 units per selection, 20 distinct selections, or 50 units total. Guests could attempt to send, then get a generic failure and an unhelpful suggestion to refresh prices. Show the actual limit and how to correct it beside the dine-in submit control. Preserve the draft and allow edits; do not silently truncate. The guest submission helper also rejects the oversized payload before retrieving a session or performing a submit call. WhatsApp and staff flows are unchanged. The database remains authoritative.
+
+Verification: cover each boundary, invalid quantities, and an oversized guest request that makes no submit call, followed by a corrected request that sends once. A staging browser pass and an actual-device pass are recorded separately.

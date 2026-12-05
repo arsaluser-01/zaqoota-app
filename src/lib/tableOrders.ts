@@ -1,5 +1,6 @@
 import { customerSupabase, supabase } from './supabase';
 import type { CartItem } from '../types/cart';
+import { tableOrderLimitNotice } from './tableOrderLimits';
 
 export type TableOrderLineInput = { id: string; quantity: number; selections?: { group_id: string; choice_ids: string[] }[]; preparation_note?: string };
 export type TableOrderLine = {
@@ -131,6 +132,8 @@ export async function getCustomerTableOrder(code: string, table: string, signal?
 }
 
 export async function submitTableOrder(code: string, table: string, items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[]) {
+  const notice = tableOrderLimitNotice(items);
+  if (notice) throw new Error(notice);
   if (!supabase) throw new Error('Table ordering is unavailable.');
   const lines = toTableOrderLines(items);
   const key = idempotencyKey(code, table, lines);

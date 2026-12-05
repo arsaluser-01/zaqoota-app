@@ -1,6 +1,7 @@
 import type { CartItem } from '../types/cart';
 import type { MenuItem, DishOptionSelections } from '../types/menu';
 import { reconcileLocalCart } from './cart';
+import { TABLE_ORDER_LIMITS, tableOrderLimitNotice } from './tableOrderLimits';
 import { bundleCartItem, type OfferSnapshot } from './offers';
 
 type HistoryLine = { menu_item_id: string | null; offer_id: string | null; quantity: number; components: unknown[] };
@@ -12,7 +13,7 @@ export function buildCustomerReorder(order: ReorderHistory, dishes: MenuItem[], 
   const seeds: CartItem[] = [];
   let unavailable = 0;
   for (const line of order.lines) {
-    if (!Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > 20) { unavailable++; continue; }
+    if (!Number.isSafeInteger(line.quantity) || line.quantity < 1 || line.quantity > TABLE_ORDER_LIMITS.lineQuantity) { unavailable++; continue; }
     if (line.menu_item_id) {
       const item = current.get(line.menu_item_id);
       if (!item || item.is_archived || item.is_available === false) { unavailable++; continue; }
@@ -45,10 +46,10 @@ export function mergeReorderItems(current: CartItem[], previous: CartItem[]): Ca
     const existing = merged.find(candidate => (candidate.lineKey ?? String(candidate.id)) === key);
     if (existing) {
       const quantity = existing.quantity + item.quantity;
-      if (quantity > 20) return null;
+      if (quantity > TABLE_ORDER_LIMITS.lineQuantity) return null;
       existing.quantity = quantity;
     } else merged.push({ ...item });
   }
-  if (merged.length > 20 || merged.reduce((total, item) => total + item.quantity, 0) > 50) return null;
+  if (tableOrderLimitNotice(merged)) return null;
   return merged;
 }

@@ -10,6 +10,7 @@ import { fetchPublicOrdering } from '../lib/orderingApi';
 import type { ActiveOrdering } from '../lib/whatsappOrder';
 import { WhatsAppCheckout } from './WhatsAppCheckout';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
+import { tableOrderLimitNotice } from '../lib/tableOrderLimits';
 import { getCustomerTableOrder, openTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
@@ -150,6 +151,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   if (!isOpen) return null;
 
   const { totalCount, totalAmount } = calculateCartTotals(items);
+  const canUseDineIn = Boolean(tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo');
+  const orderLimitNotice = canUseDineIn ? tableOrderLimitNotice(items) : null;
 
   async function reviewOrder(): Promise<string | null> {
     if (!restaurantCode || !onRefreshOrder || !ordering) return 'WhatsApp ordering is unavailable.';
@@ -166,7 +169,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }
 
   async function sendTableOrder() {
-    if (!restaurantCode || !tableId || !tableOrderReady || !items.length || tableOrderBusy) return;
+    if (!restaurantCode || !tableId || !tableOrderReady || !items.length || tableOrderBusy || orderLimitNotice) return;
     setTableOrderBusy(true);
     setTableOrderNotice('Sending your order to the restaurant…');
     try {
@@ -351,8 +354,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </span>
             </div>
 
+            <p id="dine-in-order-limit" role="status" className={orderLimitNotice ? 'text-xs text-rose-800 dark:text-rose-200' : 'sr-only'}>{orderLimitNotice}</p>
             <div className="grid grid-cols-2 gap-2">
-              {tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo' && <button type="button" disabled={!tableOrderReady || tableOrderBusy || reviewing}
+              {canUseDineIn && <button type="button" disabled={!tableOrderReady || tableOrderBusy || reviewing || Boolean(orderLimitNotice)}
+                aria-describedby={orderLimitNotice ? 'dine-in-order-limit' : undefined}
                 onClick={() => void sendTableOrder()}
                 className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
                 {tableOrderBusy ? 'Sending to restaurant…' : 'Send dine-in order'}

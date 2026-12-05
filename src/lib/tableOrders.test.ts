@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { submitStaffTableOrder, toTableOrderLines } from './tableOrders';
+import { submitStaffTableOrder, submitTableOrder, toTableOrderLines } from './tableOrders';
 import type { CartItem } from '../types/cart';
 
 const rpc = vi.hoisted(() => vi.fn());
@@ -52,5 +52,18 @@ describe('order retry with storage that can be read but not written', () => {
     expect(keys).toHaveLength(3);
     expect(keys[0]).toBe(keys[1]);
     expect(keys[2]).not.toBe(keys[1]);
+  });
+});
+
+
+describe('guest order limit preflight', () => {
+  it('does not send an oversized draft, then submits normally after correction', async () => {
+    const items = [{ id: 'dish-a', quantity: 21 }, { id: 'dish-b', quantity: 20 }, { id: 'dish-c', quantity: 10 }];
+    await expect(submitTableOrder('qa-limits', '1', items)).rejects.toThrow(/Reduce.*20/);
+    expect(rpc).not.toHaveBeenCalled();
+    rpc.mockResolvedValueOnce({ data: { status: 'submitted' }, error: null });
+    await expect(submitTableOrder('qa-limits', '1', [{ ...items[0], quantity: 20 }, ...items.slice(1)])).resolves.toMatchObject({ status: 'submitted' });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc.mock.calls[0][1].p_lines.map((line: { quantity: number }) => line.quantity)).toEqual([20, 20, 10]);
   });
 });
