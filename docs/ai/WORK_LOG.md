@@ -1,5 +1,9 @@
 # Work log
 
+## 4 December · isolated recovery rehearsal preparation
+
+- Native Docker archive/replay passed for the synthetic order and 12 schemas. Added an offline planner that refuses conflicts against supplied Docker metadata and ports; it starts neither Docker nor Supabase. Full Auth/Storage remains open.
+
 ## 4 December · preserve the current application schema in backups
 
 - Found format-2 export could omit eight current app-owned schemas. Expanded a single reviewed allowlist, selected only present schemas, guarded schema inventory drift, and extended local restore comparison to each application schema. Focused offline suite passed 32 tests. No credentials, permissions, schedules or hosted data changed.

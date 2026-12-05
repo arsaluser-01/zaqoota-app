@@ -1,3 +1,7 @@
+# Next · full local recovery rehearsal
+
+- Complete [the recovery safety preflight](../prelaunch/current-local-recovery-preflight.md) with a current reviewed schema-only baseline and new unlinked stack identities. Do not replay the tracked migrations against stock Supabase or reuse any historical stack.
+
 # Next · verify recovery coverage before enabling backups
 
 1. Review the stage-only recovery tool changes and keep the schedule inactive. Run a timed disposable Supabase restore with synthetic data and current schema versions, using reviewed local PostgreSQL/Supabase toolchain.
