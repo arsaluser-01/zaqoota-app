@@ -1,4 +1,4 @@
-// Mirrors the normal guest submit_table_order database limits.
+// Mirrors the shared guest and staff submit_table_order database limits.
 // This is early feedback only; the database still validates every request.
 export const TABLE_ORDER_LIMITS = { lineQuantity: 20, lines: 20, units: 50 } as const;
 

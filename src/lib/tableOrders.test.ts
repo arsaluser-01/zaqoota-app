@@ -40,8 +40,8 @@ describe('order retry with storage that can be read but not written', () => {
       setItem: () => { throw new Error('Browser storage is full'); },
     });
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'TIMEOUT' } })
-      .mockResolvedValueOnce({ data: { status: 'submitted', replayed: true }, error: null })
-      .mockResolvedValueOnce({ data: { status: 'submitted' }, error: null });
+      .mockResolvedValueOnce({ data: { status: 'submitted', replayed: true, batch: { id: 'qa-replayed-batch' } }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'qa-new-batch' } }, error: null });
     const items = [{ id: 'demo-dish', quantity: 1 }];
     await expect(submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items)).resolves
       .toMatchObject({ errorCode: 'TIMEOUT' });
@@ -55,6 +55,24 @@ describe('order retry with storage that can be read but not written', () => {
   });
 });
 
+
+describe('staff order acknowledgement', () => {
+  it('keeps the pending retry key when the server sends no usable batch', async () => {
+    const items = [{ id: 'fixture-dish', quantity: 1 }];
+    rpc.mockResolvedValueOnce({ data: null, error: null })
+      .mockResolvedValueOnce({ data: { status: 'submitted' }, error: null })
+      .mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'fixture-batch' } }, error: null });
+    await expect(submitStaffTableOrder('qa-missing-ack', '1', items)).resolves.toEqual({ data: null });
+    await submitStaffTableOrder('qa-missing-ack', '1', items);
+    await submitStaffTableOrder('qa-missing-ack', '1', items);
+    expect(new Set(rpc.mock.calls.map(([, request]) => request.p_idempotency_key)).size).toBe(1);
+  });
+  it('preserves an error when the transport did not supply a code', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Connection lost' } });
+    await expect(submitStaffTableOrder('qa-uncoded-error', '1', [{ id: 'fixture-dish', quantity: 1 }])).resolves
+      .toEqual({ data: null, errorCode: 'REQUEST_FAILED' });
+  });
+});
 
 describe('guest order limit preflight', () => {
   it('does not send an oversized draft, then submits normally after correction', async () => {

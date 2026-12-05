@@ -1,3 +1,8 @@
+# Next · verify staff submission
+
+1. Require green application and handoff checks before considering a protected preview. Test the two disabled staff Send controls and visible correction on a scoped staging draft without submitting a hosted order.
+2. Synthetic local tests cover missing acknowledgements and draft retention. No hosted orders, data or schema changes are required by this verification.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.

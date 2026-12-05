@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · staff draft limits and confirmation
+- A staff order could exceed the shared total limits with valid individual selections. The draft shows the limit before sending from either staff button and keeps uncertain submissions editable until a confirmed batch is returned. No SQL or deployment changes.
+
 ## 5 December · defer optional menu recommendations
 - Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
 

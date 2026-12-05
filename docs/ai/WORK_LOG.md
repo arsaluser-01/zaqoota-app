@@ -1,5 +1,9 @@
 # Work log
 
+## 6 December · staff draft limits and confirmation
+
+- Local DOM baseline reproduced an enabled 51-unit send and a cleared draft after an empty acknowledgement. The candidate blocks both buttons at 51, sends once after reduction to 50, and keeps the draft after an uncertain result. A retry reuses the pending key until the server returns a batch. Eight focused UI and transport tests passed locally. No hosted cart/order or schema changes.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.
