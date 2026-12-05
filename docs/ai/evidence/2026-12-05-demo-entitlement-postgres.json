@@ -1,0 +1,25 @@
+{
+  "postgres": "17.5",
+  "passed": [
+    "Future start is blocked",
+    "Exact expiry time is blocked",
+    "Unassigned restaurant is blocked",
+    "Exact start time permits menu and one approved AR model",
+    "Next available dish is blocked at dish cap",
+    "Second approved active model is blocked at AR cap",
+    "Rejected model activation leaves existing state unchanged",
+    "Zero-AR menu still works, with no model data or admission",
+    "Expiry closes public menu and new model admission without rewriting publication",
+    "No subscription, charge or payment records created in the fixture",
+    "Synthetic database state was rolled back"
+  ],
+  "limitations": [
+    "In-memory PostgreSQL; representative fixture schema",
+    "Original menu builder and downstream media admission stubbed",
+    "No hosted billing, network, device or storage verification"
+  ],
+  "sourceCommit": "c933501113d07e5132f640559e1a1330080fe8a7",
+  "stagedChanges": 0,
+  "phoneDemoActivated": false,
+  "command": "npm ci --ignore-scripts && npm test in scripts/admin/demo-entitlement-qa"
+}

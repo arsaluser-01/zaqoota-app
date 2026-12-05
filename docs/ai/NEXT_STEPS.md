@@ -1,3 +1,8 @@
+# Next · keep phone and commercial acceptance separate
+
+- When physical testing is ready, use the approved protected staging-only, no-charge test fixture and verify native Android/iPhone QR and AR. Do not start its 24-hour clock early. Local PostgreSQL demo boundaries are verified; signed storage downloads and real devices remain separate.
+- Commercial billing and operator MFA are not covered by the no-charge fixture. Preserve production and existing orders.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.

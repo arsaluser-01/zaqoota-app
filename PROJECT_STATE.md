@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · no-charge demo access boundary proof
+- Eleven cases passed in in-memory PostgreSQL 17.5 using the source entitlement rules and representative synthetic tables. Future-start/expired access, menu and AR caps, and the no-charge path were checked. [Local proof](docs/ai/evidence/2026-12-05-demo-entitlement-postgres.json). This does not activate staging demo access or verify an actual phone, storage, operator MFA, or commercial billing.
+
 ## 5 December · defer optional menu recommendations
 - Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
 
