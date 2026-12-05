@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 5 December · idle dine-in carts
+- An abandoned cart could mark a table active without an order, including in the staff queue and assigned waiter workload. The draft adds a cart connection that validates an idle QR without starting a session and joins an existing order for a second diner. A separate filter hides legacy empty sessions without deleting them. Batch-based owner metrics were not affected. No staging changes.
+
 ## 5 December · defer optional menu recommendations
 - Plain QR-menu browsing does not need restaurant recommendations: their only render sites are the item dialog and cart. The candidate loads them at those points, only for the current validated menu, and preserves the existing fallback. No changes to prices or recommendation ranking. Compare request counts separately from timings.
 

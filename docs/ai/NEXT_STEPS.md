@@ -1,3 +1,9 @@
+# Next · validate the idle cart patch before rollout
+
+1. Run `npm ci --ignore-scripts` and `npm test` in `scripts/admin/cart-session-qa` for the isolated SQL proof. Require full application and continuity CI as separate checks.
+2. Only after staging schema rollout is approved, apply the additive migration before publishing the new cart bundle. The old RPC remains for cached clients; their legacy empty rows are hidden from the staff queue/workload. Frontend rollback can use that old RPC without reverting the migration.
+3. Retest a new isolated staging table: opening/abandoning creates no session; first Send creates one; another open cart joins the same table; assigned waiter can serve and manager can close. Real phones and hosted tests are separate gates. Do not modify the original Table 2 or production.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.

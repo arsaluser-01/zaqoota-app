@@ -1,5 +1,10 @@
 # Work log
 
+## 5 December · idle dine-in carts
+
+- Reproduced a false active table in the queue and waiter workload with the previous SQL. The new cart path waits for the first actual order, while a second diner joins an existing active table. Legacy empty rows stay in history but no longer show in staff projections. Owner order analytics already count batches, not opened sessions.
+- Nine local PostgreSQL lifecycle checks passed. See [evidence](evidence/2026-12-05-cart-session-lifecycle.json); the fixture runs real source SQL with isolated sample data and representative prerequisites. A separate local DOM harness passed 23 focused tests, including first send on an idle QR, another diner appearing during polling, and an unavailable QR. No hosted orders, migration, or rollout.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.
