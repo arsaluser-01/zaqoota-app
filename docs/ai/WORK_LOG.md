@@ -1,5 +1,9 @@
 # Work log
 
+## 6 December · staff queue refresh ordering
+
+- Keep the latest completed queue response, discard delayed responses after a newer one renders, and invalidate pending results when the polling effect stops. Three regressions cover out-of-order, in-order and stopped effects. No schema, hosted order, or deployment changes.
+
 ## 5 December · defer optional recommendations
 
 - Traced the recommendation RPC to the menu startup effect although neither the first screen nor normal browsing renders a recommendation block. Gate the call on a matching loaded menu and an open dish or cart. Keep the existing menu-scoped recommendation result and fallback behavior.

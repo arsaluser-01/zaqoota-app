@@ -1,3 +1,8 @@
+# Next · verify staff order refresh ordering
+
+1. After draft checks are green, use an isolated authorized fixture to verify that an older queue refresh cannot undo a more recent order status. Keep existing staged orders and production untouched.
+2. Check the waiter and manager views separately from native phone acceptance.
+
 # Next · verify optional menu requests
 
 1. Compare fresh protected QR menu browse versus opening a dish or cart. Expect no restaurant recommendation request until it can be used. On a dish or cart, check that configured results can appear and a different restaurant never inherits an old result.
