@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For customer category accessibility, check both ends by keyboard at a narrow viewport, then compare real touch scrolling and screen-reader announcements. Keep native device verification separate.
+
 Verify that the owner preview follows the most recent pasted or selected JSON instead of a slower prior file. Use synthetic local inputs and do not submit to an existing restaurant.
 
 For owner menu-price acceptance, preview an isolated synthetic structured document with decimal dish/size/add-on prices and verify the exact values. Do not save into a current restaurant.

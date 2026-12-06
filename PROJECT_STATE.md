@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep focus in customer menu categories
+- Category arrows stay mounted at each scroll edge and become non-operable instead of removing keyboard focus. Controls do not consume space when all categories fit, and the active section is announced.
+
 ## 6 December · keep the latest structured menu preview
 - Ignore a late response from an older chosen file when a newer file is selected or JSON is pasted into the form.
 

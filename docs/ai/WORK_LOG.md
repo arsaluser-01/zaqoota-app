@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep focus in customer menu categories
+- Reproduced keyboard focus moving off the right arrow when it disappeared at the last category. Six focused render/interaction checks passed across both edges, resizing, all-fitting rails, and active section announcements. Actual phone or screen-reader acceptance is separate.
+
 ## 6 December · keep the latest structured menu preview
 - Reproduced a slow first file replacing the newer preview. Three dedicated simulated React cases pass, and the entire local structured import retry and parser-helper fixture remains green with 13 checks. No file sent to a hosted service.
 

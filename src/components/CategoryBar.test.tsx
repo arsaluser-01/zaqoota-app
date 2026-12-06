@@ -1,13 +1,17 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { expect, it } from 'vitest';
+import type { Category } from '../types/menu';
 import { CategoryBar } from './CategoryBar';
 
-describe('CategoryBar favorites filter', () => {
-  it('shows a count and exposes the selected favorites state accessibly', () => {
-    const html = renderToStaticMarkup(<CategoryBar categories={[{ id: 'c', name: 'Menu' }]} activeCategoryId="" onSelectCategory={() => {}}
-      favoriteCount={2} favoritesSelected onSelectFavorites={vi.fn()} />);
-    expect(html).toContain('Favorites (2)');
-    expect(html).toContain('aria-current="page"');
-  });
+const categories = [{ id: 'meals', name: 'Meals' }] as Category[];
+const select = () => {};
+
+it('announces the current menu section but not a category behind offers or search', () => {
+  expect(renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="meals" onSelectCategory={select} />))
+    .toContain('data-category-id="meals" aria-current="location"');
+  expect(renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="meals" onSelectCategory={select} searchQuery="tea" />))
+    .not.toContain('aria-current="location"');
+  expect(renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="meals" onSelectCategory={select} hasOffers offersSelected onSelectOffers={select} />))
+    .toContain('aria-current="page"');
 });

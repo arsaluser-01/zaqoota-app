@@ -30,15 +30,22 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   favoritesSelected = false,
   onSelectFavorites,
 }) => {
+  const hasFavoriteControl = Boolean(onSelectFavorites);
+  const railRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = React.useState(false);
+  const [arrowFocused, setArrowFocused] = React.useState(false);
   const [canScrollLeft, setCanScrollLeft] = React.useState(false);
   const [canScrollRight, setCanScrollRight] = React.useState(false);
 
   const updateScrollEdges = React.useCallback(() => {
     const container = containerRef.current;
     if (!container) return;
-    setCanScrollLeft(container.scrollLeft > 2);
-    setCanScrollRight(container.scrollLeft + container.clientWidth < container.scrollWidth - 2);
+    // Measure against the whole rail so the buttons do not create their own overflow.
+    const overflow = container.scrollWidth > (railRef.current?.clientWidth || container.clientWidth) + 2;
+    setHasOverflow(overflow);
+    setCanScrollLeft(overflow && container.scrollLeft > 2);
+    setCanScrollRight(overflow && container.scrollLeft + container.clientWidth < container.scrollWidth - 2);
   }, []);
 
   // Scroll active tab into view horizontally
@@ -61,12 +68,16 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     updateScrollEdges();
     const observer = new ResizeObserver(updateScrollEdges);
     observer.observe(container);
+    if (railRef.current) observer.observe(railRef.current);
     return () => observer.disconnect();
-  }, [categories, updateScrollEdges]);
+  }, [categories, hasOffers, hasFavoriteControl, favoriteCount, updateScrollEdges]);
 
   if ((!categories || categories.length === 0) && !hasOffers) return null;
 
+  const showArrows = hasOverflow || arrowFocused;
+
   function scroll(direction: -1 | 1) {
+    if (direction === -1 ? !canScrollLeft : !canScrollRight) return;
     containerRef.current?.scrollBy({ left: direction * Math.max(180, containerRef.current.clientWidth * 0.7), behavior: 'smooth' });
   }
 
@@ -103,12 +114,13 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         )}
 
         {/* Sticky Horizontal Category Chips (No Dropdown in Customer View) */}
-        <div className="flex items-center gap-1">
-          {canScrollLeft ? (
-            <button type="button" aria-label="Scroll categories left" aria-controls="menu-category-list" onClick={() => scroll(-1)} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
-              <ChevronLeft className="mx-auto h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : <span className="w-2 shrink-0" aria-hidden="true" />}
+        <div ref={railRef} className="flex items-center gap-1">
+          <button type="button" aria-label="Scroll categories left" aria-controls="menu-category-list"
+            aria-disabled={!canScrollLeft} tabIndex={canScrollLeft ? undefined : -1}
+            onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(-1)}
+            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
+            <ChevronLeft className="mx-auto h-4 w-4" aria-hidden="true" />
+          </button>
           <div
           id="menu-category-list"
           ref={containerRef}
@@ -117,7 +129,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         >
           {onSelectFavorites && (
             <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
+              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
                 ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
                 : 'bg-[#EEF3E9] text-[#283618] border-[#E6E2D8] dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#2F3B32]'}`}>
               <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
@@ -125,7 +137,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           )}
           {hasOffers && onSelectOffers && (
             <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
+              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
                 ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
                 : 'bg-[#EEF3E9] text-[#283618] border-[#C5A059]/50 dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#C5A059]/50'}`}>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Offers
@@ -138,13 +150,14 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
                 key={cat.id}
                 type="button"
                 data-category-id={cat.id}
+                aria-current={isActive ? 'location' : undefined}
                 onClick={() => {
                   if (searchQuery && onSearchChange) {
                     onSearchChange('');
                   }
                   onSelectCategory(cat.id);
                 }}
-                className={`min-h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 flex items-center justify-center shrink-0 cursor-pointer select-none active:scale-95 border ${
+                className={`min-h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 flex items-center justify-center shrink-0 cursor-pointer select-none active:scale-95 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] ${
                   isActive
                     ? 'bg-[#283618] text-[#FAF8F5] border-[#C5A059]/50 shadow-xs dark:bg-[#C5A059] dark:text-[#131714] dark:border-[#C5A059]'
                     : 'bg-[#F3EFEA] text-[#283618] border-[#E6E2D8] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:border-[#2F3B32] dark:hover:border-[#C5A059]/50'
@@ -155,11 +168,12 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
             );
           })}
         </div>
-          {canScrollRight ? (
-            <button type="button" aria-label="Scroll categories right" aria-controls="menu-category-list" onClick={() => scroll(1)} className="min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9]">
-              <ChevronRight className="mx-auto h-4 w-4" aria-hidden="true" />
-            </button>
-          ) : <span className="w-2 shrink-0" aria-hidden="true" />}
+          <button type="button" aria-label="Scroll categories right" aria-controls="menu-category-list"
+            aria-disabled={!canScrollRight} tabIndex={canScrollRight ? undefined : -1}
+            onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(1)}
+            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
+            <ChevronRight className="mx-auto h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
     </nav>
