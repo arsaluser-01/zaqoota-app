@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For guest receipt acceptance, use only an authorized isolated fixture. A dropped response must preserve the guest cart, and retrying the same selection must resolve the same order without sending it twice. Do not mutate a current staging table or place an order as part of preview verification.
+
 On the protected demo, switch a bilingual restaurant to Urdu, open a dish and the cart, and verify suggestions show the published Urdu dish name where one exists. Do not submit an order; confirm native layout separately.
 
 For optional recommendations, use a disposable restaurant with an existing configured plan to confirm that the cart or dish retries after reopening after an interrupted read; ensure the plain menu does not issue the optional request. Hosted request measurements and analytics integration remain separate.

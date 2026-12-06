@@ -79,9 +79,47 @@ describe('guest order limit preflight', () => {
     const items = [{ id: 'dish-a', quantity: 21 }, { id: 'dish-b', quantity: 20 }, { id: 'dish-c', quantity: 10 }];
     await expect(submitTableOrder('qa-limits', '1', items)).rejects.toThrow(/Reduce.*20/);
     expect(rpc).not.toHaveBeenCalled();
-    rpc.mockResolvedValueOnce({ data: { status: 'submitted' }, error: null });
+    rpc.mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'valid-limit-batch', batch_no: 1, status: 'submitted' } }, error: null });
     await expect(submitTableOrder('qa-limits', '1', [{ ...items[0], quantity: 20 }, ...items.slice(1)])).resolves.toMatchObject({ status: 'submitted' });
     expect(rpc).toHaveBeenCalledTimes(1);
     expect(rpc.mock.calls[0][1].p_lines.map((line: { quantity: number }) => line.quantity)).toEqual([20, 20, 10]);
+  });
+});
+
+describe('guest order acknowledgement', () => {
+  const items = [{ id: 'fixture-dish', quantity: 1 }];
+  const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 2, status: 'submitted' } };
+
+  it.each([
+    null,
+    { status: 'unknown' },
+    { status: 'submitted' },
+    { status: 'submitted', batch: { id: ' ', batch_no: 2, status: 'submitted' } },
+    { status: 'submitted', batch: { id: 'receipt', batch_no: 0, status: 'submitted' } },
+    { status: 'submitted', batch: { id: 'receipt', batch_no: 2, status: 'unknown' } },
+  ])('keeps the same attempt when no valid receipt arrives: %j', async data => {
+    rpc.mockResolvedValueOnce({ data, error: null })
+      .mockResolvedValueOnce({ data: { ...received, replayed: true }, error: null })
+      .mockResolvedValueOnce({ data: received, error: null });
+    await expect(submitTableOrder('qa-no-guest-ack', '2', items)).rejects.toThrow(/Your selection was kept/);
+    await expect(submitTableOrder('qa-no-guest-ack', '2', items)).resolves.toMatchObject({ ...received, replayed: true });
+    await submitTableOrder('qa-no-guest-ack', '2', items);
+    const keys = rpc.mock.calls.map(([, request]) => request.p_idempotency_key);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
+  });
+
+  it.each(['unavailable', 'limited'])('preserves the explicit %s result without clearing the retry key', async status => {
+    rpc.mockResolvedValueOnce({ data: { status }, error: null }).mockResolvedValueOnce({ data: received, error: null });
+    await expect(submitTableOrder('qa-guest-explicit-status', '5', items)).resolves.toEqual({ status });
+    await submitTableOrder('qa-guest-explicit-status', '5', items);
+    expect(rpc.mock.calls[0][1].p_idempotency_key).toBe(rpc.mock.calls[1][1].p_idempotency_key);
+  });
+
+  it.each(['confirmed', 'served', 'cancelled'])('recognizes a replayed %s receipt', async status => {
+    const batch = { ...received.batch, status };
+    rpc.mockResolvedValueOnce({ data: { status: 'submitted', replayed: true, batch }, error: null });
+    await expect(submitTableOrder('qa-guest-existing-receipt', '4', items))
+      .resolves.toEqual({ status: 'submitted', replayed: true, batch });
   });
 });

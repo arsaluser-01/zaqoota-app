@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep guest selection until receipt
+- Guest checkout treats a response without a valid order receipt as unconfirmed, keeps the selection, and retries with the original attempt key. Confirmed/cancelled and unavailable/limited outcomes remain distinct.
+
 ## 6 December · Urdu names for dish suggestions
 - Dish recommendations display a supplied Urdu dish name in Urdu mode and use the original name if there is no translation. Suggestion ranking, dish selection and checkout data are unchanged.
 

@@ -192,14 +192,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         setTableOrderNotice('Please wait briefly before sending another table order.');
         return;
       }
-      if (result.batch?.status === 'cancelled') {
+      if (result.batch.status === 'cancelled') {
         setTableOrderNotice('A previous attempt with this selection was cancelled. Review the table order and submit again if needed.');
         return;
       }
       onClearCart();
       try { setTableOrder(await getCustomerTableOrder(restaurantCode, tableId)); }
       catch { /* The acknowledged batch is still kept visible below. */ }
-      setTableOrderNotice(`Order batch ${result.batch?.batch_no ?? ''} sent. The restaurant will confirm it shortly.`);
+      setTableOrderNotice(`Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`);
     } catch (error) {
       setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
     } finally { setTableOrderBusy(false); }

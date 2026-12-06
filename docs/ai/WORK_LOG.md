@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep guest selection until receipt
+- Reproduced guest submission reporting success and retiring the retry key without a batch. Twenty-one focused checks passed across the actual guest order API and isolated cart-send handler, including replay, cancellation and explicit rate/availability states. No hosted orders sent.
+
 ## 6 December · Urdu names for dish suggestions
 - Six local rendering and interaction checks cover the original English-only display, Urdu language/direction, English fallback, unchanged price, and adding the original dish object. This does not translate all recommendation controls or bundle copy.
 

@@ -144,11 +144,18 @@ export async function submitTableOrder(code: string, table: string, items: Pick<
     p_idempotency_key: key, p_lines: lines,
   });
   if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
-  const result = data as { status: 'submitted' | 'unavailable' | 'limited'; replayed?: boolean; batch?: TableOrderBatch };
-  if (result.status === 'submitted') {
-    clearIdempotencyKey(code, table, lines);
+  const result = data as { status?: unknown; replayed?: unknown; batch?: Partial<TableOrderBatch> } | null;
+  if (result?.status === 'unavailable') return { status: 'unavailable' } as const;
+  if (result?.status === 'limited') return { status: 'limited' } as const;
+  const batch = result?.batch;
+  if (result?.status !== 'submitted' || typeof batch?.id !== 'string' || !batch.id.trim() ||
+      typeof batch.batch_no !== 'number' || !Number.isSafeInteger(batch.batch_no) || batch.batch_no < 1 ||
+      (batch.status !== 'submitted' && batch.status !== 'confirmed' && batch.status !== 'served' && batch.status !== 'cancelled')) {
+    // It may have reached the restaurant. Reuse this attempt's key on retry.
+    throw new Error('The restaurant did not confirm receipt. Your selection was kept. Try again to check the same order.');
   }
-  return result;
+  clearIdempotencyKey(code, table, lines);
+  return { status: 'submitted', replayed: result.replayed === true, batch: batch as TableOrderBatch } as const;
 }
 
 function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
