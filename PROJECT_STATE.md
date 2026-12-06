@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · retain unconfirmed service attempts across a reload
+- The current tab keeps its unfinished service request identifiers by restaurant, table and kind before the request starts, then retires an attempt only when confirmed or explicitly resolved.
+
 ## 6 December · return focus inside an underlying dialog
 - When a nested dialog closes and its trigger no longer exists, focus the underlying dialog's intended first control unless focus has already returned safely.
 

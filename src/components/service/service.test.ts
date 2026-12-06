@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { actions, isServiceActionDisabled, listenForQueueWake, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
+import { actions, isServiceActionDisabled, listenForQueueWake, parsePendingServiceTokens, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -63,4 +63,15 @@ it('uses transparent waiting-time bands for reminders and escalations', () => {
   expect(requestUrgency('2026-11-30T11:55:00Z', now)).toBe('reminder');
   expect(requestUrgency('2026-11-30T11:50:00Z', now)).toBe('overdue');
   expect(requestUrgency('2026-11-30T11:45:00Z', now)).toBe('critical');
+});
+
+describe('pending customer service attempts', () => {
+  it('keeps only recognized kinds and valid attempt tokens', () => {
+    const token = '00000000-0000-4000-8000-000000000001';
+    expect(parsePendingServiceTokens(JSON.stringify({ water: token, assistance: 'corrupt', ignored: token })))
+      .toEqual({ water: token });
+  });
+  it.each([null, '{', '[1,2]', '"text"'])('handles invalid stored pending requests: %s', raw => {
+    expect(parsePendingServiceTokens(raw)).toEqual({});
+  });
 });

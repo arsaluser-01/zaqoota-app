@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { actions, button, isServiceActionDisabled, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
+import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
 const checkingSend = 'Connection interrupted. Checking whether your request reached staff…';
 const retrySend = 'Could not confirm your request yet. You can retry the same request.';
@@ -14,8 +14,14 @@ function isReceipt(value: unknown): value is Receipt {
 
 export default function CustomerService({ code, table }: { code: string; table: string }) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
+  const pendingKey = `${key}:pending`;
+  const [initialPending] = useState(() => {
+    try { return parsePendingServiceTokens(sessionStorage.getItem(pendingKey)); } catch { return {}; }
+  });
+  const retryTokens = useRef<Partial<Record<ServiceKind, string>>>({ ...initialPending });
   const [tokens, setTokens] = useState(() => {
-    try { return parseServiceTokens(sessionStorage.getItem(key)); } catch { return []; }
+    try { return [...new Set([...parseServiceTokens(sessionStorage.getItem(key)), ...Object.values(initialPending)])].slice(-6); }
+    catch { return []; }
   });
   const tokensRef = useRef(tokens);
   tokensRef.current = tokens;
@@ -25,12 +31,18 @@ export default function CustomerService({ code, table }: { code: string; table: 
   const [available, setAvailable] = useState(false);
   const [availabilityIssue, setAvailabilityIssue] = useState(false);
   const [statusIssue, setStatusIssue] = useState(false);
-  const retryTokens = useRef<Partial<Record<ServiceKind, string>>>({});
   const [open, setOpen] = useState(false);
   const busyKindsRef = useRef<Set<ServiceKind>>(new Set());
   const [busyKinds, setBusyKinds] = useState<Set<ServiceKind>>(() => new Set());
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => Object.keys(initialPending).length ? checkingSend : '');
   const tokenSignature = tokens.join('|');
+
+  const storePending = useCallback(() => {
+    try {
+      if (Object.keys(retryTokens.current).length) sessionStorage.setItem(pendingKey, JSON.stringify(retryTokens.current));
+      else sessionStorage.removeItem(pendingKey);
+    } catch { /* The open tab still remembers pending attempts without storage. */ }
+  }, [pendingKey]);
 
   useEffect(() => {
     const client = supabase;
@@ -88,6 +100,7 @@ export default function CustomerService({ code, table }: { code: string; table: 
             confirmedRetry = true;
           }
         }
+        if (confirmedRetry) storePending();
         if (updates.length) {
           setReceipts(previous => {
             const next = { ...previous, ...Object.fromEntries(updates) };
@@ -112,7 +125,7 @@ export default function CustomerService({ code, table }: { code: string; table: 
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [code, tokenSignature]);
+  }, [code, tokenSignature, storePending]);
 
   function rememberToken(token: string) {
     const next = [...new Set([...tokensRef.current, token])].slice(-6);
@@ -134,15 +147,18 @@ export default function CustomerService({ code, table }: { code: string; table: 
     let requestToken: string | undefined;
     try {
       requestToken = retryTokens.current[kind] ?? crypto.randomUUID();
+      retryTokens.current[kind] = requestToken;
+      storePending();
       const { data, error } = await supabase.rpc('service_submit', {
         p_code: code, p_table: table, p_kind: kind, p_token: requestToken,
       });
-      if (error || !data || (data.status === 'sent' && !isReceipt(data.receipt))) {
-        retryTokens.current[kind] = requestToken;
+      if (error || !data || !['sent', 'unavailable', 'duplicate', 'limited'].includes(data.status) ||
+          (data.status === 'sent' && (!isReceipt(data.receipt) || data.receipt.kind !== kind))) {
         rememberToken(requestToken);
         setMessage(checkingSend);
       } else if (data.status === 'sent') {
         delete retryTokens.current[kind];
+        storePending();
         rememberToken(requestToken);
         setReceipts(previous => {
           const next = { ...previous, [requestToken!]: data.receipt as Receipt };
@@ -152,6 +168,7 @@ export default function CustomerService({ code, table }: { code: string; table: 
         setMessage('Request sent. You can ask for another kind of help while it is being handled.');
       } else {
         delete retryTokens.current[kind];
+        storePending();
         if (data.status === 'unavailable') setAvailable(false);
         setMessage(data.status === 'duplicate' ? 'Staff already have this request for your table.'
           : data.status === 'limited' ? 'Please wait before sending another request.'
@@ -159,7 +176,6 @@ export default function CustomerService({ code, table }: { code: string; table: 
       }
     } catch {
       if (requestToken) {
-        retryTokens.current[kind] = requestToken;
         rememberToken(requestToken);
         setMessage(checkingSend);
       } else setMessage('Service requests could not start on this device.');

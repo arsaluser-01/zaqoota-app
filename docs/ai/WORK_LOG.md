@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · retain unconfirmed service attempts across a reload
+- Reproduced the original tab reload generating a second identifier after an uncertain request. Sixteen local tests passed across the simulated UI and helper suite, including separate tables/kinds, invalid stored data and successful acknowledgement. No staff contacted or hosted service request sent.
+
 ## 6 December · return focus inside an underlying dialog
 - Reproduced a nested dismissal leaving no focused control inside the open dialog when the original trigger vanished. Nine focused tests passed across restoration, an existing valid focus target, and current scroll lock and Tab behavior. Browser/native acceptance remains separate.
 

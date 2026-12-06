@@ -76,13 +76,29 @@ export function requestUrgency(createdAt: string, now = Date.now()): 'normal' | 
   return age >= 15 ? 'critical' : age >= 10 ? 'overdue' : age >= 5 ? 'reminder' : 'normal';
 }
 
+const isServiceToken = (value: unknown): value is string => typeof value === 'string' &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+export function parsePendingServiceTokens(raw: string | null): Partial<Record<ServiceKind, string>> {
+  if (!raw) return {};
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+    return Object.fromEntries(Object.keys(actions).flatMap(kind => {
+      const token = (value as Record<string, unknown>)[kind];
+      return isServiceToken(token) ? [[kind, token]] : [];
+    }));
+  } catch {
+    return {};
+  }
+}
+
 export function parseServiceTokens(raw: string | null): string[] {
   if (!raw) return [];
   let values: unknown;
   try { values = JSON.parse(raw); } catch { values = [raw]; }
   const tokens = Array.isArray(values) ? values : [values];
-  return [...new Set(tokens.filter((value): value is string => typeof value === 'string' &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)))].slice(-6);
+  return [...new Set(tokens.filter(isServiceToken))].slice(-6);
 }
 
 export function serializeServiceTokens(tokens: string[]): string {
