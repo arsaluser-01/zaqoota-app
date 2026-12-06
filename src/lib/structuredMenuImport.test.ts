@@ -20,3 +20,23 @@ describe('structured menu import', () => {
     expect(() => parseStructuredMenu({ version: 1, categories: [{ ...duplicate, dishes: [{ ...duplicate.dishes[0], variants: [...duplicate.dishes[0].variants, duplicate.dishes[0].variants[0]] }] }] })).toThrow('one size group');
   });
 });
+
+describe('structured import PKR precision', () => {
+  it('preserves valid two-decimal prices for the dish, variants and add-ons', () => {
+    const menu = structuredClone(structuredMenuTemplate);
+    const dish = menu.categories[0].dishes[0];
+    dish.price = 19.99;
+    dish.variants[0].choices[0].price = 1.13;
+    dish.modifiers[0].choices[0].price_adjustment = 1.14;
+    const [row] = parseStructuredMenu(menu);
+    expect(row.price).toBe(19.99);
+    expect(row.order_options[0].choices[0].price_override).toBe(1.13);
+    expect(row.order_options[1].choices[0].price_adjustment).toBe(1.14);
+  });
+
+  it.each([19.999, -0.01, 10000000.01, NaN, Infinity])('rejects out-of-range or over-precise prices: %s', price => {
+    const menu = structuredClone(structuredMenuTemplate);
+    menu.categories[0].dishes[0].price = price;
+    expect(() => parseStructuredMenu(menu)).toThrow('non-negative PKR amount');
+  });
+});

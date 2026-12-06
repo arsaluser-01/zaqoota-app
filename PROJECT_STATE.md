@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · accept exact two-decimal structured menu prices
+- Validate dish, variant and add-on prices with the same non-negative two-decimal PKR check, avoiding false rejection from binary floating-point multiplication.
+
 ## 6 December · confirm structured menu import before clearing approval
 - Retry the same approved menu with its pending request ID. Show saved counts only after receiving a valid receipt, and scope the preview to the selected restaurant.
 

@@ -1,5 +1,6 @@
 import type { DishOptionGroup, DishOptionSelections, OfferPresentation, SelectedDishOption } from '../types/menu';
 import { toMinor } from './offers';
+import { isValidMenuPrice } from './currency';
 
 export type DishDiscountRule = number | { kind: 'percent' | 'fixed'; amount: number };
 export function dishDiscountRule(offer: OfferPresentation | null | undefined, currentPrice: number): DishDiscountRule {
@@ -26,11 +27,6 @@ export function discountedDishBasePrice(basePrice: number, discount: DishDiscoun
 }
 
 // Validate in minor units without rejecting ordinary binary artifacts from multiplying a decimal by 100.
-function validOptionPrice(value: unknown): boolean {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10000000 &&
-    Math.round(value * 100) / 100 === value;
-}
-
 export function validateDishOptionGroups(groups: DishOptionGroup[]): string[] {
   const errors: string[] = [];
   if (!Array.isArray(groups) || groups.length > 12) return ['Use no more than 12 option groups.'];
@@ -65,8 +61,8 @@ export function validateDishOptionGroups(groups: DishOptionGroup[]): string[] {
       if (!choice.name.trim() || choice.name.trim().length > 80) errors.push('Choice names must be 1–80 characters.');
       if (choice.name_ur && choice.name_ur.length > 120) errors.push('Urdu choice names must be 120 characters or fewer.');
       if (group.kind === 'size') {
-        if (!validOptionPrice(choice.price_override)) errors.push(`${choice.name || 'Size'} needs a valid price.`);
-      } else if (!validOptionPrice(choice.price_adjustment)) {
+        if (!isValidMenuPrice(choice.price_override)) errors.push(`${choice.name || 'Size'} needs a valid price.`);
+      } else if (!isValidMenuPrice(choice.price_adjustment)) {
         errors.push(`${choice.name || 'Modifier'} needs a valid add-on price.`);
       }
     }

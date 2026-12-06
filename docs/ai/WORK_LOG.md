@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · accept exact two-decimal structured menu prices
+- Reproduced the parser rejecting a valid PKR 19.99 price. Eighteen focused tests passed for original reproduction, exact dish and option costs, invalid amounts, and existing option rules. No live menu writes.
+
 ## 6 December · confirm structured menu import before clearing approval
 - Reproduced different IDs for identical retries. Ten focused local tests passed across the actual structured import UI and receipt helpers; an ambiguous or incomplete reply retains rows and the retry ID, a changed selection receives a new ID, and restaurant switches clear the view. Reviewed the existing database receipt contract; no hosted imports or database change.
 

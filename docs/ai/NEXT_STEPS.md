@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For owner menu-price acceptance, preview an isolated synthetic structured document with decimal dish/size/add-on prices and verify the exact values. Do not save into a current restaurant.
+
 Verify structured import retry only on a newly authorized isolated owner fixture. An interrupted response must retain checked rows and the retry must show the original server receipt without repeating the import. Do not save files into a current restaurant.
 
 Verify an unavailable shared dish URL in an authorized protected menu shows its own recovery, returns to the same table, and is distinct from a truly unavailable menu. No menu or cart mutations.

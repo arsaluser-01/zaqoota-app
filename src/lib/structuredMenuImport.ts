@@ -1,5 +1,6 @@
 import type { DishOptionGroup } from '../types/menu';
 import { validateDishOptionGroups } from './dishOptions';
+import { isValidMenuPrice } from './currency';
 
 export type StructuredDishRow = {
   import_source: 'structured';
@@ -47,7 +48,7 @@ const text = (value: unknown, label: string, max: number, optional = false): str
   return clean || null;
 };
 const amount = (value: unknown, label: string): number => {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 10000000 || Math.round(value * 100) !== value * 100) {
+  if (!isValidMenuPrice(value)) {
     throw new Error(`${label} must be a non-negative PKR amount with up to two decimals.`);
   }
   return value;
