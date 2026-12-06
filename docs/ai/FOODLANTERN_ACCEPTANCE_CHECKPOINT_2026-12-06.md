@@ -46,7 +46,7 @@
 
 ## Startup build checkpoint
 
-The standard application build reports the entry, owner dashboard, PDF importer and 3D viewer as separate chunks. Source loads the owner dashboard by route and imports PDF/3D on demand. Pinned CI gzip sizes: entry JS 116.20 kB, entry CSS 17.46 kB, owner dashboard 76.92 kB, PDF module 117.66 kB, 3D viewer 290.39 kB. These are individual build chunks, not the full request closure or a device timing. Measure QR-to-usable-menu on the prepared physical phone pass.
+The standard application build reports the entry, owner dashboard, PDF importer and 3D viewer as separate chunks. Source loads the owner dashboard by route and imports PDF/3D on demand. The pinned staging PR’s generated Vite manifest measured three static JS files (418,286 raw / 125,639 gzip bytes) and one CSS file (109,885 raw / 17,337 gzip bytes): 142,976 gzip bytes combined. Owner, PDF and 3D are outside this static startup set. This excludes HTML, API calls, fonts, images, device execution and runtime loading. Measure QR-to-usable-menu on the prepared physical phone pass.
 
 ## Anchors
 
