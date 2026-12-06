@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+In read-only QR acceptance, verify a correct-format unknown restaurant code offers correction, with no demo shortcut; a failed connection should keep its original QR context on Retry.
+
 For the existing supervised QR acceptance, compare unambiguous and conflicting links on test devices without placing an order. Confirm guests are told to rescan only when their link disagrees about the table.
 
 On an isolated fixture, verify a dropped offers response leaves the base menu readable and directs diners to recheck prices before ordering. Do not place an order or change staging offers.

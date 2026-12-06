@@ -643,7 +643,7 @@ function Application() {
         code={route.code}
         errorType={errorType}
         onRetry={loadMenu}
-        onTryDemo={() => navigate('/m/demo?t=4')}
+        onChooseAnother={() => navigate('/')}
       />
     );
   }

@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · help diners correct a missing restaurant code
+- Ten focused render/action cases passed for missing code, known outage and unavailable dish branches. Only synthetic UI; no table or menu records changed.
+
 ## 6 December · ask diners to rescan an ambiguous table link
 - Forty-nine focused route, menu entry and isolated scanner cases passed. Confirmed normal, same-table, encoded and legacy links still work; conflicting table keys do not select a table. No hosted orders or customer data touched.
 

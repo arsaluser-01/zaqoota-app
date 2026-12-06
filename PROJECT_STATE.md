@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · help diners correct a missing restaurant code
+- An unrecognized code now leads back to QR or code entry, not the demo. Connection failures retry the same link; a missing dish returns to the same table’s menu.
+
 ## 6 December · ask diners to rescan an ambiguous table link
 - Direct QR links and pasted menu links must identify at most one table. Identical aliases remain valid; different or repeated conflicting labels trigger a rescan instead of selecting a table.
 
