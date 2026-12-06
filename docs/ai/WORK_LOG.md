@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · preserve selected quantity through dish customization
+- Five local checks cover extended totals, extras, quantity forwarded to the cart, and single-portion behavior. Dish details now explain that they update the preview only. No real orders or menu changes.
+
 ## 6 December · show useful photo loading and retry feedback
 - Narrow desktop staging verification exposed contradictory copy on a photo-less dish. Seven isolated checks cover loading, response failure and retry with focus, no unnecessary read when supplied photos exist, and retaining good photos. No uploads or hosted menu changes.
 

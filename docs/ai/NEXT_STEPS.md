@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On a designated test table only, choose multiple units of a configurable dish and verify the quantity-aware options preview. Do not confirm the cart or place a hosted order.
+
 During read-only menu acceptance, check a dish with absent images and one with actual galleries. Verify the messages match what loads. Do not regard this as native 3D/AR acceptance.
 
 On the authorized read-only customer fixture, switch test tables during a slow menu response and preserve draft isolation. Do not submit an order. Review real signed-in reorder separately.

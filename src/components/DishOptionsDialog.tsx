@@ -6,8 +6,9 @@ import { discountedDishBasePrice, dishDiscountRule, resolveDishOptionPrice } fro
 
 interface DishOptionsDialogProps {
   item: MenuItem | null;
+  quantity?: number;
   onClose: () => void;
-  onAdd: (item: MenuItem, selections: DishOptionSelections) => void;
+  onAdd: (item: MenuItem, selections: DishOptionSelections, quantity: number) => void;
 }
 
 const initialSelections = (item: MenuItem | null): DishOptionSelections => Object.fromEntries(
@@ -15,7 +16,7 @@ const initialSelections = (item: MenuItem | null): DishOptionSelections => Objec
     .map(group => [group.id, group.choices.find(choice => choice.is_available) ? [group.choices.find(choice => choice.is_available)!.id] : []]),
 );
 
-export const DishOptionsDialog: React.FC<DishOptionsDialogProps> = ({ item, onClose, onAdd }) => {
+export const DishOptionsDialog: React.FC<DishOptionsDialogProps> = ({ item, quantity = 1, onClose, onAdd }) => {
   const [selections, setSelections] = useState<DishOptionSelections>(() => initialSelections(item));
   useEffect(() => setSelections(initialSelections(item)), [item]);
   const rule = item ? dishDiscountRule(item.offer, item.price) : 1;
@@ -60,10 +61,16 @@ export const DishOptionsDialog: React.FC<DishOptionsDialogProps> = ({ item, onCl
               {group.kind === 'modifier' && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Choose up to {group.max_select}.</p>}
             </fieldset>
           ))}
-          {resolved && <div className="rounded-xl bg-[#1A201B] px-4 py-3 text-right text-[#F5F2EB] dark:bg-[#28332A]"><span className="mr-2 text-xs text-[#C8D1C7]">Estimated each</span><strong className="text-lg text-[#D9B56B]">{formatPrice(resolved.unitPrice)}</strong></div>}
+          {resolved && <div className="rounded-xl bg-[#1A201B] px-4 py-3 text-right text-[#F5F2EB] dark:bg-[#28332A]">{quantity > 1 ? <>
+            <span className="mr-2 text-xs text-[#C8D1C7]">{quantity} × {formatPrice(resolved.unitPrice)}</span>
+            <strong className="text-lg text-[#D9B56B]">{formatPrice(resolved.unitPrice * quantity)}</strong>
+          </> : <>
+            <span className="mr-2 text-xs text-[#C8D1C7]">Estimated each</span>
+            <strong className="text-lg text-[#D9B56B]">{formatPrice(resolved.unitPrice)}</strong>
+          </>}</div>}
         </div>
         <footer className="border-t border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
-          <button type="button" disabled={!resolved} onClick={() => resolved && onAdd(item, selections)} className="min-h-12 w-full rounded-xl bg-[#C5A059] px-4 font-bold text-[#131714] disabled:cursor-not-allowed disabled:opacity-50">Add to order preview</button>
+          <button type="button" disabled={!resolved} onClick={() => resolved && onAdd(item, selections, quantity)} className="min-h-12 w-full rounded-xl bg-[#C5A059] px-4 font-bold text-[#131714] disabled:cursor-not-allowed disabled:opacity-50">{quantity > 1 ? `Add ${quantity} to order preview` : 'Add to order preview'}</button>
         </footer>
       </section>
     </div>

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · preserve selected quantity through dish customization
+- A quantity selected in dish details carries through required sizes and extras. The dialog shows the estimated total for that quantity and adds the exact count to the local preview.
+
 ## 6 December · show useful photo loading and retry feedback
 - Dish details distinguish loading, temporarily unavailable photos, and a confirmed empty gallery. Retry keeps focus in the preview and does not affect the dish, order, or AR settings.
 

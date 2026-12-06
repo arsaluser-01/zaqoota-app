@@ -1190,7 +1190,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 )}
 
                 <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
-                  Local preview only • Tell your server when placing your order
+                  This only updates your order preview. Nothing is sent from here.
                 </p>
               </section>
             )}

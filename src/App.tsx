@@ -97,7 +97,7 @@ function Application() {
     route.code ? getLocalCart(route.code, route.tableId) : []
   );
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
-  const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
+  const [optionPicker, setOptionPicker] = useState<{ item: MenuItem; quantity: number } | null>(null);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useLayoutEffect(() => {
     setOffersSelected(false);
@@ -134,7 +134,7 @@ function Application() {
     cartItemsRef.current = saved;
     setCartItems(saved);
     setHasSavedBrowseDraft(Boolean(route.code && route.tableId && getLocalCart(route.code).length));
-    setOptionPickerItem(null);
+    setOptionPicker(null);
     setCartNotice(null);
     setCartReviewNotice('');
     setReviewingCart(false);
@@ -146,7 +146,7 @@ function Application() {
     (item: MenuItem, qty: number = 1, selections?: DishOptionSelections) => {
       if (!route.code || !menuData) return;
       if (!selections && item.order_options?.some(group => group.is_available)) {
-        setOptionPickerItem(item);
+        setOptionPicker({ item, quantity: qty });
         return;
       }
       const currency = CURRENCY_CODE;
@@ -916,9 +916,10 @@ function Application() {
       />
 
       <DishOptionsDialog
-        item={optionPickerItem}
-        onClose={() => setOptionPickerItem(null)}
-        onAdd={(item, selections) => { handleAddToCart(item, 1, selections); setOptionPickerItem(null); }}
+        item={optionPicker?.item ?? null}
+        quantity={optionPicker?.quantity ?? 1}
+        onClose={() => setOptionPicker(null)}
+        onAdd={(item, selections, quantity) => { handleAddToCart(item, quantity, selections); setOptionPicker(null); }}
       />
 
       {/* Local Order Selection Modal / Drawer */}
