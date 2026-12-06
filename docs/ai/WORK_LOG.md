@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · restart staff workspace state only on scope changes
+- Three local key checks and two simulated actual staff component cases passed. A manager to waiter change goes to My tables instead of falling through to Loyalty; a same-role reconnect stays on Orders.
+
 ## 6 December · keep the owner dashboard visible across restaurant roles
 - Eight local cases reproduced a blank tab and confirmed fallback, independent existing tab checks, and retaining a regular view. Only synthetic memberships and rendered panels.
 

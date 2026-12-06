@@ -79,6 +79,11 @@ export function countServiceRequestsNeedingAttention(rows: readonly ServiceReque
 export type ServiceRole = 'owner' | 'manager' | 'waiter';
 export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[]; display_name?: string; availability?: 'available' | 'break' | 'off_shift' };
 
+/** Keep pane and queue state only while the selected workspace and role are unchanged. */
+export function staffWorkspaceKey(restaurant: Pick<ServiceRestaurant, 'id' | 'role' | 'owner'>): string {
+  return JSON.stringify([restaurant.id, restaurant.role, restaurant.owner]);
+}
+
 export function requestAgeMinutes(createdAt: string, now = Date.now()): number {
   const value = Date.parse(createdAt);
   return Number.isFinite(value) ? Math.max(0, Math.floor((now - value) / 60_000)) : 0;

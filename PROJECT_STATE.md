@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · restart staff workspace state only on scope changes
+- Restart the restaurant’s workspace panel when the restaurant or role changes. Reconnecting under the same membership keeps the selected panel.
+
 ## 6 December · keep the owner dashboard visible across restaurant roles
 - If the next restaurant does not offer the selected management tab, use Overview without changing any permission. Keep regular views when available.
 

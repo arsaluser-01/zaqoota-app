@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
-import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
+import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import StaffTableOverview from './StaffTableOverview';
@@ -104,7 +104,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
       {restaurant && (
         <>
           {restaurant.role !== 'owner' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={loadRestaurants} />}
-          <Queue key={restaurant.id} restaurant={restaurant} userId={userId} />
+          <Queue key={staffWorkspaceKey(restaurant)} restaurant={restaurant} userId={userId} />
         </>
       )}
       </div>

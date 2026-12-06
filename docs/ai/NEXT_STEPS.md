@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On an authorized isolated staff fixture only, check the workspace after a confirmed membership change, independently from ordinary reconnects. This change does not grant roles, change access, or modify staff records.
+
 In authorized read-only owner acceptance, switch between eligible restaurant memberships while on a management tab unavailable to the second membership. Confirm Overview appears, with no access or restaurant changes.
 
 On the authorized guest acceptance path, search one test menu then open another in the same tab. Verify the second opens unfiltered while a same-menu dish visit keeps the original query.
