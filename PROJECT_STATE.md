@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep offer and suggestion option labels readable
+- Native owner offer and suggestion dropdowns use a local theme palette and visible keyboard focus instead of forcing black option text in dark mode.
+
 ## 6 December · keep suggestions optional when plan details are incomplete
 - Validate recommendation rules and item identifiers before the menu uses them. Incomplete suggestions remain retryable rather than being cached or interrupting the menu.
 

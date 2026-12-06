@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On a legitimate owner session, keyboard through the Offers and Recommendations dropdowns in both modes without saving any changes. Check focus and actual option readability on desktop and on the planned phone run.
+
 Verify that valid menu suggestions continue to load on the dish and cart, and that a temporary suggestions failure does not interrupt ordering. Use only existing safe fixtures and do not submit an order.
 
 With a legitimate signed-in owner, compare the 7-day and 30-day operations summaries and status breakdowns. Empty data and unavailable data must remain distinct; this is not a revenue or settled-purchase check.

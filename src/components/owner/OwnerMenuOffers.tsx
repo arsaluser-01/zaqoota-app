@@ -115,12 +115,12 @@ export function OwnerMenuOffers({ restaurantId, dishes }: { restaurantId: string
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Offer label<input className={control} required maxLength={100} value={draft.title} onChange={e => update('title', e.target.value)} /></label>
           <label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>
-          <label className="text-sm">Offer type<select className={control} value={draft.kind} onChange={e => setDraft({
+          <label className="text-sm">Offer type<select className={control + ' owner-menu-select'} value={draft.kind} onChange={e => setDraft({
             ...draft, kind: e.target.value as OfferForm['kind'], components: [{ id: draft.components[0]?.id ?? '', quantity: 1 }],
           })}>
-            <option value="percent" className="text-black">Percentage discount</option>
-            <option value="fixed" className="text-black">Fixed discount</option>
-            <option value="bundle" className="text-black">Meal bundle</option>
+            <option value="percent">Percentage discount</option>
+            <option value="fixed">Fixed discount</option>
+            <option value="bundle">Meal bundle</option>
           </select></label>
           <label className="text-sm">{draft.kind === 'percent' ? 'Discount (%)' : draft.kind === 'fixed' ? 'Discount (Rs)' : 'Bundle price (Rs)'}
             <input className={control} required type="number" min="0.01" step="0.01" max={draft.kind === 'percent' ? 100 : 10000000}
@@ -129,12 +129,12 @@ export function OwnerMenuOffers({ restaurantId, dishes }: { restaurantId: string
             value={draft.timezone} onChange={e => update('timezone', e.target.value.trim())} /></label>
         </div>
         {draft.components.map((part, index) => <div key={index} className="grid gap-2 sm:grid-cols-[1fr_7rem_auto]">
-          <label className="min-w-0 text-sm">Dish {index + 1}<select className={control} required value={part.id}
+          <label className="min-w-0 text-sm">Dish {index + 1}<select className={control + ' owner-menu-select'} required value={part.id}
             onChange={e => updatePart(index, { ...part, id: e.target.value })}>
-            <option value="" className="text-black">Select a dish</option>
+            <option value="">Select a dish</option>
             {part.id && !availableDishes.some(dish => String(dish.id) === part.id) &&
-              <option value={part.id} className="text-black">Unavailable or removed dish</option>}
-            {availableDishes.map(dish => <option className="text-black" key={dish.id} value={dish.id}>{dish.name}{dish.is_available ? '' : ' (unavailable)'}</option>)}
+              <option value={part.id}>Unavailable or removed dish</option>}
+            {availableDishes.map(dish => <option key={dish.id} value={dish.id}>{dish.name}{dish.is_available ? '' : ' (unavailable)'}</option>)}
           </select></label>
           {draft.kind === 'bundle' && <>
             <label className="text-sm">Quantity<input className={control} required type="number" min={1} max={20}

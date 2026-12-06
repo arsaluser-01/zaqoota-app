@@ -76,8 +76,8 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
   }
 
   const optionsFor = (value: string) => <>
-    {value && !targets.some(target => target.value === value) && <option value={value} className="text-black">Removed or archived reference</option>}
-    {targets.map(target => <option value={target.value} key={target.value} className="text-black">{target.label}</option>)}
+    {value && !targets.some(target => target.value === value) && <option value={value}>Removed or archived reference</option>}
+    {targets.map(target => <option value={target.value} key={target.value}>{target.label}</option>)}
   </>;
 
   return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
@@ -97,18 +97,18 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
             <legend className="px-1 text-sm font-semibold">Rule {index + 1}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="min-w-0 text-sm">When viewing or selecting
-                <select className={control} value={rule.excluded ? 'exclude' : rule.from ? valueOf(rule.from) : ''} onChange={e => {
+                <select className={control + ' owner-menu-select'} value={rule.excluded ? 'exclude' : rule.from ? valueOf(rule.from) : ''} onChange={e => {
                   const value = e.target.value;
                   change(index, { ...rule, excluded: value === 'exclude', from: !value || value === 'exclude' ? null : asTarget(value) });
                 }}>
-                  <option value="" className="text-black">Featured fallback</option>
-                  <option value="exclude" className="text-black">Exclude from all suggestions</option>
+                  <option value="">Featured fallback</option>
+                  <option value="exclude">Exclude from all suggestions</option>
                   {optionsFor(rule.from ? valueOf(rule.from) : '')}
                 </select>
               </label>
               <label className="min-w-0 text-sm">{rule.excluded ? 'Exclude' : 'Suggest'}
-                <select className={control} required value={rule.to.id ? valueOf(rule.to) : ''} onChange={e => change(index, { ...rule, to: asTarget(e.target.value) })}>
-                  <option value="" className="text-black">Choose a dish or category</option>
+                <select className={control + ' owner-menu-select'} required value={rule.to.id ? valueOf(rule.to) : ''} onChange={e => change(index, { ...rule, to: asTarget(e.target.value) })}>
+                  <option value="">Choose a dish or category</option>
                   {optionsFor(rule.to.id ? valueOf(rule.to) : '')}
                 </select>
               </label>
@@ -130,9 +130,9 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
       </form>
       <section className="space-y-2 border-t border-current/20 pt-3" aria-label="Customer preview">
         <h3 className="font-semibold">Customer preview</h3>
-        <label className="block max-w-sm text-sm">Preview for dish<select className={control} value={example} onChange={e => setPreview(e.target.value)}>
+        <label className="block max-w-sm text-sm">Preview for dish<select className={control + ' owner-menu-select'} value={example} onChange={e => setPreview(e.target.value)}>
           {!examples.length && <option value="">No available dishes</option>}
-          {examples.map(item => <option key={item.id} value={item.id} className="text-black">{item.name}</option>)}
+          {examples.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select></label>
         {suggestions.length ? <Recommendations title="Goes well with" suggestions={suggestions} />
           : <p className="text-sm">{settings.enabled ? 'No matching available suggestions for this dish.' : 'Enable recommendations to preview them.'}</p>}

@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep offer and suggestion option labels readable
+- Four local DOM/CSS checks verify both color palettes, scoped styles, and preserving native select controls. Actual OS popup rendering and signed-in/device acceptance remain separate. No offer or recommendation settings were changed.
+
 ## 6 December · keep suggestions optional when plan details are incomplete
 - Reproduced six malformed responses crossing the recommendation API boundary. All fifteen focused tests passed after validation, including retries and valid dish and category identifiers. No new analytics or tracking.
 

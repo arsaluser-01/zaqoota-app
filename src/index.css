@@ -115,6 +115,23 @@ model-viewer.dish-model-viewer {
   }
 }
 
+/* Match the owner menu's native suggestion and offer selectors in both themes. */
+.owner-menu-select :is(option, optgroup) {
+  background-color: #FFFFFF;
+  color: #1C2520;
+}
+.owner-menu-select:focus-visible {
+  outline: 2px solid #354720;
+  outline-offset: 2px;
+}
+:where(.dark, [data-theme="dark"]) .owner-menu-select :is(option, optgroup) {
+  background-color: #242D26;
+  color: #F5F2EB;
+}
+:where(.dark, [data-theme="dark"]) .owner-menu-select:focus-visible {
+  outline-color: #C5A059;
+}
+
 /* Keep native dish-editor fields readable across focus, validation and autofill. */
 .dish-editor :is(input:not([type="file"]), textarea, select):focus-visible {
   outline: 2px solid #C5A059; outline-offset: 2px;
