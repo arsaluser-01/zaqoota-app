@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On an authorized isolated signed-in manager fixture, test failed roster reads and distinguish a confirmed write from an unconfirmed transfer or timing change. Leave existing staging tables, staff, settings and production untouched.
+
 With authorized staff access, distinguish a failed workspace load from an empty restaurant list, verify retry and reconnect, and confirm the displayed restaurant stays correct. No invitation or request changes.
 
 With a legitimate signed-in staff fixture, interrupt an isolated action response, confirm a clear message and refreshed queue, then recheck the actual status before any retry. Do not change existing requests.

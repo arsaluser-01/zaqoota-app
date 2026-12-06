@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep manager roster reads and updates reliable
+- Ignore older roster results in the service queue. Failed roster reads keep confirmed settings, and manager transfers and timing updates unlock and report unconfirmed responses rather than success.
+
 ## 6 December · recover the staff restaurant list on reconnect
 - A failed workspace read now offers Retry and also refreshes when the connection returns. Confirmed lists are kept during errors, and slow old replies cannot overwrite a newer one.
 

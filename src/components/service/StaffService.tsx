@@ -147,6 +147,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [sound, setSound] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<StaffNotificationPermission>(getStaffNotificationPermission);
   const [managerData, setManagerData] = useState<ManagerData | null>(null);
+  const managerRead = useRef(0);
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [view, setView] = useState<'requests' | 'orders' | 'tables' | 'loyalty' | 'team' | 'settings' | 'shift'>('tables');
   const [selectedTable, setSelectedTable] = useState('');
@@ -253,12 +254,18 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
 
   const loadManagerData = useCallback(async () => {
     if (restaurant.role === 'waiter') return;
+    const request = ++managerRead.current;
     try {
       const { data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id });
-      if (!error) setManagerData(data);
+      if (request === managerRead.current && !error && Array.isArray(data?.tables) && Array.isArray(data?.staff)) {
+        setManagerData(data);
+      }
     } catch { /* Preserve the last confirmed manager settings until another refresh. */ }
   }, [restaurant.id, restaurant.role]);
-  useEffect(() => { void loadManagerData(); }, [loadManagerData]);
+  useEffect(() => {
+    void loadManagerData();
+    return () => { managerRead.current++; };
+  }, [loadManagerData]);
   useEffect(() => {
     if (restaurant.role === 'waiter') return;
     const timer = window.setInterval(() => { void loadManagerData(); }, 30000);
@@ -467,10 +474,25 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   const [waiter, setWaiter] = useState('');
   const [rules, setRules] = useState({ reminder: 5, manager: 10, critical: 15 });
   const load = useCallback(async () => {
-    const { data: result, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurantId });
-    if (error) setMessage('Manager controls could not be loaded.');
-    else { setData(result); setMessage(''); setTable(current => (result as ManagerData).tables.includes(current) ? current : (result as ManagerData).tables[0] ?? '');
-      if ((result as ManagerData).escalation) setRules({ reminder: (result as ManagerData).escalation!.reminder_minutes, manager: (result as ManagerData).escalation!.manager_minutes, critical: (result as ManagerData).escalation!.critical_minutes }); }
+    try {
+      const { data: result, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurantId });
+      if (error || !Array.isArray(result?.tables) || !Array.isArray(result?.staff)) {
+        setMessage('Manager controls could not refresh.');
+        return false;
+      }
+      const snapshot = result as ManagerData;
+      setData(snapshot);
+      setMessage('');
+      setTable(current => snapshot.tables.includes(current) ? current : snapshot.tables[0] ?? '');
+      if (snapshot.escalation) {
+        const { reminder_minutes, manager_minutes, critical_minutes } = snapshot.escalation;
+        setRules({ reminder: reminder_minutes, manager: manager_minutes, critical: critical_minutes });
+      }
+      return true;
+    } catch {
+      setMessage('Manager controls could not refresh.');
+      return false;
+    }
   }, [restaurantId]);
   useEffect(() => { void load(); }, [load]);
 
@@ -480,10 +502,18 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   async function reassign(target: string | null) {
     if (!table || !supabase) return;
     setBusy(true); setMessage('');
-    const { error } = await supabase.rpc('service_reassign_table', { p_restaurant: restaurantId, p_table: table, p_user: target });
-    if (error) setMessage(error.code === '22023' ? 'Choose an active waiter and table, then try again.' : 'Could not update this table assignment.');
-    else { await load(); setMessage(target ? 'Table responsibility updated.' : 'Table responsibility released.'); setWaiter(''); }
-    setBusy(false);
+    try {
+      const { data: result, error } = await supabase.rpc('service_reassign_table', { p_restaurant: restaurantId, p_table: table, p_user: target });
+      if (error || result !== true) {
+        setMessage(error?.code === '22023' ? 'Choose an active waiter and table, then try again.' : 'Could not confirm this table assignment. Review the latest roster before retrying.');
+        return;
+      }
+      const refreshed = await load();
+      setMessage((target ? 'Table responsibility updated.' : 'Table responsibility released.') + (refreshed ? '' : ' The roster could not refresh.'));
+      setWaiter('');
+    } catch {
+      setMessage('Could not confirm this table assignment. Review the latest roster before retrying.');
+    } finally { setBusy(false); }
   }
 
   async function assignLightest() {
@@ -491,7 +521,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
     setBusy(true); setMessage('');
     try {
       const { data: latest, error: readError } = await supabase.rpc('service_manager_settings', { p_restaurant: restaurantId });
-      if (readError || !latest) { setMessage('Could not check the current waiter workload.'); return; }
+      if (readError || !Array.isArray(latest?.tables) || !Array.isArray(latest?.staff)) { setMessage('Could not check the current waiter workload.'); return; }
       const snapshot = latest as ManagerData;
       setData(snapshot);
       if (!snapshot.tables.includes(table) || snapshot.staff.some(member => member.tables.includes(table))) {
@@ -518,15 +548,24 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   async function saveRules() {
     if (!supabase) return;
     setBusy(true); setMessage('');
-    const { error } = await supabase.rpc('service_set_escalation_rules', { p_restaurant: restaurantId, p_reminder: rules.reminder, p_manager: rules.manager, p_critical: rules.critical });
-    if (error) setMessage(error.code === '22023' ? 'Use increasing thresholds: reminder, manager escalation, then critical.' : 'Could not save escalation timing.');
-    else { await load(); setMessage('Escalation timing saved. The database checks for overdue requests every minute.'); }
-    setBusy(false);
+    try {
+      const { data: result, error } = await supabase.rpc('service_set_escalation_rules', { p_restaurant: restaurantId, p_reminder: rules.reminder, p_manager: rules.manager, p_critical: rules.critical });
+      if (error || result !== true) {
+        setMessage(error?.code === '22023' ? 'Use increasing thresholds: reminder, manager escalation, then critical.' : 'Could not confirm escalation timing. Review the current timing before retrying.');
+        return;
+      }
+      const refreshed = await load();
+      setMessage(refreshed ? 'Escalation timing saved. The database checks for overdue requests every minute.'
+        : 'Escalation timing saved, but the current settings could not refresh.');
+    } catch {
+      setMessage('Could not confirm escalation timing. Review the current timing before retrying.');
+    } finally { setBusy(false); }
   }
 
   return <section className="space-y-5" aria-labelledby="manager-operations">
     <header><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Service command</p><h2 id="manager-operations" className="mt-1 font-heading text-2xl font-extrabold">Team & assignments</h2><p className="mt-1 max-w-2xl text-sm text-[#636D64] dark:text-[#9BA69C]">Balance current table responsibility, open requests and staff availability. Assignment transfers are recorded in the staging audit history.</p></header>
     {message && <p role="status" className="text-sm">{message}</p>}
+    {!data && message && <button type="button" className={button} disabled={busy} onClick={() => void load()}>Retry loading manager controls</button>}
     {!data && !message && <p role="status" className="text-sm">Loading roster…</p>}
     {data?.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No waiter accounts yet. Invite a waiter from Settings.</p>}
     {data && <>

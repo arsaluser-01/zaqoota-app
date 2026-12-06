@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep manager roster reads and updates reliable
+- Ten focused local cases covered older reads overwriting assignments, malformed readback, stuck controls after connection loss, unconfirmed write responses and confirmed writes with failed refresh. No manager assignments or timing changed on hosted staging.
+
 ## 6 December · recover the staff restaurant list on reconnect
 - Five simulated StaffService cases covered the original lack of retry, successful reconnect, confirmed empty versus malformed data, and a stale reply. It is not signed-in staging verification.
 
