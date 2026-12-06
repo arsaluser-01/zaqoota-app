@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On the same read-only QA fixture, choose three portions of a configurable dish, open customization and cancel. Confirm focus and the three-unit preview both survive, without adding to the cart.
+
 In read-only test-table acceptance, open a configurable dish from its details, change quantity, then open customization and close it. Verify the top dialog is interactable and focus returns without adding to the cart.
 
 On a designated test table only, choose multiple units of a configurable dish and verify the quantity-aware options preview. Do not confirm the cart or place a hosted order.

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep quantity when dish customization is canceled
+- Opening required sizes and extras is a draft step, so dismissing the dialog preserves the count in the original dish. Straight additions and removing an existing selection keep their previous reset.
+
 ## 6 December · place customization above the open dish details
 - Use the shared native dialog lifecycle so choosing options opens above the existing dish, retains keyboard focus, and returns to the original action on close.
 

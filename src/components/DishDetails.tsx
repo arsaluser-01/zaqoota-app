@@ -1166,11 +1166,13 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                     onClick={() => {
                       if (isSelected) {
                         onUpdateCartQuantity(item.id, 0);
-                      } else {
-                        onAddToCart(item, localQty);
+                        setLocalQty(1);
+                        return;
                       }
-                      // Later cancellation or cart removal must not reveal the old draft.
-                      setLocalQty(1);
+
+                      onAddToCart(item, localQty);
+                      // Opening options has not added anything yet. Keep the quantity if options are dismissed.
+                      if (!item.order_options?.some(group => group.is_available)) setLocalQty(1);
                     }}
                     className="flex-1 min-h-[44px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
                   >

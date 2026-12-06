@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep quantity when dish customization is canceled
+- The live 390 px test showed that three portions and an extra totaled Rs 540, but Escape returned focus to a one-unit button. Three isolated actual-handler checks confirm the old reset, the new configurable draft behavior, and unchanged direct add/removal.
+
 ## 6 December · place customization above the open dish details
 - Seven local cases across the quantity and dialog changes passed. The nested modal test confirms two native dialogs, focus on the options close action, and return of focus and scroll state on cancel.
 
