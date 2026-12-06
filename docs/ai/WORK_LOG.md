@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover an unavailable shared dish link
+- Reproduced a missing item at a valid restaurant giving an inaccurate missing-menu message and demo label. Five render and interaction checks pass, including the encoded original table and unaffected actual menu/connection errors.
+
 ## 6 December · recheck WhatsApp drafts when prices become unverified
 - Reproduced a reviewed link remaining available during a later failed pricing check. Three simulated React tests cover hiding the old link, requiring a new review after recovery, and keeping the link hidden after a failed retry. No chat was opened or sent.
 

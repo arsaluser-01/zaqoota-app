@@ -652,7 +652,7 @@ function Application() {
       <MenuNotFound
         code={route.code}
         errorType="not_found"
-        onTryDemo={closeDish}
+        onBackToMenu={closeDish}
       />
     );
   }

@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify an unavailable shared dish URL in an authorized protected menu shows its own recovery, returns to the same table, and is distinct from a truly unavailable menu. No menu or cart mutations.
+
 For WhatsApp acceptance, review an isolated guest draft without opening or sending it, interrupt a later price check and confirm the link is hidden. Regain connection and re-review the unchanged selection. Do not contact a restaurant.
 
 For cart pricing acceptance on an authorized isolated draft, interrupt the price read, verify the bundle and retry control remain without submitting, then regain the connection and verify a successful review. Do not touch existing orders or use the production environment.

@@ -8,6 +8,7 @@ interface MenuNotFoundProps {
   errorType?: MenuErrorType | null;
   onRetry?: () => void;
   onTryDemo?: () => void;
+  onBackToMenu?: () => void;
 }
 
 export const MenuNotFound: React.FC<MenuNotFoundProps> = ({
@@ -15,6 +16,7 @@ export const MenuNotFound: React.FC<MenuNotFoundProps> = ({
   errorType = 'not_found',
   onRetry,
   onTryDemo,
+  onBackToMenu,
 }) => {
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-6 text-center transition-colors relative">
@@ -64,7 +66,19 @@ export const MenuNotFound: React.FC<MenuNotFoundProps> = ({
         </>
       )}
 
-      {(errorType === 'not_found' || !['missing_config', 'network_error', 'server_error'].includes(errorType || '')) && (
+      {onBackToMenu && (
+        <>
+          <div className="w-16 h-16 rounded-2xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mb-4 shadow-xs">
+            <Utensils className="w-8 h-8 text-[#C5A059]" aria-hidden="true" />
+          </div>
+          <h1 className="text-2xl font-extrabold font-heading mb-2">Dish unavailable</h1>
+          <p className="text-sm text-[#636D64] dark:text-[#9BA69C] max-w-xs mb-6">
+            This dish is no longer in the menu. You can still see what’s available at this table.
+          </p>
+        </>
+      )}
+
+      {!onBackToMenu && (errorType === 'not_found' || !['missing_config', 'network_error', 'server_error'].includes(errorType || '')) && (
         <>
           <div className="w-16 h-16 rounded-2xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mb-4 text-[#9E7B35] dark:text-[#C5A059] shadow-xs">
             <Utensils className="w-8 h-8 text-[#C5A059]" />
@@ -88,7 +102,13 @@ export const MenuNotFound: React.FC<MenuNotFoundProps> = ({
             <span>Try again</span>
           </button>
         )}
-        {onTryDemo && (
+        {onBackToMenu && (
+          <button type="button" onClick={onBackToMenu}
+            className="min-h-[48px] px-6 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-bold text-sm rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+            Back to menu
+          </button>
+        )}
+        {!onBackToMenu && onTryDemo && (
           <button
             onClick={onTryDemo}
             className="min-h-[48px] px-6 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] font-bold text-sm rounded-xl flex items-center gap-2 cursor-pointer transition-colors shadow-xs"

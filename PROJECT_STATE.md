@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover an unavailable shared dish link
+- An unavailable dish within a valid menu now offers Back to menu rather than implying the restaurant menu disappeared or opening a demo. The existing navigation keeps the table.
+
 ## 6 December · recheck WhatsApp drafts when prices become unverified
 - If a price refresh fails after the user reviewed a WhatsApp draft, hide its old link. A new successful review is required even if the draft text has not changed.
 
