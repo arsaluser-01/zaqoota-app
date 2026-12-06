@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · show QR loading until the current request resolves
+- Show the loading state on a first link and when opening a different table scope. Only a settled request for the current link can display its menu or error.
+
 ## 6 December · reset owner menu search and filters between restaurants
 - A different restaurant’s menu opens on all active dishes with a blank search. Staying in the same restaurant keeps the user’s working filters.
 

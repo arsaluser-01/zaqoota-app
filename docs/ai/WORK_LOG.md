@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · show QR loading until the current request resolves
+- Three local React checks reproduced the incorrect first-paint error, confirmed genuine missing-menu status afterward, and ignored old replies after table/restaurant switches. No hosted traffic or orders.
+
 ## 6 December · reset owner menu search and filters between restaurants
 - Three isolated React cases reproduced old filter carryover and verified the restaurant reset, normal same-menu continuity, and manual reset. No hosted menu writes.
 

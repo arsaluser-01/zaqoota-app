@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+In read-only phone acceptance, open valid and unknown synthetic QR links on a slower connection. A link should show Loading first, then its own menu or correction, without an outdated menu error.
+
 In authorized read-only owner acceptance, open a test menu with archived/category/search filters and switch to a different restaurant. Confirm the next restaurant shows its active dishes without the previous search.
 
 On an authorized isolated staff fixture only, check the workspace after a confirmed membership change, independently from ordinary reconnects. This change does not grant roles, change access, or modify staff records.

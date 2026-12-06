@@ -80,6 +80,7 @@ function Application() {
   const hasUrdu = menuData ? hasUrduMenuText(menuData) : false;
   const [offersSelected, setOffersSelected] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [menuResultScope, setMenuResultScope] = useState<string | null>(null);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
@@ -356,6 +357,7 @@ function Application() {
     if (!route.code) {
       setMenuData(null);
       setMenuDataCode('');
+      setMenuResultScope(null);
       setErrorType(null);
       return;
     }
@@ -365,6 +367,7 @@ function Application() {
 
     fetchPricedMenu(route.code).then(({ data, errorType, snapshot }) => {
       if (requestId !== menuRequestId.current || cartScopeRef.current !== cartScope) return;
+      setMenuResultScope(cartScope);
       setLoading(false);
 
       if (errorType || !data) {
@@ -630,11 +633,11 @@ function Application() {
   }
 
   // 4. Loading state for customer menu
-  if (loading || (menuData && menuDataCode !== route.code)) {
+  if (loading || menuResultScope !== cartScope || (menuData && menuDataCode !== route.code)) {
     return (
       <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
-        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-semibold tracking-wide">Loading menu...</p>
+        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" aria-hidden="true" />
+        <p role="status" className="text-sm font-semibold tracking-wide">Loading menu...</p>
       </div>
     );
   }
