@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep the menu available if offers cannot be verified
+- Base menu data is independent from offers response failures. Incomplete snapshots are not treated as verified prices; retry remains available without deleting customers’ drafts.
+
 ## 6 December · recover owner recommendation settings safely
 - If the settings response is missing or invalid, do not show editable defaults. Offer a retry; if a save response is interrupted, keep the draft and report that the save is unconfirmed.
 

@@ -1,6 +1,6 @@
 import type { MenuItem } from '../types/menu';
 
-export type DishDiscount = { id: string; dish_id: string; title: string; kind: 'percent' | 'fixed'; amount: number; original: number; price: number };
+export type DishDiscount = { id: string; dish_id: string; title: string; kind?: 'percent' | 'fixed'; amount?: number; original: number; price: number };
 export type BundleOffer = {
   id: string; title: string; badge?: string | null; original: number; separate: number; price: number; poster_path: string | null;
   contents: { id?: string; name: string; quantity: number }[];

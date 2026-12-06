@@ -1,0 +1,53 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchPricedMenu } from './offersApi';
+
+const {rpc, readMenu}=vi.hoisted(()=>({rpc:vi.fn(),readMenu:vi.fn()}));
+vi.mock('./supabase',()=>({supabase:{rpc},fetchPublicMenu:readMenu}));
+const dish={id:'tea',category_id:'drinks',price:100,name:'Tea',description:'',poster_path:null,glb_path:null,usdz_path:null};
+const menu={data:{restaurant:{id:'cafe',name:'Cafe'},categories:[{id:'drinks',name:'Drinks'}],items:[dish]},error:null,errorType:null};
+const snapshot={as_of:'2026-12-06T09:24:00Z',refresh_at:null,discounts:[],bundles:[]};
+const discount={id:'discount',title:'Tea deal',dish_id:'tea',original:100,price:75};
+beforeEach(()=>{
+  rpc.mockReset().mockResolvedValue({data:snapshot,error:null});
+  readMenu.mockReset().mockResolvedValue(menu);
+});
+describe('menu availability and optional offers',()=>{
+  it('still shows the basic menu when the offers request rejects',async()=>{
+    rpc.mockRejectedValueOnce(new Error('Interrupted'));
+    const result=await fetchPricedMenu('cafe');
+    expect(result.snapshot).toBeNull();expect(result.data?.items[0].price).toBe(100);
+    expect(result.errorType).toBeNull();
+  });
+  it('never uses attached offers data when the server reports an error',async()=>{
+    rpc.mockResolvedValueOnce({data:{...snapshot,discounts:[discount]},error:{message:'Could not confirm offers'}});
+    const result=await fetchPricedMenu('cafe');expect(result.snapshot).toBeNull();expect(result.data?.items[0].price).toBe(100);
+  });
+  it('keeps a real error distinguishable from a valid empty menu',async()=>{
+    readMenu.mockRejectedValueOnce(new Error('Interrupted'));
+    const result=await fetchPricedMenu('cafe');
+    expect(result).toMatchObject({data:null,errorType:'network_error',snapshot:null});
+    readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,items:[]}});
+    const empty=await fetchPricedMenu('cafe');expect(empty.data?.items).toEqual([]);expect(empty.snapshot).toEqual(snapshot);
+  });
+  it.each([
+    {...snapshot,discounts:[null]},
+    {...snapshot,discounts:[{...discount,price:null}]},
+    {...snapshot,bundles:[{id:'bundle',price:50}]},
+    {...snapshot,refresh_at:'tomorrow'},
+  ])('keeps a malformed offer snapshot out of menu pricing',async data=>{
+    rpc.mockResolvedValueOnce({data,error:null});
+    const result=await fetchPricedMenu('cafe');expect(result.snapshot).toBeNull();expect(result.data?.items[0].price).toBe(100);
+  });
+  it('preserves current and legacy SQL discount shapes and a priced bundle',async()=>{
+    const bundle={id:'tea-set',title:'Tea set',badge:null,price:150,original:200,separate:175,poster_path:null,contents:[{id:'tea',name:'Tea',quantity:2}]};
+    rpc.mockResolvedValueOnce({data:{...snapshot,discounts:[discount],bundles:[bundle]},error:null});
+    const legacy=await fetchPricedMenu('cafe');expect(legacy.data?.items[0].price).toBe(75);expect(legacy.snapshot?.bundles).toEqual([bundle]);
+    rpc.mockResolvedValueOnce({data:{...snapshot,discounts:[{...discount,kind:'percent',amount:25}]},error:null});
+    expect((await fetchPricedMenu('cafe')).data?.items[0].offer).toMatchObject({kind:'percent',amount:25});
+  });
+  it('does not query offers for the demo and retains not-found without a price snapshot',async()=>{
+    const demo=await fetchPricedMenu('demo');expect(demo.snapshot).toBeNull();expect(rpc).not.toHaveBeenCalled();
+    readMenu.mockResolvedValueOnce({data:null,error:'Menu not found',errorType:'not_found'});
+    const missing=await fetchPricedMenu('unknown');expect(missing).toMatchObject({data:null,errorType:'not_found',snapshot:null});
+  });
+});
