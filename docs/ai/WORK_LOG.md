@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · paste a QR menu link
+- The original form sent the whole pasted link as a restaurant code. Four isolated React DOM checks and ten parsing cases verified the repair, including manual and demo entry, table conflict recovery and keeping separate deployments separate. Native phone scans are not covered.
+
 ## 6 December · print only the current menu QR
 - In the original owner QR component, switching table could leave the old PNG downloadable under the new filename. Four isolated React checks verified the patched output, pending and failed generation, retry, and switching restaurant. No physical phone scan or actual print was performed.
 

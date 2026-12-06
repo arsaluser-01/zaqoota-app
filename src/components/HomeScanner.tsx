@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { QrCode, ArrowRight, Utensils, Box } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { resolveMenuEntry } from '../lib/menuEntry';
 
 interface HomeScannerProps {
   onNavigateToCode: (code: string, table?: string) => void;
@@ -16,10 +17,17 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
   const [codeInput, setCodeInput] = useState('');
   const [tableInput, setTableInput] = useState('');
 
+  const [entryError, setEntryError] = useState('');
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!codeInput.trim()) return;
-    onNavigateToCode(codeInput.trim(), tableInput.trim() || undefined);
+    const entry = resolveMenuEntry(codeInput, tableInput, window.location.origin);
+    if ('error' in entry) {
+      setEntryError(entry.error);
+      return;
+    }
+    setEntryError('');
+    onNavigateToCode(entry.code, entry.table);
   };
 
   return (
@@ -44,7 +52,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
         {invalidLink && (
           <div role="alert" id="menu-link-recovery" className="rounded-xl border border-[#987038] bg-[#FFF5DF] p-4 text-sm text-[#4D351B] dark:border-[#C5A059] dark:bg-[#35281B] dark:text-[#FFEDC5]">
             <p className="font-bold">This link couldn’t be opened.</p>
-            <p className="mt-1">Scan the restaurant’s QR code again or enter the restaurant code below.</p>
+            <p className="mt-1">Scan the restaurant’s QR code again, paste its menu link, or enter its restaurant code below.</p>
           </div>
         )}
         {/* Quick Demo Preview Action */}
@@ -80,11 +88,11 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
           <div className="flex items-center gap-2 mb-2 text-[#1C2520] dark:text-[#F5F2EB]">
             <QrCode className="w-5 h-5 text-[#C5A059]" />
             <h2 className="text-base font-bold font-heading">
-              Have a restaurant QR or code?
+              Have a restaurant QR or menu link?
             </h2>
           </div>
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-3">
-            Normally customers open menus by scanning the QR on their table. You can also enter the code below:
+            Scan the QR on your table, or paste a menu link from this site. You can also enter a restaurant code.
           </p>
 
           <div className="space-y-3">
@@ -93,7 +101,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
                 htmlFor="restaurant-code-input"
                 className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
               >
-                Restaurant Code
+                Restaurant code or menu link
               </label>
               <input
                 id="restaurant-code-input"
@@ -101,10 +109,10 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
                 autoCapitalize="none"
                 autoComplete="off"
                 spellCheck={false}
-                aria-describedby={invalidLink ? 'menu-link-recovery' : undefined}
+                aria-describedby={entryError ? 'menu-entry-error' : invalidLink ? 'menu-link-recovery' : undefined}
                 placeholder="e.g. bistro-paris, demo"
                 value={codeInput}
-                onChange={(e) => setCodeInput(e.target.value)}
+                onChange={(e) => { setCodeInput(e.target.value); setEntryError(''); }}
                 className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]"
               />
             </div>
@@ -123,10 +131,17 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
                 spellCheck={false}
                 placeholder="e.g. 5"
                 value={tableInput}
-                onChange={(e) => setTableInput(e.target.value)}
+                onChange={(e) => { setTableInput(e.target.value); setEntryError(''); }}
+                aria-describedby={entryError ? 'menu-entry-error' : undefined}
                 className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]"
               />
             </div>
+
+            {entryError && (
+              <p id="menu-entry-error" role="alert" className="text-xs font-medium text-red-800 dark:text-red-300">
+                {entryError}
+              </p>
+            )}
 
             <button
               type="submit"

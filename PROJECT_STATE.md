@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · paste a QR menu link
+- Customer entry accepts a copied menu link for the current site and retains its table. It explains conflicting table values, malformed links, and links for another deployment without opening the wrong menu.
+
 ## 6 December · print only the current menu QR
 - QR download and print stay disabled until the image matches the displayed menu link. A failed generation offers a retry rather than leaving a previous code downloadable.
 

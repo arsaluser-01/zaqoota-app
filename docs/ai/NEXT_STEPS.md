@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For customer link entry, use the protected staging homepage to paste a menu link for the same site and confirm the displayed table, without changing its order or opening a session. Keep actual phone camera and QR scanning separate.
+
 For QR acceptance, generate a code for an authorized new staging test table and scan it on Android and iPhone. Confirm the correct restaurant and table before printing; do not use an existing table for mutations.
 
 On legitimate protected staging, switch between two authorized owner restaurants without modifying any menu. Verify only the selected restaurant appears, and a refresh error is distinct from an empty menu. Recheck an authorized synthetic menu import while the same menu reloads.
