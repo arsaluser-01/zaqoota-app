@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Use an authorized isolated waiter only to verify display name and availability outcomes after a dropped response; preserve known settings and allow retry. Do not change a working staff account.
+
 On an authorized isolated signed-in manager fixture, test failed roster reads and distinguish a confirmed write from an unconfirmed transfer or timing change. Leave existing staging tables, staff, settings and production untouched.
 
 With authorized staff access, distinguish a failed workspace load from an empty restaurant list, verify retry and reconnect, and confirm the displayed restaurant stays correct. No invitation or request changes.

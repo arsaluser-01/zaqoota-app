@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep waiter name and shift status truthful on retries
+- Do not display staff profile or shift changes as saved without the corresponding server confirmation. Retain name edits and the last confirmed availability during an interrupted response.
+
 ## 6 December · keep manager roster reads and updates reliable
 - Ignore older roster results in the service queue. Failed roster reads keep confirmed settings, and manager transfers and timing updates unlock and report unconfirmed responses rather than success.
 

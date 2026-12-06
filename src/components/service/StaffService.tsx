@@ -117,15 +117,26 @@ type ManagerData = { tables: string[]; escalation?: { reminder_minutes: number; 
 function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant; onSaved: () => Promise<void> }) {
   const [name, setName] = useState(restaurant.display_name ?? '');
   const [editing, setEditing] = useState(!restaurant.display_name);
+  const [confirmedName, setConfirmedName] = useState(restaurant.display_name ?? '');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => { setName(restaurant.display_name ?? ''); setEditing(!restaurant.display_name); }, [restaurant.display_name]);
+  useEffect(() => { setName(restaurant.display_name ?? ''); setConfirmedName(restaurant.display_name ?? ''); setEditing(!restaurant.display_name); }, [restaurant.display_name]);
   async function save(event: FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage('');
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true); setMessage('');
     try {
-      const { error } = await supabase!.rpc('service_set_display_name', { p_restaurant: restaurant.id, p_name: name.trim() });
-      if (error) setMessage('Could not save your staff name.');
-      else { setEditing(false); await onSaved(); }
+      const { data, error } = await supabase!.rpc('service_set_display_name', { p_restaurant: restaurant.id, p_name: name.trim() });
+      if (error || typeof data !== 'string' || !data.trim()) {
+        setMessage('Could not confirm your staff name. Your edit was kept.');
+        return;
+      }
+      setConfirmedName(data);
+      setName(data);
+      setEditing(false);
+      void onSaved();
+    } catch {
+      setMessage('Could not confirm your staff name. Your edit was kept.');
     } finally { setBusy(false); }
   }
   return <section className="rounded-2xl border border-[#E6E2D8] bg-white px-4 py-3 dark:border-[#2F3B32] dark:bg-[#1A201B]">
@@ -133,8 +144,8 @@ function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant;
       <label className="min-w-[180px] flex-1 space-y-1"><span className="text-xs font-semibold">Your name shown to the team</span>
         <input className={input} value={name} onChange={event => setName(event.target.value)} maxLength={60} required placeholder="e.g. Ahmed" /></label>
       <button className={button} disabled={busy}>{busy ? 'Saving…' : 'Save name'}</button>
-      {restaurant.display_name && <button type="button" className={button} onClick={() => { setName(restaurant.display_name ?? ''); setEditing(false); }}>Cancel</button>}
-    </form> : <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm">Signed in as <strong>{restaurant.display_name}</strong></p><button className={button} onClick={() => setEditing(true)}>Edit name</button></div>}
+      {confirmedName && <button type="button" className={button} disabled={busy} onClick={() => { setName(confirmedName); setEditing(false); }}>Cancel</button>}
+    </form> : <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm">Signed in as <strong>{confirmedName}</strong></p><button className={button} onClick={() => setEditing(true)}>Edit name</button></div>}
     {message && <p role="alert" className="mt-2 text-sm">{message}</p>}
   </section>;
 }
@@ -448,10 +459,17 @@ function ShiftSummary({ requests, userId, restaurant }: { requests: ServiceReque
   async function setState(next: 'available' | 'break' | 'off_shift') {
     if (!supabase || busy) return;
     setBusy(true); setMessage('');
-    const { error } = await supabase.rpc('service_set_availability', { p_restaurant: restaurant.id, p_availability: next });
-    if (error) setMessage('Could not update your shift status. Try again.');
-    else { setAvailability(next); setMessage(`Status set to ${next === 'off_shift' ? 'off shift' : next}.`); }
-    setBusy(false);
+    try {
+      const { data, error } = await supabase.rpc('service_set_availability', { p_restaurant: restaurant.id, p_availability: next });
+      if (error || data !== true) {
+        setMessage('Could not confirm your shift status. The last confirmed status is still shown.');
+        return;
+      }
+      setAvailability(next);
+      setMessage(`Status set to ${next === 'off_shift' ? 'off shift' : next}.`);
+    } catch {
+      setMessage('Could not confirm your shift status. The last confirmed status is still shown.');
+    } finally { setBusy(false); }
   }
 
   return <section className="space-y-5" aria-labelledby="shift-summary-title">

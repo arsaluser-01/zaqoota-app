@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep waiter name and shift status truthful on retries
+- Three local React checks passed, including original false availability success on an empty reply, retry after a thrown response, and preserving a typed name until a confirmed receipt. No hosted profile or shift changed.
+
 ## 6 December · keep manager roster reads and updates reliable
 - Ten focused local cases covered older reads overwriting assignments, malformed readback, stuck controls after connection loss, unconfirmed write responses and confirmed writes with failed refresh. No manager assignments or timing changed on hosted staging.
 
