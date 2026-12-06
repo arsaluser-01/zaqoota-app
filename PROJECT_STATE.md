@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep suggestions optional when plan details are incomplete
+- Validate recommendation rules and item identifiers before the menu uses them. Incomplete suggestions remain retryable rather than being cached or interrupting the menu.
+
 ## 6 December · reconcile owner operations report statuses
 - Validate the UTC calendar dates and reconcile each by-kind request state with the summary before showing the report.
 

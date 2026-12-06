@@ -47,3 +47,27 @@ describe('menu recommendation results', () => {
     expect(await fetchMenuRecommendations('qr-one')).toBeUndefined();
   });
 });
+
+describe('recommendation plan boundaries', () => {
+  it.each([
+    { links: [null], featured: [] },
+    { links: [{ from: { kind: 'dish', id: 'burger' }, to: null }], featured: [] },
+    { links: [], featured: [{ kind: 'unknown', id: 'water' }] },
+    { links: [], featured: [{ kind: 'dish', id: '' }] },
+    { links: [], featured: [], allowed: 42 },
+    { links: [], featured: [], allowed: ['water', null] },
+  ])('leaves incomplete plan data unresolved', async data => {
+    rpc.mockResolvedValueOnce({ data, error: null });
+    expect(await fetchMenuRecommendations('qr-one')).toBeUndefined();
+  });
+
+  it('keeps valid exact dish, category and allowlist identifiers', async () => {
+    const plan = {
+      links: [{ from: { kind: 'category', id: 'sides' }, to: { kind: 'dish', id: 'water' } }],
+      featured: [{ kind: 'category', id: 'desserts' }],
+      allowed: ['water', 'cake'],
+    };
+    rpc.mockResolvedValueOnce({ data: plan, error: null });
+    expect(await fetchMenuRecommendations('qr-one')).toEqual(plan);
+  });
+});

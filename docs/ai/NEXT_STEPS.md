@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify that valid menu suggestions continue to load on the dish and cart, and that a temporary suggestions failure does not interrupt ordering. Use only existing safe fixtures and do not submit an order.
+
 With a legitimate signed-in owner, compare the 7-day and 30-day operations summaries and status breakdowns. Empty data and unavailable data must remain distinct; this is not a revenue or settled-purchase check.
 
 With an isolated staff queue, compare the Alerts badge to distinct pending and overdue accepted requests. Expired history should stay readable without generating a new alert; do not modify existing hosted records.

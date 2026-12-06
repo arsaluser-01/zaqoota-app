@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep suggestions optional when plan details are incomplete
+- Reproduced six malformed responses crossing the recommendation API boundary. All fifteen focused tests passed after validation, including retries and valid dish and category identifiers. No new analytics or tracking.
+
 ## 6 December · reconcile owner operations report statuses
 - Reproduced impossible parsed dates and contradictory state breakdowns. Nine local parser cases and three exact SQL-to-parser checks passed on a disposable fixture, including both periods and a confirmed empty report. No hosted analytics data was touched.
 
