@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify that the owner preview follows the most recent pasted or selected JSON instead of a slower prior file. Use synthetic local inputs and do not submit to an existing restaurant.
+
 For owner menu-price acceptance, preview an isolated synthetic structured document with decimal dish/size/add-on prices and verify the exact values. Do not save into a current restaurant.
 
 Verify structured import retry only on a newly authorized isolated owner fixture. An interrupted response must retain checked rows and the retry must show the original server receipt without repeating the import. Do not save files into a current restaurant.

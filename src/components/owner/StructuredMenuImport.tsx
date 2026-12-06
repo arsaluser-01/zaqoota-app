@@ -19,6 +19,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<StructuredImportAttempt | null>(null);
   const saving = useRef(false);
+  const fileRead = useRef(0);
   const duplicates = useMemo(() => new Set(existing.map(item => normalized(item.name))), [existing]);
 
   function read(value: string) {
@@ -78,14 +79,19 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       <label className="block space-y-1 text-sm font-semibold">Choose a JSON file
         <input ref={input} type="file" accept=".json,application/json" className={control} disabled={busy} onChange={event => {
           const file = event.target.files?.[0]; if (!file) return;
+          const request = ++fileRead.current;
           if (file.size > 220000) { setNotice('Menu JSON must be 220 KB or smaller.'); return; }
-          void file.text().then(read).catch(() => setNotice('Could not read the selected file.'));
+          void file.text().then(value => {
+            if (request === fileRead.current) read(value);
+          }).catch(() => {
+            if (request === fileRead.current) setNotice('Could not read the selected file.');
+          });
         }} />
       </label>
       <label className="block space-y-1 text-sm font-semibold">Or paste menu JSON
-        <textarea className={control + ' min-h-36 font-mono'} maxLength={220000} value={source} disabled={busy} placeholder="Paste the reviewed template JSON here" onChange={event => { setSource(event.target.value); setRows(null); }} />
+        <textarea className={control + ' min-h-36 font-mono'} maxLength={220000} value={source} disabled={busy} placeholder="Paste the reviewed template JSON here" onChange={event => { fileRead.current++; setSource(event.target.value); setRows(null); }} />
       </label>
-      <button type="button" className={button} disabled={!source.trim() || busy} onClick={() => read(source)}>Validate and preview</button>
+      <button type="button" className={button} disabled={!source.trim() || busy} onClick={() => { fileRead.current++; read(source); }}>Validate and preview</button>
     </div>}
     {rows && <div className="space-y-3">
       <div><h3 className="font-bold">Review {rows.length} dishes</h3><p className="text-sm">Confirm names, Urdu fields, prices and choices. Unchecked duplicates are preserved.</p></div>

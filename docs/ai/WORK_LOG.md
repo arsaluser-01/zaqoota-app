@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep the latest structured menu preview
+- Reproduced a slow first file replacing the newer preview. Three dedicated simulated React cases pass, and the entire local structured import retry and parser-helper fixture remains green with 13 checks. No file sent to a hosted service.
+
 ## 6 December · accept exact two-decimal structured menu prices
 - Reproduced the parser rejecting a valid PKR 19.99 price. Eighteen focused tests passed for original reproduction, exact dish and option costs, invalid amounts, and existing option rules. No live menu writes.
 

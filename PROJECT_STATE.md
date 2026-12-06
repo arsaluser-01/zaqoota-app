@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep the latest structured menu preview
+- Ignore a late response from an older chosen file when a newer file is selected or JSON is pasted into the form.
+
 ## 6 December · accept exact two-decimal structured menu prices
 - Validate dish, variant and add-on prices with the same non-negative two-decimal PKR check, avoiding false rejection from binary floating-point multiplication.
 
