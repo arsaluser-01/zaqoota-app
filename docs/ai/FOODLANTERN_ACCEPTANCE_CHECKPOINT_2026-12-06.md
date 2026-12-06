@@ -2,7 +2,7 @@
 
 **This is an interim acceptance matrix, not launch sign-off.** It reconciles the original 27 requirements against what was actually tested. PASS means the stated core behavior has evidence at the level listed; it does not imply additional device, role, or current-build checks passed. PARTIAL means there is evidence but at least one acceptance condition remains. BLOCKED means a required device, signed-in session or qualifying fixture is missing. DEFERRED means known outside this pass. A bug reproduced and resolved is recorded in its release/evidence; it is not counted as an unresolved failure merely because the latest hosted acceptance is pending.
 
-**Totals:** 7 scoped passes, 16 partial, 3 blocked, 1 deferred. Full app CI at the pinned staging commit: **471 app tests across 81 files**, lint, build and continuity successful. These are automated checks, not hosted role or physical-device acceptance.
+**Totals:** 7 scoped passes, 16 partial, 3 blocked, 1 deferred. Full app CI at the pinned staging commit: **486 app tests across 83 files**, lint, build and continuity successful. These are automated checks, not hosted role or physical-device acceptance.
 
 ## Requirement-by-requirement
 
@@ -32,7 +32,7 @@
 | 22 | Menu hierarchy, density and promotions | PARTIAL | Offers separation and narrow desktop emulation passed. Visual review still needs genuine imagery and real devices; no launch certification. |
 | 23 | Theme-consistent selectors | PARTIAL | Owner filter controls now have light/dark focus styles and larger touch targets; native dropdown rendering and the complete owner/admin matrix still need phone checks. |
 | 24 | Analytics-informed recommendation priorities | PARTIAL | Deterministic eligibility verified. Analytics-based ranking/attribution is not connected or claimed. |
-| 25 | Structured menu import and AI review | PASS | Hosted synthetic bilingual import and variants through owner review passed historically. AI extraction intentionally remains mocked in this scope. |
+| 25 | Structured menu import and AI review | PASS | Historical hosted synthetic import passed. Current isolated PostgreSQL verified exact base/variant/add-on prices, unavailable initial dishes, replayed receipts and duplicate counts. Simulated owner preview ignores stale reads. Current signed-in acceptance remains separate; AI extraction stays mocked. |
 | 26 | Owner operations analytics | PARTIAL | Historical owner 7/30-day pages observed; latest context fix passed local slow-response and restaurant-switch checks and is on staging. Exact signed-in current-build retest still open. Not settled revenue. |
 | 27 | Protected staging separate from production | PASS | Exact protected Cloudflare preview, staging branch and isolated Supabase were checked. No production changes in this remediation. |
 
@@ -46,8 +46,9 @@
 
 ## Anchors
 
-- [Protected staging](https://codex-commercial-demo.zaqoota-app.pages.dev) and [pinned source](https://github.com/arsaluser-01/zaqoota-app/commit/38d8740d3c6597f9b6a17e6061f6e426dbecf9c2).
+- [Protected staging](https://codex-commercial-demo.zaqoota-app.pages.dev) and [pinned source](https://github.com/arsaluser-01/zaqoota-app/commit/d809172ff843c46bf51c2c773610531b6eb060da).
 - [Hosted Table 2 lifecycle](evidence/2026-12-04-staging-table-two-lifecycle.json), [staff role rehearsal](https://github.com/arsaluser-01/zaqoota-app/pull/79), [assignment guard](https://github.com/arsaluser-01/zaqoota-app/pull/80), [staff alert grouping](https://github.com/arsaluser-01/zaqoota-app/pull/81), [staff reconnect](https://github.com/arsaluser-01/zaqoota-app/pull/82), [diner reconnect and owner analytics](https://github.com/arsaluser-01/zaqoota-app/pull/84), [favorites fix](https://github.com/arsaluser-01/zaqoota-app/pull/85).
 - Recent staging fixes: [reorder feedback](https://github.com/arsaluser-01/zaqoota-app/pull/87), [owner navigation](https://github.com/arsaluser-01/zaqoota-app/pull/89), [owner menu filters](https://github.com/arsaluser-01/zaqoota-app/pull/90), [cart preparation notes](https://github.com/arsaluser-01/zaqoota-app/pull/91), [customer history recovery](https://github.com/arsaluser-01/zaqoota-app/pull/92), [owner menu switching](https://github.com/arsaluser-01/zaqoota-app/pull/93), [QR output](https://github.com/arsaluser-01/zaqoota-app/pull/94), and [pasted QR link entry](https://github.com/arsaluser-01/zaqoota-app/pull/95).
 - More staging fixes: [recommendation retry](https://github.com/arsaluser-01/zaqoota-app/pull/96), [Urdu dish suggestions](https://github.com/arsaluser-01/zaqoota-app/pull/97), [guest receipt guard](https://github.com/arsaluser-01/zaqoota-app/pull/98), [cart pricing outage](https://github.com/arsaluser-01/zaqoota-app/pull/99), and [WhatsApp fresh review](https://github.com/arsaluser-01/zaqoota-app/pull/100).
+- More protected staging fixes: [shared dish recovery](https://github.com/arsaluser-01/zaqoota-app/pull/101), [import confirmation](https://github.com/arsaluser-01/zaqoota-app/pull/102), [PKR price precision](https://github.com/arsaluser-01/zaqoota-app/pull/103), and [latest structured preview](https://github.com/arsaluser-01/zaqoota-app/pull/104).
 - Test-only drafts: [feedback flow](https://github.com/arsaluser-01/zaqoota-app/pull/88), [isolated recovery](https://github.com/arsaluser-01/zaqoota-app/pull/68), [native concurrent dining](https://github.com/arsaluser-01/zaqoota-app/pull/70), and [no-charge demo rules](https://github.com/arsaluser-01/zaqoota-app/pull/73).
