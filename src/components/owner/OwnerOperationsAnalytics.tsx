@@ -50,15 +50,22 @@ export function OwnerOperationsAnalyticsPanel({ report, days }: { report: OwnerO
 
 export function OwnerOperationsAnalytics({ restaurantId, days }: { restaurantId: string; days: 7 | 30 }) {
   const [revision, setRevision] = useState(0);
-  const [state, setState] = useState<{ loading: boolean; report: OwnerOperationsReport | null; error: boolean }>({ loading: true, report: null, error: false });
+  const requestKey = JSON.stringify([restaurantId, days, revision]);
+  const [result, setResult] = useState<{ key: string; report: OwnerOperationsReport | null; error: boolean } | null>(null);
+  const state = result?.key === requestKey
+    ? { ...result, loading: false }
+    : { loading: true, report: null, error: false };
   useEffect(() => {
     const controller = new AbortController();
-    setState({ loading: true, report: null, error: false });
     fetchOwnerOperationsAnalytics(restaurantId, days, controller.signal)
-      .then(report => setState({ loading: false, report, error: false }))
-      .catch(error => { if (!controller.signal.aborted) setState({ loading: false, report: null, error: true }); });
+      .then(report => {
+        if (!controller.signal.aborted) setResult({ key: requestKey, report, error: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setResult({ key: requestKey, report: null, error: true });
+      });
     return () => controller.abort();
-  }, [restaurantId, days, revision]);
+  }, [restaurantId, days, requestKey]);
   return state.loading ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="status" className={`${card} text-sm ${muted}`}>Loading operational activity…</div></section>
     : state.error ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="alert" className={`${card} flex flex-wrap items-center justify-between gap-3`}><div><p className="font-bold text-sm">Operational activity could not be verified</p><p className={`mt-1 text-xs ${muted}`}>Missing data is not shown as zero.</p></div><button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-11 rounded-xl border border-[#D7D0C2] dark:border-[#3A483D] px-4 text-sm font-bold inline-flex items-center gap-2"><RefreshCw className="h-4 w-4" />Try again</button></div></section>
       : state.report ? <OwnerOperationsAnalyticsPanel report={state.report} days={days} /> : null;

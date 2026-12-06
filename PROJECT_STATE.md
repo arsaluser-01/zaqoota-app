@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep operational analytics in the selected context
+- A response arriving after an owner selected another restaurant or date range could display stale values. Reports render only for the active restaurant, range and retry attempt.
+
 ## 6 December · diner service recovery
 - Isolate receipt polling failures so unaffected requests continue to update, recheck service availability on reconnect, and retry an unconfirmed send using its existing token within the open page.
 

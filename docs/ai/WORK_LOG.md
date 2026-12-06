@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · operational analytics context
+- Two local simulated UI tests reproduced stale results on a 7-to-30-day change and on a restaurant change. A separate error/retry regression stayed green. All three pass with a keyed current report and dismissal of an aborted response. No hosted report data or money changed.
+
 ## 6 December · diner service recovery
 - Four actual-component checks failed on the baseline and passed after the fix in a simulated React DOM: one failed receipt no longer hides another; service availability returns on reconnect; manual same-page retry reuses the request token; malformed responses preserve last good status. No hosted service requests or notifications sent.
 

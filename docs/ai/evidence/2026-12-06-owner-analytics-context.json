@@ -1,0 +1,12 @@
+{
+  "baseline": "c39e25b448df0beb22dfdd35d252e51626ee4507",
+  "scope": "Local simulated React DOM, mocked in-flight results",
+  "baseline_failures": 2,
+  "candidate_passes": 3,
+  "checks": [
+    "late 7-day result ignored after selecting 30 days",
+    "one restaurant's cancelled request ignored after switching",
+    "active error and retry still work"
+  ],
+  "hosted_report_accessed": false
+}

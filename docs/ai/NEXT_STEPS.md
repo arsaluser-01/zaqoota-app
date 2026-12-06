@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+After the current staged candidate passes full CI, verify analytics range switching in a legitimate signed-in owner session with sample data. No production or billing changes.
+
 Recheck the diner service recovery on a legitimate protected staging fixture only after green CI. Do not send requests to existing tables. Actual phone, intermittent mobile network, and notification results remain separate.
 
 After deploying the staff request recovery fix, verify with an authorized isolated staff browser session and no existing request mutations. Native phone notification and screen-lock acceptance remain separate.
