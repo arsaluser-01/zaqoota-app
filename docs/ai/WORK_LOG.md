@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · show useful photo loading and retry feedback
+- Narrow desktop staging verification exposed contradictory copy on a photo-less dish. Seven isolated checks cover loading, response failure and retry with focus, no unnecessary read when supplied photos exist, and retaining good photos. No uploads or hosted menu changes.
+
 ## 6 December · wait for the current table before using its menu
 - Seven isolated React cases across the scoped loading and effect changes passed. Simulated old table inventory cannot activate a price timer or a reorder; normal current-table behavior and manual review remain.
 

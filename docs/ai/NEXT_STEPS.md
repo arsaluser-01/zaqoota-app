@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+During read-only menu acceptance, check a dish with absent images and one with actual galleries. Verify the messages match what loads. Do not regard this as native 3D/AR acceptance.
+
 On the authorized read-only customer fixture, switch test tables during a slow menu response and preserve draft isolation. Do not submit an order. Review real signed-in reorder separately.
 
 In read-only phone acceptance, open valid and unknown synthetic QR links on a slower connection. A link should show Loading first, then its own menu or correction, without an outdated menu error.

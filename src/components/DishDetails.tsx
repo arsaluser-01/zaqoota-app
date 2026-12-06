@@ -1,3 +1,4 @@
+import { DishGalleryEmpty, type DishGalleryStatus } from './DishGalleryEmpty';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { ingredientEntries } from '../lib/ingredients';
 import { formatPrice } from '../lib/currency';
@@ -16,7 +17,6 @@ import { allowArDiagnostics, alertVisibility, safeArErrorName } from '../lib/arD
 import { modelReadinessTiming, ModelReadinessTiming } from '../lib/modelTimings';
 import {
   Box,
-  ImageOff,
   Rotate3d,
   Sparkles,
   Info,
@@ -76,6 +76,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   // Gallery state
   const [galleryPhotos, setGalleryPhotos] = useState<MenuItemPhoto[]>([]);
+  const [galleryStatus, setGalleryStatus] = useState<DishGalleryStatus>('loading');
+  const [galleryRetry, setGalleryRetry] = useState(0);
+  const visualPreviewRef = useRef<HTMLElement>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const [brokenPhotoIds, setBrokenPhotoIds] = useState<Set<string | number>>(new Set());
   const touchStartXRef = useRef<number | null>(null);
@@ -299,23 +302,27 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       item.photos.some((p) => p.url && (p.url.startsWith('http://') || p.url.startsWith('https://')))
     ) {
       setGalleryPhotos(item.photos);
+      setGalleryStatus('ready');
       return;
     }
 
-    fetchPublicGalleryPhotos(code, item.id).then(({ photos }) => {
+    setGalleryStatus('loading');
+    void fetchPublicGalleryPhotos(code, item.id).then(({ photos, error }) => {
       if (!isMounted) return;
-      if (photos && photos.length > 0) {
-        setGalleryPhotos(photos);
-      } else {
-        // Requirement 6: If endpoint fails, keep cover visible and show no broken placeholders
-        setGalleryPhotos([]);
+      if (error) {
+        setGalleryStatus('error');
+        return;
       }
+      setGalleryPhotos(photos);
+      setGalleryStatus('ready');
+    }).catch(() => {
+      if (isMounted) setGalleryStatus('error');
     });
 
     return () => {
       isMounted = false;
     };
-  }, [code, item.id, item.photos]);
+  }, [code, item.id, item.photos, galleryRetry]);
 
   // Requirement 9: Handle expired signed URLs by fetching fresh ones when needed
   // Requirement 6: If an image fails to load, keep cover visible and show no broken image placeholders
@@ -851,6 +858,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           {/* Visual Showcase: Swipeable 2D Photo Gallery & Stable 3D Model */}
           <section
+            ref={visualPreviewRef}
+            tabIndex={-1}
             aria-label="Dish visual preview"
             className="relative md:sticky md:top-0 w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
           >
@@ -1021,10 +1030,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   )}
                 </div>
               ) : (
-                <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] p-6 text-center">
-                  <ImageOff className="w-12 h-12 stroke-[1.5] text-[#636D64]/60 dark:text-[#9BA69C]/60 mb-2" />
-                  <p className="text-sm font-medium">No photo available</p>
-                </div>
+                <DishGalleryEmpty status={galleryStatus} onRetry={() => {
+                  visualPreviewRef.current?.focus({ preventScroll: true });
+                  setGalleryRetry(value => value + 1);
+                }} />
               )}
 
               {/* Requirement 3: "View in 3D" is visible and clickable in photos mode */}
@@ -1200,7 +1209,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             {!has3D && (
               <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
                 <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
-                <span>3D preview is not available for this dish. Enjoy the photos.</span>
+                <span>3D preview is not available for this dish.</span>
               </div>
             )}
                 {showTimings && <p className="text-xs mt-2" role="status">

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · show useful photo loading and retry feedback
+- Dish details distinguish loading, temporarily unavailable photos, and a confirmed empty gallery. Retry keeps focus in the preview and does not affect the dish, order, or AR settings.
+
 ## 6 December · wait for the current table before using its menu
 - Auto price checks and pending customer reorder wait for the selected table’s own completed menu. Timed refresh does not interrupt manual price review.
 
