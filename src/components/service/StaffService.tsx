@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
-import { actions, button, input, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
+import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import StaffTableOverview from './StaffTableOverview';
@@ -204,7 +204,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
           return;
         }
         const rows = supportedServiceRequests(data);
-        const activeRows = rows.filter(row => row.status !== 'completed');
+        const activeRows = rows.filter(isOpenServiceRequest);
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
         const { newRequests, escalatedRequests } = classifyStaffQueueAlerts(activeRows, knownUrgency, urgency);
         if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') {
@@ -361,7 +361,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const pendingCount = rows.filter(row => row.status === 'pending').length;
   const mineCount = rows.filter(row => row.accepted_by === userId && row.status === 'accepted').length;
   const doneCount = rows.filter(row => row.status === 'completed').length;
-  const overdueCount = rows.filter(row => row.status !== 'completed' && ['overdue', 'critical'].includes(serviceRequestUrgency(row))).length;
+  const attentionCount = countServiceRequestsNeedingAttention(rows);
 
   return (
     <section aria-labelledby="service-queue" className={`space-y-4 ${restaurant.role === 'waiter' ? 'pb-24 sm:pb-0' : ''}`}>
@@ -393,13 +393,13 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
           </p>}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
-        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={pendingCount + overdueCount} onChange={setView} />
+        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} onChange={setView} />
         {view === 'requests' ? <div className="space-y-3 p-4 sm:p-6">
           {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
           {requests?.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">You’re all caught up.</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">When a customer asks for help from a table QR, it will appear here.</p></div>}
           {rows.map(row => (
             <article id={'request-' + row.id} key={row.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] sm:flex sm:items-center sm:justify-between sm:gap-4">
-              <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {statuses[row.status]}{row.status !== 'completed' && serviceRequestUrgency(row) !== 'normal' && <span className={`rounded-full px-2 py-1 ${serviceRequestUrgency(row) === 'reminder' ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100' : 'bg-rose-100 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100'}`}>{serviceRequestUrgency(row) === 'critical' ? 'Critical' : serviceRequestUrgency(row) === 'overdue' ? 'Overdue' : 'Reminder'}</span>}</p>
+              <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {statuses[row.status]}{isOpenServiceRequest(row) && serviceRequestUrgency(row) !== 'normal' && <span className={`rounded-full px-2 py-1 ${serviceRequestUrgency(row) === 'reminder' ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100' : 'bg-rose-100 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100'}`}>{serviceRequestUrgency(row) === 'critical' ? 'Critical' : serviceRequestUrgency(row) === 'overdue' ? 'Overdue' : 'Reminder'}</span>}</p>
                 <h3 className="mt-1 break-words font-heading text-lg font-extrabold">{actions[row.kind]}</h3>
                 <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Waiting {requestAgeMinutes(row.created_at)} min · Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.accepted_by && <> by {row.accepted_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.accepted_by)?.display_name || managerData?.staff.find(member => member.id === row.accepted_by)?.email || 'team member'}</>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}{row.completed_by && <> by {row.completed_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.completed_by)?.display_name || managerData?.staff.find(member => member.id === row.completed_by)?.email || 'team member'}</>}</p>
                 {row.escalated_at && <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">Escalated to manager</p>}
@@ -409,8 +409,8 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
                   {busyIds.has(row.id) ? 'Saving…' : row.status === 'pending' ? 'Accept request' : 'Mark completed'}
                 </button>
               )}
-              {restaurant.role === 'waiter' && row.status !== 'completed' && !row.escalated_at && <button className={button} disabled={busyIds.has(row.id)} onClick={() => void escalate(row)}>Escalate to manager</button>}
-              {restaurant.role !== 'waiter' && row.status !== 'completed' && <div className="flex flex-wrap gap-2">
+              {restaurant.role === 'waiter' && isOpenServiceRequest(row) && !row.escalated_at && <button className={button} disabled={busyIds.has(row.id)} onClick={() => void escalate(row)}>Escalate to manager</button>}
+              {restaurant.role !== 'waiter' && isOpenServiceRequest(row) && <div className="flex flex-wrap gap-2">
                 <select className={input + ' min-w-[150px]'} aria-label={'Dispatch table ' + row.table_key + ' request'} value={dispatchTargets[row.id] ?? ''}
                   onChange={event => setDispatchTargets(current => ({ ...current, [row.id]: event.target.value }))}>
                   <option value="">Choose waiter</option>{managerData?.staff.filter(member => member.tables.includes(row.table_key) && member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email}</option>)}

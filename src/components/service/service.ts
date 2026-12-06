@@ -63,6 +63,19 @@ export function listenForQueueWake(windowTarget: EventTarget, documentTarget: Ev
 export function serviceRequestUrgency(request: ServiceRequest, now = Date.now()) {
   return request.escalation_level ?? requestUrgency(request.created_at, now);
 }
+export function isOpenServiceRequest(row: Pick<ServiceRequest, 'status'>): boolean {
+  return row.status === 'pending' || row.status === 'accepted';
+}
+
+export function countServiceRequestsNeedingAttention(rows: readonly ServiceRequest[], now = Date.now()): number {
+  return rows.filter(row => {
+    if (row.status === 'pending') return true;
+    if (row.status !== 'accepted') return false;
+    const urgency = serviceRequestUrgency(row, now);
+    return urgency === 'overdue' || urgency === 'critical';
+  }).length;
+}
+
 export type ServiceRole = 'owner' | 'manager' | 'waiter';
 export type ServiceRestaurant = { id: string; name: string; owner: boolean; role: ServiceRole; tables: string[]; display_name?: string; availability?: 'available' | 'break' | 'off_shift' };
 

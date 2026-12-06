@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · count each staff alert once
+- The alert badge counts an overdue pending request once, includes overdue accepted work, and excludes expired and completed rows.
+
 ## 6 December · distinguish browser permission from alert delivery
 - Staff can distinguish allowed notifications, a failed alert creation, and browser acceptance that does not confirm device delivery.
 

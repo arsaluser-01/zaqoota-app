@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { actions, isServiceActionDisabled, listenForQueueWake, parsePendingServiceTokens, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind } from './service';
+import { actions, countServiceRequestsNeedingAttention, isOpenServiceRequest, isServiceActionDisabled, listenForQueueWake, parsePendingServiceTokens, parseServiceTokens, requestAgeMinutes, requestUrgency, serializeServiceTokens, supportedServiceRequests, type ServiceKind, type ServiceRequest } from './service';
 
 const token = (suffix: string) => `00000000-0000-4000-8000-0000000000${suffix}`;
 
@@ -73,5 +73,27 @@ describe('pending customer service attempts', () => {
   });
   it.each([null, '{', '[1,2]', '"text"'])('handles invalid stored pending requests: %s', raw => {
     expect(parsePendingServiceTokens(raw)).toEqual({});
+  });
+});
+
+describe('staff service alert attention count', () => {
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  const row = (status: ServiceRequest['status'], escalation_level?: ServiceRequest['escalation_level']): ServiceRequest => ({
+    id: status, kind: 'water', status, table_key: '2', created_at: '2026-11-30T11:50:00Z',
+    accepted_at: null, completed_at: null, accepted_by: null, escalation_level,
+  });
+
+  it('counts an overdue pending request once and separately counts an overdue accepted request', () => {
+    expect(countServiceRequestsNeedingAttention([row('pending', 'critical')], now)).toBe(1);
+    expect(countServiceRequestsNeedingAttention([
+      row('pending', 'critical'), row('accepted'), row('accepted', 'reminder'),
+      row('completed', 'critical'), row('expired', 'overdue'),
+    ], now)).toBe(2);
+  });
+
+  it('treats completed and expired rows as closed regardless of urgency', () => {
+    expect(['pending', 'accepted', 'completed', 'expired']
+      .map(status => isOpenServiceRequest(row(status as ServiceRequest['status'], 'critical'))))
+      .toEqual([true, true, false, false]);
   });
 });

@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · count each staff alert once
+- Simulated staff UI reproduced the double badge and verified expired history stays visible without alerts or active controls. Twenty-four focused cases passed across both alert changes and service helpers.
+
 ## 6 December · distinguish browser permission from alert delivery
 - Seven isolated React cases exercised the original status, failed creation, accepted requests, grouped events, permission-only behavior and denied or unsupported notifications using fake transport. No real notification was sent.
 

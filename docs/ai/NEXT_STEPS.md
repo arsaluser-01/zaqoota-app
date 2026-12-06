@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With an isolated staff queue, compare the Alerts badge to distinct pending and overdue accepted requests. Expired history should stay readable without generating a new alert; do not modify existing hosted records.
+
 When the phone test is authorized and ready, verify foreground alert visibility and page chime separately. Record the actual locked-screen outcome without inferring delivery from browser permission. Do not use existing tables or waiters.
 
 With legitimate loyalty staff access, verify the workspace hides the previous restaurant's form when changing a route and can retry an interrupted access read. No award, redemption, settled receipt, or financial action is part of this check.
