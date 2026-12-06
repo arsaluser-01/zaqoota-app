@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For QR acceptance, generate a code for an authorized new staging test table and scan it on Android and iPhone. Confirm the correct restaurant and table before printing; do not use an existing table for mutations.
+
 On legitimate protected staging, switch between two authorized owner restaurants without modifying any menu. Verify only the selected restaurant appears, and a refresh error is distinct from an empty menu. Recheck an authorized synthetic menu import while the same menu reloads.
 
 Recheck customer history on protected staging once a legitimate signed-in fixture is available. Test one populated and one empty restaurant, retry after a dropped connection, and open Reorder without sending an order.

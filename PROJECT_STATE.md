@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · print only the current menu QR
+- QR download and print stay disabled until the image matches the displayed menu link. A failed generation offers a retry rather than leaving a previous code downloadable.
+
 ## 6 December · owner menu stays with the selected restaurant
 - Apply categories and dishes together for the current restaurant. Ignore a previous restaurant's slow response and keep editing tools hidden until the selected menu loads.
 

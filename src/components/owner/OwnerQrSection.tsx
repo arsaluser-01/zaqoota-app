@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { buildPublicMenuUrl, resolvePublicMenuOrigin } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant } from '../../types/owner';
@@ -20,10 +20,9 @@ interface OwnerQrSectionProps {
 
 export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const [tableInput, setTableInput] = useState<string>('');
-  const [qrDataUrl, setQrDataUrl] = useState<string>('');
-  const [copied, setCopied] = useState<boolean>(false);
-  const [isGenerating, setIsGenerating] = useState<boolean>(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [qrResult, setQrResult] = useState<{ target: string; image: string | null }>();
+  const [copiedTarget, setCopiedTarget] = useState('');
+  const [generationAttempt, setGenerationAttempt] = useState(0);
 
   const origin = resolvePublicMenuOrigin(import.meta.env.VITE_PUBLIC_MENU_ORIGIN);
 
@@ -32,11 +31,14 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
     return buildPublicMenuUrl(restaurant.public_code, tableInput);
   }, [origin, restaurant.public_code, tableInput]);
 
-  // Generate truly scannable QR code whenever URL changes
+  const currentResult = qrResult?.target === fullPublicUrl ? qrResult : undefined;
+  const qrDataUrl = currentResult?.image;
+  const isGenerating = currentResult === undefined;
+  const copied = copiedTarget === fullPublicUrl;
+
+  // Generate a QR only for the currently displayed public URL.
   useEffect(() => {
     let active = true;
-    setIsGenerating(true);
-
     QRCode.toDataURL(fullPublicUrl, {
       width: 512,
       margin: 2,
@@ -47,26 +49,23 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
       errorCorrectionLevel: 'M',
     })
       .then((url) => {
-        if (active) {
-          setQrDataUrl(url);
-          setIsGenerating(false);
-        }
+        if (active) setQrResult({ target: fullPublicUrl, image: url });
       })
       .catch((err) => {
         console.error('Failed to generate QR code', err);
-        if (active) setIsGenerating(false);
+        if (active) setQrResult({ target: fullPublicUrl, image: null });
       });
 
     return () => {
       active = false;
     };
-  }, [fullPublicUrl]);
+  }, [fullPublicUrl, generationAttempt]);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(fullPublicUrl);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setCopiedTarget(fullPublicUrl);
+      setTimeout(() => setCopiedTarget(target => target === fullPublicUrl ? '' : target), 2000);
     } catch {
       // Fallback
     }
@@ -82,7 +81,7 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
   };
 
   const handlePrint = () => {
-    window.print();
+    if (qrDataUrl) window.print();
   };
 
   return (
@@ -130,7 +129,7 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
             {isGenerating ? (
               <div className="w-64 h-64 flex flex-col items-center justify-center text-xs text-[#636D64] gap-2">
                 <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
-                <span>Generating code...</span>
+                <span role="status">Generating code...</span>
               </div>
             ) : qrDataUrl ? (
               <img
@@ -139,7 +138,11 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
                 className="w-64 h-64 rounded-xl object-contain block"
               />
             ) : (
-              <canvas ref={canvasRef} className="w-64 h-64" />
+              <div className="flex h-64 w-64 flex-col items-center justify-center gap-2 text-sm">
+                <p role="alert">Could not generate this QR code.</p>
+                <button type="button" className="min-h-11 rounded-xl border border-current px-3 font-bold"
+                  onClick={() => { setQrResult(undefined); setGenerationAttempt(attempt => attempt + 1); }}>Try again</button>
+              </div>
             )}
           </div>
 
@@ -156,7 +159,7 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
               type="button"
               onClick={handleDownload}
               disabled={!qrDataUrl}
-              className="flex-1 min-h-[42px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs"
+              className="flex-1 min-h-11 px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download className="w-4 h-4" />
               <span>Download PNG</span>
@@ -164,7 +167,8 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
             <button
               type="button"
               onClick={handlePrint}
-              className="min-h-[42px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              disabled={!qrDataUrl}
+              className="min-h-11 px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               title="Print QR code card"
             >
               <Printer className="w-4 h-4" />

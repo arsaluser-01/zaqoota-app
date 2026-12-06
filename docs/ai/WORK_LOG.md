@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · print only the current menu QR
+- In the original owner QR component, switching table could leave the old PNG downloadable under the new filename. Four isolated React checks verified the patched output, pending and failed generation, retry, and switching restaurant. No physical phone scan or actual print was performed.
+
 ## 6 December · owner menu stays with the selected restaurant
 - Reproduced a slow first restaurant overwriting the second in an isolated React fixture. Ten cases exercised the dashboard and the menu loader: stale loads, switching, failed partial reads, retry, same-menu refresh, previous local edit callbacks and independently available banner controls. No hosted menus were read or written during the fixture.
 
