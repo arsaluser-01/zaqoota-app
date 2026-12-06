@@ -2,6 +2,7 @@
 
 ## 6 December · feedback flow regression coverage
 - Ten focused checks passed, including six new simulated React flows. One- and five-star guests receive the same optional review link; a failed send keeps its rating and retry identity; disabled collection does not write. The owner preview sends no feedback, and synthetic moderation supports review, archive and restore. No hosted feedback was written.
+- First CI run could not load the test DOM. Pinned jsdom as a development dependency only; Bun 1.4.4 accepted the refreshed frozen lock and all 10 focused tests passed with that install. The lock adds only test dependencies and does not change existing resolutions.
 
 ## 6 December · customer reorder feedback
 - When a dish gained a required choice and its companion bundle expired, reorder could imply some items were restored even though none were added. Six focused tests cover repricing, all-unavailable and partial reorders, current bundles and cart limits. No hosted orders were created.
