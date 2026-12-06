@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For nested dialog acceptance, dismiss a product option dialog after its trigger has been replaced. Confirm focus remains within the open menu/cart dialog with real Tab and Shift+Tab. Do not send an order.
+
 On a real phone, follow an active category near both scroll boundaries to verify it stays visible without artificial displacement. Compare layout with and without arrows.
 
 Check the customer header, search, and category focus outlines in both themes and confirm reduced-motion scrolling with the browser's preference enabled. Native screen reader and phone coverage remain separate.

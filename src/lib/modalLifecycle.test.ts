@@ -52,3 +52,29 @@ describe('shared native modal lifecycle', () => {
     const f = fixture(), m = f.createDialog(); const close = activateModal(m.dialog, 'button'); f.trigger.isConnected = false; close(); expect(f.trigger.focus).not.toHaveBeenCalled();
   });
 });
+
+it('returns focus inside the underlying dialog when the nested trigger disappears', () => {
+  const f = fixture(), lower = f.createDialog(), upper = f.createDialog();
+  const closeLower = activateModal(lower.dialog, '[data-close]');
+  const closeUpper = activateModal(upper.dialog, '[data-close]');
+  lower.closeButton.isConnected = false;
+  const alternate = { isConnected: true, focus: vi.fn() };
+  lower.modal.querySelector = () => alternate;
+  closeUpper();
+  expect(alternate.focus).toHaveBeenCalledOnce();
+  closeLower();
+});
+
+it('does not move focus again when the browser already put it in the underlying dialog', () => {
+  const f = fixture(), lower = f.createDialog(), upper = f.createDialog();
+  const closeLower = activateModal(lower.dialog, 'button');
+  const closeUpper = activateModal(upper.dialog, 'button');
+  lower.closeButton.isConnected = false;
+  const alreadyFocused = { isConnected: true, focus: vi.fn() };
+  (f.doc as any).activeElement = alreadyFocused;
+  lower.modal.contains = element => element === alreadyFocused;
+  closeUpper();
+  expect(lower.closeButton.focus).toHaveBeenCalledOnce();
+  expect(alreadyFocused.focus).not.toHaveBeenCalled();
+  closeLower();
+});

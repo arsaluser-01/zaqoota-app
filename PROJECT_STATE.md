@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · return focus inside an underlying dialog
+- When a nested dialog closes and its trigger no longer exists, focus the underlying dialog's intended first control unless focus has already returned safely.
+
 ## 6 December · center active categories within their own strip
 - Position the current category using the rendered strip and chip coordinates so adjacent arrows or layout insets don't push it away from the center.
 

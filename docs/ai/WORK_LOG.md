@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · return focus inside an underlying dialog
+- Reproduced a nested dismissal leaving no focused control inside the open dialog when the original trigger vanished. Nine focused tests passed across restoration, an existing valid focus target, and current scroll lock and Tab behavior. Browser/native acceptance remains separate.
+
 ## 6 December · center active categories within their own strip
 - Measured an inset layout where the old calculation scrolled 50px too far. The corrected code targets the chip's center relative to the scroll container, preserving reduced motion. Two dedicated baseline/fix cases and 13 combined menu fixture checks passed. This is simulated geometry, not a native viewport measurement.
 
