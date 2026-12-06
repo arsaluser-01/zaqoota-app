@@ -1,7 +1,7 @@
 # Work log
 
 ## 6 December · owner menu stays with the selected restaurant
-- Reproduced a slow first restaurant overwriting the second in an isolated React fixture. Six cases exercised stale loads, switching, failed partial reads, retry, same-menu refresh and previous local edit callbacks. No hosted menus were read or written during the fixture.
+- Reproduced a slow first restaurant overwriting the second in an isolated React fixture. Ten cases exercised the dashboard and the menu loader: stale loads, switching, failed partial reads, retry, same-menu refresh, previous local edit callbacks and independently available banner controls. No hosted menus were read or written during the fixture.
 
 ## 6 December · show confirmed order history states
 - Reproduced a false no-orders message during a pending request. Ten local checks passed across simulated React and customer API tests, covering loading, retry, restaurant switching, table reorder, failed sign-out and invalid history response handling. No hosted sign-in or order was initiated.

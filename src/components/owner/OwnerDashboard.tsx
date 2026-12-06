@@ -868,7 +868,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
           {/* Main Content Area */}
           <div className="flex-1 w-full min-w-0 space-y-6">
-            {activeRestaurant && !menuReady && ['overview', 'menu', 'promotions', 'import', 'recommendations'].includes(activeOwnerTab) && (
+            {activeRestaurant && !menuReady && (['overview', 'menu', 'import', 'recommendations'].includes(activeOwnerTab)
+              || (activeOwnerTab === 'promotions' && canManageOrdering)) && (
               <div className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-center dark:border-[#2F3B32] dark:bg-[#1A201B]">
                 {menuStatus === 'error' ? <>
                   <p role="alert" className="text-sm">Could not load the menu for this restaurant.</p>
@@ -915,9 +916,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               />
             )}
 
-            {menuReady && activeOwnerTab === 'promotions' && activeRestaurant && (
+            {activeOwnerTab === 'promotions' && activeRestaurant && (
               <div className="space-y-6">
-                {memberships.some(m => m.restaurant.id === activeRestaurant.id && m.membership.role === 'owner') &&
+                {menuReady && canManageOrdering &&
                   <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} dishes={menuItems} />}
                 <OwnerPromotionsSection key={'banners:' + activeRestaurant.id} restaurant={activeRestaurant} />
               </div>
