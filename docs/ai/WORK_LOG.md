@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · customer reorder feedback
+- When a dish gained a required choice and its companion bundle expired, reorder could imply some items were restored even though none were added. Six focused tests cover repricing, all-unavailable and partial reorders, current bundles and cart limits. No hosted orders were created.
+
 ## 6 December · account favorites
 - Reproduced the old toggle choosing add rather than remove when a dish was saved only in the account. Six local synthetic checks cover the baseline, corrected removal without losing other items, unconfirmed writes, guest behavior, and stale account reads/writes. No hosted accounts or saved favorites touched.
 

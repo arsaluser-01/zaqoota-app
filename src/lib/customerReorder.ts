@@ -53,3 +53,23 @@ export function mergeReorderItems(current: CartItem[], previous: CartItem[]): Ca
   if (tableOrderLimitNotice(merged)) return null;
   return merged;
 }
+
+type ReorderPreparation =
+  | { kind: 'empty' | 'limit'; notice: string }
+  | { kind: 'ready'; items: CartItem[]; notice: string };
+
+/** Prepare a draft only. Leave the existing cart untouched if no lines can be restored. */
+export function prepareCustomerReorder(current: CartItem[], order: ReorderHistory, dishes: MenuItem[], offers: OfferSnapshot | null, currency: string): ReorderPreparation {
+  const rebuilt = buildCustomerReorder(order, dishes, offers, currency);
+  if (!rebuilt.items.length) {
+    return { kind: 'empty', notice: 'None of the previous items could be added. Choose items from the current menu. Your existing cart was kept.' };
+  }
+  const items = mergeReorderItems(current, rebuilt.items);
+  if (!items) return { kind: 'limit', notice: 'This order is above the current table-order limits. Your existing selection was kept.' };
+  return {
+    kind: 'ready', items,
+    notice: rebuilt.unavailable
+      ? `${rebuilt.unavailable} previous item${rebuilt.unavailable === 1 ? ' was' : 's were'} unavailable and skipped. Review the items added at current menu prices.`
+      : 'Previous items were added at current menu prices. Review before submitting.',
+  };
+}

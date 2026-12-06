@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify empty and partial reorders from genuine signed-in staging order history on an isolated fixture. Confirm the existing table cart is retained; no order is sent by Reorder.
+
 For favorites, require green app checks and verify from a legitimate isolated signed-in user. Test add/remove with guest and account lists intentionally different; retain actual cross-device synchronization as a distinct acceptance check.
 
 After the current staged candidate passes full CI, verify analytics range switching in a legitimate signed-in owner session with sample data. No production or billing changes.

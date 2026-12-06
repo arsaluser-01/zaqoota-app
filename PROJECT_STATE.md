@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · customer reorder feedback
+- If no past item fits the current menu, leave the cart unchanged and explain what happened. A partial reorder keeps valid items at current prices and reports skipped lines.
+
 ## 6 December · account favorites
 - A signed-in favorite toggle used the device-only list instead of the displayed account list. The draft keeps guest and account favorites separate, uses the active account's confirmed state, and protects account switches.
 

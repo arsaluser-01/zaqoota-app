@@ -33,7 +33,7 @@ import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { useCustomerFavorites } from './lib/useCustomerFavorites';
-import { buildCustomerReorder, mergeReorderItems } from './lib/customerReorder';
+import { prepareCustomerReorder } from './lib/customerReorder';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
@@ -430,20 +430,13 @@ function Application() {
     const pending = window.history.state?.customerReorder;
     if (route.type !== 'menu' || !menuData || menuDataCode !== route.code || !pending || !Array.isArray(pending.lines)) return;
     window.history.replaceState({}, '', window.location.href);
-    const rebuilt = buildCustomerReorder(pending, menuData.items, offerSnapshot, CURRENCY_CODE);
-    const merged = mergeReorderItems(cartItemsRef.current, rebuilt.items);
-    if (!merged) {
-      setCartNotice('This order is above the current table-order limits. Your existing selection was kept.');
-      setIsCartOpen(true);
-      return;
-    }
-    cartItemsRef.current = merged;
-    setCartItems(merged);
-    saveLocalCart(route.code, merged, route.tableId);
-    setCartNotice(rebuilt.unavailable
-      ? `${rebuilt.unavailable} previous item${rebuilt.unavailable === 1 ? ' was' : 's were'} unavailable and skipped. Current menu prices and options were restored for the rest.`
-      : 'Previous items were added. Current menu prices and options were restored; review before submitting.');
+    const prepared = prepareCustomerReorder(cartItemsRef.current, pending, menuData.items, offerSnapshot, CURRENCY_CODE);
+    setCartNotice(prepared.notice);
     setIsCartOpen(true);
+    if (prepared.kind !== 'ready') return;
+    cartItemsRef.current = prepared.items;
+    setCartItems(prepared.items);
+    saveLocalCart(route.code, prepared.items, route.tableId);
     void refreshPricing();
   }, [route.type, route.code, route.tableId, menuData, menuDataCode, offerSnapshot, refreshPricing]);
 
