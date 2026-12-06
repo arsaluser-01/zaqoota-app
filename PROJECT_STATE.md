@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · feedback flow regression coverage
+- Simulated diner and owner interactions now cover review invitations across ratings, safe retry, disabled collection, and comment moderation. No runtime changes.
+
 ## 6 December · customer reorder feedback
 - If no past item fits the current menu, leave the cart unchanged and explain what happened. A partial reorder keeps valid items at current prices and reports skipped lines.
 
