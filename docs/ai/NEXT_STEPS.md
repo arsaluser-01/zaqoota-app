@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For the existing supervised QR acceptance, compare unambiguous and conflicting links on test devices without placing an order. Confirm guests are told to rescan only when their link disagrees about the table.
+
 On an isolated fixture, verify a dropped offers response leaves the base menu readable and directs diners to recheck prices before ordering. Do not place an order or change staging offers.
 
 For a legitimate isolated owner fixture, interrupt a recommendation settings load or save. Confirm retries are explicit, drafts stay available, and no failure is shown as a saved change. Do not use an existing restaurant for a hosted write.

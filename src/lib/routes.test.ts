@@ -27,11 +27,27 @@ describe('complete route matching', () => {
     expect(parseRoute(path, '?t=4')).toEqual({ type: 'home', code: '', tableId: null, invalidLink: true });
   });
   it('keeps valid table links and both table query spellings', () => {
-    expect(parseRoute('/m/demo', '?t=4&table=3').tableId).toBe('4');
+    expect(parseRoute('/m/demo', '?t=4&table=4').tableId).toBe('4');
     expect(parseRoute('/m/demo/item/half%20portion', '?table=3')).toMatchObject({ itemId: 'half portion', tableId: '3' });
   });
 });
 
 test('the normal scanner entry is not treated as broken', () => {
   expect(parseRoute('/', '')).toEqual({ type: 'home', code: '', tableId: null });
+});
+
+describe('unambiguous table QR routes', () => {
+  it.each([
+    ['/m/cafe', '?t=2&table=3'],
+    ['/m/cafe/item/tea', '?t=2&t=3'],
+    ['/account', '?restaurant=cafe&table=2&table=3'],
+    ['/m/cafe', '?t=&t=2&table=3'],
+  ])('does not choose a table from %s%s', (path, query) => {
+    expect(parseRoute(path, query)).toEqual({ type:'home', code:'', tableId:null, invalidLink:true, invalidTable:true });
+  });
+  it('preserves repeated consistent table labels and URL encoding', () => {
+    expect(parseRoute('/m/cafe', '?t=Patio+2+%26+Bar&table=Patio%202%20%26%20Bar').tableId).toBe('Patio 2 & Bar');
+    expect(parseRoute('/m/cafe', '?t=&table=2').tableId).toBe('2');
+    expect(parseRoute('/m/cafe', '').tableId).toBeNull();
+  });
 });

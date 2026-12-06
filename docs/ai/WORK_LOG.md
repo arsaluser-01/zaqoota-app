@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · ask diners to rescan an ambiguous table link
+- Forty-nine focused route, menu entry and isolated scanner cases passed. Confirmed normal, same-table, encoded and legacy links still work; conflicting table keys do not select a table. No hosted orders or customer data touched.
+
 ## 6 December · keep the menu available if offers cannot be verified
 - Nine focused local tests used synthetic menu/offer responses, including interrupted reads, incomplete results, a valid legacy and current discount, real empty offers, and an unknown menu. No hosted requests, orders or price changes.
 

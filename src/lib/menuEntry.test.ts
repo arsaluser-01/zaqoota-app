@@ -35,3 +35,7 @@ describe('resolveMenuEntry', () => {
     expect(resolveMenuEntry(input, '', origin)).toEqual({ error: expect.any(String) });
   });
 });
+
+it.each(['/m/demo?t=2&table=3','/m/demo?t=2&t=3'])('asks for another scan when the pasted link itself is ambiguous', link => {
+  expect(resolveMenuEntry(link, '', origin)).toEqual({ error: expect.stringContaining('lists different tables') });
+});

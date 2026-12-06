@@ -20,6 +20,7 @@ export function resolveMenuEntry(input: string, tableInput: string, origin: stri
         return { error: 'This link is for another site. Open the original link in your browser, or enter a restaurant code for this site.' };
       }
       const route = parseRoute(url.pathname, url.search);
+      if (route.invalidTable) return { error: 'This QR link lists different tables. Scan the code at your own table again.' };
       if (!url.username && !url.password && route.type === 'menu' && !/[\\/?#:]/.test(route.code)) {
         const linkedTable = route.tableId?.trim() || undefined;
         if (linkedTable && manualTable && linkedTable !== manualTable) {

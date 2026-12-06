@@ -4,6 +4,7 @@ export interface RouteInfo {
   itemId?: string;
   tableId: string | null;
   invalidLink?: true;
+  invalidTable?: true;
 }
 
 export function parseRoute(pathname: string, search: string): RouteInfo {
@@ -13,7 +14,10 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   if (pathname === '/staff') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(search);
   const tableId = searchParams.get('t') || searchParams.get('table');
-  if (pathname === '/account') return { type: 'customer-account', code: searchParams.get('restaurant') || '', tableId };
+  const diningTable = readDiningTable(searchParams);
+  if (pathname === '/account') return diningTable === undefined ? conflictingTables : {
+    type: 'customer-account', code: searchParams.get('restaurant') || '', tableId: diningTable,
+  };
   if (pathname === '/pilot-model-preview') return { type: 'pilot-preview', code: '', tableId: null };
 
   if (pathname === '/reset-password') {
@@ -56,11 +60,12 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
     const code = decodeRouteSegment(dishMatch[1]);
     const itemId = decodeRouteSegment(dishMatch[2]);
     if (!code || !itemId) return invalidRoute;
+    if (diningTable === undefined) return conflictingTables;
     return {
       type: 'dish',
       code,
       itemId,
-      tableId,
+      tableId: diningTable,
     };
   }
 
@@ -69,10 +74,11 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   if (menuMatch) {
     const code = decodeRouteSegment(menuMatch[1]);
     if (!code) return invalidRoute;
+    if (diningTable === undefined) return conflictingTables;
     return {
       type: 'menu',
       code,
-      tableId,
+      tableId: diningTable,
     };
   }
 
@@ -81,6 +87,13 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
 
 
 const invalidRoute: RouteInfo = { type: 'home', code: '', tableId: null, invalidLink: true };
+
+const conflictingTables: RouteInfo = { ...invalidRoute, invalidTable: true };
+
+function readDiningTable(params: URLSearchParams): string | null | undefined {
+  const labels = [...new Set([...params.getAll('t'), ...params.getAll('table')].map(value => value.trim()).filter(Boolean))];
+  return labels.length > 1 ? undefined : labels[0] ?? null;
+}
 
 function decodeRouteSegment(segment: string): string | null {
   try {

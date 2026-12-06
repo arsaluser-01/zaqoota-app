@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · ask diners to rescan an ambiguous table link
+- Direct QR links and pasted menu links must identify at most one table. Identical aliases remain valid; different or repeated conflicting labels trigger a rescan instead of selecting a table.
+
 ## 6 December · keep the menu available if offers cannot be verified
 - Base menu data is independent from offers response failures. Incomplete snapshots are not treated as verified prices; retry remains available without deleting customers’ drafts.
 

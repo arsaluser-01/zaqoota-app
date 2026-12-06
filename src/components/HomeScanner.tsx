@@ -7,12 +7,14 @@ interface HomeScannerProps {
   onNavigateToCode: (code: string, table?: string) => void;
   onNavigateToOwner?: () => void;
   invalidLink?: boolean;
+  invalidTable?: boolean;
 }
 
 export const HomeScanner: React.FC<HomeScannerProps> = ({
   onNavigateToCode,
   onNavigateToOwner,
   invalidLink = false,
+  invalidTable = false,
 }) => {
   const [codeInput, setCodeInput] = useState('');
   const [tableInput, setTableInput] = useState('');
@@ -51,8 +53,8 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
       <main className="my-auto py-6 space-y-4">
         {invalidLink && (
           <div role="alert" id="menu-link-recovery" className="rounded-xl border border-[#987038] bg-[#FFF5DF] p-4 text-sm text-[#4D351B] dark:border-[#C5A059] dark:bg-[#35281B] dark:text-[#FFEDC5]">
-            <p className="font-bold">This link couldn’t be opened.</p>
-            <p className="mt-1">Scan the restaurant’s QR code again, paste its menu link, or enter its restaurant code below.</p>
+            <p className="font-bold">{invalidTable ? 'This link lists more than one table.' : 'This link couldn’t be opened.'}</p>
+            <p className="mt-1">{invalidTable ? 'Scan the QR at your own table again, or ask your server for the correct code.' : 'Scan the restaurant’s QR code again, paste its menu link, or enter its restaurant code below.'}</p>
           </div>
         )}
         {/* Quick Demo Preview Action */}

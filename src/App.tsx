@@ -616,6 +616,7 @@ function Application() {
     return (
       <HomeScanner
         invalidLink={route.invalidLink}
+        invalidTable={route.invalidTable}
         onNavigateToCode={(code, table) => {
           const query = table ? `?t=${encodeURIComponent(table)}` : '';
           navigate(`/m/${encodeURIComponent(code)}${query}`);
@@ -935,4 +936,3 @@ function Application() {
     </div>
   );
 }
-
