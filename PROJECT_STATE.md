@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · owner menu category controls
+- Keep the category picker and menu list aligned if a selected category goes away or the owner switches restaurants. Make dish filters visible to keyboard and touch users in both themes.
+
 ## 6 December · owner dashboard keyboard controls
 - Keep mobile scroll controls stable at the edge so focus is not lost; mark the active page and standardize focus styling and minimum target size.
 

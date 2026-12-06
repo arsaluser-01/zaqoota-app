@@ -1,3 +1,4 @@
+import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
 import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
 import { OwnerLoyaltySection } from './OwnerLoyaltySection';
@@ -98,7 +99,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const [isReorderingCategories, setIsReorderingCategories] = useState(false);
   const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
   const [brokenPosterIds, setBrokenPosterIds] = useState<Set<string | number>>(new Set());
-  const [selectedCategoryFilter, setSelectedCategoryFilter] = useState<string>('all');
+  const [categorySelection, setCategorySelection] = useState<OwnerCategorySelection | null>(null);
+  const selectedCategoryFilter = resolveOwnerCategoryFilter(categorySelection, selectedRestaurantId, categories);
   const [dishStatusFilter, setDishStatusFilter] = useState<'active' | 'archived' | 'all'>('active');
   const [dishSearchQuery, setDishSearchQuery] = useState<string>('');
 
@@ -484,6 +486,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     }
 
     const deletedId = deletingCategory.id;
+    setCategorySelection(previous => previous?.restaurantId === selectedRestaurantId && previous.categoryId === String(deletedId) ? null : previous);
     setCategories((prev) => prev.filter((c) => c.id !== deletedId));
     setMenuItems((prev) => prev.filter((i) => i.category_id !== deletedId));
     setActionNotice(`Category "${deletingCategory.name}" removed.`);
@@ -1223,11 +1226,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               {/* Dish Status Filter: Active, Archived, All */}
-              <div className="flex items-center gap-1 bg-[#FAF8F5] dark:bg-[#242D26] p-1 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
+              <div className="flex flex-wrap items-center gap-1 bg-[#FAF8F5] dark:bg-[#242D26] p-1 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
                 <button
                   type="button"
                   onClick={() => setDishStatusFilter('active')}
-                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                  aria-pressed={dishStatusFilter === 'active'}
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
                     dishStatusFilter === 'active'
                       ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
                       : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
@@ -1238,7 +1242,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <button
                   type="button"
                   onClick={() => setDishStatusFilter('archived')}
-                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                  aria-pressed={dishStatusFilter === 'archived'}
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
                     dishStatusFilter === 'archived'
                       ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
                       : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
@@ -1249,7 +1254,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <button
                   type="button"
                   onClick={() => setDishStatusFilter('all')}
-                  className={`min-h-[34px] px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial ${
+                  aria-pressed={dishStatusFilter === 'all'}
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
                     dishStatusFilter === 'all'
                       ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
                       : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
@@ -1260,13 +1266,13 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </div>
 
               {/* Category Dropdown (All categories + existing categories) */}
-              <div className="relative min-w-[180px] sm:max-w-xs flex items-center">
+              <div className="relative min-w-0 sm:min-w-[180px] sm:max-w-xs flex items-center">
                 <Filter className="w-4 h-4 absolute left-3 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
                 <select
                   value={selectedCategoryFilter}
-                  onChange={(e) => setSelectedCategoryFilter(e.target.value)}
+                  onChange={(e) => setCategorySelection(e.target.value === 'all' ? null : { restaurantId: selectedRestaurantId, categoryId: e.target.value })}
                   aria-label="Filter by category"
-                  className="w-full min-h-[42px] pl-9 pr-8 text-xs sm:text-sm font-semibold rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059] appearance-none cursor-pointer truncate"
+                  className="w-full min-h-11 pl-9 pr-8 text-xs sm:text-sm font-semibold rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] appearance-none cursor-pointer truncate"
                 >
                   <option value="all">All categories ({categories.length})</option>
                   {categories.map((c) => (
@@ -1324,7 +1330,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             <button
               type="button"
               onClick={() => {
-                setSelectedCategoryFilter('all');
+                setCategorySelection(null);
+                setDishStatusFilter('active');
                 setDishSearchQuery('');
               }}
               className="mt-3 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all"

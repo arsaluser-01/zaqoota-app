@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On an authorized staging fixture, verify switching restaurant, removing a selected synthetic category, and navigating the category/status controls by keyboard and at phone width in light and dark. Do not remove any existing categories.
+
 Verify owner navigation on the protected build with a keyboard and at phone width. Check reaching each boundary, focus retention, horizontal swiping and active-page announcements.
 
 Verify empty and partial reorders from genuine signed-in staging order history on an isolated fixture. Confirm the existing table cart is retained; no order is sent by Reorder.

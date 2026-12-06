@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · owner menu category controls
+- Reproduced a category picker that displayed All while the list showed nothing after the selected category was removed. Seven local checks passed, including the extracted React controls, restaurant switch, active status announcement, and keyboard focus classes. No production or signed-in staging data changed.
+
 ## 6 December · owner dashboard keyboard controls
 - Reproduced focus loss when the right arrow was removed at the edge in the owner navigation markup running in an isolated React DOM. Four checks verified stable focus, boundary no-op, both directions and scroll events, plus accessible active labels and intact conditional pages. No signed-in staging or physical device acceptance.
 
