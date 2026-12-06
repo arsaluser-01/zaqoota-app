@@ -1,0 +1,13 @@
+{
+  "baseline": "c39e25b448df0beb22dfdd35d252e51626ee4507",
+  "local_react_dom": true,
+  "baseline_failures": 4,
+  "candidate_passes": 4,
+  "checks": [
+    "one failed poll does not block another receipt",
+    "service availability retried on reconnect",
+    "manual same-page retry reuses the existing request token",
+    "malformed response preserves last valid status"
+  ],
+  "hosted_requests_sent": false
+}

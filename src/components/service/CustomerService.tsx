@@ -2,6 +2,16 @@ import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { actions, button, isServiceActionDisabled, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
+const checkingSend = 'Connection interrupted. Checking whether your request reached staff…';
+const retrySend = 'Could not confirm your request yet. You can retry the same request.';
+
+function isReceipt(value: unknown): value is Receipt {
+  if (!value || typeof value !== 'object') return false;
+  const row = value as Record<string, unknown>;
+  return typeof row.kind === 'string' && Object.prototype.hasOwnProperty.call(actions, row.kind) &&
+    typeof row.status === 'string' && Object.prototype.hasOwnProperty.call(statuses, row.status);
+}
+
 export default function CustomerService({ code, table }: { code: string; table: string }) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const [tokens, setTokens] = useState(() => {
@@ -13,6 +23,9 @@ export default function CustomerService({ code, table }: { code: string; table: 
   const receiptsRef = useRef(receipts);
   receiptsRef.current = receipts;
   const [available, setAvailable] = useState(false);
+  const [availabilityIssue, setAvailabilityIssue] = useState(false);
+  const [statusIssue, setStatusIssue] = useState(false);
+  const retryTokens = useRef<Partial<Record<ServiceKind, string>>>({});
   const [open, setOpen] = useState(false);
   const busyKindsRef = useRef<Set<ServiceKind>>(new Set());
   const [busyKinds, setBusyKinds] = useState<Set<ServiceKind>>(() => new Set());
@@ -23,10 +36,28 @@ export default function CustomerService({ code, table }: { code: string; table: 
     const client = supabase;
     if (!client) return;
     let active = true;
-    void client.rpc('service_available', { p_code: code, p_table: table }).then(({ data }) => {
-      if (active) setAvailable(data === true);
-    });
-    return () => { active = false; };
+    let loading = false;
+    const checkAvailability = async () => {
+      if (!active || loading) return;
+      loading = true;
+      try {
+        const { data, error } = await client.rpc('service_available', { p_code: code, p_table: table });
+        if (!active) return;
+        if (error || typeof data !== 'boolean') setAvailabilityIssue(true);
+        else {
+          setAvailable(data);
+          setAvailabilityIssue(false);
+        }
+      } catch {
+        if (active) setAvailabilityIssue(true);
+      } finally { loading = false; }
+    };
+    void checkAvailability();
+    window.addEventListener('online', checkAvailability);
+    return () => {
+      active = false;
+      window.removeEventListener('online', checkAvailability);
+    };
   }, [code, table]);
 
   useEffect(() => {
@@ -35,24 +66,38 @@ export default function CustomerService({ code, table }: { code: string; table: 
     let active = true;
     let loading = false;
     const refresh = async () => {
-      if (loading || document.hidden) return;
+      if (!active || loading || document.hidden) return;
       loading = true;
       try {
         const activeTokens = tokensRef.current.filter(token => !['completed', 'expired'].includes(receiptsRef.current[token]?.status ?? ''));
         const results = await Promise.all(activeTokens.map(async token => {
-          const { data, error } = await client.rpc('service_status', { p_token: token });
-          return !error && data ? [token, data as Receipt] as const : null;
+          try {
+            const { data, error } = await client.rpc('service_status', { p_token: token });
+            return { token, receipt: !error && isReceipt(data) ? data : null, failed: Boolean(error) || (data != null && !isReceipt(data)) };
+          } catch {
+            return { token, receipt: null, failed: true };
+          }
         }));
         if (!active) return;
-        const updates = results.filter((row): row is readonly [string, Receipt] => row !== null);
+        setStatusIssue(results.some(row => row.failed));
+        const updates = results.flatMap(row => row.receipt ? [[row.token, row.receipt] as const] : []);
+        let confirmedRetry = false;
+        for (const [token, receipt] of updates) {
+          if (retryTokens.current[receipt.kind] === token) {
+            delete retryTokens.current[receipt.kind];
+            confirmedRetry = true;
+          }
+        }
         if (updates.length) {
           setReceipts(previous => {
             const next = { ...previous, ...Object.fromEntries(updates) };
             receiptsRef.current = next;
             return next;
           });
-          setMessage('');
         }
+        const hasUnconfirmedRetry = results.some(row => !row.receipt && Object.values(retryTokens.current).includes(row.token));
+        if (confirmedRetry || hasUnconfirmedRetry) setMessage(current => current === checkingSend || current === retrySend
+          ? (hasUnconfirmedRetry ? retrySend : 'Request received. Check its status above.') : current);
       } finally {
         loading = false;
       }
@@ -86,31 +131,38 @@ export default function CustomerService({ code, table }: { code: string; table: 
     busyKindsRef.current = starting;
     setBusyKinds(starting);
     setMessage('');
-    const requestToken = crypto.randomUUID();
+    let requestToken: string | undefined;
     try {
+      requestToken = retryTokens.current[kind] ?? crypto.randomUUID();
       const { data, error } = await supabase.rpc('service_submit', {
         p_code: code, p_table: table, p_kind: kind, p_token: requestToken,
       });
-      if (error) {
+      if (error || !data || (data.status === 'sent' && !isReceipt(data.receipt))) {
+        retryTokens.current[kind] = requestToken;
         rememberToken(requestToken);
-        setMessage('Connection interrupted. Checking whether your request reached staff…');
+        setMessage(checkingSend);
       } else if (data.status === 'sent') {
+        delete retryTokens.current[kind];
         rememberToken(requestToken);
         setReceipts(previous => {
-          const next = { ...previous, [requestToken]: data.receipt as Receipt };
+          const next = { ...previous, [requestToken!]: data.receipt as Receipt };
           receiptsRef.current = next;
           return next;
         });
         setMessage('Request sent. You can ask for another kind of help while it is being handled.');
       } else {
+        delete retryTokens.current[kind];
         if (data.status === 'unavailable') setAvailable(false);
         setMessage(data.status === 'duplicate' ? 'Staff already have this request for your table.'
           : data.status === 'limited' ? 'Please wait before sending another request.'
           : 'Service requests are unavailable for this table.');
       }
     } catch {
-      rememberToken(requestToken);
-      setMessage('Connection interrupted. Checking whether your request reached staff…');
+      if (requestToken) {
+        retryTokens.current[kind] = requestToken;
+        rememberToken(requestToken);
+        setMessage(checkingSend);
+      } else setMessage('Service requests could not start on this device.');
     } finally {
       const remaining = new Set(busyKindsRef.current);
       remaining.delete(kind);
@@ -123,7 +175,7 @@ export default function CustomerService({ code, table }: { code: string; table: 
     .filter((row): row is { token: string; receipt: Receipt } => Boolean(row.receipt) &&
       (row.receipt!.status === 'pending' || row.receipt!.status === 'accepted'));
   const history = tokens.map(token => ({ token, receipt: receipts[token] })).filter(row => Boolean(row.receipt));
-  if (!available && history.length === 0 && !message) return null;
+  if (!available && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
   return (
     <section aria-label="Table service" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 shadow-2xs dark:bg-[#1A201B]">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -146,6 +198,9 @@ export default function CustomerService({ code, table }: { code: string; table: 
             onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? `${label} requested` : label}</button>;
         })}
       </div>}
+      {(availabilityIssue || statusIssue) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+        {availabilityIssue ? 'Table service could not refresh. Reconnect to try again.' : 'Some service statuses could not refresh. The last known statuses are shown.'}
+      </p>}
       {message && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}
     </section>
   );

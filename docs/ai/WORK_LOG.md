@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · diner service recovery
+- Four actual-component checks failed on the baseline and passed after the fix in a simulated React DOM: one failed receipt no longer hides another; service availability returns on reconnect; manual same-page retry reuses the request token; malformed responses preserve last good status. No hosted service requests or notifications sent.
+
 ## 6 December · staff request connection recovery
 - Reproduced failed recovery/status behavior in the actual queue component with mocked network and child views. Four cases failed before and passed after: invalid reply, rejected fetch, subscription callback during a failed snapshot, and loss of access followed by recovery. No hosted orders, requests, or alerts sent.
 

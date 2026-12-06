@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · diner service recovery
+- Isolate receipt polling failures so unaffected requests continue to update, recheck service availability on reconnect, and retry an unconfirmed send using its existing token within the open page.
+
 ## 6 December · staff request connection recovery
 - Keep the last confirmed queue through network errors or invalid replies, retry automatically, and do not confuse a realtime subscription with a successful queue read. Clear prior rows on explicit loss of access.
 
