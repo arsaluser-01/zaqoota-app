@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · reset owner menu search and filters between restaurants
+- Three isolated React cases reproduced old filter carryover and verified the restaurant reset, normal same-menu continuity, and manual reset. No hosted menu writes.
+
 ## 6 December · restart staff workspace state only on scope changes
 - Three local key checks and two simulated actual staff component cases passed. A manager to waiter change goes to My tables instead of falling through to Loyalty; a same-role reconnect stays on Orders.
 

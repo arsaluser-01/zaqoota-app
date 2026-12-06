@@ -104,6 +104,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const selectedCategoryFilter = resolveOwnerCategoryFilter(categorySelection, selectedRestaurantId, categories);
   const [dishStatusFilter, setDishStatusFilter] = useState<'active' | 'archived' | 'all'>('active');
   const [dishSearchQuery, setDishSearchQuery] = useState<string>('');
+  const resetDishFilters = useCallback(() => {
+    setCategorySelection(null);
+    setDishStatusFilter('active');
+    setDishSearchQuery('');
+  }, []);
+
 
   const [loadingInitial, setLoadingInitial] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -188,7 +194,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     setIsDeleteCategoryModalOpen(false);
     setDeletingCategory(null);
     setIsPublishModalOpen(false);
-  }, [selectedRestaurantId]);
+    resetDishFilters();
+  }, [selectedRestaurantId, resetDishFilters]);
 
   // Active restaurant helper
   const activeRestaurant = useMemo(() => {
@@ -1320,11 +1327,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </p>
             <button
               type="button"
-              onClick={() => {
-                setCategorySelection(null);
-                setDishStatusFilter('active');
-                setDishSearchQuery('');
-              }}
+              onClick={resetDishFilters}
               className="mt-3 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all"
             >
               Reset Filters

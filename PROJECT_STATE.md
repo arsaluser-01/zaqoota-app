@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · reset owner menu search and filters between restaurants
+- A different restaurant’s menu opens on all active dishes with a blank search. Staying in the same restaurant keeps the user’s working filters.
+
 ## 6 December · restart staff workspace state only on scope changes
 - Restart the restaurant’s workspace panel when the restaurant or role changes. Reconnecting under the same membership keeps the selected panel.
 
