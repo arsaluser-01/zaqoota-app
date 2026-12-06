@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · owner menu stays with the selected restaurant
+- Apply categories and dishes together for the current restaurant. Ignore a previous restaurant's slow response and keep editing tools hidden until the selected menu loads.
+
 ## 6 December · show confirmed order history states
 - Separate loading, failure, and genuinely empty order history. Retry a failed request from the same account view, and show only the current restaurant's completed response.
 

@@ -1,3 +1,4 @@
+import { useOwnerMenuSnapshot } from '../../lib/useOwnerMenuSnapshot';
 import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
 import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
@@ -15,7 +16,6 @@ import {
 import {
   fetchOwnerMemberships,
   fetchOwnerCategories,
-  fetchOwnerMenuItems,
   createCategory,
   updateCategory,
   updateCategoryOrder,
@@ -95,9 +95,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     { membership: RestaurantMembership; restaurant: OwnerRestaurant }[]
   >([]);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>('');
-  const [categories, setCategories] = useState<OwnerCategory[]>([]);
+  const { categories, menuItems, status: menuStatus, refreshing: refreshingMenu, load: loadRestaurantMenu, setCategories, setMenuItems } = useOwnerMenuSnapshot(selectedRestaurantId);
+  const menuReady = menuStatus === 'ready';
   const [isReorderingCategories, setIsReorderingCategories] = useState(false);
-  const [menuItems, setMenuItems] = useState<OwnerMenuItem[]>([]);
   const [brokenPosterIds, setBrokenPosterIds] = useState<Set<string | number>>(new Set());
   const [categorySelection, setCategorySelection] = useState<OwnerCategorySelection | null>(null);
   const selectedCategoryFilter = resolveOwnerCategoryFilter(categorySelection, selectedRestaurantId, categories);
@@ -105,7 +105,6 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const [dishSearchQuery, setDishSearchQuery] = useState<string>('');
 
   const [loadingInitial, setLoadingInitial] = useState(true);
-  const [loadingMenu, setLoadingMenu] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
@@ -179,37 +178,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     loadUserData();
   }, [loadUserData]);
 
-  // Load Categories & Items when selected restaurant changes
-  const loadRestaurantMenu = useCallback(async (restaurantId: string) => {
-    if (!restaurantId) return;
-    setLoadingMenu(true);
-    setErrorMsg(null);
-
-    const [catRes, itemsRes] = await Promise.all([
-      fetchOwnerCategories(restaurantId),
-      fetchOwnerMenuItems(restaurantId),
-    ]);
-
-    if (catRes.error) {
-      setErrorMsg(catRes.error);
-    } else {
-      setCategories(catRes.data);
-    }
-
-    if (itemsRes.error) {
-      setErrorMsg((prev) => (prev ? `${prev} • ${itemsRes.error}` : itemsRes.error));
-    } else {
-      setMenuItems(itemsRes.data);
-    }
-
-    setLoadingMenu(false);
-  }, []);
-
   useEffect(() => {
-    if (selectedRestaurantId) {
-      loadRestaurantMenu(selectedRestaurantId);
-    }
-  }, [selectedRestaurantId, loadRestaurantMenu]);
+    setIsModalOpen(false);
+    setEditingItem(null);
+    setDefaultDishCategoryId(null);
+    setIsCategoryModalOpen(false);
+    setEditingCategory(null);
+    setIsDeleteCategoryModalOpen(false);
+    setDeletingCategory(null);
+    setIsPublishModalOpen(false);
+  }, [selectedRestaurantId]);
 
   // Active restaurant helper
   const activeRestaurant = useMemo(() => {
@@ -864,7 +842,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </div>
 
             {/* Quick summary stats in sidebar */}
-            <div className="hidden lg:block pt-3 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1.5 px-2">
+            {menuReady && <div className="hidden lg:block pt-3 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1.5 px-2">
               <div className="flex justify-between">
                 <span>Categories:</span>
                 <span className="font-bold text-[#1C2520] dark:text-[#F5F2EB]">{categories.length}</span>
@@ -885,12 +863,21 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   {menuItems.filter((i) => Boolean(i.active_model_id || i.model?.glb_path)).length}
                 </span>
               </div>
-            </div>
+            </div>}
           </aside>
 
           {/* Main Content Area */}
           <div className="flex-1 w-full min-w-0 space-y-6">
-            {activeOwnerTab === 'overview' && activeRestaurant && (
+            {activeRestaurant && !menuReady && ['overview', 'menu', 'promotions', 'import', 'recommendations'].includes(activeOwnerTab) && (
+              <div className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-center dark:border-[#2F3B32] dark:bg-[#1A201B]">
+                {menuStatus === 'error' ? <>
+                  <p role="alert" className="text-sm">Could not load the menu for this restaurant.</p>
+                  <button type="button" onClick={() => void loadRestaurantMenu(selectedRestaurantId)}
+                    className="mt-2 min-h-11 rounded-xl border border-current px-4 text-sm font-bold">Try again</button>
+                </> : <p role="status" className="text-sm">Loading categories and dishes…</p>}
+              </div>
+            )}
+            {menuReady && activeOwnerTab === 'overview' && activeRestaurant && (
               <OwnerOverview
                 restaurant={activeRestaurant}
                 categories={categories}
@@ -928,7 +915,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               />
             )}
 
-            {activeOwnerTab === 'promotions' && activeRestaurant && (
+            {menuReady && activeOwnerTab === 'promotions' && activeRestaurant && (
               <div className="space-y-6">
                 {memberships.some(m => m.restaurant.id === activeRestaurant.id && m.membership.role === 'owner') &&
                   <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} dishes={menuItems} />}
@@ -943,7 +930,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             {activeOwnerTab === 'ordering' && activeRestaurant && canManageOrdering && (
               <OwnerOrderingSection key={activeRestaurant.id} restaurant={activeRestaurant} />
             )}
-            {activeOwnerTab === 'import' && activeRestaurant && canImportMenu && (
+            {menuReady && activeOwnerTab === 'import' && activeRestaurant && canImportMenu && (
               <div className="space-y-5">
                 <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                   categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
@@ -951,10 +938,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
               </div>
             )}
-            {activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
+            {menuReady && activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
               <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories} />
             )}
-            {activeOwnerTab === 'menu' && (
+            {menuReady && activeOwnerTab === 'menu' && (
               <div className="space-y-4 sm:space-y-6">
                 {/* Prominent Restaurant Publication Status Banner */}
                 {activeRestaurant && (
@@ -1159,12 +1146,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
             <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <button
-                onClick={() => loadRestaurantMenu(selectedRestaurantId)}
-                disabled={loadingMenu}
+                onClick={() => void loadRestaurantMenu(selectedRestaurantId)}
+                disabled={refreshingMenu}
                 className="min-h-[44px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#E6E2D8] dark:border-[#2F3B32] cursor-pointer transition-colors"
                 title="Refresh menu"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loadingMenu ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 ${refreshingMenu ? 'animate-spin' : ''}`} />
                 <span>Refresh</span>
               </button>
 
@@ -1288,12 +1275,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         )}
 
         {/* Categories & Dish Sections */}
-        {loadingMenu ? (
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-12 text-center shadow-xs">
-            <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-            <p className="text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB]">Loading categories &amp; dishes...</p>
-          </div>
-        ) : categories.length === 0 ? (
+        {categories.length === 0 ? (
           /* Zero categories empty state with prominent Add Category button */
           <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-4">
             <div className="w-14 h-14 rounded-2xl bg-[#283618]/10 dark:bg-[#C5A059]/10 text-[#283618] dark:text-[#C5A059] flex items-center justify-center mx-auto shadow-xs">
@@ -1650,7 +1632,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Edit / Create Dish Dialog */}
       <DishModal
-        isOpen={isModalOpen}
+        key={selectedRestaurantId}
+        isOpen={menuReady && isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
           setDefaultDishCategoryId(null);
@@ -1673,19 +1656,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           setActionNotice(`Saved "${savedItem.name}" successfully!`);
           setTimeout(() => setActionNotice(null), 4000);
 
-          // Authoritative reload from database (Requirement: reload authoritative database state after Save)
-          if (selectedRestaurantId) {
-            const { data: freshItems } = await fetchOwnerMenuItems(selectedRestaurantId);
-            if (freshItems) {
-              setMenuItems(freshItems);
-            }
-          }
+          if (selectedRestaurantId) await loadRestaurantMenu(selectedRestaurantId);
         }}
       />
 
       {/* Category Modal (Create & Rename) */}
       <CategoryModal
-        isOpen={isCategoryModalOpen}
+        key={selectedRestaurantId}
+        isOpen={menuReady && isCategoryModalOpen}
         onClose={() => {
           setIsCategoryModalOpen(false);
           setEditingCategory(null);
@@ -1696,7 +1674,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Delete Category Confirmation Dialog */}
       <DeleteCategoryModal
-        isOpen={isDeleteCategoryModalOpen}
+        key={selectedRestaurantId}
+        isOpen={menuReady && isDeleteCategoryModalOpen}
         onClose={() => {
           setIsDeleteCategoryModalOpen(false);
           setDeletingCategory(null);
@@ -1719,7 +1698,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Publish / Unpublish Confirmation Dialog */}
       <PublishStatusModal
-        isOpen={isPublishModalOpen}
+        key={selectedRestaurantId}
+        isOpen={menuReady && isPublishModalOpen}
         onClose={() => setIsPublishModalOpen(false)}
         restaurant={activeRestaurant || null}
         targetPublished={targetPublishStatus}

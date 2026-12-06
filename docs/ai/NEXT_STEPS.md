@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On legitimate protected staging, switch between two authorized owner restaurants without modifying any menu. Verify only the selected restaurant appears, and a refresh error is distinct from an empty menu. Recheck an authorized synthetic menu import while the same menu reloads.
+
 Recheck customer history on protected staging once a legitimate signed-in fixture is available. Test one populated and one empty restaurant, retry after a dropped connection, and open Reorder without sending an order.
 
 Verify bundle recommendation and replacement through an authorized isolated diner cart. A dish with a preparation instruction must be kept, and a normal matching selection should still allow replacement. Do not submit an order.
