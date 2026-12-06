@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · Urdu names for dish suggestions
+- Six local rendering and interaction checks cover the original English-only display, Urdu language/direction, English fallback, unchanged price, and adding the original dish object. This does not translate all recommendation controls or bundle copy.
+
 ## 6 December · recover configured menu recommendations
 - Reproduced a failed read that suppressed further requests for that menu. Twelve focused local checks passed, including the extracted App effect with a dropped request, no eager plain-menu read, confirmed empty responses and restaurant switching. No new analytics or hosted writes.
 

@@ -675,7 +675,7 @@ function Application() {
           if (bundle) handleAddToCart(bundleCartItem(bundle));
         }
       }}
-      upgradeMode={upgradeMode} /> : null;
+      upgradeMode={upgradeMode} language={menuLanguage} /> : null;
   }
 
   // 7. Main Customer Menu View (/m/:code)

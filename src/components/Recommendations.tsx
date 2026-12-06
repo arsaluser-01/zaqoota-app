@@ -1,17 +1,19 @@
 import { useId, useRef } from 'react';
+import { menuTextAttributes, type MenuLanguage } from '../lib/menuLanguage';
 import { formatPrice } from '../lib/currency';
 import { getPosterUrl } from '../lib/supabase';
 import type { Recommendation } from '../lib/recommendations';
 import type { MenuItem } from '../types/menu';
 import { MenuQuantityControls } from './MenuQuantityControls';
 
-export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseUpgrade, upgradeMode = 'add' }: {
+export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseUpgrade, upgradeMode = 'add', language = 'original' }: {
   title: string;
   suggestions: Recommendation[];
   onAdd?: (item: MenuItem) => void;
   onUpdate?: (id: string | number, quantity: number) => void;
   onChooseUpgrade?: (id: string) => void;
   upgradeMode?: 'add' | 'replace';
+  language?: MenuLanguage;
 }) {
   const label = useId();
   const heading = useRef<HTMLHeadingElement>(null);
@@ -44,14 +46,15 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
           </li>;
         }
         const item = suggestion.item;
+        const name = language === 'ur' ? item.name_ur?.trim() || item.name : item.name;
         const poster = getPosterUrl(item.poster_path);
         return <li key={'dish:' + item.id} className="flex min-w-0 flex-wrap items-center gap-2 rounded-xl border border-current/20 p-2">
           {poster && <img src={poster} alt="" loading="lazy" className="h-10 w-10 shrink-0 rounded-md object-cover" />}
           <div className="min-w-[5rem] flex-1">
-            <p className="break-words text-sm font-semibold">{item.name}</p>
+            <p className="break-words text-sm font-semibold" {...menuTextAttributes(name, item.name_ur)}>{name}</p>
             <p className="text-sm">{formatPrice(item.price)}</p>
           </div>
-          {onAdd && onUpdate && <MenuQuantityControls item={item} quantity={0} onAdd={add} onUpdate={onUpdate} />}
+          {onAdd && onUpdate && <MenuQuantityControls item={name === item.name ? item : { ...item, name }} quantity={0} onAdd={() => add(item)} onUpdate={onUpdate} />}
         </li>;
       })}
     </ul>

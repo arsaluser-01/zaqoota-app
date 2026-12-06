@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · Urdu names for dish suggestions
+- Dish recommendations display a supplied Urdu dish name in Urdu mode and use the original name if there is no translation. Suggestion ranking, dish selection and checkout data are unchanged.
+
 ## 6 December · recover configured menu recommendations
 - A temporary read failure no longer counts as a confirmed absence of a recommendation plan. Reopening the cart or dish can recover while normal QR browsing still skips this optional request.
 

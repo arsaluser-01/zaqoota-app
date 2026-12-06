@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On the protected demo, switch a bilingual restaurant to Urdu, open a dish and the cart, and verify suggestions show the published Urdu dish name where one exists. Do not submit an order; confirm native layout separately.
+
 For optional recommendations, use a disposable restaurant with an existing configured plan to confirm that the cart or dish retries after reopening after an interrupted read; ensure the plain menu does not issue the optional request. Hosted request measurements and analytics integration remain separate.
 
 For customer link entry, use the protected staging homepage to paste a menu link for the same site and confirm the displayed table, without changing its order or opening a session. Keep actual phone camera and QR scanning separate.
