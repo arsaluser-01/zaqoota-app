@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Using legitimate staff access on a disposable fixture only, verify the queue distinguishes connection loss from access changes, and that an uncertain confirmation or close does not falsely change the order. Do not use real orders.
+
 Use an authorized isolated waiter only to verify display name and availability outcomes after a dropped response; preserve known settings and allow retry. Do not change a working staff account.
 
 On an authorized isolated signed-in manager fixture, test failed roster reads and distinguish a confirmed write from an unconfirmed transfer or timing change. Leave existing staging tables, staff, settings and production untouched.

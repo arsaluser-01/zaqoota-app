@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep the staff order queue honest on interrupted updates
+- Four isolated React cases covered the original access-denial display discrepancy, retaining rows on malformed reads, and recovering an uncertain order confirmation or session closure. Only synthetic fake responses used.
+
 ## 6 December · keep waiter name and shift status truthful on retries
 - Three local React checks passed, including original false availability success on an empty reply, retry after a thrown response, and preserving a typed name until a confirmed receipt. No hosted profile or shift changed.
 

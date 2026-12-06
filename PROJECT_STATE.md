@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep the staff order queue honest on interrupted updates
+- Temporary read failures retain confirmed orders; explicit access denial clears the view. An interrupted confirm, serve, cancel or close response releases the saving state and refreshes the queue without automatically resending.
+
 ## 6 December · keep waiter name and shift status truthful on retries
 - Do not display staff profile or shift changes as saved without the corresponding server confirmation. Retain name edits and the last confirmed availability during an interrupted response.
 

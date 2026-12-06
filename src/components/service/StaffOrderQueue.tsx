@@ -27,7 +27,14 @@ export default function StaffOrderQueue({ restaurant, role, preferredTable = '' 
       const { data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant });
       if (!active.current || !acceptResult()) return;
       if (error) {
-        setConnection(error.code === '42501' ? 'Restaurant access unavailable' : 'Could not refresh orders. Retrying…');
+        if (error.code === '42501') {
+          setQueue(null);
+          setConnection('Restaurant access unavailable');
+        } else setConnection('Could not refresh orders. Retrying…');
+        return;
+      }
+      if (!Array.isArray(data?.orders) || !Array.isArray(data?.sessions)) {
+        setConnection('Could not refresh orders. Retrying…');
         return;
       }
       setQueue(data as StaffQueue);
@@ -58,22 +65,32 @@ export default function StaffOrderQueue({ restaurant, role, preferredTable = '' 
     if (action === 'cancel' && !reason) { setNotice('Add a brief reason before cancelling this order.'); return; }
     setBusy(batch.id);
     setNotice('');
-    const { data, error } = await supabase.rpc('transition_table_order', {
-      p_restaurant: restaurant, p_batch: batch.id, p_action: action, p_reason: action === 'cancel' ? reason : null,
-    });
-    if (error || !data) setNotice(error?.code === '42501' ? 'You are not assigned to this table.' : 'The order changed or could not be updated. Refreshing…');
-    setBusy(null);
-    await refresh();
+    try {
+      const { data, error } = await supabase.rpc('transition_table_order', {
+        p_restaurant: restaurant, p_batch: batch.id, p_action: action, p_reason: action === 'cancel' ? reason : null,
+      });
+      if (error || !data) setNotice(error?.code === '42501' ? 'You are not assigned to this table.' : 'The order changed or could not be updated. Refreshing…');
+    } catch {
+      setNotice('Could not confirm the order update. Check the latest order status before retrying.');
+    } finally {
+      setBusy(null);
+      void refresh();
+    }
   }
 
   async function closeSession(session: StaffSession) {
     if (!supabase || busy) return;
     setBusy(session.id);
     setNotice('');
-    const { data, error } = await supabase.rpc('close_table_order_session', { p_restaurant: restaurant, p_session: session.id });
-    if (error || !data) setNotice(/open orders/i.test(error?.message ?? '') ? 'Serve or cancel open orders before closing this table.' : 'Could not close this table session.');
-    setBusy(null);
-    await refresh();
+    try {
+      const { data, error } = await supabase.rpc('close_table_order_session', { p_restaurant: restaurant, p_session: session.id });
+      if (error || !data) setNotice(/open orders/i.test(error?.message ?? '') ? 'Serve or cancel open orders before closing this table.' : 'Could not close this table session.');
+    } catch {
+      setNotice('Could not confirm the table closure. Check the latest session status before retrying.');
+    } finally {
+      setBusy(null);
+      void refresh();
+    }
   }
 
   return <section aria-labelledby="staff-order-queue-title" className="space-y-3">
