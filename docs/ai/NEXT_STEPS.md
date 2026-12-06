@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify that a genuine empty menu is distinct from an unavailable read, and a failed menu response offers a retry without forgetting the QR context or stored draft.
+
 In read-only QR acceptance, verify a correct-format unknown restaurant code offers correction, with no demo shortcut; a failed connection should keep its original QR context on Retry.
 
 For the existing supervised QR acceptance, compare unambiguous and conflicting links on test devices without placing an order. Confirm guests are told to rescan only when their link disagrees about the table.

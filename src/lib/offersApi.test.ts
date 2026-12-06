@@ -51,3 +51,24 @@ describe('menu availability and optional offers',()=>{
     const missing=await fetchPricedMenu('unknown');expect(missing).toMatchObject({data:null,errorType:'not_found',snapshot:null});
   });
 });
+
+describe('base menu response integrity before pricing',()=>{
+  it.each([
+    {items:[null]},
+    {items:[{...dish,price:null}]},
+    {items:[{...dish,name_ur:22}]},
+    {categories:[null]},
+    {items:[{...dish,order_options:[{id:'size',choices:null}]}]},
+    {items:[{...dish,order_options:[{id:'size',choices:[null]}]}]},
+  ])('does not publish an incomplete menu or a verified pricing snapshot',data=>{
+    readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,...data}});
+    return expect(fetchPricedMenu('cafe')).resolves.toMatchObject({data:null,snapshot:null,errorType:'server_error'});
+  });
+  it('retains a genuine zero price, nullable description, and numeric legacy IDs',async()=>{
+    readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,categories:[{id:1,name:'Drinks'}],
+      items:[{...dish,id:2,category_id:1,price:0,description:null,name_ur:null}]}});
+    const got=await fetchPricedMenu('cafe');
+    expect(got.data?.items[0]).toMatchObject({id:2,price:0,description:null});
+    expect(got.snapshot).toEqual(snapshot);
+  });
+});

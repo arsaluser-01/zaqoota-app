@@ -32,6 +32,24 @@ function isOfferSnapshot(value: unknown): value is OfferSnapshot {
         typeof part.quantity === 'number' && Number.isSafeInteger(part.quantity) && part.quantity > 0));
 }
 
+function menuId(value: unknown): boolean {
+  return text(value) || (typeof value === 'number' && Number.isSafeInteger(value));
+}
+function menuText(value: unknown): boolean {
+  return value == null || typeof value === 'string';
+}
+function hasDisplayableMenu(value: unknown): boolean {
+  return record(value) && record(value.restaurant) && text(value.restaurant.name) &&
+    Array.isArray(value.categories) && value.categories.every(category =>
+      record(category) && menuId(category.id) && text(category.name) && menuText(category.name_ur)) &&
+    Array.isArray(value.items) && value.items.every(item =>
+      record(item) && menuId(item.id) && menuId(item.category_id) && text(item.name) &&
+      price(item.price) && menuText(item.description) && menuText(item.name_ur) && menuText(item.description_ur) &&
+      (item.order_options == null || (Array.isArray(item.order_options) && item.order_options.every(group =>
+        record(group) && menuText(group.name_ur) && Array.isArray(group.choices) && group.choices.every(choice =>
+          record(choice) && menuText(choice.name_ur))))));
+}
+
 async function readPublicOffers(code: string): Promise<OfferSnapshot | null> {
   if (!supabase || code.toLowerCase() === 'demo') return null;
   try {
@@ -53,7 +71,7 @@ async function readMenu(code: string): Promise<MenuFetchResult> {
 export async function fetchPricedMenu(code: string) {
   const [menu, snapshot] = await Promise.all([readMenu(code), readPublicOffers(code)]);
   if (menu.errorType || !menu.data) return { ...menu, data: null, snapshot: null };
-  if (!Array.isArray(menu.data.items) || !Array.isArray(menu.data.categories)) return {
+  if (!hasDisplayableMenu(menu.data)) return {
     data: null, error: 'The menu response was incomplete.', errorType: 'server_error' as const, snapshot: null,
   };
 

@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · reject incomplete base menu records before pricing
+- Eighteen local checks passed across menu/offer validation, the actual demo fixture, and a disposable SQL offer quote. No hosted menus or customer drafts changed.
+
 ## 6 December · help diners correct a missing restaurant code
 - Ten focused render/action cases passed for missing code, known outage and unavailable dish branches. Only synthetic UI; no table or menu records changed.
 

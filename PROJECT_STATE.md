@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · reject incomplete base menu records before pricing
+- Check basic menu rows, localized text, and option choice arrays before rendering or confirming prices. Invalid reads return a retryable service error; real empty and zero-priced items remain valid.
+
 ## 6 December · help diners correct a missing restaurant code
 - An unrecognized code now leads back to QR or code entry, not the demo. Connection failures retry the same link; a missing dish returns to the same table’s menu.
 
