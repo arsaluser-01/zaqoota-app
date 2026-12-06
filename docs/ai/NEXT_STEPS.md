@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For optional recommendations, use a disposable restaurant with an existing configured plan to confirm that the cart or dish retries after reopening after an interrupted read; ensure the plain menu does not issue the optional request. Hosted request measurements and analytics integration remain separate.
+
 For customer link entry, use the protected staging homepage to paste a menu link for the same site and confirm the displayed table, without changing its order or opening a session. Keep actual phone camera and QR scanning separate.
 
 For QR acceptance, generate a code for an authorized new staging test table and scan it on Android and iPhone. Confirm the correct restaurant and table before printing; do not use an existing table for mutations.

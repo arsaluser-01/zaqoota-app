@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover configured menu recommendations
+- Reproduced a failed read that suppressed further requests for that menu. Twelve focused local checks passed, including the extracted App effect with a dropped request, no eager plain-menu read, confirmed empty responses and restaurant switching. No new analytics or hosted writes.
+
 ## 6 December · paste a QR menu link
 - The original form sent the whole pasted link as a restaurant code. Four isolated React DOM checks and ten parsing cases verified the repair, including manual and demo entry, table conflict recovery and keeping separate deployments separate. Native phone scans are not covered.
 

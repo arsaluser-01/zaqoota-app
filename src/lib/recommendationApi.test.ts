@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { shouldLoadMenuRecommendations } from './recommendationApi';
+import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './recommendationApi';
 
-vi.mock('./supabase', () => ({ supabase: null }));
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('./supabase', () => ({ supabase: { rpc } }));
 
 describe('optional guest recommendations', () => {
   it('does not request recommendations during a plain QR menu visit', () => {
@@ -21,5 +22,28 @@ describe('optional guest recommendations', () => {
   it('skips the local demo and non-guest routes', () => {
     expect(shouldLoadMenuRecommendations({ type: 'dish', code: 'DEMO' }, 'DEMO', true)).toBe(false);
     expect(shouldLoadMenuRecommendations({ type: 'owner', code: 'qr-one' }, 'qr-one', true)).toBe(false);
+  });
+});
+
+describe('menu recommendation results', () => {
+  it('leaves a transient failure unresolved and reads the plan on a later request', async () => {
+    const plan = { links: [], featured: [], allowed: null };
+    rpc.mockResolvedValueOnce({ data: null, error: { message: 'Temporary failure' } });
+    rpc.mockResolvedValueOnce({ data: plan, error: null });
+    expect(await fetchMenuRecommendations('qr-one')).toBeUndefined();
+    expect(await fetchMenuRecommendations('qr-one')).toEqual(plan);
+    expect(rpc).toHaveBeenLastCalledWith('get_menu_recommendations', { p_code: 'qr-one' });
+  });
+
+  it('treats a confirmed absent plan as resolved', async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: null });
+    expect(await fetchMenuRecommendations('qr-one')).toBeNull();
+  });
+
+  it('does not cache a malformed response or connection exception as an absent plan', async () => {
+    rpc.mockResolvedValueOnce({ data: { featured: [] }, error: null });
+    rpc.mockRejectedValueOnce(new Error('Connection dropped'));
+    expect(await fetchMenuRecommendations('qr-one')).toBeUndefined();
+    expect(await fetchMenuRecommendations('qr-one')).toBeUndefined();
   });
 });

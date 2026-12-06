@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover configured menu recommendations
+- A temporary read failure no longer counts as a confirmed absence of a recommendation plan. Reopening the cart or dish can recover while normal QR browsing still skips this optional request.
+
 ## 6 December · paste a QR menu link
 - Customer entry accepts a copied menu link for the current site and retains its table. It explains conflicting table values, malformed links, and links for another deployment without opening the wrong menu.
 

@@ -118,7 +118,7 @@ function Application() {
     if (!wantsRecommendations) return;
     let active = true;
     void fetchMenuRecommendations(route.code).then(plan => {
-      if (active) setRecommendationContext({ code: route.code, plan });
+      if (active && plan !== undefined) setRecommendationContext({ code: route.code, plan });
     });
     return () => { active = false; };
   }, [wantsRecommendations, route.code]);

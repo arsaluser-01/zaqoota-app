@@ -9,12 +9,16 @@ export function shouldLoadMenuRecommendations(
   return type === 'dish' || (type === 'menu' && cartOpen);
 }
 
-export async function fetchMenuRecommendations(code: string): Promise<RecommendationPlan | null> {
+export async function fetchMenuRecommendations(code: string): Promise<RecommendationPlan | null | undefined> {
   if (!supabase || code.toLowerCase() === 'demo') return null;
   try {
     const { data, error } = await supabase.rpc('get_menu_recommendations', { p_code: code });
-    return !error && data && Array.isArray(data.links) && Array.isArray(data.featured) ? data : null;
+    // A confirmed null means there is no published plan. Leave failures unresolved
+    // so reopening the cart or dish can retry without polling the server.
+    if (error) return undefined;
+    if (data === null) return null;
+    return data && Array.isArray(data.links) && Array.isArray(data.featured) ? data : undefined;
   } catch {
-    return null;
+    return undefined;
   }
 }
