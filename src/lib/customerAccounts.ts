@@ -32,22 +32,22 @@ export async function requestCustomerSignInLink(email: string, redirectTo: strin
   if (error) throw new Error(error.message || 'Could not send the sign-in link.');
 }
 
-export async function readCustomerFavorites(restaurantCode: string): Promise<string[] | null> {
+export async function readCustomerFavorites(restaurantCode: string, expectedUserId?: string): Promise<string[] | null> {
   if (!customerSupabase) return null;
   const { data: { session }, error: sessionError } = await customerSupabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
-  if (!session) return null;
-  const { data, error } = await customerSupabase.from('customer_favorites')
-    .select('menu_item_id').eq('restaurant_code', restaurantCode);
+  if (!session || (expectedUserId && session.user.id !== expectedUserId)) return null;
+  const query = customerSupabase.from('customer_favorites').select('menu_item_id').eq('restaurant_code', restaurantCode);
+  const { data, error } = await (expectedUserId ? query.eq('user_id', expectedUserId) : query);
   if (error) throw new Error(error.message);
   return [...new Set((data ?? []).map(row => String(row.menu_item_id)))];
 }
 
-export async function writeCustomerFavorite(restaurantCode: string, dishId: string | number, saved: boolean) {
+export async function writeCustomerFavorite(restaurantCode: string, dishId: string | number, saved: boolean, expectedUserId?: string) {
   const client = customerSupabase;
   if (!client) throw new Error('Customer accounts are unavailable.');
   const { data: { session }, error: sessionError } = await client.auth.getSession();
-  if (sessionError || !session) throw new Error('Sign in to sync favorites across devices.');
+  if (sessionError || !session || (expectedUserId && session.user.id !== expectedUserId)) throw new Error('Sign in to sync favorites across devices.');
   const key = `${session.user.id}:${restaurantCode}:${String(dishId)}`;
   const prior = favoriteWriteQueues.get(key) ?? Promise.resolve();
   const write = prior.catch(() => undefined).then(async () => {

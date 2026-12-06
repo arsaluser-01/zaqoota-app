@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For favorites, require green app checks and verify from a legitimate isolated signed-in user. Test add/remove with guest and account lists intentionally different; retain actual cross-device synchronization as a distinct acceptance check.
+
 After the current staged candidate passes full CI, verify analytics range switching in a legitimate signed-in owner session with sample data. No production or billing changes.
 
 Recheck the diner service recovery on a legitimate protected staging fixture only after green CI. Do not send requests to existing tables. Actual phone, intermittent mobile network, and notification results remain separate.

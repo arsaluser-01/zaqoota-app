@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · account favorites
+- Reproduced the old toggle choosing add rather than remove when a dish was saved only in the account. Six local synthetic checks cover the baseline, corrected removal without losing other items, unconfirmed writes, guest behavior, and stale account reads/writes. No hosted accounts or saved favorites touched.
+
 ## 6 December · operational analytics context
 - Two local simulated UI tests reproduced stale results on a 7-to-30-day change and on a restaurant change. A separate error/retry regression stayed green. All three pass with a keyed current report and dismissal of an aborted response. No hosted report data or money changed.
 

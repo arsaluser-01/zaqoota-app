@@ -32,8 +32,7 @@ import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
-import { getCustomerFavorites, toggleCustomerFavorite } from './lib/customerFavorites';
-import { readCustomerFavorites, writeCustomerFavorite } from './lib/customerAccounts';
+import { useCustomerFavorites } from './lib/useCustomerFavorites';
 import { buildCustomerReorder, mergeReorderItems } from './lib/customerReorder';
 import { Utensils, LayoutGrid, List } from 'lucide-react';
 
@@ -84,9 +83,9 @@ function Application() {
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
   const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
-  const [customerFavorites, setCustomerFavorites] = useState<string[]>(() => route.code ? getCustomerFavorites(route.code) : []);
   const [customerUserId, setCustomerUserId] = useState<string | null>(null);
-  const [favoriteSyncError, setFavoriteSyncError] = useState('');
+  const { favorites: customerFavorites, message: favoriteSyncError, toggle: handleToggleFavorite } =
+    useCustomerFavorites(route.code, customerUserId);
   const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
   const cartScope = localCartScope(route.code, route.tableId);
@@ -100,20 +99,7 @@ function Application() {
   const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useEffect(() => { setOffersSelected(false); }, [route.code]);
-  useEffect(() => {
-    setFavoriteSyncError('');
-    setFavoritesSelected(false);
-    if (!route.code) { setCustomerFavorites([]); return; }
-    if (!customerUserId) { setCustomerFavorites(getCustomerFavorites(route.code)); return; }
-    let active = true;
-    setCustomerFavorites([]);
-    void readCustomerFavorites(route.code).then(rows => {
-      if (active && rows) setCustomerFavorites(rows);
-    }).catch(() => {
-      if (active) setFavoriteSyncError('Account favorites could not be synced.');
-    });
-    return () => { active = false; };
-  }, [route.code, customerUserId]);
+  useEffect(() => { setFavoritesSelected(false); }, [route.code, customerUserId]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
@@ -535,17 +521,6 @@ function Application() {
 
   const hasOffers = Boolean(offerSnapshot &&
     (menuData?.items.some(item => item.offer) || offerSnapshot.bundles.length));
-
-  const handleToggleFavorite = (dishId: string | number) => {
-    const next = toggleCustomerFavorite(route.code, dishId);
-    setCustomerFavorites(next);
-    setFavoriteSyncError('');
-    if (customerUserId) {
-      void writeCustomerFavorite(route.code, dishId, next.includes(String(dishId))).catch(() => {
-        setFavoriteSyncError('Favorite saved on this device, but account sync failed. Check your connection.');
-      });
-    }
-  };
 
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · account favorites
+- A signed-in favorite toggle used the device-only list instead of the displayed account list. The draft keeps guest and account favorites separate, uses the active account's confirmed state, and protects account switches.
+
 ## 6 December · keep operational analytics in the selected context
 - A response arriving after an owner selected another restaurant or date range could display stale values. Reports render only for the active restaurant, range and retry attempt.
 
