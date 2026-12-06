@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · owner dashboard keyboard controls
+- Keep mobile scroll controls stable at the edge so focus is not lost; mark the active page and standardize focus styling and minimum target size.
+
 ## 6 December · customer reorder feedback
 - If no past item fits the current menu, leave the cart unchanged and explain what happened. A partial reorder keeps valid items at current prices and reports skipped lines.
 

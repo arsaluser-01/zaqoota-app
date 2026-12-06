@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · owner dashboard keyboard controls
+- Reproduced focus loss when the right arrow was removed at the edge in the owner navigation markup running in an isolated React DOM. Four checks verified stable focus, boundary no-op, both directions and scroll events, plus accessible active labels and intact conditional pages. No signed-in staging or physical device acceptance.
+
 ## 6 December · customer reorder feedback
 - When a dish gained a required choice and its companion bundle expired, reorder could imply some items were restored even though none were added. Six focused tests cover repricing, all-unavailable and partial reorders, current bundles and cart limits. No hosted orders were created.
 

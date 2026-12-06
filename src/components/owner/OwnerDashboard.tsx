@@ -726,13 +726,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </div>
 
             <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
-            {ownerNavCanScrollLeft && <button type="button" aria-label="Scroll dashboard navigation left" aria-controls="owner-dashboard-tabs" onClick={() => ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' })} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>}
-            {!ownerNavCanScrollLeft && <span className="w-0 lg:hidden" aria-hidden="true" />}
+            <button type="button" aria-label="Scroll dashboard navigation left" aria-controls="owner-dashboard-tabs"
+              aria-disabled={!ownerNavCanScrollLeft} tabIndex={ownerNavCanScrollLeft ? undefined : -1}
+              onClick={() => { if (ownerNavCanScrollLeft) ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40 lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
             <nav id="owner-dashboard-tabs" ref={ownerNavRef} onScroll={updateOwnerNavScroll} aria-label="Owner dashboard navigation" className="flex min-w-0 overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('overview')}
-                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeOwnerTab === 'overview' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
                   activeOwnerTab === 'overview'
                     ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                     : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -773,7 +775,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('menu')}
-                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeOwnerTab === 'menu' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
                   activeOwnerTab === 'menu'
                     ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                     : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -786,7 +789,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('branding')}
-                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeOwnerTab === 'branding' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
                   activeOwnerTab === 'branding'
                     ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                     : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -799,7 +803,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('promotions')}
-                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeOwnerTab === 'promotions' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
                   activeOwnerTab === 'promotions'
                     ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                     : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -812,7 +817,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('qr')}
-                className={`min-h-[42px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                aria-current={activeOwnerTab === 'qr' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
                   activeOwnerTab === 'qr'
                     ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
                     : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -824,7 +830,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageOrdering && (
                 <button type="button" onClick={() => setActiveOwnerTab('ordering')}
                   aria-current={activeOwnerTab === 'ordering' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold ${activeOwnerTab === 'ordering'
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'ordering'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
                   WhatsApp ordering
@@ -833,7 +839,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canImportMenu && (
                 <button type="button" onClick={() => setActiveOwnerTab('import')}
                   aria-current={activeOwnerTab === 'import' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold ${activeOwnerTab === 'import'
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'import'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
                   AI Menu Import
@@ -842,15 +848,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageRecommendations && (
                 <button type="button" onClick={() => setActiveOwnerTab('recommendations')}
                   aria-current={activeOwnerTab === 'recommendations' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold ${activeOwnerTab === 'recommendations'
+                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'recommendations'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
                   Recommendations
                 </button>
               )}
             </nav>
-            {ownerNavCanScrollRight && <button type="button" aria-label="Scroll dashboard navigation right" aria-controls="owner-dashboard-tabs" onClick={() => ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' })} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>}
-            {!ownerNavCanScrollRight && <span className="w-0 lg:hidden" aria-hidden="true" />}
+            <button type="button" aria-label="Scroll dashboard navigation right" aria-controls="owner-dashboard-tabs"
+              aria-disabled={!ownerNavCanScrollRight} tabIndex={ownerNavCanScrollRight ? undefined : -1}
+              onClick={() => { if (ownerNavCanScrollRight) ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40 lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
             </div>
 
             {/* Quick summary stats in sidebar */}
