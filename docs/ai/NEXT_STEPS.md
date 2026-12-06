@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Check the customer header, search, and category focus outlines in both themes and confirm reduced-motion scrolling with the browser's preference enabled. Native screen reader and phone coverage remain separate.
+
 Verify search focus remains in the field after clearing and that the share UI reports a blocked clipboard accurately. Check the correct restaurant/table on the selectable link without sending it or opening an external app. Native devices are separate.
 
 For customer category accessibility, check both ends by keyboard at a narrow viewport, then compare real touch scrolling and screen-reader announcements. Keep native device verification separate.

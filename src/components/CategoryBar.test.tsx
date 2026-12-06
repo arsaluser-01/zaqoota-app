@@ -15,3 +15,10 @@ it('announces the current menu section but not a category behind offers or searc
   expect(renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="meals" onSelectCategory={select} hasOffers offersSelected onSelectOffers={select} />))
     .toContain('aria-current="page"');
 });
+
+it('includes a readable focus outline for both themes and a reduced-motion scroll class', () => {
+  const html = renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="meals" onSelectCategory={select} />);
+  expect(html).toContain('focus-visible:outline-[#735524]');
+  expect(html).toContain('dark:focus-visible:outline-[#EBCB81]');
+  expect(html).toContain('motion-reduce:scroll-auto');
+});

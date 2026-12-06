@@ -3,6 +3,8 @@ import React, { useRef, useEffect } from 'react';
 import { Category } from '../types/menu';
 import { ChevronLeft, ChevronRight, Heart, Search, Sparkles, X } from 'lucide-react';
 
+const scrollBehavior = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth';
+
 interface CategoryBarProps {
   categories: Category[];
   activeCategoryId: string | number;
@@ -59,7 +61,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
       const container = containerRef.current;
       const scrollLeft =
         activeEl.offsetLeft - container.offsetWidth / 2 + activeEl.offsetWidth / 2;
-      container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+      container.scrollTo({ left: scrollLeft, behavior: scrollBehavior() });
     }
   }, [activeCategoryId]);
 
@@ -79,7 +81,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
 
   function scroll(direction: -1 | 1) {
     if (direction === -1 ? !canScrollLeft : !canScrollRight) return;
-    containerRef.current?.scrollBy({ left: direction * Math.max(180, containerRef.current.clientWidth * 0.7), behavior: 'smooth' });
+    containerRef.current?.scrollBy({ left: direction * Math.max(180, containerRef.current.clientWidth * 0.7), behavior: scrollBehavior() });
   }
 
   return (
@@ -106,7 +108,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
               <button
                 type="button"
                 onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
-                className="absolute inset-y-0 right-0 min-h-11 min-w-11 rounded-xl flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                className="absolute inset-y-0 right-0 min-h-11 min-w-11 rounded-xl flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
@@ -120,18 +122,18 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           <button type="button" aria-label="Scroll categories left" aria-controls="menu-category-list"
             aria-disabled={!canScrollLeft} tabIndex={canScrollLeft ? undefined : -1}
             onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(-1)}
-            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
+            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
             <ChevronLeft className="mx-auto h-4 w-4" aria-hidden="true" />
           </button>
           <div
           id="menu-category-list"
           ref={containerRef}
           onScroll={updateScrollEdges}
-          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth py-0.5"
+          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth motion-reduce:scroll-auto py-0.5"
         >
           {onSelectFavorites && (
             <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
+              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
                 ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
                 : 'bg-[#EEF3E9] text-[#283618] border-[#E6E2D8] dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#2F3B32]'}`}>
               <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
@@ -139,7 +141,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           )}
           {hasOffers && onSelectOffers && (
             <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
+              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
                 ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
                 : 'bg-[#EEF3E9] text-[#283618] border-[#C5A059]/50 dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#C5A059]/50'}`}>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Offers
@@ -159,7 +161,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
                   }
                   onSelectCategory(cat.id);
                 }}
-                className={`min-h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 flex items-center justify-center shrink-0 cursor-pointer select-none active:scale-95 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 flex items-center justify-center shrink-0 cursor-pointer select-none active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] ${
                   isActive
                     ? 'bg-[#283618] text-[#FAF8F5] border-[#C5A059]/50 shadow-xs dark:bg-[#C5A059] dark:text-[#131714] dark:border-[#C5A059]'
                     : 'bg-[#F3EFEA] text-[#283618] border-[#E6E2D8] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:border-[#2F3B32] dark:hover:border-[#C5A059]/50'
@@ -173,7 +175,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           <button type="button" aria-label="Scroll categories right" aria-controls="menu-category-list"
             aria-disabled={!canScrollRight} tabIndex={canScrollRight ? undefined : -1}
             onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(1)}
-            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
+            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
             <ChevronRight className="mx-auto h-4 w-4" aria-hidden="true" />
           </button>
         </div>

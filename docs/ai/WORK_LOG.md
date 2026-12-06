@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · improve customer keyboard and reduced-motion controls
+- Locally measured the old gold focus color against the light menu background at 2.32:1; the replacement was 6.49:1 on that same background. Local React tests covered reduced-motion preferences, arrow behavior and persistent theme focus. This is not native accessibility certification.
+
 ## 6 December · recover customer search and menu sharing
 - Reproduced focus loss after Clear search and false copy success after a blocked clipboard. Seven dedicated React checks passed, including exact fallback table link, cancellation, and ignoring stale feedback. No external message or share sent.
 

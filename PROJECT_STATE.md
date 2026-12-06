@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · improve customer keyboard and reduced-motion controls
+- Customer navigation, header actions and theme switching use more visible focus outlines in both themes. The category strip respects the browser's reduced-motion setting.
+
 ## 6 December · recover customer search and menu sharing
 - Clearing the query restores keyboard focus to search. Sharing only reports a copy when confirmed, offers a selectable table link if copying is unavailable, and ignores delayed results from another route.
 

@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
               <button
                 type="button"
                 onClick={onToggleLanguage}
-                className="flex h-11 min-w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] px-2.5 text-xs font-bold text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
+                className="flex h-11 min-w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] px-2.5 text-xs font-bold text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
                 aria-label={language === 'ur' ? 'Switch menu language to English' : 'Switch menu language to Urdu'}
                 title={language === 'ur' ? 'English' : 'اردو'}
               >
@@ -126,18 +126,18 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
               </button>
             )}
             {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
               aria-label="Customer account" title="Customer account"><UserRound className="h-4 w-4" aria-hidden="true" /></button>}
             <button
               type="button"
               onClick={handleShare}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] cursor-pointer dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
               aria-label="Share menu"
               title="Share menu"
             >
               {shareResult?.copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
             </button>
-            <ThemeToggle className="h-11 w-11 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]" />
+            <ThemeToggle className="h-11 w-11 shadow-sm" />
           </div>
         </div>
       </div>
