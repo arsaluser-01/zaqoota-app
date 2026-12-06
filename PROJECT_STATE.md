@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover staff actions after connection loss
+- If accept, complete, escalate or dispatch loses its response, tell staff the action is unconfirmed and refresh the queue. A slow management-settings read does not hold a confirmed dispatch or its queue refresh.
+
 ## 6 December · retain unconfirmed service attempts across a reload
 - The current tab keeps its unfinished service request identifiers by restaurant, table and kind before the request starts, then retires an attempt only when confirmed or explicitly resolved.
 

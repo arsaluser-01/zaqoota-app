@@ -224,8 +224,10 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
 
   const loadManagerData = useCallback(async () => {
     if (restaurant.role === 'waiter') return;
-    const { data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id });
-    if (!error) setManagerData(data);
+    try {
+      const { data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id });
+      if (!error) setManagerData(data);
+    } catch { /* Preserve the last confirmed manager settings until another refresh. */ }
   }, [restaurant.id, restaurant.role]);
   useEffect(() => { void loadManagerData(); }, [loadManagerData]);
   useEffect(() => {
@@ -267,8 +269,9 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         p_restaurant: restaurant.id, p_request: row.id, p_complete: row.status === 'accepted',
       });
       if (error || !data) setMessage('Could not update this request. Check its latest status.');
-      refresh.current();
-    } finally { setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
+    } catch {
+      setMessage('Could not confirm this update. Check the refreshed status before retrying.');
+    } finally { refresh.current(); setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
   }
 
   async function escalate(row: ServiceRequest) {
@@ -276,8 +279,9 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     try {
       const { data, error } = await supabase!.rpc('service_escalate_request', { p_restaurant: restaurant.id, p_request: row.id });
       if (error || !data) setMessage('Could not escalate this request. Refresh and try again.');
-      refresh.current();
-    } finally { setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
+    } catch {
+      setMessage('Could not confirm the escalation. Check the refreshed status before retrying.');
+    } finally { refresh.current(); setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
   }
 
   async function dispatch(row: ServiceRequest) {
@@ -289,9 +293,10 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         p_restaurant: restaurant.id, p_request: row.id, p_user: target,
       });
       if (error || !data) setMessage('Could not dispatch this request. Refresh and check the table assignment.');
-      await loadManagerData();
-      refresh.current();
-    } finally { setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
+      void loadManagerData();
+    } catch {
+      setMessage('Could not confirm dispatch. Check the refreshed request before retrying.');
+    } finally { refresh.current(); setBusyIds(current => { const next = new Set(current); next.delete(row.id); return next; }); }
   }
 
   const rows = requests ?? [];

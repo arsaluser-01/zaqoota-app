@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover staff actions after connection loss
+- Reproduced a thrown staff transition clearing its saving state without a notice or queue refresh. Six focused local checks passed against the queue handlers and rejected/pending reads. No staff notifications or hosted operations performed.
+
 ## 6 December · retain unconfirmed service attempts across a reload
 - Reproduced the original tab reload generating a second identifier after an uncertain request. Sixteen local tests passed across the simulated UI and helper suite, including separate tables/kinds, invalid stored data and successful acknowledgement. No staff contacted or hosted service request sent.
 

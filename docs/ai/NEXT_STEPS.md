@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With a legitimate signed-in staff fixture, interrupt an isolated action response, confirm a clear message and refreshed queue, then recheck the actual status before any retry. Do not change existing requests.
+
 On an authorized isolated test table only, interrupt a service response and reload the tab. Retrying that service kind should retain the same request attempt, while different tables or kinds stay independent. Do not call staff on existing tables.
 
 For nested dialog acceptance, dismiss a product option dialog after its trigger has been replaced. Confirm focus remains within the open menu/cart dialog with real Tab and Shift+Tab. Do not send an order.
