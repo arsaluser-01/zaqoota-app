@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Recheck customer history on protected staging once a legitimate signed-in fixture is available. Test one populated and one empty restaurant, retry after a dropped connection, and open Reorder without sending an order.
+
 Verify bundle recommendation and replacement through an authorized isolated diner cart. A dish with a preparation instruction must be kept, and a normal matching selection should still allow replacement. Do not submit an order.
 
 On an authorized staging fixture, verify switching restaurant, removing a selected synthetic category, and navigating the category/status controls by keyboard and at phone width in light and dark. Do not remove any existing categories.

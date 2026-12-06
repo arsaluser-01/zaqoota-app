@@ -34,6 +34,12 @@ describe('optional customer accounts', () => {
     expect(client.rpc).toHaveBeenCalledWith('customer_order_history', { p_code: 'restaurant-b', p_limit: 20 });
   });
 
+  it('does not turn a failed order history response into an empty list', async () => {
+    client.auth.getSession.mockResolvedValueOnce({ data: { session: { user: { id: 'customer-2' } } }, error: null });
+    client.rpc.mockResolvedValueOnce({ data: null, error: null });
+    await expect(readCustomerOrderHistory('restaurant-b', 'customer-2')).rejects.toThrow('Order history was not available.');
+  });
+
   it('validates same-origin magic-link return paths and requests optional account creation', async () => {
     vi.stubGlobal('window', { location: { origin: 'https://preview.example' } });
     client.auth.signInWithOtp.mockResolvedValue({ error: null });

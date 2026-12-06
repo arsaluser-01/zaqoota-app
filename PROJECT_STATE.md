@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · show confirmed order history states
+- Separate loading, failure, and genuinely empty order history. Retry a failed request from the same account view, and show only the current restaurant's completed response.
+
 ## 6 December · keep dish instructions with the cart
 - Rechecking current prices keeps per-dish preparation instructions. Bundle deals replace only plain lines; opted-for replacement never consumes an instructed row sharing the same dish key.
 

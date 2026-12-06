@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · show confirmed order history states
+- Reproduced a false no-orders message during a pending request. Ten local checks passed across simulated React and customer API tests, covering loading, retry, restaurant switching, table reorder, failed sign-out and invalid history response handling. No hosted sign-in or order was initiated.
+
 ## 6 December · keep dish instructions with the cart
 - Reproduced dropped instructions after repricing, recommendation/replacement of an instructed dish, and accidental replacement of an instructed row sharing a key with a plain row. Twenty-five focused cart/recommendation tests passed with the fix. No orders, reviews or messages sent.
 

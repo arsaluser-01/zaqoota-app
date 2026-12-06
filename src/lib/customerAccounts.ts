@@ -62,12 +62,14 @@ export async function writeCustomerFavorite(restaurantCode: string, dishId: stri
   finally { if (favoriteWriteQueues.get(key) === write) favoriteWriteQueues.delete(key); }
 }
 
-export async function readCustomerOrderHistory(restaurantCode: string): Promise<CustomerOrderHistoryEntry[]> {
+export async function readCustomerOrderHistory(restaurantCode: string, expectedUserId?: string): Promise<CustomerOrderHistoryEntry[]> {
   if (!customerSupabase) return [];
   const { data: { session }, error: sessionError } = await customerSupabase.auth.getSession();
   if (sessionError) throw new Error(sessionError.message);
+  if (expectedUserId && session?.user.id !== expectedUserId) throw new Error('The customer session changed.');
   if (!session) return [];
   const { data, error } = await customerSupabase.rpc('customer_order_history', { p_code: restaurantCode, p_limit: 20 });
   if (error) throw new Error(error.message);
-  return Array.isArray(data) ? data as CustomerOrderHistoryEntry[] : [];
+  if (!Array.isArray(data)) throw new Error('Order history was not available.');
+  return data as CustomerOrderHistoryEntry[];
 }
