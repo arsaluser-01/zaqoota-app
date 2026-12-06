@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover the staff restaurant list on reconnect
+- A failed workspace read now offers Retry and also refreshes when the connection returns. Confirmed lists are kept during errors, and slow old replies cannot overwrite a newer one.
+
 ## 6 December · recover staff actions after connection loss
 - If accept, complete, escalate or dispatch loses its response, tell staff the action is unconfirmed and refresh the queue. A slow management-settings read does not hold a confirmed dispatch or its queue refresh.
 

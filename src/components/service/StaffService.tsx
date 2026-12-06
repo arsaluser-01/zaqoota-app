@@ -11,6 +11,9 @@ import { recommendLightestAvailableWaiter } from '../../lib/staffWorkloadBalance
 export default function StaffService({ userId, onLogout }: { userId: string; onLogout: () => void }) {
   const params = new URLSearchParams(location.search);
   const [restaurants, setRestaurants] = useState<ServiceRestaurant[] | null>(null);
+  const [restaurantLoadFailed, setRestaurantLoadFailed] = useState(false);
+  const [loadingRestaurants, setLoadingRestaurants] = useState(false);
+  const restaurantLoadSequence = useRef(0);
   const [selection, setSelection] = useState(params.get('restaurant') || '');
   const [invite, setInvite] = useState(() => new URLSearchParams(location.hash.slice(1)).get('invite'));
   const [notice, setNotice] = useState('');
@@ -18,12 +21,32 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   const restaurant = restaurants?.find(row => row.id === selection) || restaurants?.[0];
 
   const loadRestaurants = useCallback(async () => {
-    const { data, error } = await supabase!.rpc('service_restaurants');
-    if (error) setNotice('Could not load your restaurants.');
-    else setRestaurants(data);
+    const request = ++restaurantLoadSequence.current;
+    setLoadingRestaurants(true);
+    try {
+      const { data, error } = await supabase!.rpc('service_restaurants');
+      if (request !== restaurantLoadSequence.current) return;
+      if (error || !Array.isArray(data)) setRestaurantLoadFailed(true);
+      else {
+        setRestaurants(data);
+        setRestaurantLoadFailed(false);
+      }
+    } catch {
+      if (request === restaurantLoadSequence.current) setRestaurantLoadFailed(true);
+    } finally {
+      if (request === restaurantLoadSequence.current) setLoadingRestaurants(false);
+    }
   }, []);
 
-  useEffect(() => { void loadRestaurants(); }, [loadRestaurants]);
+  useEffect(() => {
+    void loadRestaurants();
+    const onOnline = () => { void loadRestaurants(); };
+    window.addEventListener('online', onOnline);
+    return () => {
+      restaurantLoadSequence.current++;
+      window.removeEventListener('online', onOnline);
+    };
+  }, [loadRestaurants]);
 
   async function join() {
     setJoining(true);
@@ -71,7 +94,13 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
       </section>}
       {invite && <button className={button} disabled={joining} onClick={() => void join()}>Accept staff invitation</button>}
       {notice && <p role="alert" className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm">{notice}</p>}
-      {!restaurant && !notice && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
+      {restaurantLoadFailed && <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3 text-sm">
+        <p role="alert">{restaurants ? 'Could not refresh your restaurants. The last confirmed list is still shown.' : 'Could not load your restaurants.'}</p>
+        <button type="button" className={button + ' mt-2'} disabled={loadingRestaurants} onClick={() => void loadRestaurants()}>
+          {loadingRestaurants ? 'Checking restaurants…' : 'Try again'}
+        </button>
+      </div>}
+      {!restaurant && !notice && !restaurantLoadFailed && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
       {restaurant && (
         <>
           {restaurant.role !== 'owner' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={loadRestaurants} />}

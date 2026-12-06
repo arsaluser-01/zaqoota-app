@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover the staff restaurant list on reconnect
+- Five simulated StaffService cases covered the original lack of retry, successful reconnect, confirmed empty versus malformed data, and a stale reply. It is not signed-in staging verification.
+
 ## 6 December · recover staff actions after connection loss
 - Reproduced a thrown staff transition clearing its saving state without a notice or queue refresh. Six focused local checks passed against the queue handlers and rejected/pending reads. No staff notifications or hosted operations performed.
 

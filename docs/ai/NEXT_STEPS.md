@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With authorized staff access, distinguish a failed workspace load from an empty restaurant list, verify retry and reconnect, and confirm the displayed restaurant stays correct. No invitation or request changes.
+
 With a legitimate signed-in staff fixture, interrupt an isolated action response, confirm a clear message and refreshed queue, then recheck the actual status before any retry. Do not change existing requests.
 
 On an authorized isolated test table only, interrupt a service response and reload the tab. Retrying that service kind should retain the same request attempt, while different tables or kinds stay independent. Do not call staff on existing tables.
