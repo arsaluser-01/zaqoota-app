@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · confirm structured menu import before clearing approval
+- Retry the same approved menu with its pending request ID. Show saved counts only after receiving a valid receipt, and scope the preview to the selected restaurant.
+
 ## 6 December · recover an unavailable shared dish link
 - An unavailable dish within a valid menu now offers Back to menu rather than implying the restaurant menu disappeared or opening a demo. The existing navigation keeps the table.
 

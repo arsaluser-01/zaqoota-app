@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
+import { parseStructuredImportReceipt, structuredImportAttempt, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
 import { parseStructuredMenu, structuredMenuInstructions, structuredMenuTemplate, type StructuredDishRow } from '../../lib/structuredMenuImport';
 
 const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
@@ -16,6 +17,8 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  const pending = useRef<StructuredImportAttempt | null>(null);
+  const saving = useRef(false);
   const duplicates = useMemo(() => new Set(existing.map(item => normalized(item.name))), [existing]);
 
   function read(value: string) {
@@ -34,23 +37,27 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   }
 
   async function save() {
-    if (!supabase || !rows || !selected.size || busy) return;
+    if (!supabase || !rows || !selected.size || saving.current) return;
+    saving.current = true;
     setBusy(true); setNotice('Saving the approved menu…');
     try {
-      const request = crypto.randomUUID();
       const payload = rows.filter((_, index) => selected.has(index));
+      const attempt = structuredImportAttempt(pending.current, restaurantId, payload);
+      pending.current = attempt;
       const { data, error } = await supabase.rpc('commit_menu_import', {
-        p_restaurant: restaurantId, p_request: request, p_rows: payload,
+        p_restaurant: restaurantId, p_request: attempt.id, p_rows: payload,
       });
       if (error) throw error;
-      const result = data as { imported?: number; skipped?: number; categories?: number };
-      setNotice(`${result.imported ?? payload.length} dishes saved as unavailable; ${result.skipped ?? 0} duplicates skipped. Enable each dish after review.`);
+      const result = parseStructuredImportReceipt(data, payload.length);
+      if (!result) throw new Error('No valid import receipt');
+      pending.current = null;
+      setNotice(`${result.imported} dishes saved as unavailable; ${result.skipped} duplicates skipped. Enable each dish after review.`);
       setRows(null); setSource(''); setSelected(new Set());
       if (input.current) input.current.value = '';
       onImported();
     } catch {
-      setNotice('The menu was not saved. Check owner access, package capacity and the validation message, then retry.');
-    } finally { setBusy(false); }
+      setNotice('Could not confirm the import. Your selection was kept. Retry the same selection to check the import without saving it twice.');
+    } finally { saving.current = false; setBusy(false); }
   }
 
   const templateJson = JSON.stringify(structuredMenuTemplate, null, 2);

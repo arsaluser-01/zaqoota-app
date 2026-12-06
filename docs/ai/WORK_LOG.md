@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · confirm structured menu import before clearing approval
+- Reproduced different IDs for identical retries. Ten focused local tests passed across the actual structured import UI and receipt helpers; an ambiguous or incomplete reply retains rows and the retry ID, a changed selection receives a new ID, and restaurant switches clear the view. Reviewed the existing database receipt contract; no hosted imports or database change.
+
 ## 6 December · recover an unavailable shared dish link
 - Reproduced a missing item at a valid restaurant giving an inaccurate missing-menu message and demo label. Five render and interaction checks pass, including the encoded original table and unaffected actual menu/connection errors.
 

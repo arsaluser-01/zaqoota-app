@@ -935,7 +935,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <div className="space-y-5">
                 <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                   categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
-                <StructuredMenuImport restaurantId={activeRestaurant.id} existing={menuItems}
+                <StructuredMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                   onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
               </div>
             )}
