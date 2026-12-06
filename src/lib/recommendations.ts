@@ -1,4 +1,5 @@
 import type { Category, MenuItem } from '../types/menu';
+import { isLooseBundleItem } from './cart';
 
 export type Target = { kind: 'dish' | 'category'; id: string };
 export type RecommendationRule = {
@@ -57,7 +58,7 @@ type Inputs = {
   items: MenuItem[];
   categories: Category[];
   anchorIds: (string | number)[];
-  cart: { id: string | number; quantity: number; optionSelections?: Record<string, string[]> }[];
+  cart: { id: string | number; quantity: number; optionSelections?: Record<string, string[]>; preparationNote?: string }[];
   upgradeMode?: 'add' | 'replace';
   // Supply only eligible, authoritative quotes from the offers pricing engine.
   upgrades?: EligibleUpgrade[];
@@ -86,7 +87,7 @@ export function recommend({ plan, items, categories, anchorIds, cart, upgrades =
     if (!required.size) return false;
     return [...required].every(([id, quantity]) => {
       const line = cart.find(candidate => String(candidate.id) === id &&
-        !Object.values(candidate.optionSelections ?? {}).some(ids => ids.length));
+        isLooseBundleItem(candidate));
       return Boolean(line && line.quantity >= quantity);
     });
   }

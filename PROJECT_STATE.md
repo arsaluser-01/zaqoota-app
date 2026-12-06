@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep dish instructions with the cart
+- Rechecking current prices keeps per-dish preparation instructions. Bundle deals replace only plain lines; opted-for replacement never consumes an instructed row sharing the same dish key.
+
 ## 6 December · owner menu category controls
 - Keep the category picker and menu list aligned if a selected category goes away or the owner switches restaurants. Make dish filters visible to keyboard and touch users in both themes.
 

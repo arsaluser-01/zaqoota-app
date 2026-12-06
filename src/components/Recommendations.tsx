@@ -38,8 +38,8 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
             <p className="text-sm">{formatPrice(quote.price)} · Save {formatPrice(quote.savings)}</p>
             {quote.contents?.length ? <ul className="space-y-0.5 text-xs text-[#636D64] dark:text-[#9BA69C]">{quote.contents.map((part, index) => <li key={`${part.id}-${index}`}>{part.quantity} × {part.name}</li>)}</ul> : null}
             {onChooseUpgrade && <><p className="text-xs">{upgradeMode === 'replace'
-              ? 'Your matching loose items will be replaced with this bundle. Review the updated total before opening WhatsApp.'
-              : 'Add this bundle as one item, then review the updated total before opening WhatsApp.'}</p><button type="button" onClick={() => onChooseUpgrade(quote.id)}
+              ? 'Your matching loose items will be replaced with this bundle. Review the updated total before ordering.'
+              : 'Add this bundle as one item, then review the updated total before ordering.'}</p><button type="button" onClick={() => onChooseUpgrade(quote.id)}
               className="min-h-11 w-full rounded-lg bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">{upgradeMode === 'replace' ? 'Replace matching items' : 'Add meal bundle'}</button></>}
           </li>;
         }

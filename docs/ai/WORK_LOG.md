@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep dish instructions with the cart
+- Reproduced dropped instructions after repricing, recommendation/replacement of an instructed dish, and accidental replacement of an instructed row sharing a key with a plain row. Twenty-five focused cart/recommendation tests passed with the fix. No orders, reviews or messages sent.
+
 ## 6 December · owner menu category controls
 - Reproduced a category picker that displayed All while the list showed nothing after the selected category was removed. Seven local checks passed, including the extracted React controls, restaurant switch, active status announcement, and keyboard focus classes. No production or signed-in staging data changed.
 

@@ -58,7 +58,8 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
     const lineKey = previous.optionSelections ? cartLineKey(item.id, previous.optionSelections) : String(item.id);
     const next = { id: item.id, sourceId: item.id, lineKey, name, price, currency,
       poster_path: item.poster_path, quantity: previous.quantity, optionSelections: previous.optionSelections,
-      selectedOptions, ...(offer ? { offer } : {}) };
+      selectedOptions, ...(offer ? { offer } : {}),
+      ...(previous.preparationNote !== undefined ? { preparationNote: previous.preparationNote } : {}) };
     if (String(previous.id) !== String(next.id) || previous.name !== next.name || previous.price !== next.price ||
       (previous.lineKey ?? String(previous.id)) !== next.lineKey ||
       JSON.stringify(previous.optionSelections) !== JSON.stringify(next.optionSelections) ||
@@ -67,6 +68,11 @@ export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], cur
     items.push(next);
   }
   return { items, changed };
+}
+
+/** A replacement bundle cannot carry individual dish choices or instructions. */
+export function isLooseBundleItem(item: Pick<CartItem, 'optionSelections' | 'preparationNote'>): boolean {
+  return !item.preparationNote?.trim() && !Object.values(item.optionSelections ?? {}).some(ids => ids.length);
 }
 
 /** Replace any matching loose bundle ingredients with an explicitly chosen bundle. */
@@ -80,17 +86,17 @@ export function applyBundleUpgrade(cart: CartItem[], bundle: MenuItem, currency:
   }
   const parts = [...partsById.values()];
   const matching = parts.flatMap(part => {
-    const item = cart.find(line => String(line.id) === part.id && !Object.values(line.optionSelections ?? {}).some(ids => ids.length));
-    return item ? [{ part, item }] : [];
+    const index = cart.findIndex(line => String(line.id) === part.id && isLooseBundleItem(line));
+    return index >= 0 ? [{ part, item: cart[index], index }] : [];
   });
   if (!parts.length || matching.length !== parts.length) return null;
 
   const quantity = Math.min(...matching.map(({ part, item }) => Math.floor(item.quantity / part.quantity)));
   if (!Number.isSafeInteger(quantity) || quantity < 1) return null;
 
-  const consumed = new Map(matching.map(({ part, item }) => [item.lineKey ?? String(item.id), part.quantity * quantity]));
-  const next = cart.flatMap(item => {
-    const remaining = item.quantity - (consumed.get(item.lineKey ?? String(item.id)) ?? 0);
+  const consumed = new Map(matching.map(({ part, index }) => [index, part.quantity * quantity]));
+  const next = cart.flatMap((item, index) => {
+    const remaining = item.quantity - (consumed.get(index) ?? 0);
     return remaining > 0 ? [{ ...item, quantity: remaining }] : [];
   });
   const bundleId = String(bundle.id);

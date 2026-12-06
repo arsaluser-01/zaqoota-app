@@ -227,13 +227,13 @@ function Application() {
     }
     const upgraded = applyBundleUpgrade(cartItemsRef.current, bundleCartItem(bundle), CURRENCY_CODE);
     if (!upgraded) {
-      setCartNotice('The items for this bundle are no longer in your selection. Check current prices.');
+      setCartNotice('This bundle no longer matches your selection. Your cart was kept.');
       return;
     }
     cartItemsRef.current = upgraded;
     saveLocalCart(route.code, upgraded, route.tableId);
     setCartItems(upgraded);
-    setCartNotice('Bundle applied. Review the updated selection and current prices before opening WhatsApp.');
+    setCartNotice('Bundle applied. Review the updated selection and current prices before ordering.');
   }, [offerSnapshot, route.code, route.tableId]);
 
   // Compute cart totals (local only)

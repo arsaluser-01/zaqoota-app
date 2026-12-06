@@ -80,6 +80,27 @@ describe('saved local selection reconciliation', () => {
     ]);
     expect(calculateCartTotals(result ?? [])).toEqual({ totalCount: 3, totalAmount: 1890 });
   });
+  it('keeps a preparation note when refreshing the existing selection', () => {
+    const result = reconcileLocalCart([{ ...saved, preparationNote: 'No chilli' }], [dish], 'PKR');
+    expect(result.items[0].preparationNote).toBe('No chilli');
+  });
+  it('does not replace a dish that has a preparation note', () => {
+    const bundle: MenuItem = { ...dish, id: 'bundle:meal', name: 'Meal combo', price: 340,
+      offer: { title: 'Combo', original: 550, contents: [{ id: 'dish', name: 'Dish', quantity: 1 }] } };
+    const current = [{ ...saved, preparationNote: 'No chilli' }];
+    expect(applyBundleUpgrade(current, bundle, 'PKR')).toBeNull();
+    expect(current[0]).toMatchObject({ preparationNote: 'No chilli', quantity: 2 });
+    expect(applyBundleUpgrade([{ ...saved, preparationNote: '  ' }], bundle, 'PKR')).not.toBeNull();
+  });
+  it('preserves a noted row when replacing a separate plain row with the same dish key', () => {
+    const bundle: MenuItem = { ...dish, id: 'bundle:meal', name: 'Meal combo', price: 340,
+      offer: { title: 'Combo', original: 550, contents: [{ id: 'dish', name: 'Dish', quantity: 1 }] } };
+    const plain = { ...saved, lineKey: 'dish', quantity: 1 };
+    const noted = { ...plain, preparationNote: 'No chilli' };
+    expect(applyBundleUpgrade([noted, plain], bundle, 'PKR')).toMatchObject([
+      noted, { id: 'bundle:meal', quantity: 1 },
+    ]);
+  });
   it('does not offer a bundle replacement when none of its dishes are selected', () => {
     const bundle: MenuItem = { id: 'bundle:meal', category_id: '', name: 'Biryani & Cooler', price: 890, description: '',
       poster_path: null, glb_path: null, usdz_path: null,

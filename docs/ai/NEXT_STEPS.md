@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify bundle recommendation and replacement through an authorized isolated diner cart. A dish with a preparation instruction must be kept, and a normal matching selection should still allow replacement. Do not submit an order.
+
 On an authorized staging fixture, verify switching restaurant, removing a selected synthetic category, and navigating the category/status controls by keyboard and at phone width in light and dark. Do not remove any existing categories.
 
 Verify owner navigation on the protected build with a keyboard and at phone width. Check reaching each boundary, focus retention, horizontal swiping and active-page announcements.

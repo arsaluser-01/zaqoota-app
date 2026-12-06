@@ -80,6 +80,13 @@ describe('smart recommendations', () => {
     expect(ids(recommend({ ...input, upgrades: [quote] }))).toContain('lunch');
   });
 
+  it('does not suggest replacing a dish with a preparation note', () => {
+    const quote = { id: 'lunch', name: 'Lunch bundle', price: 180, savings: 30, componentIds: ['burger', 'fries'] };
+    const settings = { ...input, upgradeMode: 'replace' as const, upgrades: [quote] };
+    const cart = [{ id: 'burger', quantity: 1, preparationNote: 'No pickles' }, { id: 'fries', quantity: 1 }];
+    expect(ids(recommend({ ...settings, cart }))).not.toContain('lunch');
+    expect(ids(recommend({ ...settings, upgradeMode: 'add', cart }))).toContain('lunch');
+  });
   it('passes an ordinary dish and current price through existing cart reconciliation', () => {
     const chosen = recommend(input)[0];
     if (chosen.kind !== 'dish') throw new Error('Expected a dish');
