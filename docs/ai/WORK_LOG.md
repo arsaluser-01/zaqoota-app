@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · center active categories within their own strip
+- Measured an inset layout where the old calculation scrolled 50px too far. The corrected code targets the chip's center relative to the scroll container, preserving reduced motion. Two dedicated baseline/fix cases and 13 combined menu fixture checks passed. This is simulated geometry, not a native viewport measurement.
+
 ## 6 December · improve customer keyboard and reduced-motion controls
 - Locally measured the old gold focus color against the light menu background at 2.32:1; the replacement was 6.49:1 on that same background. Local React tests covered reduced-motion preferences, arrow behavior and persistent theme focus. This is not native accessibility certification.
 

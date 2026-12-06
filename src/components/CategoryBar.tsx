@@ -59,8 +59,9 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     ) as HTMLElement;
     if (activeEl) {
       const container = containerRef.current;
-      const scrollLeft =
-        activeEl.offsetLeft - container.offsetWidth / 2 + activeEl.offsetWidth / 2;
+      const chipBounds = activeEl.getBoundingClientRect();
+      const railBounds = container.getBoundingClientRect();
+      const scrollLeft = container.scrollLeft + chipBounds.left - railBounds.left + (chipBounds.width - railBounds.width) / 2;
       container.scrollTo({ left: scrollLeft, behavior: scrollBehavior() });
     }
   }, [activeCategoryId]);
