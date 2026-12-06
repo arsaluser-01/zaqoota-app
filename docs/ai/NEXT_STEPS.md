@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+When the phone test is authorized and ready, verify foreground alert visibility and page chime separately. Record the actual locked-screen outcome without inferring delivery from browser permission. Do not use existing tables or waiters.
+
 With legitimate loyalty staff access, verify the workspace hides the previous restaurant's form when changing a route and can retry an interrupted access read. No award, redemption, settled receipt, or financial action is part of this check.
 
 Using legitimate staff access on a disposable fixture only, verify the queue distinguishes connection loss from access changes, and that an uncertain confirmation or close does not falsely change the order. Do not use real orders.

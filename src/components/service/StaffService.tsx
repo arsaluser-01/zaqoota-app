@@ -157,6 +157,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<StaffNotificationPermission>(getStaffNotificationPermission);
+  const [browserAlertResult, setBrowserAlertResult] = useState<'untested' | 'requested' | 'failed'>('untested');
   const [managerData, setManagerData] = useState<ManagerData | null>(null);
   const managerRead = useRef(0);
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
@@ -209,16 +210,25 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') {
           try { playAlert(audio.current); } catch { /* Optional sound must never prevent a queue update. */ }
         }
+        const alertAttempts: boolean[] = [];
+        const notifyBrowser = (title: string, body: string, tag: string) => {
+          const permission = getStaffNotificationPermission();
+          setNotificationPermission(permission);
+          if (permission === 'granted') alertAttempts.push(showStaffNotification(title, body, tag));
+        };
         const [freshRequest] = newRequests;
-        if (newRequests.length > 1) showStaffNotification(
+        if (newRequests.length > 1) notifyBrowser(
           'New customer requests', `${newRequests.length} new requests. Open the service queue.`, `service-request-batch-${restaurant.id}`,
         );
-        else if (freshRequest) showStaffNotification('New customer request', `${actions[freshRequest.kind]} · Table ${freshRequest.table_key}`, `service-request-${freshRequest.id}`);
+        else if (freshRequest) notifyBrowser('New customer request', `${actions[freshRequest.kind]} · Table ${freshRequest.table_key}`, `service-request-${freshRequest.id}`);
         const [escalatedRequest] = escalatedRequests;
-        if (escalatedRequests.length > 1) showStaffNotification(
+        if (escalatedRequests.length > 1) notifyBrowser(
           'Service requests need attention', `${escalatedRequests.length} requests became more urgent. Open the service queue.`, `service-escalation-batch-${restaurant.id}`,
         );
-        else if (escalatedRequest) showStaffNotification('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
+        else if (escalatedRequest) notifyBrowser('Service request needs attention', `Table ${escalatedRequest.table_key} · ${urgency.get(escalatedRequest.id)}`, `service-escalation-${escalatedRequest.id}`);
+        if (alertAttempts.length) {
+          setBrowserAlertResult(alertAttempts.every(Boolean) ? 'requested' : 'failed');
+        }
         knownUrgency = urgency;
         setRequests(rows);
         queueHealth = 'ready';
@@ -304,6 +314,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   async function enableBrowserAlerts() {
     const permission = await requestStaffNotificationPermission();
     setNotificationPermission(permission);
+    if (permission === 'granted') setBrowserAlertResult('untested');
     if (permission === 'denied') setMessage('Browser alerts are blocked in this browser. You can change them in the site’s browser settings.');
     else if (permission === 'unsupported') setMessage('Browser notifications are unavailable here; the in-app request list remains available.');
   }
@@ -368,11 +379,18 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
               {sound ? 'Sound on · Mute' : 'Enable sound'}
             </button>
             {notificationPermission === 'default' && <button className={button} onClick={() => void enableBrowserAlerts()}>Enable browser alerts</button>}
-            {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Browser alerts on</span>}
+            {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
+              {browserAlertResult === 'failed' ? 'Browser could not open an alert' : 'Browser alerts allowed'}
+            </span>}
             {notificationPermission === 'denied' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts blocked</span>}
             {notificationPermission === 'unsupported' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">In-app alerts only</span>}
           </div>
-          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts need this page open. Delivery can be delayed when the browser suspends a tab; they are not guaranteed with the phone locked.</p>}
+          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
+            {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
+              browserAlertResult === 'requested' ? 'The browser accepted the last alert request, but delivery is not confirmed. ' :
+              'Permission is granted; delivery has not been tested on this page. '}
+            Browser alerts need this page open and are not guaranteed with the phone locked.
+          </p>}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
         <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={pendingCount + overdueCount} onChange={setView} />

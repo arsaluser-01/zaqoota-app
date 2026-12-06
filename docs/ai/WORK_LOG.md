@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · distinguish browser permission from alert delivery
+- Seven isolated React cases exercised the original status, failed creation, accepted requests, grouped events, permission-only behavior and denied or unsupported notifications using fake transport. No real notification was sent.
+
 ## 6 December · recheck loyalty workspace on restaurant changes
 - Four simulated UI checks covered the original previous-restaurant form, ordinary route changes, explicit no-access, reconnect retry and revisiting a previous restaurant. No loyalty transaction or real access test.
 

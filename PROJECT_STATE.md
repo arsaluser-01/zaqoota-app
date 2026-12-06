@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · distinguish browser permission from alert delivery
+- Staff can distinguish allowed notifications, a failed alert creation, and browser acceptance that does not confirm device delivery.
+
 ## 6 December · recheck loyalty workspace on restaurant changes
 - While a new restaurant's loyalty access is being checked, do not show the previous restaurant's operator. Distinguish a temporary network failure from a confirmed lack of access.
 
