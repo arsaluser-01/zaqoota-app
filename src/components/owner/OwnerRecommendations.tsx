@@ -1,5 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
+import { fetchOwnerAnalytics, type PopularDish } from '../../lib/ownerAnalytics';
+import { ownerRecommendationIdeas } from '../../lib/ownerRecommendationIdeas';
 import { previewRecommendationPlan, recommend, ruleLimit, type RecommendationRule, type RecommendationSettings, type Target } from '../../lib/recommendations';
 import type { OwnerMenuItem } from '../../types/owner';
 import type { Category, MenuItem } from '../../types/menu';
@@ -23,6 +25,12 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [preview, setPreview] = useState('');
+  const [ideasState, setIdeasState] = useState<{ restaurantId: string; phase: 'loading' | 'error' | 'ready'; data?: PopularDish[] }>();
+  const ideasRequest = useRef<AbortController | null>(null);
+  const ideasButton = useRef<HTMLButtonElement>(null);
+  const currentIdeas = ideasState?.restaurantId === restaurantId ? ideasState : undefined;
+  const ideas = currentIdeas?.data ? ownerRecommendationIdeas(restaurantId, menu, currentIdeas.data, settings.rules) : [];
+
   const dishes = menu.filter(item => !item.is_archived);
   const examples = dishes.filter(item => item.is_available);
   const previewItems: MenuItem[] = dishes.map(item => ({
@@ -51,6 +59,34 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
     });
     return () => { active = false; };
   }, [restaurantId]);
+
+  useEffect(() => () => ideasRequest.current?.abort(), [restaurantId]);
+
+  async function loadIdeas() {
+    ideasRequest.current?.abort();
+    const request = new AbortController();
+    ideasRequest.current = request;
+    setIdeasState({ restaurantId, phase: 'loading' });
+    try {
+      const result = await fetchOwnerAnalytics(restaurantId, 30, request.signal);
+      if (request.signal.aborted) return;
+      setIdeasState(result.data?.restaurant_id === restaurantId
+        ? { restaurantId, phase: 'ready', data: result.data.popular_dishes }
+        : { restaurantId, phase: 'error' });
+    } catch {
+      if (!request.signal.aborted) setIdeasState({ restaurantId, phase: 'error' });
+    }
+  }
+
+  function draftIdea(id: string) {
+    if (!ideas.some(idea => idea.id === id)) return;
+    setNotice('Featured fallback added to your draft. Save recommendations to apply it.');
+    ideasButton.current?.focus();
+    setSettings(previous => {
+      if (!currentIdeas?.data || !ownerRecommendationIdeas(restaurantId, menu, currentIdeas.data, previous.rules).some(idea => idea.id === id)) return previous;
+      return { ...previous, rules: [...previous.rules, { from: null, to: { kind: 'dish', id }, priority: 100 }] };
+    });
+  }
 
   function change(index: number, rule: RecommendationRule) {
     setSettings(previous => ({ ...previous, rules: previous.rules.map((entry, i) => index === i ? rule : entry) }));
@@ -85,6 +121,24 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {!loaded && !notice && <p role="status">Loading recommendations…</p>}
     {loaded && <>
+      <section className="space-y-2 rounded-xl border border-current/20 p-3" aria-label="Ideas from recent dish views">
+        <h3 className="font-semibold">Ideas from recent dish views</h3>
+        <p className="text-sm">Use the last 30 days of recorded menu views to draft featured fallbacks. Views aren’t orders. Nothing changes for customers until you save.</p>
+        <button ref={ideasButton} className={button} type="button" disabled={currentIdeas?.phase === 'loading' || saving} onClick={() => void loadIdeas()}>
+          {currentIdeas?.phase === 'loading' ? 'Checking dish views…' : currentIdeas?.phase === 'ready' ? 'Refresh dish views' : currentIdeas?.phase === 'error' ? 'Retry dish views' : 'Get ideas'}
+        </button>
+        {currentIdeas?.phase === 'error' && <p role="status" className="text-sm">Could not load dish views. Your recommendation rules are unchanged.</p>}
+        {currentIdeas?.phase === 'ready' && (settings.rules.length >= ruleLimit
+          ? <p role="status" className="text-sm">Remove a rule to make room for another.</p>
+          : !ideas.length && <p role="status" className="text-sm">No available, unfeatured dishes with recorded views in this period.</p>)}
+        {ideas.length > 0 && <ul className="space-y-1">
+          {ideas.map(idea => <li key={idea.id} className="flex flex-wrap items-center justify-between gap-2">
+            <span className="min-w-0 break-words text-sm"><strong>{idea.name}</strong> · {idea.views} {idea.views === 1 ? 'view' : 'views'}</span>
+            <button type="button" className={button} disabled={saving} aria-label={'Draft featured fallback for ' + idea.name}
+              onClick={() => draftIdea(idea.id)}>Draft fallback</button>
+          </li>)}
+        </ul>}
+      </section>
       <form onSubmit={event => void save(event)}>
         <fieldset className="space-y-3" disabled={saving}>
           <legend className="sr-only">Recommendation settings</legend>

@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With a legitimate owner session only, open recommendations and request dish-view ideas. Review which available dishes the existing report suggests and confirm that drafting doesn't alter the published guest menu. Do not save or change an existing restaurant as part of read-only acceptance.
+
 On a legitimate owner session, keyboard through the Offers and Recommendations dropdowns in both modes without saving any changes. Check focus and actual option readability on desktop and on the planned phone run.
 
 Verify that valid menu suggestions continue to load on the dish and cart, and that a temporary suggestions failure does not interrupt ordering. Use only existing safe fixtures and do not submit an order.

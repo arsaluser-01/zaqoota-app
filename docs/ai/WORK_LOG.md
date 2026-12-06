@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · draft owner-reviewed suggestions from existing views
+- Four local helper and three isolated owner UI cases passed, including rule limits, unavailable or excluded dishes, report mismatch and cancellation, keyboard focus, and no write before explicit save. No hosted analytics data read or settings changed.
+
 ## 6 December · keep offer and suggestion option labels readable
 - Four local DOM/CSS checks verify both color palettes, scoped styles, and preserving native select controls. Actual OS popup rendering and signed-in/device acceptance remain separate. No offer or recommendation settings were changed.
 

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · draft owner-reviewed suggestions from existing views
+- Owners can request existing 30-day dish-view totals and draft an eligible featured fallback at lowest priority. No change to existing rules, guest ranking, or tracking happens automatically.
+
 ## 6 December · keep offer and suggestion option labels readable
 - Native owner offer and suggestion dropdowns use a local theme palette and visible keyboard focus instead of forcing black option text in dark mode.
 
