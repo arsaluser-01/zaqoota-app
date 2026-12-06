@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover customer search and menu sharing
+- Clearing the query restores keyboard focus to search. Sharing only reports a copy when confirmed, offers a selectable table link if copying is unavailable, and ignores delayed results from another route.
+
 ## 6 December · keep focus in customer menu categories
 - Category arrows stay mounted at each scroll edge and become non-operable instead of removing keyboard focus. Controls do not consume space when all categories fit, and the active section is announced.
 

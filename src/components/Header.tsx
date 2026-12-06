@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
 import { ThemeToggle } from './ThemeToggle';
@@ -15,44 +15,69 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage, onOpenCustomerAccount }) => {
   const [logoError, setLogoError] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareFeedback, setShareFeedback] = useState<{ url: string; copied: boolean } | null>(null);
+  const shareAttempt = useRef(0);
+  const displayedUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const shareResult = shareFeedback?.url === displayedUrl ? shareFeedback : null;
+
+  useEffect(() => {
+    if (!shareResult?.copied) return;
+    const timer = window.setTimeout(() => setShareFeedback(previous => previous === shareResult ? null : previous), 2800);
+    return () => window.clearTimeout(timer);
+  }, [shareResult]);
   const logoUrl = getLogoUrl(restaurant.logo_path);
   const coverUrl = getCoverUrl(restaurant.cover_path);
   const brandingMode = restaurant.branding_mode || 'restaurant_first';
 
   const handleShare = async () => {
+    const attempt = ++shareAttempt.current;
+    const url = window.location.href;
+    setShareFeedback(null);
     const shareData = {
       title: `${restaurant.name} | Menu`,
       text: `Explore the digital menu and 3D dishes at ${restaurant.name}`,
-      url: window.location.href,
+      url,
     };
 
-    if (navigator.share && typeof navigator.canShare === 'function' && navigator.canShare(shareData)) {
-      try {
+    try {
+      if (typeof navigator.share === 'function' &&
+          (typeof navigator.canShare !== 'function' || navigator.canShare(shareData))) {
         await navigator.share(shareData);
         return;
-      } catch (err: any) {
-        // If user cancelled, don't fallback to copy
-        if (err?.name === 'AbortError') return;
       }
+    } catch (err) {
+      if (err && typeof err === 'object' && 'name' in err && err.name === 'AbortError') return;
     }
 
-    // Fallback: Copy link to clipboard
+    const current = () => shareAttempt.current === attempt && window.location.href === url;
+    if (!current()) return;
+
     try {
-      await navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2800);
+      await navigator.clipboard.writeText(url);
+      if (current()) setShareFeedback({ url, copied: true });
+      return;
     } catch {
-      // Graceful fallback for non-secure / blocked clipboard
-      const input = document.createElement('input');
-      input.value = window.location.href;
-      document.body.appendChild(input);
-      input.select();
-      document.execCommand('copy');
-      document.body.removeChild(input);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2800);
+      if (!current()) return;
     }
+
+    // Some browsers block the clipboard or return false rather than throwing.
+    const input = document.createElement('input');
+    const previousFocus = document.activeElement;
+    input.value = url;
+    input.readOnly = true;
+    input.style.position = 'fixed';
+    input.style.opacity = '0';
+    document.body.appendChild(input);
+    let copied = false;
+    try {
+      input.select();
+      copied = document.execCommand?.('copy') === true;
+    } catch { /* Offer the selectable link instead. */ }
+    finally {
+      input.remove();
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+    }
+    if (current()) setShareFeedback({ url, copied });
   };
 
   const heroBackground =
@@ -110,7 +135,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
               aria-label="Share menu"
               title="Share menu"
             >
-              {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+              {shareResult?.copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
             </button>
             <ThemeToggle className="h-11 w-11 shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]" />
           </div>
@@ -143,13 +168,19 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
         </div>
       </div>
 
-      {copied && (
+      {shareResult && (
         <div
           role="status"
           className="absolute top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-[#283618] dark:bg-[#242D26] dark:text-[#F5F2EB] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
         >
-          <Check className="h-4 w-4 shrink-0" />
-          <span>Menu link copied to clipboard</span>
+          {shareResult.copied ? <>
+            <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Menu link copied to clipboard</span>
+          </> : <label className="min-w-0 space-y-1">
+            <span>Copy this menu link manually</span>
+            <input type="text" readOnly value={shareResult.url} onFocus={event => event.currentTarget.select()}
+              className="min-h-11 w-full rounded border border-current/30 bg-transparent px-2 font-normal" />
+          </label>}
         </div>
       )}
     </header>

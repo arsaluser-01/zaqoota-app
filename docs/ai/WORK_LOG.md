@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover customer search and menu sharing
+- Reproduced focus loss after Clear search and false copy success after a blocked clipboard. Seven dedicated React checks passed, including exact fallback table link, cancellation, and ignoring stale feedback. No external message or share sent.
+
 ## 6 December · keep focus in customer menu categories
 - Reproduced keyboard focus moving off the right arrow when it disappeared at the last category. Six focused render/interaction checks passed across both edges, resizing, all-fitting rails, and active section announcements. Actual phone or screen-reader acceptance is separate.
 

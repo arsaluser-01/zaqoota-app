@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+Verify search focus remains in the field after clearing and that the share UI reports a blocked clipboard accurately. Check the correct restaurant/table on the selectable link without sending it or opening an external app. Native devices are separate.
+
 For customer category accessibility, check both ends by keyboard at a narrow viewport, then compare real touch scrolling and screen-reader announcements. Keep native device verification separate.
 
 Verify that the owner preview follows the most recent pasted or selected JSON instead of a slower prior file. Use synthetic local inputs and do not submit to an existing restaurant.

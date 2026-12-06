@@ -31,6 +31,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   onSelectFavorites,
 }) => {
   const hasFavoriteControl = Boolean(onSelectFavorites);
+  const searchRef = useRef<HTMLInputElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [hasOverflow, setHasOverflow] = React.useState(false);
@@ -92,19 +93,20 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           <div className="relative flex items-center md:max-w-lg">
             <Search className="w-4 h-4 absolute left-3.5 text-[#283618]/60 dark:text-[#C5A059]/70 pointer-events-none" />
             <input
+              ref={searchRef}
               type="text"
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search dish names or descriptions…"
               dir="auto"
               aria-label="Search dishes"
-              className="w-full min-h-10 pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#C5A059] shadow-2xs transition-colors"
+              className="w-full min-h-11 pl-10 pr-12 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#C5A059] shadow-2xs transition-colors"
             />
             {searchQuery && (
               <button
                 type="button"
-                onClick={() => onSearchChange('')}
-                className="absolute right-2.5 p-1 text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
+                className="absolute inset-y-0 right-0 min-h-11 min-w-11 rounded-xl flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
                 aria-label="Clear search"
               >
                 <X className="w-4 h-4" />
