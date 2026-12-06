@@ -1,4 +1,5 @@
 import { useOwnerMenuSnapshot } from '../../lib/useOwnerMenuSnapshot';
+import { resolveOwnerDashboardTab, type OwnerDashboardTab } from '../../lib/ownerDashboardTab';
 import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
 import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
@@ -86,7 +87,7 @@ interface OwnerDashboardProps {
 }
 
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
-  const [activeOwnerTab, setActiveOwnerTab] = useState<'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' | 'ordering' | 'import' | 'recommendations' | 'feedback' | 'loyalty'>('overview');
+  const [requestedOwnerTab, setActiveOwnerTab] = useState<OwnerDashboardTab>('overview');
   const ownerNavRef = useRef<HTMLElement>(null);
   const [ownerNavCanScrollLeft, setOwnerNavCanScrollLeft] = useState(false);
   const [ownerNavCanScrollRight, setOwnerNavCanScrollRight] = useState(false);
@@ -196,6 +197,13 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canImportMenu = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canManageRecommendations = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
+  const activeOwnerTab = resolveOwnerDashboardTab(requestedOwnerTab, {
+    canManageOrdering, canImportMenu, canManageRecommendations,
+  });
+  useEffect(() => {
+    if (requestedOwnerTab !== activeOwnerTab) setActiveOwnerTab(activeOwnerTab);
+  }, [requestedOwnerTab, activeOwnerTab]);
+
   const updateOwnerNavScroll = useCallback(() => {
     const element = ownerNavRef.current;
     if (!element) return;

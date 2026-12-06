@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep the owner dashboard visible across restaurant roles
+- Eight local cases reproduced a blank tab and confirmed fallback, independent existing tab checks, and retaining a regular view. Only synthetic memberships and rendered panels.
+
 ## 6 December · reset guest search between different restaurant menus
 - Three isolated React cases reproduced old query carryover and verified the reset on restaurant changes without affecting same-menu dish and table navigation. No hosted data touched.
 

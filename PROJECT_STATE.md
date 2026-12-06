@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep the owner dashboard visible across restaurant roles
+- If the next restaurant does not offer the selected management tab, use Overview without changing any permission. Keep regular views when available.
+
 ## 6 December · reset guest search between different restaurant menus
 - A new restaurant opens without the prior menu’s search text. Opening a dish or moving to another table on the same restaurant keeps the current search.
 

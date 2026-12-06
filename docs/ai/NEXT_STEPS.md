@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+In authorized read-only owner acceptance, switch between eligible restaurant memberships while on a management tab unavailable to the second membership. Confirm Overview appears, with no access or restaurant changes.
+
 On the authorized guest acceptance path, search one test menu then open another in the same tab. Verify the second opens unfiltered while a same-menu dish visit keeps the original query.
 
 Verify that a genuine empty menu is distinct from an unavailable read, and a failed menu response offers a retry without forgetting the QR context or stored draft.
