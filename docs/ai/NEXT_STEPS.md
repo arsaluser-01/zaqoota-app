@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On the authorized read-only customer fixture, switch test tables during a slow menu response and preserve draft isolation. Do not submit an order. Review real signed-in reorder separately.
+
 In read-only phone acceptance, open valid and unknown synthetic QR links on a slower connection. A link should show Loading first, then its own menu or correction, without an outdated menu error.
 
 In authorized read-only owner acceptance, open a test menu with archived/category/search filters and switch to a different restaurant. Confirm the next restaurant shows its active dishes without the previous search.

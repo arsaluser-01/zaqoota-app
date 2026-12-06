@@ -440,7 +440,8 @@ function Application() {
 
   useEffect(() => {
     const pending = window.history.state?.customerReorder;
-    if (route.type !== 'menu' || !menuData || menuDataCode !== route.code || !pending || !Array.isArray(pending.lines)) return;
+    if (route.type !== 'menu' || loading || menuResultScope !== cartScope || !menuData ||
+      menuDataCode !== route.code || !pending || !Array.isArray(pending.lines)) return;
     window.history.replaceState({}, '', window.location.href);
     const prepared = prepareCustomerReorder(cartItemsRef.current, pending, menuData.items, offerSnapshot, CURRENCY_CODE);
     setCartNotice(prepared.notice);
@@ -450,11 +451,12 @@ function Application() {
     setCartItems(prepared.items);
     saveLocalCart(route.code, prepared.items, route.tableId);
     void refreshPricing();
-  }, [route.type, route.code, route.tableId, menuData, menuDataCode, offerSnapshot, refreshPricing]);
+  }, [route.type, route.code, route.tableId, cartScope, loading, menuResultScope, menuData, menuDataCode, offerSnapshot, refreshPricing]);
 
   useEffect(() => {
     const delay = snapshotDelay(offerSnapshot);
-    if (menuDataCode !== route.code || !isCustomerRoute || delay === null || !Number.isFinite(delay)) return;
+    if (loading || reviewingCart || menuResultScope !== cartScope || menuDataCode !== route.code || !isCustomerRoute ||
+      delay === null || !Number.isFinite(delay)) return;
     const wait = Math.min(2147483647, Math.max(delay, 100));
     const deadline = Date.now() + wait;
     let requested = false;
@@ -467,7 +469,7 @@ function Application() {
     const timer = window.setTimeout(refresh, wait);
     document.addEventListener('visibilitychange', onVisibility);
     return () => { window.clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [offerSnapshot, menuDataCode, route.code, isCustomerRoute, refreshPricing]);
+  }, [offerSnapshot, menuDataCode, route.code, isCustomerRoute, cartScope, loading, reviewingCart, menuResultScope, refreshPricing]);
 
   // A table switch must revalidate that table’s saved draft against the current menu.
   useEffect(() => {

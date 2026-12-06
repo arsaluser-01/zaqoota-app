@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · wait for the current table before using its menu
+- Auto price checks and pending customer reorder wait for the selected table’s own completed menu. Timed refresh does not interrupt manual price review.
+
 ## 6 December · show QR loading until the current request resolves
 - Show the loading state on a first link and when opening a different table scope. Only a settled request for the current link can display its menu or error.
 

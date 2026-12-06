@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · wait for the current table before using its menu
+- Seven isolated React cases across the scoped loading and effect changes passed. Simulated old table inventory cannot activate a price timer or a reorder; normal current-table behavior and manual review remain.
+
 ## 6 December · show QR loading until the current request resolves
 - Three local React checks reproduced the incorrect first-paint error, confirmed genuine missing-menu status afterward, and ignored old replies after table/restaurant switches. No hosted traffic or orders.
 
