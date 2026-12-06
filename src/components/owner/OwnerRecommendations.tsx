@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { fetchOwnerAnalytics, type PopularDish } from '../../lib/ownerAnalytics';
 import { ownerRecommendationIdeas } from '../../lib/ownerRecommendationIdeas';
+import { isSavedRecommendationSettings } from '../../lib/ownerRecommendationSettings';
 import { previewRecommendationPlan, recommend, ruleLimit, type RecommendationRule, type RecommendationSettings, type Target } from '../../lib/recommendations';
 import type { OwnerMenuItem } from '../../types/owner';
 import type { Category, MenuItem } from '../../types/menu';
@@ -21,7 +22,10 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
   restaurantId: string; menu: OwnerMenuItem[]; categories: Category[];
 }) {
   const [settings, setSettings] = useState(disabledSettings);
-  const [loaded, setLoaded] = useState(false);
+  const [readState, setReadState] = useState<{ restaurantId: string; phase: 'loading' | 'ready' | 'error' }>();
+  const readSequence = useRef(0);
+  const roleRead = readState?.restaurantId === restaurantId ? readState.phase : 'loading';
+  const loaded = roleRead === 'ready';
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [preview, setPreview] = useState('');
@@ -45,20 +49,29 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
     plan: previewRecommendationPlan(settings, previewItems), items: previewItems, categories, anchorIds: [example], cart: [],
   });
 
-  useEffect(() => {
-    let active = true;
-    const api = supabase;
-    if (!api) { setNotice('Recommendation settings are unavailable.'); return; }
-    void api.rpc('owner_recommendation_settings', { p_restaurant: restaurantId }).then(({ data, error }) => {
-      if (!active) return;
-      if (error) setNotice('Could not load recommendation settings.');
-      else {
-        setSettings(data ?? disabledSettings);
-        setLoaded(true);
+  const loadSettings = useCallback(async () => {
+    const activeRead = ++readSequence.current;
+    setReadState({ restaurantId, phase: 'loading' });
+    setNotice('');
+    try {
+      if (!supabase) throw Error('Recommendation settings unavailable');
+      const { data, error } = await supabase.rpc('owner_recommendation_settings', { p_restaurant: restaurantId });
+      if (activeRead !== readSequence.current) return;
+      if (error || !isSavedRecommendationSettings(data)) {
+        setReadState({ restaurantId, phase: 'error' });
+        return;
       }
-    });
-    return () => { active = false; };
+      setSettings(data);
+      setReadState({ restaurantId, phase: 'ready' });
+    } catch {
+      if (activeRead === readSequence.current) setReadState({ restaurantId, phase: 'error' });
+    }
   }, [restaurantId]);
+
+  useEffect(() => {
+    void loadSettings();
+    return () => { readSequence.current++; };
+  }, [loadSettings]);
 
   useEffect(() => () => ideasRequest.current?.abort(), [restaurantId]);
 
@@ -94,7 +107,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!supabase) return;
+    if (!supabase || !loaded || saving) return;
     const rules = settings.rules;
     if (rules.some(rule => !rule.to.id || (rule.from && valueOf(rule.from) === valueOf(rule.to)) ||
       !Number.isInteger(rule.priority) || rule.priority < 1 || rule.priority > 100)) {
@@ -108,6 +121,8 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
         p_restaurant: restaurantId, p_enabled: settings.enabled, p_rules: rules,
       });
       setNotice(error ? 'Could not save settings. Check for duplicate or removed menu references.' : 'Recommendation settings saved.');
+    } catch {
+      setNotice('Could not confirm that recommendations were saved. Your draft is still here.');
     } finally { setSaving(false); }
   }
 
@@ -119,7 +134,11 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
   return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
     <h2 className="text-xl font-bold">Smart recommendations</h2>
     {notice && <p role="status" className="text-sm">{notice}</p>}
-    {!loaded && !notice && <p role="status">Loading recommendations…</p>}
+    {roleRead === 'loading' && <p role="status">Loading recommendations…</p>}
+    {roleRead === 'error' && <div className="space-y-2">
+      <p role="alert">Could not load recommendation settings.</p>
+      <button type="button" className={button} onClick={() => void loadSettings()}>Retry recommendation settings</button>
+    </div>}
     {loaded && <>
       <section className="space-y-2 rounded-xl border border-current/20 p-3" aria-label="Ideas from recent dish views">
         <h3 className="font-semibold">Ideas from recent dish views</h3>

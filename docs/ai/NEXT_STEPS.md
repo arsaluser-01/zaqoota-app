@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For a legitimate isolated owner fixture, interrupt a recommendation settings load or save. Confirm retries are explicit, drafts stay available, and no failure is shown as a saved change. Do not use an existing restaurant for a hosted write.
+
 With a legitimate owner session only, open recommendations and request dish-view ideas. Review which available dishes the existing report suggests and confirm that drafting doesn't alter the published guest menu. Do not save or change an existing restaurant as part of read-only acceptance.
 
 On a legitimate owner session, keyboard through the Offers and Recommendations dropdowns in both modes without saving any changes. Check focus and actual option readability on desktop and on the planned phone run.

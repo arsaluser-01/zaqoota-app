@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recover owner recommendation settings safely
+- If the settings response is missing or invalid, do not show editable defaults. Offer a retry; if a save response is interrupted, keep the draft and report that the save is unconfirmed.
+
 ## 6 December · draft owner-reviewed suggestions from existing views
 - Owners can request existing 30-day dish-view totals and draft an eligible featured fallback at lowest priority. No change to existing rules, guest ranking, or tracking happens automatically.
 

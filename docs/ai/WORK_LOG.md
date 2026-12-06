@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recover owner recommendation settings safely
+- Thirteen local checks passed across owner suggestion ideas, settings validation, and the simulated editor, with separate local typechecking. An interrupted save retained the draft without a repeated write. No hosted rules were changed.
+
 ## 6 December · draft owner-reviewed suggestions from existing views
 - Four local helper and three isolated owner UI cases passed, including rule limits, unavailable or excluded dishes, report mismatch and cancellation, keyboard focus, and no write before explicit save. No hosted analytics data read or settings changed.
 
