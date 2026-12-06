@@ -98,7 +98,10 @@ function Application() {
   const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [optionPickerItem, setOptionPickerItem] = useState<MenuItem | null>(null);
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
-  useEffect(() => { setOffersSelected(false); }, [route.code]);
+  useLayoutEffect(() => {
+    setOffersSelected(false);
+    setCustomerSearchQuery('');
+  }, [route.code]);
   useEffect(() => { setFavoritesSelected(false); }, [route.code, customerUserId]);
   const [cartNotice, setCartNotice] = useState<string | null>(null);
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);

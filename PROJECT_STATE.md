@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · reset guest search between different restaurant menus
+- A new restaurant opens without the prior menu’s search text. Opening a dish or moving to another table on the same restaurant keeps the current search.
+
 ## 6 December · reject incomplete base menu records before pricing
 - Check basic menu rows, localized text, and option choice arrays before rendering or confirming prices. Invalid reads return a retryable service error; real empty and zero-priced items remain valid.
 

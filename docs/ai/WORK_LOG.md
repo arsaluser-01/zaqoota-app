@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · reset guest search between different restaurant menus
+- Three isolated React cases reproduced old query carryover and verified the reset on restaurant changes without affecting same-menu dish and table navigation. No hosted data touched.
+
 ## 6 December · reject incomplete base menu records before pricing
 - Eighteen local checks passed across menu/offer validation, the actual demo fixture, and a disposable SQL offer quote. No hosted menus or customer drafts changed.
 

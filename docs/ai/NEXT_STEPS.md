@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+On the authorized guest acceptance path, search one test menu then open another in the same tab. Verify the second opens unfiltered while a same-menu dish visit keeps the original query.
+
 Verify that a genuine empty menu is distinct from an unavailable read, and a failed menu response offers a retry without forgetting the QR context or stored draft.
 
 In read-only QR acceptance, verify a correct-format unknown restaurant code offers correction, with no demo shortcut; a failed connection should keep its original QR context on Retry.
