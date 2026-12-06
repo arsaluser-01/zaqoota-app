@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · reconcile owner operations report statuses
+- Reproduced impossible parsed dates and contradictory state breakdowns. Nine local parser cases and three exact SQL-to-parser checks passed on a disposable fixture, including both periods and a confirmed empty report. No hosted analytics data was touched.
+
 ## 6 December · count each staff alert once
 - Simulated staff UI reproduced the double badge and verified expired history stays visible without alerts or active controls. Twenty-four focused cases passed across both alert changes and service helpers.
 

@@ -25,7 +25,9 @@ function average(value: unknown, max: number): number | null {
   return value;
 }
 function date(value: unknown): string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(`${value}T00:00:00Z`))) throw Error('Invalid date');
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw Error('Invalid date');
+  const utc = new Date(`${value}T00:00:00Z`);
+  if (!Number.isFinite(utc.getTime()) || utc.toISOString().slice(0, 10) !== value) throw Error('Invalid date');
   return value;
 }
 function counts<T extends string>(value: unknown, keys: readonly T[]): Record<T, number> {
@@ -64,7 +66,12 @@ export function parseOwnerOperationsAnalytics(value: unknown, restaurantId: stri
     if ((response_sample_count === 0) !== (average_acceptance_minutes === null)) throw Error('Inconsistent category acceptance average');
     return { kind: row.kind as ServiceKindMetric['kind'], requests, completed, accepted, awaiting_acceptance, response_sample_count, average_acceptance_minutes };
   });
-  if (by_kind.reduce((sum, row) => sum + row.requests, 0) !== serviceTotal) throw Error('Inconsistent service categories');
+  const stateTotals = [
+    ['requests', serviceTotal], ['completed', serviceCompleted], ['accepted', serviceAccepted], ['awaiting_acceptance', awaiting],
+  ] as const;
+  if (stateTotals.some(([key, total]) => by_kind.reduce((sum, row) => sum + row[key], 0) !== total)) {
+    throw Error('Inconsistent service categories');
+  }
   if (by_kind.reduce((sum, row) => sum + row.response_sample_count, 0) !== responseSampleCount) throw Error('Inconsistent response sample count');
   const averageAcceptance = average(service.average_acceptance_minutes, 100000);
   if ((responseSampleCount === 0) !== (averageAcceptance === null)) throw Error('Inconsistent acceptance average');

@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With a legitimate signed-in owner, compare the 7-day and 30-day operations summaries and status breakdowns. Empty data and unavailable data must remain distinct; this is not a revenue or settled-purchase check.
+
 With an isolated staff queue, compare the Alerts badge to distinct pending and overdue accepted requests. Expired history should stay readable without generating a new alert; do not modify existing hosted records.
 
 When the phone test is authorized and ready, verify foreground alert visibility and page chime separately. Record the actual locked-screen outcome without inferring delivery from browser permission. Do not use existing tables or waiters.

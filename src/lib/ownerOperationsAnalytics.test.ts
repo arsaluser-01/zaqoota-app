@@ -35,3 +35,30 @@ describe('owner operations analytics response boundary', () => {
     expect(() => parseOwnerOperationsAnalytics({ ...report, service: { ...report.service, by_kind: [{ ...report.service.by_kind[0], response_sample_count: 0 }] } }, 'restaurant-a', 7)).toThrow();
   });
 });
+
+it('rejects impossible UTC dates even if Date.parse rolls them forward into a seven-day period', () => {
+  expect(() => parseOwnerOperationsAnalytics({ ...report, start_date: '2026-02-29', end_date: '2026-03-07' }, 'restaurant-a', 7)).toThrow('Invalid date');
+});
+
+it('rejects category state counts that contradict the valid-looking summary', () => {
+  expect(() => parseOwnerOperationsAnalytics({
+    ...report, service: { ...report.service, by_kind: [{
+      ...report.service.by_kind[0], completed: 0, accepted: 1,
+    }] },
+  }, 'restaurant-a', 7)).toThrow('Inconsistent service categories');
+});
+
+it('accepts consistent multiple kinds and a real leap day', () => {
+  const r = { ...report, start_date: '2028-02-29', end_date: '2028-03-06',
+    service: { ...report.service, by_kind: [
+      { ...report.service.by_kind[0], requests: 1, awaiting_acceptance: 0 },
+      { ...report.service.by_kind[0], kind: 'bill', requests: 1, completed: 0, response_sample_count: 0, average_acceptance_minutes: null },
+    ] },
+  };
+  expect(parseOwnerOperationsAnalytics(r, 'restaurant-a', 7).service.by_kind.map(x => x.kind)).toEqual(['waiter','bill']);
+});
+
+it('accepts a confirmed empty service period', () => {
+  const service = { total: 0, completed: 0, accepted: 0, awaiting_acceptance: 0, response_sample_count: 0, average_acceptance_minutes: null, by_kind: [] };
+  expect(parseOwnerOperationsAnalytics({ ...report, service }, 'restaurant-a', 7).service).toEqual(service);
+});

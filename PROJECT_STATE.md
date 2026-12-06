@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · reconcile owner operations report statuses
+- Validate the UTC calendar dates and reconcile each by-kind request state with the summary before showing the report.
+
 ## 6 December · count each staff alert once
 - The alert badge counts an overdue pending request once, includes overdue accepted work, and excludes expired and completed rows.
 
