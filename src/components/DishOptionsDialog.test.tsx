@@ -27,3 +27,10 @@ describe('configured guest order quantity', () => {
     expect(html).toContain('Add to order preview');
   });
 });
+
+it('renders a native dialog that can open above an existing dish modal', () => {
+  const html=render(3);
+  expect(html).toContain('<dialog');
+  expect(html).toContain('aria-labelledby="dish-options-title"');
+  expect(html).toContain('data-options-close="true"');
+});

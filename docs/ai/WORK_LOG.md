@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · place customization above the open dish details
+- Seven local cases across the quantity and dialog changes passed. The nested modal test confirms two native dialogs, focus on the options close action, and return of focus and scroll state on cancel.
+
 ## 6 December · preserve selected quantity through dish customization
 - Five local checks cover extended totals, extras, quantity forwarded to the cart, and single-portion behavior. Dish details now explain that they update the preview only. No real orders or menu changes.
 

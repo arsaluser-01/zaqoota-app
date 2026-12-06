@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · place customization above the open dish details
+- Use the shared native dialog lifecycle so choosing options opens above the existing dish, retains keyboard focus, and returns to the original action on close.
+
 ## 6 December · preserve selected quantity through dish customization
 - A quantity selected in dish details carries through required sizes and extras. The dialog shows the estimated total for that quantity and adds the exact count to the local preview.
 
