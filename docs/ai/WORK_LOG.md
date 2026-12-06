@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recheck loyalty workspace on restaurant changes
+- Four simulated UI checks covered the original previous-restaurant form, ordinary route changes, explicit no-access, reconnect retry and revisiting a previous restaurant. No loyalty transaction or real access test.
+
 ## 6 December · keep the staff order queue honest on interrupted updates
 - Four isolated React cases covered the original access-denial display discrepancy, retaining rows on malformed reads, and recovering an uncertain order confirmation or session closure. Only synthetic fake responses used.
 

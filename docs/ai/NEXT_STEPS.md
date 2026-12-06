@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+With legitimate loyalty staff access, verify the workspace hides the previous restaurant's form when changing a route and can retry an interrupted access read. No award, redemption, settled receipt, or financial action is part of this check.
+
 Using legitimate staff access on a disposable fixture only, verify the queue distinguishes connection loss from access changes, and that an uncertain confirmation or close does not falsely change the order. Do not use real orders.
 
 Use an authorized isolated waiter only to verify display name and availability outcomes after a dropped response; preserve known settings and allow retry. Do not change a working staff account.

@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recheck loyalty workspace on restaurant changes
+- While a new restaurant's loyalty access is being checked, do not show the previous restaurant's operator. Distinguish a temporary network failure from a confirmed lack of access.
+
 ## 6 December · keep the staff order queue honest on interrupted updates
 - Temporary read failures retain confirmed orders; explicit access denial clears the view. An interrupted confirm, serve, cancel or close response releases the saving state and refreshes the queue without automatically resending.
 

@@ -90,19 +90,37 @@ export function LoyaltyOperator({ restaurant, currency, onConfirmed }: { restaur
   </section>;
 }
 
-export default function LoyaltyStaffPage({ code }: { code: string }) {
-  const [result, setResult] = useState<string | null | undefined>(undefined);
+type LoyaltyAccess =
+  | { status: 'allowed'; restaurant: string }
+  | { status: 'denied' | 'error' };
+
+function LoyaltyStaffAccess({ code }: { code: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const [snapshot, setSnapshot] = useState<{ code: string; attempt: number; result: LoyaltyAccess }>();
+  const result = snapshot?.code === code && snapshot.attempt === attempt ? snapshot.result : undefined;
   useEffect(() => {
     let current = true;
-    findLoyaltyRestaurant(code).then(value => { if (current) setResult(value); })
-      .catch(() => { if (current) setResult(null); });
+    const settle = (access: LoyaltyAccess) => { if (current) setSnapshot({ code, attempt, result: access }); };
+    findLoyaltyRestaurant(code).then(value => {
+      if (typeof value === 'string' && value.trim()) settle({ status: 'allowed', restaurant: value });
+      else if (value === null) settle({ status: 'denied' });
+      else settle({ status: 'error' });
+    }).catch(() => settle({ status: 'error' }));
     return () => { current = false; };
-  }, [code]);
+  }, [code, attempt]);
 
   return <main className="mx-auto max-w-lg space-y-4 p-4 text-[#1C2520] dark:text-[#F5F2EB]">
     <h1 className="text-xl font-bold">Loyalty staff tools</h1>
-    {result ? <LoyaltyOperator restaurant={result} /> : <p role="status">
-      {result === undefined ? 'Checking restaurant access…' : 'This account does not have loyalty access for that restaurant.'}
-    </p>}
+    {result?.status === 'allowed' ? <LoyaltyOperator key={code} restaurant={result.restaurant} /> :
+      result?.status === 'error' ? <>
+        <p role="status">Could not check loyalty access. Try again when connected.</p>
+        <button type="button" className={loyaltyButton} onClick={() => setAttempt(value => value + 1)}>Retry access check</button>
+      </> : <p role="status">
+        {result ? 'This account does not have loyalty access for that restaurant.' : 'Checking restaurant access…'}
+      </p>}
   </main>;
+}
+
+export default function LoyaltyStaffPage({ code }: { code: string }) {
+  return <LoyaltyStaffAccess key={code} code={code} />;
 }
