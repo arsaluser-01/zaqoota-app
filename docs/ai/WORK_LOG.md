@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · recheck WhatsApp drafts when prices become unverified
+- Reproduced a reviewed link remaining available during a later failed pricing check. Three simulated React tests cover hiding the old link, requiring a new review after recovery, and keeping the link hidden after a failed retry. No chat was opened or sent.
+
 ## 6 December · keep the cart through a pricing outage
 - Reproduced an unavailable price check deleting a saved bundle. Seven focused checks against the guest load/review and cart-send logic passed: stale/failed/partial reads keep the draft, actual expiry removes an item only after a confirmed response, and unverified prices cannot send an order. No hosted orders sent.
 

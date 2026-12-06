@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · recheck WhatsApp drafts when prices become unverified
+- If a price refresh fails after the user reviewed a WhatsApp draft, hide its old link. A new successful review is required even if the draft text has not changed.
+
 ## 6 December · keep the cart through a pricing outage
 - Do not remove saved bundles or replace saved prices on an unverified response. Mark the total unverified and wait for a successful price check before sending a dine-in order.
 

@@ -350,7 +350,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             })
           )}
           {ordering && restaurant && items.length > 0 && onRefreshOrder && (
-            <WhatsAppCheckout ordering={ordering} restaurant={restaurant} table={tableId} items={items} onReview={reviewOrder} />
+            <WhatsAppCheckout ordering={ordering} restaurant={restaurant} table={tableId} items={items} onReview={reviewOrder} pricesUnverified={pricesUnverified} />
           )}
           {recommendations}
         </div>

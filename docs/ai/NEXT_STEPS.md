@@ -1,5 +1,7 @@
 # Next · deploy the combined protected staging candidate
 
+For WhatsApp acceptance, review an isolated guest draft without opening or sending it, interrupt a later price check and confirm the link is hidden. Regain connection and re-review the unchanged selection. Do not contact a restaurant.
+
 For cart pricing acceptance on an authorized isolated draft, interrupt the price read, verify the bundle and retry control remain without submitting, then regain the connection and verify a successful review. Do not touch existing orders or use the production environment.
 
 For guest receipt acceptance, use only an authorized isolated fixture. A dropped response must preserve the guest cart, and retrying the same selection must resolve the same order without sending it twice. Do not mutate a current staging table or place an order as part of preview verification.

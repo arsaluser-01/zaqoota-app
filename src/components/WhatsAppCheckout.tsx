@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { buildWhatsAppOrderLink, formatOrderMessage, orderingModes, type ActiveOrdering, type OrderingMode } from '../lib/whatsappOrder';
 import type { CartItem } from '../types/cart';
 import { Bike, ShoppingBag, UtensilsCrossed } from 'lucide-react';
@@ -9,12 +9,13 @@ type Props = {
   items: CartItem[];
   table: string | null;
   onReview?: () => Promise<string | null>;
+  pricesUnverified?: boolean;
 };
 
 const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const modeIcons = { dine_in: UtensilsCrossed, takeaway: ShoppingBag, delivery: Bike };
 
-export function WhatsAppCheckout({ ordering, restaurant, items, table, onReview }: Props) {
+export function WhatsAppCheckout({ ordering, restaurant, items, table, onReview, pricesUnverified = false }: Props) {
   const defaultMode = table && ordering.modes.includes('dine_in') ? 'dine_in' : ordering.modes[0];
   const [mode, setMode] = useState<OrderingMode>(defaultMode);
   const [instructions, setInstructions] = useState('');
@@ -24,7 +25,10 @@ export function WhatsAppCheckout({ ordering, restaurant, items, table, onReview 
   const selected = ordering.modes.includes(mode) ? mode : defaultMode;
   const message = formatOrderMessage({ restaurant, mode: selected, table, items, instructions });
   const href = buildWhatsAppOrderLink(ordering.phone, message);
-  const isReviewed = reviewed === href && href !== null;
+  const isReviewed = !pricesUnverified && reviewed === href && href !== null;
+  useEffect(() => {
+    if (pricesUnverified) setReviewed(null);
+  }, [pricesUnverified]);
 
   async function review() {
     if (!href) return;
