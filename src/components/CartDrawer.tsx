@@ -36,6 +36,7 @@ interface CartDrawerProps {
   onRefreshOrder?: (code: string) => Promise<string | null>;
   reviewing?: boolean;
   reviewNotice?: string;
+  pricesUnverified?: boolean;
   onReview?: () => void;
   recommendations?: React.ReactNode;
 }
@@ -54,6 +55,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onRefreshOrder,
   reviewing,
   reviewNotice,
+  pricesUnverified = false,
   onReview,
   recommendations,
 }) => {
@@ -178,7 +180,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }
 
   async function sendTableOrder() {
-    if (!restaurantCode || !tableId || !tableOrderReady || !items.length || tableOrderBusy || orderLimitNotice) return;
+    if (!restaurantCode || !tableId || !tableOrderReady || !items.length || tableOrderBusy || reviewing || pricesUnverified || orderLimitNotice) return;
     setTableOrderBusy(true);
     setTableOrderNotice('Sending your order to the restaurant…');
     try {
@@ -271,7 +273,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Item List / Empty state */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
           {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
-          {(reviewing || reviewNotice) && <p role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
+          {(reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
           {tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo' && <section aria-label="Table running order" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
             <div className="flex items-start justify-between gap-3"><div><h3 className="font-heading text-sm font-extrabold">Table {tableId} · Running order</h3>
               <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Estimated summary only. Your restaurant’s POS provides the final bill.</p></div>
@@ -357,7 +359,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {items.length > 0 && (
           <div className="shrink-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FFFFFF] dark:bg-[#151A16] space-y-3">
             <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-[#636D64] dark:text-[#9BA69C]">Estimated Total ({totalCount} items)</span>
+              <span className="text-[#636D64] dark:text-[#9BA69C]">{pricesUnverified ? 'Unverified total' : 'Estimated total'} ({totalCount} items)</span>
               <span className="text-base sm:text-lg font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
                 {formatPrice(totalAmount)}
               </span>
@@ -365,8 +367,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
             <p id="dine-in-order-limit" role="status" className={orderLimitNotice ? 'text-xs text-rose-800 dark:text-rose-200' : 'sr-only'}>{orderLimitNotice}</p>
             <div className="grid grid-cols-2 gap-2">
-              {canUseDineIn && <button type="button" disabled={!tableOrderReady || tableOrderBusy || reviewing || Boolean(orderLimitNotice)}
-                aria-describedby={orderLimitNotice ? 'dine-in-order-limit' : undefined}
+              {canUseDineIn && <button type="button" disabled={!tableOrderReady || tableOrderBusy || reviewing || pricesUnverified || Boolean(orderLimitNotice)}
+                aria-describedby={pricesUnverified && reviewNotice ? 'cart-price-review' : orderLimitNotice ? 'dine-in-order-limit' : undefined}
                 onClick={() => void sendTableOrder()}
                 className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
                 {tableOrderBusy ? 'Sending to restaurant…' : 'Send dine-in order'}

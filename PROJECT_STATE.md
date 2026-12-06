@@ -8,6 +8,9 @@
 - Backup scheduling: inactive
 <!-- state-summary:end -->
 
+## 6 December · keep the cart through a pricing outage
+- Do not remove saved bundles or replace saved prices on an unverified response. Mark the total unverified and wait for a successful price check before sending a dine-in order.
+
 ## 6 December · keep guest selection until receipt
 - Guest checkout treats a response without a valid order receipt as unconfirmed, keeps the selection, and retries with the original attempt key. Confirmed/cancelled and unavailable/limited outcomes remain distinct.
 

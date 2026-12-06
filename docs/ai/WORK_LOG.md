@@ -1,5 +1,8 @@
 # Work log
 
+## 6 December · keep the cart through a pricing outage
+- Reproduced an unavailable price check deleting a saved bundle. Seven focused checks against the guest load/review and cart-send logic passed: stale/failed/partial reads keep the draft, actual expiry removes an item only after a confirmed response, and unverified prices cannot send an order. No hosted orders sent.
+
 ## 6 December · keep guest selection until receipt
 - Reproduced guest submission reporting success and retiring the retry key without a batch. Twenty-one focused checks passed across the actual guest order API and isolated cart-send handler, including replay, cancellation and explicit rate/availability states. No hosted orders sent.
 

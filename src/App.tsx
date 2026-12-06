@@ -104,6 +104,7 @@ function Application() {
   const [offerSnapshot, setOfferSnapshot] = useState<OfferSnapshot | null>(null);
   const [cartReviewNotice, setCartReviewNotice] = useState('');
   const [reviewingCart, setReviewingCart] = useState(false);
+  const [pricesUnverified, setPricesUnverified] = useState(false);
   const [recommendationContext, setRecommendationContext] = useState<{ code: string; plan: RecommendationPlan | null } | null>(null);
   const cartItemsRef = useRef(cartItems);
   cartItemsRef.current = cartItems;
@@ -133,6 +134,7 @@ function Application() {
     setCartNotice(null);
     setCartReviewNotice('');
     setReviewingCart(false);
+    setPricesUnverified(Boolean(route.code && route.code.toLowerCase() !== 'demo'));
   }, [route.code, route.tableId]);
 
   // Purely local-only Add to Cart handler (no backend writes)
@@ -366,14 +368,20 @@ function Application() {
         setErrorType(errorType || 'not_found');
         setMenuData(null);
       } else {
-        const reconciled = reconcileLocalCart(cartItemsRef.current,
-          [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
-        cartItemsRef.current = reconciled.items;
-        setCartItems(reconciled.items);
-        saveLocalCart(route.code, reconciled.items, route.tableId);
-        setCartNotice(reconciled.changed
-          ? 'Your saved selection was updated to the current menu. Prices or availability may have changed. If a dish needs new options, add it again and choose them.'
-          : null);
+        const verified = Boolean(snapshot) || route.code.toLowerCase() === 'demo';
+        setPricesUnverified(!verified);
+        if (verified) {
+          const reconciled = reconcileLocalCart(cartItemsRef.current,
+            [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
+          cartItemsRef.current = reconciled.items;
+          setCartItems(reconciled.items);
+          saveLocalCart(route.code, reconciled.items, route.tableId);
+          setCartNotice(reconciled.changed
+            ? 'Your saved selection was updated to the current menu. Prices or availability may have changed. If a dish needs new options, add it again and choose them.'
+            : null);
+        } else {
+          setCartReviewNotice('Prices could not be checked. Your selection was kept. Check current prices before ordering.');
+        }
         setMenuData(data);
         setOfferSnapshot(snapshot);
         setMenuDataCode(route.code);
@@ -398,18 +406,16 @@ function Application() {
     const { data, snapshot } = await fetchPricedMenu(code);
     if (requestId !== menuRequestId.current || routeCodeRef.current !== code || cartScopeRef.current !== cartScope) return unavailable;
     setReviewingCart(false);
-    if (!data) {
+    if (!data || (!snapshot && code.toLowerCase() !== 'demo')) {
+      setPricesUnverified(true);
       setOfferSnapshot(null);
-      setMenuData(previous => previous && { ...previous, items: previous.items.map(item =>
+      if (data) setMenuData(data);
+      else setMenuData(previous => previous && { ...previous, items: previous.items.map(item =>
         item.offer ? { ...item, price: item.offer.original, offer: undefined } : item) });
-      const withoutOffers = cartItemsRef.current.filter(item => !item.offer?.contents)
-        .map(item => item.offer ? { ...item, price: item.offer.original, offer: undefined } : item);
-      cartItemsRef.current = withoutOffers;
-      setCartItems(withoutOffers);
-      saveLocalCart(route.code, withoutOffers, route.tableId);
-      setCartReviewNotice('Prices could not be checked. Refresh before showing this selection to staff.');
+      setCartReviewNotice('Prices could not be checked. Your selection was kept. Check current prices before ordering.');
       return unavailable;
     }
+    setPricesUnverified(false);
     const hadOffers = cartItemsRef.current.some(item => item.offer);
     const reconciled = reconcileLocalCart(cartItemsRef.current,
       [...data.items, ...(snapshot?.bundles ?? []).map(bundleCartItem)], CURRENCY_CODE);
@@ -922,6 +928,7 @@ function Application() {
         onRefreshOrder={code => refreshPricing(false, code)}
         reviewing={reviewingCart}
         reviewNotice={cartReviewNotice}
+        pricesUnverified={pricesUnverified}
         onReview={() => void refreshPricing()}
         recommendations={isCartOpen ? recommendationSection('Complete your meal', cartItems.map(item => item.id)) : null}
       />
