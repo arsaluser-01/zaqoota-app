@@ -1,3 +1,4 @@
+import { maySubmitOperatorBilling, readOperatorBillingSnapshot } from './operator';
 import { readOperatorArDiagnostics } from './operator';
 import { describe, it, expect, vi } from 'vitest';
 import { readAdminWorkspace, readOperatorGuestDiagnostics, readOperatorOperationsDiagnostics, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
@@ -222,4 +223,44 @@ describe('restaurant AR model diagnostics', () => {
       await expect(readOperatorArDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read AR model diagnostics');
     },
   );
+});
+
+describe('core operator billing snapshot', () => {
+  const restaurant = '11111111-1111-4111-8111-111111111111';
+  const base = { subscription:null, effective:{status:'unassigned', menu:false, ar:false},
+    dishes:[], charges:[], payments:[], audit:[] };
+  const client = (data: unknown) => ({ rpc: vi.fn().mockResolvedValue({ data, error:null }) });
+
+  it('keeps genuine empty lists and forwards only the selected restaurant', async () => {
+    const rpcClient = client(base);
+    await expect(readOperatorBillingSnapshot(rpcClient, restaurant)).resolves.toEqual(base);
+    expect(rpcClient.rpc.mock.calls).toEqual([['get_operator_billing', { p_restaurant:restaurant }]]);
+  });
+
+  it.each([{charges: undefined}, {payments:[null]}, {audit:{}}, {dishes:[{id:'dish'}]},
+    {charges:[{id:'charge',kind:'subscription',status:'posted',description:'Fixture',voided:false,applied:false,amount_paisa:300,allocated_paisa:'0'}]},
+  ])('rejects incomplete report data rather than crash or show false zeros: %j', async (patch) => {
+    await expect(readOperatorBillingSnapshot(client({...base,...patch}),restaurant)).rejects.toThrow('Billing details were incomplete');
+  });
+
+  it('keeps the access code for revalidation', async () => {
+    const c = { rpc: vi.fn().mockResolvedValue({data:null,error:{code:'PGRST301'}}) };
+    await expect(readOperatorBillingSnapshot(c,restaurant)).rejects.toMatchObject({code:'PGRST301'});
+  });
+
+  it('bounds a stalled billing read and shows the billing error', async () => {
+    vi.useFakeTimers();
+    try {
+      const c = {rpc:vi.fn().mockReturnValue(new Promise(() => {}))};
+      const assertion = expect(readOperatorBillingSnapshot(c,restaurant)).rejects.toThrow('billing report took too long');
+      await vi.advanceTimersByTimeAsync(12000);
+      await assertion;
+    } finally { vi.useRealTimers(); }
+  });
+
+  it('disallows new actions on stale data but allows resending the same captured request', () => {
+    expect(maySubmitOperatorBilling(false,false)).toBe(false);
+    expect(maySubmitOperatorBilling(false,true)).toBe(true);
+    expect(maySubmitOperatorBilling(true,false)).toBe(true);
+  });
 });

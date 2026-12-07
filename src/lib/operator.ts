@@ -249,3 +249,41 @@ export async function readOperatorArDiagnostics(client: RpcClient, restaurant: s
     approved_active_models: data.approved_active_models,
   };
 }
+
+const isReportObject = (value: unknown): value is Record<string, unknown> =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+const reportText = (value: unknown) => typeof value === 'string' && value.length > 0;
+const reportPaisa = (value: unknown) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
+export async function readOperatorBillingSnapshot(client: RpcClient, restaurant: string) {
+  let result;
+  try {
+    result = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_billing', {
+      p_restaurant: restaurant,
+    }));
+  } catch (error) {
+    if ((error as { code?: string })?.code === 'OPERATOR_CHECK_TIMEOUT')
+      throw Error('The billing report took too long to load. Please try again.');
+    throw error;
+  }
+  const rows = (value: unknown, valid: (row: Record<string, unknown>) => boolean) =>
+    Array.isArray(value) && value.every(row => isReportObject(row) && valid(row));
+  if (!isReportObject(result) ||
+      !(result.subscription === null || isReportObject(result.subscription)) ||
+      !rows(result.dishes, row => reportText(row.id) && typeof row.name === 'string' &&
+        ['is_available', 'is_archived', 'ar_enabled'].every(key => typeof row[key] === 'boolean')) ||
+      !rows(result.charges, row => reportText(row.id) && typeof row.description === 'string' &&
+        reportText(row.kind) && reportText(row.status) && typeof row.voided === 'boolean' &&
+        typeof row.applied === 'boolean' && reportPaisa(row.amount_paisa) && reportPaisa(row.allocated_paisa)) ||
+      !rows(result.payments, row => reportText(row.id) && reportText(row.method) &&
+        reportText(row.status) && reportPaisa(row.amount_paisa) && reportPaisa(row.allocated_paisa)) ||
+      !rows(result.audit, row => (reportText(row.id) || reportPaisa(row.id)) &&
+        reportText(row.action) && reportText(row.relation))) {
+    throw Error('Billing details were incomplete. Please reload them before making changes.');
+  }
+  return result;
+}
+
+export function maySubmitOperatorBilling(writeReady: boolean, pending: boolean) {
+  return writeReady || pending;
+}

@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · recover unavailable billing details
+
+The admin billing screen rejects incomplete history or amount data, bounds stalled reads, and lets operators retry core billing separately from financial totals. The last loaded detail remains visible on a transient refresh failure, with new actions disabled; the same already captured request can still be retried. Fifty-four focused tests and a helper type check passed. No billing records or permissions were changed.
+
 ## 7 December · explain effective access without changing it
 
 The admin Subscription panel distinguishes demos, legacy access, unassigned limits, and missing data using the server’s effective status and flags. It no longer labels a missing limit as legacy or missing access as off. This is display-only; agreement, enforcement and payment actions are unchanged. Thirteen focused checks passed.

@@ -2,7 +2,7 @@ import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlem
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { operatorMoney, operatorReport, readOperatorFinancialTotals, type OperatorFinancialTotals, type OperatorPlan } from '../../lib/operator';
+import { maySubmitOperatorBilling, operatorMoney, readOperatorBillingSnapshot, readOperatorFinancialTotals, type OperatorFinancialTotals, type OperatorPlan } from '../../lib/operator';
 import {
   optionalLimit,
   parsePaisa,
@@ -62,6 +62,10 @@ export default function AdminBilling({
     [notice, setNotice] = useState(''),
     [loading, setLoading] = useState(true),
     [revision, setRevision] = useState(0);
+  const [billingRetry, setBillingRetry] = useState(0);
+  const [snapshotCurrent, setSnapshotCurrent] = useState(false);
+  const [billingError, setBillingError] = useState('');
+  const writesReady = snapshotCurrent && !loading;
   const [financial, setFinancial] = useState<OperatorFinancialTotals | null>(null),
     [financialState, setFinancialState] = useState<'loading' | 'ready' | 'error'>('loading'),
     [financialRetry, setFinancialRetry] = useState(0);
@@ -90,22 +94,38 @@ export default function AdminBilling({
   useEffect(() => {
     let stale = false;
     setLoading(true);
-    setError('');
-    operatorReport(supabase!, 'get_operator_billing', { p_restaurant: restaurant })
-      .then((result) => { if (!stale) setData(result); })
+    setSnapshotCurrent(false);
+    setBillingError('');
+    if (!supabase) {
+      setBillingError('Billing details are unavailable.');
+      setLoading(false);
+      return;
+    }
+    readOperatorBillingSnapshot(supabase, restaurant)
+      .then((result) => {
+        if (stale) return;
+        setData(result);
+        setSnapshotCurrent(true);
+      })
       .catch((e) => {
-        if (!stale) {
-          setError(e.message);
-          if (e.code === '42501') onAccessLost();
+        if (stale) return;
+        setBillingError(e.message);
+        if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e?.code)) {
+          setData(null);
+          onAccessLost();
         }
       })
       .finally(() => {
         if (!stale) setLoading(false);
       });
-    return () => {
-      stale = true;
-    };
-  }, [restaurant, revision, onAccessLost]);
+    return () => { stale = true; };
+  }, [restaurant, revision, billingRetry, onAccessLost]);
+
+  function retryBilling() {
+    setSnapshotCurrent(false);
+    setBillingRetry((x) => x + 1);
+  }
+
   useEffect(() => {
     if (!supabase) return;
     let stale = false;
@@ -126,6 +146,7 @@ export default function AdminBilling({
     return () => { stale = true; };
   }, [restaurant, revision, financialRetry, onAccessLost]);
   function open(next: Action, id = '') {
+    if (!writesReady || locked.current) return;
     pending.current = null;
     setError('');
     setNotice('');
@@ -220,7 +241,7 @@ export default function AdminBilling({
   }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (locked.current) return;
+    if (locked.current || !maySubmitOperatorBilling(writesReady, !!pending.current)) return;
     locked.current = true;
     setBusy(true);
     setError('');
@@ -234,6 +255,7 @@ export default function AdminBilling({
       );
       pending.current = null;
       setAction(null);
+      setSnapshotCurrent(false);
       setRevision((x) => x + 1);
       onChanged();
     } catch (e: any) {
@@ -250,43 +272,7 @@ export default function AdminBilling({
   const selectedCharge = data?.charges.find((c: any) => c.id === target);
   const toggle = (values: string[], id: string) =>
     values.includes(id) ? values.filter((x) => x !== id) : [...values, id];
-  if (loading && !data)
-    return (
-      <section className={panel} role="status">
-        Loading subscription and billing…
-      </section>
-    );
-  if (!data)
-    return (
-      <section className={panel}>
-        <p role="alert">{error}</p>
-        <button className={button} onClick={() => setRevision((x) => x + 1)}>
-          Retry billing
-        </button>
-      </section>
-    );
-  return (
-    <div className="space-y-5" aria-busy={busy || loading}>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-rose-400 p-4 text-rose-800 dark:text-rose-200"
-        >
-          {error}
-        </p>
-      )}
-      {notice && (
-        <p role="status" className="rounded-xl border border-[#C5A059] p-4">
-          {notice}
-        </p>
-      )}
-      <AdminRestaurantReadiness
-        members={membershipCount}
-        published={published}
-        dishes={data.dishes}
-        menuAccess={data.effective?.menu}
-        arAccess={data.effective?.ar}
-      />
+  const financialCard = (
       <section className={panel} aria-label="Restaurant financial position">
         <h3 className="font-bold">Billing position</h3>
         {financialState === 'loading' && <p role="status" className="mt-3 text-sm">Loading financial totals…</p>}
@@ -321,6 +307,50 @@ export default function AdminBilling({
           </>
         )}
       </section>
+  );
+  if (!data)
+    return (
+      <div className="space-y-5">
+        <section className={panel}>
+          {loading ? <p role="status">Loading subscription and billing…</p> : (
+            <>
+              <p role="alert">{billingError || 'Billing details are unavailable.'}</p>
+              <button type="button" className={button} onClick={retryBilling}>Retry billing</button>
+            </>
+          )}
+        </section>
+        {financialCard}
+      </div>
+    );
+  return (
+    <div className="space-y-5" aria-busy={busy || loading}>
+      {billingError && (
+        <section className={panel} aria-label="Billing report refresh">
+          <p role="alert">{billingError} Showing the last loaded details. Reload before starting a new billing action.</p>
+          <button type="button" className={button} onClick={retryBilling} disabled={loading}>Retry billing</button>
+        </section>
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-400 p-4 text-rose-800 dark:text-rose-200"
+        >
+          {error}
+        </p>
+      )}
+      {notice && (
+        <p role="status" className="rounded-xl border border-[#C5A059] p-4">
+          {notice}
+        </p>
+      )}
+      <AdminRestaurantReadiness
+        members={membershipCount}
+        published={published}
+        dishes={data.dishes}
+        menuAccess={data.effective?.menu}
+        arAccess={data.effective?.ar}
+      />
+      {financialCard}
       <nav
         aria-label="Restaurant detail sections"
         role="tablist"
@@ -340,7 +370,7 @@ export default function AdminBilling({
             role="tab"
             id={'detail-tab-' + index}
             aria-controls={'billing-panel-' + index}
-            disabled={!!action || busy}
+            disabled={!writesReady || !!action || busy}
             className="min-h-11 rounded-xl border border-[#C5A059]/40 px-4 text-sm"
             onClick={() => setTab(index)}
             onKeyDown={(event) => {
@@ -376,7 +406,7 @@ export default function AdminBilling({
           <h3 className="font-bold">Subscription · <AdminEntitlementStatus effective={data.effective} /></h3>
           <button
             className={button}
-            disabled={busy || !!action || !plans.length}
+            disabled={!writesReady || busy || !!action || !plans.length}
             onClick={() => open('package')}
           >
             Assign / update package
@@ -393,7 +423,7 @@ export default function AdminBilling({
               <button
                 key={scope}
                 className="min-h-11 rounded-xl border border-[#C5A059] px-4 disabled:opacity-50"
-                disabled={busy || !!action}
+                disabled={!writesReady || busy || !!action}
                 onClick={() => open(scope)}
               >
                 {scope === 'restore'
@@ -754,7 +784,7 @@ export default function AdminBilling({
               </label>
             </fieldset>
             <div className="flex flex-wrap gap-3">
-              <button className={button} disabled={busy}>
+              <button className={button} disabled={busy || !maySubmitOperatorBilling(writesReady, !!pending.current)}>
                 {busy
                   ? 'Saving…'
                   : pending.current
@@ -792,7 +822,7 @@ export default function AdminBilling({
           </h3>
           <button
             className={button}
-            disabled={!data.subscription || busy || !!action}
+            disabled={!writesReady || !data.subscription || busy || !!action}
             onClick={() => open('charge')}
           >
             Create charge
@@ -829,7 +859,7 @@ export default function AdminBilling({
                     c.allocated_paisa < c.amount_paisa && (
                       <button
                         className={button}
-                        disabled={busy || !!action}
+                        disabled={!writesReady || busy || !!action}
                         onClick={() => open('payment', c.id)}
                       >
                         Record receipt
@@ -838,7 +868,7 @@ export default function AdminBilling({
                   {!c.voided && !c.allocated_paisa && (
                     <button
                       className="min-h-11 underline"
-                      disabled={busy || !!action}
+                      disabled={!writesReady || busy || !!action}
                       onClick={() => open('void', c.id)}
                     >
                       Void
@@ -894,7 +924,7 @@ export default function AdminBilling({
                 {p.status === 'recorded' && (
                   <button
                     className={button}
-                    disabled={busy || !!action}
+                    disabled={!writesReady || busy || !!action}
                     onClick={() => open('verify', p.id)}
                   >
                     Review and verify
