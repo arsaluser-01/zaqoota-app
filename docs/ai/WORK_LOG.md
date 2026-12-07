@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · subscription wording and poster recovery
+
+V3 lifecycle and media candidate: ten focused billing cases and five committed poster cases passed, plus two disposable browser-like media interactions. Billing still uses the same requests and gates. Image savings were not measured on the network.
+
 ## 8 December · review loyalty changes before saving
 
 V3 loyalty review: twelve focused validation tests and one synthetic interaction passed. Saving uses the existing owner-only operation. Amounts retain exact minor units, stamp balances are not rewritten, and no hosted loyalty transaction was attempted.

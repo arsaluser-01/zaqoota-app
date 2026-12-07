@@ -2,6 +2,7 @@ import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlem
 import AdminEntitlementInspector from './AdminEntitlementInspector';
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
+import { agreementActionLabel, billingLifecycleNotice, hasUnappliedSubscriptionCharge, packageChangePreview, subscriptionChargeLabel, subscriptionChargePreview } from '../../lib/operatorSubscriptionLifecycle';
 import { supabase } from '../../lib/supabase';
 import { maySubmitOperatorBilling, operatorMoney, readOperatorBillingSnapshot, readOperatorFinancialTotals, type OperatorFinancialTotals, type OperatorPlan } from '../../lib/operator';
 import {
@@ -178,7 +179,7 @@ export default function AdminBilling({
     setReceived(today());
     setKind('subscription');
     setMonths('1');
-    setDescription('Subscription renewal');
+    setDescription(subscriptionChargeLabel(data.subscription));
     setModel('');
   }
   function request() {
@@ -248,12 +249,8 @@ export default function AdminBilling({
     setError('');
     try {
       pending.current ??= request();
-      await submitOperatorRequest(supabase!, pending.current);
-      setNotice(
-        action === 'payment'
-          ? 'Receipt recorded only. Service is unchanged until an operator verifies payment.'
-          : 'Action saved and audited.',
-      );
+      const receipt = await submitOperatorRequest(supabase!, pending.current);
+      setNotice(billingLifecycleNotice(action, data.subscription === null, receipt));
       pending.current = null;
       setAction(null);
       setSnapshotCurrent(false);
@@ -410,7 +407,7 @@ export default function AdminBilling({
             disabled={!writesReady || busy || !!action || !plans.length}
             onClick={() => open('package')}
           >
-            Assign / update package
+            {agreementActionLabel(data.subscription)}
           </button>
         </div>
         <AdminEntitlementSummary
@@ -443,7 +440,7 @@ export default function AdminBilling({
           <h3 id="billing-action" className="text-lg font-bold">
             {
               {
-                package: 'Package agreement',
+                package: agreementActionLabel(data.subscription),
                 charge: 'Create separate charge',
                 payment: 'Record receipt — not verification',
                 verify: 'Verify received payment',
@@ -480,7 +477,7 @@ export default function AdminBilling({
                   </label>
                   <div className="grid gap-4 sm:grid-cols-3">
                     <label>
-                      Start date
+                      {data.subscription ? 'Original agreement start (fixed)' : 'Agreement start (Pakistan time)'}
                       <input
                         className={input}
                         type="date"
@@ -511,12 +508,10 @@ export default function AdminBilling({
                       />
                     </label>
                   </div>
-                  <p className="text-sm">
-                    An assignment does not verify payment. Blank limits use this
-                    package version. Active paid package changes wait until
-                    expiry; no automatic proration. Settle or void outstanding
-                    renewals first.
-                  </p>
+                  <p className="text-sm">{packageChangePreview(data.subscription, plan, Date.now())}</p>
+                  <p className="text-sm">Blank limits use the selected package defaults. {hasUnappliedSubscriptionCharge(data.charges)
+                    ? 'An open subscription charge blocks agreement changes. Settle or void it before continuing.'
+                    : 'Any open subscription charge must be settled or voided first.'}</p>
                   <label className="flex gap-3">
                     <input
                       type="checkbox"
@@ -568,7 +563,7 @@ export default function AdminBilling({
                         setKind(e.target.value);
                         setDescription(
                           {
-                            subscription: 'Subscription renewal',
+                            subscription: subscriptionChargeLabel(data.subscription),
                             standard_model:
                               'Approved standard AR model production',
                             setup: 'Managed menu setup',
@@ -577,7 +572,7 @@ export default function AdminBilling({
                         );
                       }}
                     >
-                      <option value="subscription">Subscription renewal</option>
+                      <option value="subscription">{subscriptionChargeLabel(data.subscription)}</option>
                       <option value="standard_model">
                         AR production — separate charge
                       </option>
@@ -609,8 +604,7 @@ export default function AdminBilling({
                         onChange={(e) => setMonths(e.target.value)}
                       />
                       <span className="text-sm">
-                        Amount and period calculated by the server; an existing
-                        unpaid renewal is reused.
+                        {subscriptionChargePreview(data.subscription, data.charges)} The server calculates the amount and dates.
                       </span>
                     </label>
                   )}
@@ -727,9 +721,7 @@ export default function AdminBilling({
                 <>
                   <p>
                     Verification allocates this receipt to its intended charge.
-                    Only a fully paid subscription charge extends service, once.
-                    Check the bank/wallet statement or actual cash receipt
-                    first.
+                    Only a fully allocated subscription charge updates paid-through, once. Verified payment does not lift suspension or open a term before its start. Check the bank or wallet statement, or the actual cash receipt, first.
                   </p>
                   <label className="flex gap-3">
                     <input

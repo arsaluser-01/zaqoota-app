@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · subscription wording and poster recovery
+
+Use authorized operator QA to verify wording without saving charges or subscriptions. Test poster recovery in an isolated throttled fixture and measure actual browser behavior before attributing real performance gains.
+
 ## 8 December · review loyalty changes before saving
 
 Verify the staged owner view using a legitimate signed-in role, without modifying a real rewards program. Actual earn/redeem acceptance still requires authorized qualifying test data.

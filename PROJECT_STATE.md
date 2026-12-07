@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · subscription wording and poster recovery
+
+Operator billing separates first agreement, current-term limits, package version changes, renewals and payment verification. Menu cards preserve native lazy loading and original poster paths, with asynchronous decode and bounded failure retry.
+
 ## 8 December · review loyalty changes before saving
 
 Owner loyalty settings now show an unsaved guest preview and require a review before saving changed rules. Unchanged settings are not submitted. An uncertain write asks to check current settings before any retry.
