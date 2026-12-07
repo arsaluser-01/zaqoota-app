@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · operator package drafts and foreground alert tone
+
+Package proposals are append-only operator-MFA drafts, separate from assignable published plans. Staff can test a foreground Web Audio tone separately from recurring alerts. Browser playback confirmation is not proof of physical sound.
+
 ## 8 December · inline 3D identity and readable imports
 
 Existing owner opt-in now has a matching 3D preview and optional static credit on successful inline 3D. Import review separates unsavable demos from real files, validates result envelopes, and makes structured bilingual rows easier to check.

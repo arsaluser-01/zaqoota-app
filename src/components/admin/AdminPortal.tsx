@@ -9,6 +9,7 @@ import {
   withOperatorCheckTimeout,
 } from '../../lib/operator';
 import AdminShell from './AdminShell';
+import AdminPackageBuilder from './AdminPackageBuilder';
 import { Store, ArrowUpRight } from 'lucide-react';
 import AdminBilling from './AdminBilling';
 import AdminOverview from './AdminOverview';
@@ -873,6 +874,7 @@ export default function AdminPortal() {
               </p>
             )}
           </section>
+          {supabase && <AdminPackageBuilder client={supabase} />}
         </>
       )}
     </AdminShell>

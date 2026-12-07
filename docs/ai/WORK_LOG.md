@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · operator package drafts and foreground alert tone
+
+V3 admin drafts and F15 candidate: 22 isolated package SQL assertions, 11 helper cases and one local UI check; 15 focused sound/alert cases including browser denial and stale mute. No package publication/assignment, charges, hosted write or push service tested.
+
 ## 8 December · inline 3D identity and readable imports
 
 V3 F10/F11 candidate: four focused branding cases plus synthetic owner and inline transitions, and 14 focused import checks plus two local interactions. No package changes, new provider requests during testing, or real uploads. Existing native AR handoff unchanged.

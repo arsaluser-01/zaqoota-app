@@ -2,6 +2,7 @@ import { forStaffTable, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import { playStaffAlertTone, resumeStaffAlertAudio } from '../../lib/staffAlertSound';
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
@@ -157,6 +158,10 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [message, setMessage] = useState('');
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
+  const [soundHealth, setSoundHealth] = useState<'off' | 'starting' | 'ready' | 'paused' | 'resumed' | 'failed'>('off');
+  const [soundTest, setSoundTest] = useState('');
+  const soundIntent = useRef(false);
+  const soundRun = useRef(0);
   const [notificationPermission, setNotificationPermission] = useState<StaffNotificationPermission>(getStaffNotificationPermission);
   const [browserAlertTest, setBrowserAlertTest] = useState('');
   const [browserAlertResult, setBrowserAlertResult] = useState<'untested' | 'requested' | 'failed'>('untested');
@@ -210,8 +215,14 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
         const activeRows = rows.filter(isOpenServiceRequest);
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
         const { newRequests, escalatedRequests } = classifyStaffQueueAlerts(activeRows, knownUrgency, urgency);
-        if ((newRequests.length || escalatedRequests.length) && audio.current?.state === 'running') {
-          try { playAlert(audio.current); } catch { /* Optional sound must never prevent a queue update. */ }
+        if ((newRequests.length || escalatedRequests.length) && soundIntent.current && audio.current) {
+          const context = audio.current;
+          const currentRun = soundRun.current;
+          void playStaffAlertTone(context).then(result => {
+            if (active && soundIntent.current && currentRun === soundRun.current && context === audio.current) {
+              setSoundHealth(result === 'rendered' ? 'ready' : result);
+            }
+          });
         }
         const alertAttempts: boolean[] = [];
         const notifyBrowser = (title: string, body: string, tag: string) => {
@@ -271,7 +282,12 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
       void client.removeChannel(channel);
       window.clearInterval(timer);
       stopWakeListener();
-      if (audio.current) void audio.current.close();
+      soundIntent.current = false;
+      soundRun.current++;
+      if (audio.current) {
+        audio.current.onstatechange = null;
+        void audio.current.close().catch(() => {});
+      }
       audio.current = null;
     };
   }, [restaurant.id]);
@@ -296,22 +312,45 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     return () => window.clearInterval(timer);
   }, [loadManagerData, restaurant.role]);
 
-  async function toggleSound() {
-    if (sound) {
-      if (audio.current) await audio.current.suspend();
-      setSound(false);
-      return;
-    }
+  async function enableOrTestSound() {
+    const run = ++soundRun.current;
+    soundIntent.current = true;
+    setSound(true);
+    setSoundHealth('starting');
+    setSoundTest('');
     try {
-      const context = audio.current ?? new AudioContext();
+      const context = audio.current?.state !== 'closed' && audio.current ? audio.current : new AudioContext();
       audio.current = context;
-      await context.resume();
-      playAlert(context);
-      setSound(true);
-      setMessage('');
+      context.onstatechange = () => {
+        if (audio.current !== context || !soundIntent.current) return;
+        if (context.state !== 'running') setSoundHealth('paused');
+        else setSoundHealth(previous => previous === 'paused' ? 'resumed' : previous);
+      };
+      const resumed = await resumeStaffAlertAudio(context);
+      if (run !== soundRun.current || !soundIntent.current) return;
+      const result = resumed ? await playStaffAlertTone(context) : 'paused';
+      if (run !== soundRun.current || !soundIntent.current) return;
+      setSoundHealth(result === 'rendered' ? 'ready' : result);
+      setSoundTest(result === 'rendered'
+        ? 'Last test: the audio graph finished the tone. Confirm you heard it; speaker volume and device mute are not detectable.'
+        : result === 'paused'
+          ? 'The browser paused audio before the test finished. Keep this page open and tap Test sound again.'
+          : 'The test tone did not complete. Keep the request list open and try again.');
     } catch {
-      setMessage('Sound is unavailable on this device.');
+      if (run !== soundRun.current) return;
+      setSoundHealth('failed');
+      setSoundTest('Could not start sound on this device. The request list still updates.');
     }
+  }
+
+  function muteSound() {
+    soundRun.current++;
+    soundIntent.current = false;
+    setSound(false);
+    setSoundHealth('off');
+    setSoundTest('');
+    const context = audio.current;
+    if (context && context.state !== 'closed') void context.suspend().catch(() => {});
   }
 
   async function enableBrowserAlerts() {
@@ -420,9 +459,10 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
           <div><h2 id="service-queue" className="font-heading text-lg font-extrabold">Service requests</h2>
             <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
           <div className="flex flex-wrap gap-2">
-            <button className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={() => void toggleSound()}>
-              {sound ? 'Sound on · Mute' : 'Enable sound'}
+            <button type="button" className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={sound ? muteSound : () => void enableOrTestSound()}>
+              {sound ? 'Mute sound' : 'Enable sound'}
             </button>
+            {sound && <button type="button" className={button} disabled={soundHealth === 'starting'} onClick={() => void enableOrTestSound()}>Test sound</button>}
             {notificationPermission === 'default' && <button className={button} onClick={() => void enableBrowserAlerts()}>Enable browser alerts</button>}
             {notificationPermission === 'granted' && <button type="button" className={button} onClick={testBrowserAlert}>Test browser alert</button>}
             {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
@@ -431,6 +471,14 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
             {notificationPermission === 'denied' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts blocked</span>}
             {notificationPermission === 'unsupported' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">In-app alerts only</span>}
           </div>
+          {sound && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
+            {soundHealth === 'starting' ? 'Testing foreground sound…' : soundHealth === 'ready' ? 'Foreground sound ready.' :
+              soundHealth === 'paused' ? 'Sound paused or blocked by the browser. Tap Test sound to retry.' :
+              soundHealth === 'resumed' ? 'Audio resumed. Tap Test sound to verify.' :
+              soundHealth === 'failed' ? 'Could not verify sound. Check the queue and test again.' : ''}
+          </p>}
+          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{soundTest}</p>}
+          <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Keep this workspace open for sound. Background or locked-screen delivery is not guaranteed.</p>
           {browserAlertTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{browserAlertTest}</p>}
           {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
             {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
@@ -648,17 +696,6 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       </div>
     </>}
   </section>;
-}
-
-function playAlert(context: AudioContext) {
-  const tone = context.createOscillator();
-  const volume = context.createGain();
-  tone.frequency.value = 660;
-  volume.gain.setValueAtTime(0.15, context.currentTime);
-  volume.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.3);
-  tone.connect(volume).connect(context.destination);
-  tone.start();
-  tone.stop(context.currentTime + 0.3);
 }
 
 type OwnerSettings = {

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · operator package drafts and foreground alert tone
+
+Apply only the additive package-drafts migration to protected staging after exact CI and SQL checks; keep package publication, assignment and billing out of scope for this slice. Verify alert device audio and locked-screen behavior separately.
+
 ## 8 December · inline 3D identity and readable imports
 
 Verify saved branding propagation and real file review on protected staging using only approved disposable fixtures; native phone AR and actual extraction accuracy remain separate.
