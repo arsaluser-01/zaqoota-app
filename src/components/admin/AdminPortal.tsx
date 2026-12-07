@@ -601,16 +601,20 @@ export default function AdminPortal() {
           {loading ? (
             <div
               role="status"
-              aria-label="Loading restaurants"
+              aria-label={selected ? 'Loading restaurant details' : view === 'overview' ? 'Loading platform overview' : 'Loading restaurants'}
               className="admin-loading"
             >
-              <span className="sr-only">Loading restaurants…</span>
+              <span className="sr-only">{selected ? 'Loading restaurant details…' : view === 'overview' ? 'Loading platform overview…' : 'Loading restaurants…'}</span>
               {[0, 1, 2].map((x) => (
                 <div key={x} />
               ))}
             </div>
           ) : error ? (
-            <button className={button} onClick={() => setRetry((x) => x + 1)}>
+            <button className={button} onClick={() => {
+              setLoading(true);
+              setError('');
+              setRetry((x) => x + 1);
+            }}>
               Retry loading
             </button>
           ) : !selected && view === 'overview' ? (

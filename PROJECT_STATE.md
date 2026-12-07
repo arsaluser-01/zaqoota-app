@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · recover from stalled admin workspace reports
+
+The platform overview, restaurant directory and details now stop waiting when a report stalls, explain which report timed out, and enable retry. Existing account access, package and billing checks stay separate. Local verification covered all three paths, successful retry, and a previous restaurant response settling after navigation. No database changes.
+
 ## 7 December · test staff browser alerts without a guest request
 
 Staff with browser permission can request a silent local test from the open staff page. The UI distinguishes a browser refusing the test from a request accepted by the browser, which is not proof the notification appeared. No guest data, requests, push subscriptions or database writes. Phone lock-screen and sound acceptance remain open. Ten focused tests passed.

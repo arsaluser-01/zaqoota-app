@@ -79,26 +79,30 @@ type AdminWorkspace = {
 };
 
 export async function readAdminWorkspace(client: RpcClient, workspace: AdminWorkspace) {
-  if (workspace.restaurant) {
-    return {
-      data: await operatorReport(client, 'get_operator_restaurant', {
-        p_restaurant: workspace.restaurant,
-      }),
-    };
+  const scope = workspace.restaurant ? 'restaurant details' : workspace.view === 'overview' ? 'platform overview' : 'restaurant directory';
+  try {
+    const data = await withOperatorCheckTimeout(() => {
+      if (workspace.restaurant) {
+        return operatorReport(client, 'get_operator_restaurant', { p_restaurant: workspace.restaurant });
+      }
+      if (workspace.view === 'overview') {
+        return operatorReport(client, 'get_operator_dashboard');
+      }
+      const { search, offset, publication, status, sort } = workspace;
+      return operatorReport(client, 'get_operator_restaurant_page', {
+        p_search: search,
+        p_offset: offset,
+        p_publication: publication,
+        p_status: status,
+        p_sort: sort,
+      });
+    });
+    return { data };
+  } catch (error) {
+    if ((error as { code?: string })?.code === 'OPERATOR_CHECK_TIMEOUT')
+      throw Object.assign(Error(`Loading the ${scope} took too long. Please try again.`), { code: 'OPERATOR_CHECK_TIMEOUT' });
+    throw error;
   }
-  if (workspace.view === 'overview') {
-    return { data: await operatorReport(client, 'get_operator_dashboard') };
-  }
-  const { search, offset, publication, status, sort } = workspace;
-  return {
-    data: await operatorReport(client, 'get_operator_restaurant_page', {
-      p_search: search,
-      p_offset: offset,
-      p_publication: publication,
-      p_status: status,
-      p_sort: sort,
-    }),
-  };
 }
 
 export async function withOperatorCheckTimeout<T>(

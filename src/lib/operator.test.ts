@@ -288,3 +288,27 @@ describe('operator recorded guest activity', () => {
     await expect(readOperatorGuestActivity({rpc},restaurant)).rejects.toThrow('Could not read guest activity');
   });
 });
+
+describe('admin workspace read deadline', () => {
+  const baseWorkspace={restaurant:null,view:'overview',search:'',offset:0,publication:'all',status:'all',sort:'recent'};
+  it.each([
+    ['platform overview',baseWorkspace,'get_operator_dashboard'],
+    ['restaurant directory',{...baseWorkspace,view:'directory'},'get_operator_restaurant_page'],
+    ['restaurant details',{...baseWorkspace,restaurant:'fixture'},'get_operator_restaurant'],
+  ] as const)('offers a fresh retry when the %s stalls', async (scope,workspace,method)=>{
+    vi.useFakeTimers();
+    try {
+      let settleFirst!: (value: unknown) => void;
+      const old = new Promise(resolve => { settleFirst=resolve; });
+      const rpc=vi.fn().mockReturnValueOnce(old).mockResolvedValueOnce({data:{fresh:scope},error:null});
+      const first=expect(readAdminWorkspace({rpc},workspace))
+        .rejects.toMatchObject({code:'OPERATOR_CHECK_TIMEOUT',message:`Loading the ${scope} took too long. Please try again.`});
+      await vi.advanceTimersByTimeAsync(12000);
+      await first;
+      await expect(readAdminWorkspace({rpc},workspace)).resolves.toEqual({data:{fresh:scope}});
+      settleFirst({data:{stale:scope},error:null});
+      expect(rpc.mock.calls.map(([name])=>name)).toEqual([method,method]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+});

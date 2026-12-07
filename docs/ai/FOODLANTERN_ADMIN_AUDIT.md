@@ -1,5 +1,9 @@
 # FoodLantern platform admin audit · 7 December 2026
 
+## 7 December · recover from stalled admin workspace reports
+
+The platform overview, restaurant directory and details now stop waiting when a report stalls, explain which report timed out, and enable retry. Existing account access, package and billing checks stay separate. Local verification covered all three paths, successful retry, and a previous restaurant response settling after navigation. No database changes.
+
 ## 7 December · show recorded guest activity without diner details
 
 The restaurant support checks can now show recorded menu opens, dish views, AR starts and AR failures from the preceding 168 hours. Repeated events count; zero does not establish no use. No event rows, unique guest counts, conversion or playback rates are exposed. Forty-seven focused app tests and eleven isolated SQL assertions passed.
