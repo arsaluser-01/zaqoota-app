@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · separate workspace reads from package catalog
+
+The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
+
 <!-- state-summary:start -->
 - Verified state date: 2026-12-04T14:14:09.496Z
 - Reviewed source baseline: 1c7dca8f8f001be83c639679926e45a7c38dac48

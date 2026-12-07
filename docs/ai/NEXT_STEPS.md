@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · separate workspace reads from package catalog
+
+The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
+
 On the same read-only QA fixture, choose three portions of a configurable dish, open customization and cancel. Confirm focus and the three-unit preview both survive, without adding to the cart.
 
 In read-only test-table acceptance, open a configurable dish from its details, change quantity, then open customization and close it. Verify the top dialog is interactable and focus returns without adding to the cart.

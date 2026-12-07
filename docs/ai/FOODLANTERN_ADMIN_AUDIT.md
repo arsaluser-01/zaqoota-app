@@ -1,0 +1,29 @@
+# FoodLantern platform admin audit · 7 December 2026
+
+This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The connected QA browser reached “Checking operator access…” but did not show a verified operator dashboard during this first pass. No billing, entitlement, permissions or tenant records were changed.
+
+## Coverage map
+
+| Area | What /admin already exposes in source | Next acceptance or build |
+| --- | --- | --- |
+| Platform overview and restaurants | Portfolio summary, searchable/filterable restaurant directory, detail deep links | Test failure and empty states, refresh, filter reset, link and virtual keyboard; verify with legitimate operator session |
+| Lifecycle and package | Publication summary, effective menu/AR, agreement dates, limits, assignment and restore/suspend actions | Show why access is off and which setting wins; test read-only against a synthetic tenant before exercising writes |
+| Billing | Separate charges, receipts and verification, totals, history and reasons | Test currency, reconciliation, retry and audit labels using synthetic records only; never mark an unverified receipt as paid |
+| Catalog and guest routes | Link to public menu, dish and AR capacity | Add read-only catalog, publication/QR and localization health; support listings should not publish or edit menus implicitly |
+| Menus, options, import and offers | No dedicated platform support view found in current navigation | Add aggregate counts and import/publish failure diagnostics, then permissioned support actions only if independently warranted |
+| Orders, table service and staff | No dedicated platform support view found | Add restaurant-scoped diagnostics with last-updated times and status counts, not customer contact details or order creation |
+| Customer features, loyalty and feedback | No dedicated platform support view found | Show privacy-safe health/config flags first; no impersonation, unneeded personal data, manual loyalty credit, or public review posting |
+| Analytics and recommendations | Business/portfolio overview and owner analytics are separate | Distinguish platform metrics from owner analytics; do not label saved suggestions as conversions |
+| Media, AR and reliability | Package AR controls and usage summary | Add media processing/availability and known-signal status. Distinguish missing monitoring from healthy |
+| Staff entitlements, audit and support | Operator authentication with MFA plus billing-side action history | Document a role and capability matrix and audit/reason workflow before adding any finance, tenant or support privileges |
+
+## Execution order
+
+1. Keep existing reports accessible during unrelated failures and make access/data states recoverable.
+2. Establish a searchable, restaurant-scoped operational view of what exists: menu/QR, orders/service, staff, loyalty/feedback, media and analytics. Start read-only with counts, scope, freshness and empty/error states.
+3. Implement non-destructive diagnostics independently, with mocked passes and explicit hosted acceptance. Add privileged write flows only for named requirements, with a specific permission, scope, audit reason and recovery plan.
+4. Run a role-by-role staging acceptance pass, using synthetic records for writes and leaving production untouched. Keep the broader guest/staff/device checklist open.
+
+## First verified code change
+
+The overview and directory had to wait for the package catalog even though they never render it. The selected restaurant still has its original package read, while dashboard and directory now use only their own reports. Focused mocked tests cover the request split, filters, detail lookup and access-error propagation. Existing operator access checks are unchanged.

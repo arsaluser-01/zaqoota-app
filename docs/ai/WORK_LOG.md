@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · separate workspace reads from package catalog
+
+The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
+
 ## 6 December · keep quantity when dish customization is canceled
 - The live 390 px test showed that three portions and an extra totaled Rs 540, but Escape returned focus to a one-unit button. Three isolated actual-handler checks confirm the old reset, the new configurable draft behavior, and unchanged direct add/removal.
 

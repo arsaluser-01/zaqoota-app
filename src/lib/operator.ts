@@ -62,3 +62,39 @@ export const operatorMoney = (paisa: number) =>
     minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   }).format(paisa / 100);
+
+type AdminWorkspace = {
+  restaurant: string | null;
+  view: string;
+  search: string;
+  offset: number;
+  publication: string;
+  status: string;
+  sort: string;
+};
+
+export async function readAdminWorkspace(client: RpcClient, workspace: AdminWorkspace) {
+  if (workspace.restaurant) {
+    const [data, plans] = await Promise.all([
+      operatorReport(client, 'get_operator_restaurant', {
+        p_restaurant: workspace.restaurant,
+      }),
+      operatorReport(client, 'get_operator_plans'),
+    ]);
+    return { data, plans };
+  }
+  if (workspace.view === 'overview') {
+    return { data: await operatorReport(client, 'get_operator_dashboard'), plans: [] };
+  }
+  const { search, offset, publication, status, sort } = workspace;
+  return {
+    data: await operatorReport(client, 'get_operator_restaurant_page', {
+      p_search: search,
+      p_offset: offset,
+      p_publication: publication,
+      p_status: status,
+      p_sort: sort,
+    }),
+    plans: [],
+  };
+}

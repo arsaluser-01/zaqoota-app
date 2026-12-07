@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -61,5 +61,32 @@ describe('operator API boundary', () => {
     expect(operatorMoney(199000)).toContain('1,990');
     expect(operatorMoney(299000)).toContain('2,990');
     expect(operatorMoney(449000)).toContain('4,490');
+  });
+});
+
+describe('admin workspace reads', () => {
+  const context = { restaurant: null, view: 'overview', search: 'demo', offset: 25, publication: 'published', status: 'active', sort: 'name' };
+  it('keeps the overview independent of plan catalog availability', async () => {
+    const rpc = vi.fn(async (name: string) => name === 'get_operator_dashboard'
+      ? { data: { total: 42 }, error: null }
+      : { data: null, error: { code: '503' } });
+    await expect(readAdminWorkspace({ rpc }, context)).resolves.toEqual({ data: { total: 42 }, plans: [] });
+    expect(rpc.mock.calls).toEqual([['get_operator_dashboard', undefined]]);
+  });
+  it('keeps restaurant search independent and preserves filters and offset', async () => {
+    const page = { restaurants: [], total: 0 };
+    const rpc = vi.fn().mockResolvedValue({ data: page, error: null });
+    await expect(readAdminWorkspace({ rpc }, { ...context, view: 'restaurants' })).resolves.toEqual({ data: page, plans: [] });
+    expect(rpc.mock.calls).toEqual([['get_operator_restaurant_page', { p_search: 'demo', p_offset: 25, p_publication: 'published', p_status: 'active', p_sort: 'name' }]]);
+  });
+  it('requests plans only for a specific restaurant', async () => {
+    const rpc = vi.fn().mockResolvedValueOnce({ data: { name: 'Demo' }, error: null }).mockResolvedValueOnce({ data: [{ id: 'plan' }], error: null });
+    const restaurant = '11111111-2222-3333-4444-555555555555';
+    await expect(readAdminWorkspace({ rpc }, { ...context, restaurant })).resolves.toEqual({ data: { name: 'Demo' }, plans: [{ id: 'plan' }] });
+    expect(rpc.mock.calls).toEqual([['get_operator_restaurant', { p_restaurant: restaurant }], ['get_operator_plans', undefined]]);
+  });
+  it('does not mask access errors', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
+    await expect(readAdminWorkspace({ rpc }, context)).rejects.toMatchObject({ code: '42501' });
   });
 });

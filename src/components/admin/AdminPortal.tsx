@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
   operatorMoney,
-  operatorReport,
+  readAdminWorkspace,
   OperatorRestaurant,
   readOperatorAccess,
 } from '../../lib/operator';
@@ -230,28 +230,15 @@ export default function AdminPortal() {
       try {
         if (selected && !restaurantIdValid(selected))
           throw Error('Invalid restaurant link. Return to All restaurants.');
-        const [data, versions] = await Promise.all([
-          operatorReport(
-            supabase!,
-            selected
-              ? 'get_operator_restaurant'
-              : view === 'overview'
-                ? 'get_operator_dashboard'
-                : 'get_operator_restaurant_page',
-            selected
-              ? { p_restaurant: selected }
-              : view === 'overview'
-                ? {}
-                : {
-                    p_search: search,
-                    p_offset: offset,
-                    p_publication: publication,
-                    p_status: status,
-                    p_sort: sort,
-                  },
-          ),
-          operatorReport(supabase!, 'get_operator_plans'),
-        ]);
+        const { data, plans: versions } = await readAdminWorkspace(supabase!, {
+          restaurant: selected,
+          view,
+          search,
+          offset,
+          publication,
+          status,
+          sort,
+        });
         if (stale) return;
         if (selected) setDetail(data);
         else if (view === 'overview') setDashboard(data);
