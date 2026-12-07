@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWhatsAppOrderLink, formatOrderMessage, getActiveOrdering, normalizePakistaniMobile } from './whatsappOrder';
+import { availableCheckoutModes, checkoutChannel, validateHandoffDetails, buildWhatsAppOrderLink, formatOrderMessage, getActiveOrdering, normalizePakistaniMobile } from './whatsappOrder';
 import { reconcileLocalCart } from './cart';
 import type { MenuItem } from '../types/menu';
 
@@ -55,5 +55,48 @@ describe('WhatsApp ordering', () => {
     expect(result.changed).toBe(true);
     expect(result.items).toHaveLength(1);
     expect(result.items[0]).toMatchObject({ ...cart[0], price: 800, lineKey: '1', sourceId: '1' });
+  });
+});
+
+describe('checkout channel and draft details', () => {
+  const enabled = { phone: '923000000000', modes: ['dine_in', 'takeaway', 'delivery'] as const };
+  const settings = { ...enabled, modes: [...enabled.modes] };
+  const details = { customerName: 'Example Diner', contact: '+92 (300) 000-0000', address: 'Example Street\nApartment 2' };
+
+  it('routes a table QR to central dine-in only and alternatives to WhatsApp only', () => {
+    expect(availableCheckoutModes(true, settings)).toEqual(['dine_in', 'takeaway', 'delivery']);
+    expect(checkoutChannel('dine_in', true, settings)).toBe('table');
+    expect(checkoutChannel('takeaway', true, settings)).toBe('whatsapp');
+    expect(checkoutChannel('delivery', true, settings)).toBe('whatsapp');
+    expect(availableCheckoutModes(true, null)).toEqual(['dine_in']);
+    expect(checkoutChannel('delivery', true, null)).toBeNull();
+  });
+
+  it('never exposes the central flow outside a table QR', () => {
+    expect(availableCheckoutModes(false, null)).toEqual([]);
+    expect(checkoutChannel(null, true, settings)).toBeNull();
+    expect(checkoutChannel('dine_in', false, settings)).toBe('whatsapp');
+    expect(checkoutChannel('dine_in', false, { ...settings, modes: ['takeaway'] })).toBeNull();
+  });
+
+  it('tests contact and allows only delivery to require an address', () => {
+    const blank = { customerName: '', contact: '', address: '' };
+    expect(validateHandoffDetails('dine_in', blank)).toEqual({});
+    expect(validateHandoffDetails('takeaway', blank)).toMatchObject({ customerName: expect.any(String), contact: expect.any(String), address: undefined });
+    expect(validateHandoffDetails('delivery', blank)).toMatchObject({ address: expect.any(String) });
+    expect(Object.values(validateHandoffDetails('delivery', details)).filter(Boolean)).toEqual([]);
+    expect(validateHandoffDetails('delivery', { ...details, contact: '+92abc123456789' }).contact).toBeTruthy();
+  });
+
+  it('writes separate structured draft fields without leaking a table or a pickup address', () => {
+    const base = { restaurant: 'Test', table: 'Only dine-in', items: cart, details, instructions: 'No chilli' };
+    const delivered = formatOrderMessage({ ...base, mode: 'delivery' });
+    expect(delivered).toContain('Name: Example Diner\nContact phone: +92 (300) 000-0000\nDelivery address: Example Street Apartment 2');
+    expect(delivered).toContain('Instructions: No chilli');
+    expect(delivered).toContain('Please confirm my order');
+    expect(delivered).not.toContain('Table:');
+    const pickup = formatOrderMessage({ ...base, mode: 'takeaway' });
+    expect(pickup).toContain('Order type: Takeaway');
+    expect(pickup).not.toMatch(/Table:|Delivery address:|Example Street/);
   });
 });

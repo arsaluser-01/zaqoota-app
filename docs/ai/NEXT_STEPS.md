@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · distinct checkout modes
+
+After protected CI, verify mode switching, required contact/address fields, price review and no table information in off-premise drafts. Do not open or send real WhatsApp messages in QA.
+
 ## 8 December · compact table tools and bilingual card interactions
 
 Verify the protected preview and real 320/390 px list/grid with long Urdu titles, plus table switching and order status. Remain read-only: no diner orders or service requests. Continue distinct checkout, staff and owner workstreams.

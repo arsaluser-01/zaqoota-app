@@ -12,6 +12,18 @@ export type OrderingSettings = { enabled: boolean; phone: string | null; modes: 
 export type ActiveOrdering = { phone: string; modes: OrderingMode[] };
 export const defaultOrdering: OrderingSettings = { enabled: false, phone: null, modes: [] };
 
+export function availableCheckoutModes(hasTableQr: boolean, ordering: ActiveOrdering | null): OrderingMode[] {
+  return (Object.keys(orderingModes) as OrderingMode[]).filter(mode =>
+    (mode === 'dine_in' && hasTableQr) || ordering?.modes.includes(mode),
+  );
+}
+
+export function checkoutChannel(mode: OrderingMode | null, hasTableQr: boolean, ordering: ActiveOrdering | null) {
+  if (!mode) return null;
+  if (mode === 'dine_in' && hasTableQr) return 'table' as const;
+  return ordering?.modes.includes(mode) ? 'whatsapp' as const : null;
+}
+
 export function normalizePakistaniMobile(value: string): string | null {
   const digits = value.trim().replace(/[\s()-]/g, '');
   if (/^03\d{9}$/.test(digits)) return '92' + digits.slice(1);
@@ -33,20 +45,40 @@ type MessageInput = {
   table: string | null;
   items: CartItem[];
   instructions: string;
+  details?: HandoffDetails;
 };
 
 function singleLine(value: string) {
   return value.replace(/\s+/g, ' ').trim();
 }
 
-export function formatOrderMessage({ restaurant, mode, table, items, instructions }: MessageInput) {
+export type HandoffDetails = { customerName: string; contact: string; address: string };
+
+export function validateHandoffDetails(mode: OrderingMode, details: HandoffDetails) {
+  if (mode === 'dine_in') return {};
+  const contact = singleLine(details.contact).replace(/[\s()-]/g, '');
+  return {
+    customerName: !singleLine(details.customerName) || details.customerName.length > 100 ? 'Enter your name.' : undefined,
+    contact: details.contact.length > 32 || !/^\+?\d{7,15}$/.test(contact) ? 'Enter a phone number with 7 to 15 digits.' : undefined,
+    address: mode === 'delivery' && (!singleLine(details.address) || details.address.length > 300)
+      ? 'Enter the address where the restaurant should deliver.' : undefined,
+  };
+}
+
+export function formatOrderMessage({ restaurant, mode, table, items, instructions, details }: MessageInput) {
   const notes = singleLine(instructions).slice(0, 500);
+  const customerName = mode !== 'dine_in' && details ? singleLine(details.customerName).slice(0, 100) : '';
+  const contact = mode !== 'dine_in' && details ? singleLine(details.contact).slice(0, 32) : '';
+  const address = mode === 'delivery' && details ? singleLine(details.address).slice(0, 300) : '';
   return [
     "Hello! I'd like to place an order.",
     '',
     'Restaurant: ' + singleLine(restaurant),
     'Order type: ' + orderingModes[mode],
     ...(mode === 'dine_in' && table?.trim() ? ['Table: ' + singleLine(table).slice(0, 64)] : []),
+    ...(customerName ? ['Name: ' + customerName] : []),
+    ...(contact ? ['Contact phone: ' + contact] : []),
+    ...(address ? ['Delivery address: ' + address] : []),
     '',
     ...items.map(item => {
       const contents = item.offer?.contents?.map(part => `${part.quantity} × ${singleLine(part.name)}`).join(', ');

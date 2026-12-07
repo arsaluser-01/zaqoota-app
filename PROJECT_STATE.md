@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · distinct checkout modes
+
+Dine-in and off-premise checkout use one active mode; takeaway and delivery show structured WhatsApp details and no table send controls. WhatsApp handoff is not a sent or accepted order.
+
 ## 8 December · compact table tools and bilingual card interactions
 
 Diners can open their table order from a compact button integrated with service tools. The status counts active batches without treating the estimate as paid. Favorites on list cards no longer overlap long Urdu titles; grid favorites and 3D badges use opposing logical sides.
