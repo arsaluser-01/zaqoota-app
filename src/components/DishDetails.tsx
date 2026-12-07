@@ -1,11 +1,13 @@
+import { Dish3DBranding, isDish3DBrandingVisible } from './Dish3DBranding';
 import { DishGalleryEmpty, type DishGalleryStatus } from './DishGalleryEmpty';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { ingredientEntries } from '../lib/ingredients';
 import { formatPrice } from '../lib/currency';
 import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { MenuItem, MenuItemPhoto } from '../types/menu';
+import { MenuItem, MenuItemPhoto, type Restaurant } from '../types/menu';
 import {
+  getLogoUrl,
   getPosterUrl,
   logEvent,
   fetchPublicGalleryPhotos,
@@ -44,6 +46,7 @@ interface DishDetailsProps {
   onUpdateCartQuantity?: (id: string | number, qty: number) => void;
   recommendations?: React.ReactNode;
   reportAction?: React.ReactNode;
+  restaurantBranding?: Pick<Restaurant, 'name' | 'logo_path' | 'branding_mode'>;
 }
 
 export const DishDetails: React.FC<DishDetailsProps> = ({
@@ -56,6 +59,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   onUpdateCartQuantity,
   recommendations,
   reportAction,
+  restaurantBranding,
 }) => {
   const [localQty, setLocalQty] = useState(1);
   const isSelected = cartQuantity > 0;
@@ -859,11 +863,12 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
           {/* Visual Showcase: Swipeable 2D Photo Gallery & Stable 3D Model */}
+          <div className="min-w-0 md:sticky md:top-0">
           <section
             ref={visualPreviewRef}
             tabIndex={-1}
             aria-label="Dish visual preview"
-            className="relative md:sticky md:top-0 w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
+            className="relative w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
           >
             {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
             {has3D && (
@@ -1054,6 +1059,14 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               )}
             </div>
           </section>
+          {restaurantBranding && has3D && isDish3DBrandingVisible(viewMode, isModelReady, glbUrl, modelError) && (
+            <Dish3DBranding
+              restaurantName={restaurantBranding.name}
+              logoUrl={getLogoUrl(restaurantBranding.logo_path)}
+              brandingMode={restaurantBranding.branding_mode}
+            />
+          )}
+          </div>
 
           {/* Dish Title & Price */}
           <div className="min-w-0">

@@ -896,6 +896,7 @@ function Application() {
           <DishDetails
             key={`${route.code}:${selectedItem.id}`}
             item={selectedItem}
+            restaurantBranding={menuData.restaurant}
             code={route.code}
             tableId={route.tableId}
             onClose={closeDish}

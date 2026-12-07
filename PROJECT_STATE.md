@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · inline 3D identity and readable imports
+
+Existing owner opt-in now has a matching 3D preview and optional static credit on successful inline 3D. Import review separates unsavable demos from real files, validates result envelopes, and makes structured bilingual rows easier to check.
+
 ## 8 December · visit feedback and owner insights
 
 A table visit observed in this browser can show a closed notice and a link to enabled private feedback, without treating it as a payment or awarding loyalty. Owner analytics add drill-downs for existing report data with visible sample and period labels.

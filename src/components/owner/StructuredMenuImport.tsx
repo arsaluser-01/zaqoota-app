@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
 import { parseStructuredImportReceipt, structuredImportAttempt, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
@@ -15,6 +15,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   const [rows, setRows] = useState<StructuredDishRow[] | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [sourceChecked, setSourceChecked] = useState(false);
   const [notice, setNotice] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<StructuredImportAttempt | null>(null);
@@ -25,9 +26,12 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   function read(value: string) {
     setNotice('');
     setSource(value);
+    setSourceChecked(false);
     try {
       if (new TextEncoder().encode(value).byteLength > 220000) throw new Error('Menu JSON must be 220 KB or smaller.');
-      const parsed = parseStructuredMenu(JSON.parse(value));
+      let json: unknown;
+      try { json = JSON.parse(value); } catch { throw new Error('This is not valid JSON. Check the text or try the official template.'); }
+      const parsed = parseStructuredMenu(json);
       setRows(parsed);
       setSelected(new Set(parsed.flatMap((row, index) => duplicates.has(normalized(row.name)) ? [] : [index])));
       if (parsed.some(row => duplicates.has(normalized(row.name)))) setNotice('Possible duplicates are unchecked. Review names before saving.');
@@ -38,7 +42,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   }
 
   async function save() {
-    if (!supabase || !rows || !selected.size || saving.current) return;
+    if (!supabase || !rows || !selected.size || !sourceChecked || saving.current) return;
     saving.current = true;
     setBusy(true); setNotice('Saving the approved menu…');
     try {
@@ -61,6 +65,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
     } finally { saving.current = false; setBusy(false); }
   }
 
+  const duplicateCount = rows?.filter(row => duplicates.has(normalized(row.name))).length ?? 0;
   const templateJson = JSON.stringify(structuredMenuTemplate, null, 2);
   const downloadTemplate = () => {
     const url = URL.createObjectURL(new Blob([templateJson], { type: 'application/json' }));
@@ -69,10 +74,16 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   };
 
   return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
-    <div><h2 className="text-xl font-bold">Structured menu import</h2><p className="mt-1 text-sm">Import reviewed JSON directly. No AI or paid service is used. New dishes stay unavailable until you enable them.</p></div>
+    <div><h2 className="text-xl font-bold">Structured menu import</h2><p className="mt-1 text-sm">Import version 1 JSON with bilingual names and descriptions, PKR prices, sizes and add-ons. This workflow does not call an AI service. Saved dishes remain unavailable until enabled.</p></div>
     <div className="flex flex-wrap gap-2">
       <button type="button" className={button} onClick={downloadTemplate}>Download official JSON template</button>
-      <button type="button" className={button} onClick={() => void navigator.clipboard?.writeText(structuredMenuInstructions).then(() => setNotice('Restaurant menu instructions copied.')).catch(() => setNotice('Copy is unavailable in this browser; select the instruction text below.'))}>Copy restaurant AI instructions</button>
+      <button type="button" className={button} onClick={async () => {
+        try {
+          if (!navigator.clipboard) throw new Error();
+          await navigator.clipboard.writeText(structuredMenuInstructions);
+          setNotice('Restaurant menu instructions copied.');
+        } catch { setNotice('Copy is unavailable in this browser; open the instructions below and select the text.'); }
+      }}>Copy restaurant AI instructions</button>
     </div>
     <details className="rounded-xl border border-current/20 p-3"><summary className="cursor-pointer text-sm font-semibold">Restaurant-facing AI instructions</summary><p className="mt-3 whitespace-pre-wrap text-sm">{structuredMenuInstructions}</p></details>
     {!rows && <div className="space-y-2">
@@ -94,19 +105,47 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       <button type="button" className={button} disabled={!source.trim() || busy} onClick={() => { fileRead.current++; read(source); }}>Validate and preview</button>
     </div>}
     {rows && <div className="space-y-3">
-      <div><h3 className="font-bold">Review {rows.length} dishes</h3><p className="text-sm">Confirm names, Urdu fields, prices and choices. Unchecked duplicates are preserved.</p></div>
-      <div className="max-h-[28rem] space-y-2 overflow-y-auto">
-        {rows.map((row, index) => <label key={`${row.category}:${row.name}:${index}`} className="flex min-h-14 items-start gap-3 rounded-xl border border-current/20 p-3">
-          <input type="checkbox" className="mt-1 h-5 w-5" checked={selected.has(index)} disabled={busy} onChange={event => setSelected(previous => {
-            const next = new Set(previous); event.target.checked ? next.add(index) : next.delete(index); return next;
-          })} />
-          <span className="min-w-0 flex-1"><strong className="block">{row.name} {row.name_ur && <span lang="ur" dir="rtl">· {row.name_ur}</span>}</strong>
-            <span className="block text-xs text-[#636D64] dark:text-[#9BA69C]">{row.category} · {formatPrice(row.price)} · {(row.order_options ?? []).reduce((sum, group) => sum + group.choices.length, 0)} options</span>
-            {duplicates.has(normalized(row.name)) && <span className="block text-xs text-amber-700 dark:text-amber-300">Possible existing dish duplicate</span>}
-          </span>
-        </label>)}
+      <div>
+        <h3 className="font-bold">Review {rows.length} dishes</h3>
+        <p className="text-sm">Format checks passed. Compare the dish details to the original menu; this does not verify accuracy.</p>
+        <p role="status" className="mt-1 text-sm"><strong>{selected.size} of {rows.length} selected</strong>{duplicateCount > 0 && <> · {duplicateCount} possible existing duplicates</>}</p>
       </div>
-      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || busy} onClick={() => void save()}>Approve and save {selected.size} dishes</button>
+      <ol className="space-y-2">
+        {rows.map((row, index) => <li key={index} className="min-w-0 break-words rounded-xl border border-current/20 p-3">
+          <label className="flex min-h-11 min-w-0 items-start gap-3">
+            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={selected.has(index)} disabled={busy} onChange={event => {
+              const checked = event.target.checked;
+              setSourceChecked(false);
+              setSelected(previous => {
+                const next = new Set(previous); checked ? next.add(index) : next.delete(index); return next;
+              });
+            }} />
+            <span className="min-w-0 flex-1"><strong className="block">{index + 1}. {row.name}</strong>
+              {row.name_ur && <bdi lang="ur" dir="rtl" className="block">{row.name_ur}</bdi>}
+              <span className="block text-xs text-[#636D64] dark:text-[#9BA69C]">{row.category}{row.category_ur && <> · <bdi lang="ur" dir="rtl">{row.category_ur}</bdi></>} · Base price {formatPrice(row.price)}</span>
+              {duplicates.has(normalized(row.name)) && <span className="block text-xs text-amber-700 dark:text-amber-300">Possible existing duplicate. Existing dishes are preserved.</span>}
+            </span>
+          </label>
+          {(row.description || row.description_ur || row.dietary || row.order_options.length > 0) && <details className="mt-2 border-t border-current/15 pt-2">
+            <summary className="min-h-10 cursor-pointer content-center text-sm font-semibold">Details and choices{row.order_options.length > 0 && <> ({row.order_options.length} groups)</>}</summary>
+            {row.description && <p className="text-sm">{row.description}</p>}
+            {row.description_ur && <p className="text-sm"><bdi lang="ur" dir="rtl">{row.description_ur}</bdi></p>}
+            {row.dietary && <p className="text-sm">Dietary information: {row.dietary}</p>}
+            {row.order_options.map(group => <div key={group.id} className="mt-2 rounded-lg border border-current/15 p-2 text-sm">
+              <strong>{group.name}</strong>{group.name_ur && <> · <bdi lang="ur" dir="rtl">{group.name_ur}</bdi></>}
+              <p className="text-xs">{group.kind === 'size' ? 'Required · choose one size' : `${group.required ? 'Required' : 'Optional'} · up to ${group.max_select} selections`}</p>
+              <ul className="list-disc pl-4">{group.choices.map(choice => <li key={choice.id}>
+                {choice.name}{choice.name_ur && <> · <bdi lang="ur" dir="rtl">{choice.name_ur}</bdi></>}
+                {group.kind === 'size' && typeof choice.price_override === 'number'
+                  ? <> · {formatPrice(choice.price_override)} total</>
+                  : <> · +{formatPrice(choice.price_adjustment ?? 0)}</>}
+              </li>)}</ul>
+            </div>)}
+          </details>}
+        </li>)}
+      </ol>
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={!selected.size || busy} onChange={event => setSourceChecked(event.target.checked)} />I checked the selected dishes, prices and options against the original menu.</label>
+      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || !sourceChecked || busy} onClick={() => void save()}>Approve and save {selected.size} dishes</button>
         <button type="button" className={button} disabled={busy} onClick={() => { setRows(null); setNotice(''); }}>Edit JSON</button></div>
     </div>}
     {notice && <p role="status" aria-live="polite" className="text-sm">{notice}</p>}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Dish3DBranding, dish3DCoBrandEnabled } from '../Dish3DBranding';
 import { OwnerRestaurant } from '../../types/owner';
 import { updateRestaurantBranding, uploadBrandingImage } from '../../lib/ownerApi';
 import { getLogoUrl, getCoverUrl } from '../../lib/supabase';
@@ -20,13 +21,17 @@ interface OwnerBrandingSectionProps {
   onRestaurantUpdated: (updated: OwnerRestaurant) => void;
 }
 
-export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
+export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = (props) => (
+  <OwnerBrandingEditor key={props.restaurant.id} {...props} />
+);
+
+const OwnerBrandingEditor: React.FC<OwnerBrandingSectionProps> = ({
   restaurant,
   onRestaurantUpdated,
 }) => {
   const [slogan, setSlogan] = useState(restaurant.slogan || '');
   const [brandingMode, setBrandingMode] = useState<'restaurant_first' | 'zaqoota_first'>(
-    (restaurant.branding_mode as any) || 'restaurant_first'
+    dish3DCoBrandEnabled(restaurant.branding_mode) ? 'zaqoota_first' : 'restaurant_first'
   );
   const [logoPath, setLogoPath] = useState<string | null>(restaurant.logo_path || null);
   const [coverPath, setCoverPath] = useState<string | null>(restaurant.cover_path || null);
@@ -135,7 +140,7 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
               Restaurant Branding & Identity
             </h2>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-              Customize your digital storefront with hero cover art, brand logo, slogan, and presentation mode.
+              Set your public menu cover, logo and tagline. Choose whether to add a small FoodLantern credit to eligible in-browser 3D previews.
             </p>
           </div>
         </div>
@@ -166,7 +171,7 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
         </div>
       )}
 
-      {/* Main Grid: Form Controls + Live Customer Header Preview */}
+      {/* Main Grid: Form Controls + Customer menu header preview */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Form Controls */}
         <form
@@ -195,15 +200,17 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
             </p>
           </div>
 
-          {/* Branding Presentation Mode */}
+          {/* Menu and 3D presentation */}
           <div>
             <label className="block text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] mb-1.5">
-              Branding Presentation Mode
+              Menu and 3D presentation
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setBrandingMode('restaurant_first')}
+                aria-pressed={brandingMode === 'restaurant_first'}
+                disabled={isSaving}
                 className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                   brandingMode === 'restaurant_first'
                     ? 'border-[#283618] dark:border-[#C5A059] bg-[#F3EFEA] dark:bg-[#242D26] shadow-2xs'
@@ -219,13 +226,15 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-[#636D64] dark:text-[#9BA69C] leading-snug">
-                  Your restaurant brand takes center stage with a discreet heritage hallmark.
+                  Your name and logo lead the menu and inline 3D preview, without an added platform credit in the viewer.
                 </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => setBrandingMode('zaqoota_first')}
+                aria-pressed={brandingMode === 'zaqoota_first'}
+                disabled={isSaving}
                 className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                   brandingMode === 'zaqoota_first'
                     ? 'border-[#283618] dark:border-[#C5A059] bg-[#F3EFEA] dark:bg-[#242D26] shadow-2xs'
@@ -241,10 +250,13 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-[#636D64] dark:text-[#9BA69C] leading-snug">
-                  Highlights the cutting-edge Zaqoota 3D augmented dining experience.
+                  Your name and logo still lead. A small Powered by FoodLantern credit appears below a loaded inline 3D model.
                 </p>
               </button>
             </div>
+            <p className="mt-2 text-[11px] text-[#636D64] dark:text-[#9BA69C]">
+              Co-branding does not unlock 3D or AR. Availability depends on your package and dish model. This credit stays in the web viewer, not in your device’s native camera preview.
+            </p>
           </div>
 
           {/* Logo Upload Section */}
@@ -351,12 +363,12 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
           </div>
         </form>
 
-        {/* Live Customer Header Preview */}
+        {/* Customer menu header preview */}
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Eye className="w-4 h-4 text-[#C5A059]" />
             <h3 className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] uppercase tracking-wider font-heading">
-              Live Customer Header Preview
+              Customer menu header preview
             </h3>
           </div>
 
@@ -386,7 +398,7 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
                 ) : (
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#283618]/70 border border-[#C5A059]/30 text-[#EADCB9] text-[11px] font-medium">
                     <Sparkles className="w-3 h-3 text-[#C5A059]" />
-                    <span>Heritage Dining</span>
+                    <span>Explore our menu</span>
                   </div>
                 )}
 
@@ -418,9 +430,16 @@ export const OwnerBrandingSection: React.FC<OwnerBrandingSectionProps> = ({
             </div>
 
             <div className="p-3 bg-[#131714] border-t border-[#2F3B32] text-center text-[11px] text-[#9BA69C]">
-              This is how your diners experience your branding when opening <code className="text-[#C5A059]">/m/{restaurant.public_code}</code>
+              Preview of your unsaved edits on <code className="text-[#C5A059]">/m/{restaurant.public_code}</code>
             </div>
           </div>
+          <section aria-label="Inline 3D branding preview" className="rounded-2xl border border-[#E6E2D8] p-3 dark:border-[#2F3B32]">
+            <h3 className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB]">Inline 3D branding preview</h3>
+            <p className="mt-1 text-[11px] text-[#636D64] dark:text-[#9BA69C]">
+              This strip sits below the model after it loads. Save Branding Changes to apply it. QR menus still show the table number in the header.
+            </p>
+            <Dish3DBranding restaurantName={restaurant.name} logoUrl={logoUrl} brandingMode={brandingMode} />
+          </section>
         </div>
       </div>
     </div>

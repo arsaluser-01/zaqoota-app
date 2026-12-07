@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { prepareMenuFiles, validateMenuFiles } from '../../lib/menuImportFiles';
-import { matchingDishNames, menuImportLimits, normalizedDishName, parseExtraction, type ExtractedDish } from '../../../supabase/functions/_shared/menuImport';
+import { matchingDishNames, menuImportLimits, normalizedDishName, type ExtractedDish } from '../../../supabase/functions/_shared/menuImport';
+
+import { formatPrice } from '../../lib/currency';
+import { extractionReviewDemo, extractionReviewFlags, parseOwnerExtraction } from '../../lib/ownerMenuImportReview';
+import { parseStructuredImportReceipt, structuredImportAttempt, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
 
 type Row = Omit<ExtractedDish, 'price'> & { id: string; group: string; price: string; selected: boolean };
 type Approved = { category: string; name: string; description: string | null; price: number; currency: 'PKR'; dietary: string | null };
-type Summary = { imported: number; skipped: number; categories: number };
+type Summary = { imported: number; skipped: number };
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const blank = { category: null, name: '', description: null, price: '', currency: 'PKR', dietary: null, warning: null };
@@ -37,6 +41,9 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
 }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [mocked, setMocked] = useState(false);
+  const [sample, setSample] = useState(false);
+  const [sourceChecked, setSourceChecked] = useState(false);
+  const categoryListId = useId();
   const [files, setFiles] = useState<File[]>([]);
   const [rows, setRows] = useState<Row[] | null>(null);
   const [progress, setProgress] = useState('');
@@ -44,6 +51,8 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   const [confirmation, setConfirmation] = useState<{ id: string; rows: Approved[] } | null>(null);
   const [summary, setSummary] = useState<Summary | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const pending = useRef<StructuredImportAttempt | null>(null);
+  const saving = useRef(false);
   const mounted = useRef(false);
   const fileSelection = useRef(0);
   const matching = useMemo(() => matchingDishNames(rows ?? [], existing), [rows, existing]);
@@ -75,13 +84,11 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   }
 
   async function extract() {
-    if (!supabase || !files.length || progress) return;
+    if (!supabase || mocked || !files.length || progress) return;
     setNotice('');
     setProgress('Preparing menu…');
     try {
       const pages = await prepareMenuFiles(files, (index, total) => setProgress('Preparing page ' + index + ' of ' + total + '…'));
-      setFiles([]);
-      if (input.current) input.current.value = '';
       setProgress('Extracting dishes…');
       const { data, error } = await supabase.functions.invoke('menu-import', { body: { action: 'extract', restaurant: restaurantId, pages } });
       if (error) {
@@ -89,9 +96,14 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
         setNotice(errors[payload?.error] || 'Could not extract the menu. Try again.');
         return;
       }
-      const dishes = parseExtraction(data);
+      const { items: dishes, mocked: demoResponse } = parseOwnerExtraction(data);
+      setSample(demoResponse);
+      if (dishes.length) {
+        setFiles([]);
+        if (input.current) input.current.value = '';
+      }
       const duplicates = matchingDishNames(dishes, existing);
-      setRows(dishes.map(dish => toRow(dish, duplicates)));
+      if (dishes.length) setRows(dishes.map(dish => toRow(dish, duplicates)));
       if (!dishes.length) setNotice('No dishes were found. Add a dish or try another menu.');
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not read the menu.');
@@ -103,17 +115,23 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   }
 
   function confirm() {
+    if (mocked || sample) return;
     const selected = rows?.filter(row => row.selected).map(approved) ?? [];
     if (!selected.length || selected.some(row => row === null)) {
       setNotice('Select at least one dish and enter its name, category and valid PKR price.');
       return;
     }
     setNotice('');
-    setConfirmation({ id: crypto.randomUUID(), rows: selected as Approved[] });
+    const payload = selected.filter((row): row is Approved => row !== null);
+    const attempt = structuredImportAttempt(pending.current, restaurantId, payload);
+    pending.current = attempt;
+    setSourceChecked(false);
+    setConfirmation({ id: attempt.id, rows: payload });
   }
 
   async function save() {
-    if (!supabase || !confirmation || progress) return;
+    if (!supabase || mocked || sample || !confirmation || !sourceChecked || progress || saving.current) return;
+    saving.current = true;
     setNotice('');
     setProgress('Saving approved dishes…');
     try {
@@ -121,31 +139,43 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
         p_restaurant: restaurantId, p_request: confirmation.id, p_rows: confirmation.rows,
       });
       if (error) throw error;
+      const receipt = parseStructuredImportReceipt(data, confirmation.rows.length);
+      if (!receipt) throw new Error('Invalid import receipt');
+      pending.current = null;
       setRows(null);
       setConfirmation(null);
-      setSummary(data);
+      setSummary(receipt);
       if (mounted.current) onImported();
     } catch {
       setNotice('The import could not be confirmed. Retry to check the same import safely.');
-    } finally { setProgress(''); }
+    } finally { saving.current = false; setProgress(''); }
   }
 
   const groups = new Map<string, Row[]>();
   for (const row of rows ?? []) groups.set(row.group, [...(groups.get(row.group) ?? []), row]);
 
+  const includedCount = rows?.filter(row => row.selected).length ?? 0;
+  const flaggedCount = rows?.filter(row => extractionReviewFlags(row, matching.has(normalizedDishName(row.name))).length).length ?? 0;
+
   return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
-    <h2 className="text-xl font-bold">AI Menu Import</h2>
-    {mocked && <p className="text-sm font-semibold">Mock AI provider. The preview returns sample dishes regardless of the uploaded menu.</p>}
+    <h2 className="text-xl font-bold">PDF and photo menu import</h2>
+    {mocked && <p className="rounded-xl border border-amber-500/50 p-3 text-sm font-semibold">Demo mode: file extraction is not active here. Try an unsavable sample to see the review workflow. To import a real menu without AI, use Structured menu import.</p>}
+    {enabled && mocked && !rows && <button type="button" className={button} onClick={() => {
+      setRows(extractionReviewDemo.map(dish => toRow(dish, new Set())));
+      setSample(true);
+      setNotice('');
+    }}>Preview sample rows</button>}
     {enabled === null && <p role="status">Checking availability…</p>}
     {enabled === false && <p>AI menu import is disabled for now.</p>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {progress && <p role="status" aria-live="polite">{progress}</p>}
     {summary && <div className="space-y-2">
-      <p role="status">{summary.imported} dishes saved as unavailable, {summary.skipped} duplicates skipped, {summary.categories} categories added.</p>
+      <p role="status">{summary.imported} dishes saved as unavailable; {summary.skipped} duplicates skipped.</p>
       <button className={button} onClick={() => { setSummary(null); setNotice(''); }}>Import another menu</button>
     </div>}
-    {enabled && !rows && !summary && <div className="space-y-3">
+    {enabled && !mocked && !rows && !summary && <div className="space-y-3">
       <p className="text-sm">Choose one PDF or up to four JPEG, PNG or WebP photos. PDFs can contain up to four pages. Limit 12 MB per file and 24 MB total.</p>
+      <p className="text-sm">Extraction can miss or misread text, especially on scans or photos. Only basic dish fields are drafted; use structured JSON for bilingual fields, sizes and add-ons.</p>
       <div className="rounded-xl border border-dashed border-current/25 p-3" onDragOver={event => event.preventDefault()}
         onDrop={event => { event.preventDefault(); if (!progress) void choose(Array.from(event.dataTransfer.files)); }}>
         <label className="block space-y-2 text-sm font-semibold">
@@ -154,21 +184,24 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
             className={control} onChange={event => void choose(Array.from(event.target.files ?? []))} />
         </label>
       </div>
-      {files.length > 0 && <p className="text-sm">{files.length} {files.length === 1 ? 'file' : 'files'} selected</p>}
+      {files.length > 0 && <ul aria-label="Selected menu files" className="space-y-1 text-sm">{files.map((file, index) => <li key={index} className="break-all">{file.name}</li>)}</ul>}
       <button className={button} disabled={!files.length || Boolean(progress)} onClick={() => void extract()}>Extract menu</button>
     </div>}
     {rows && <div className="space-y-4">
-      <h3 className="font-bold">Review dishes</h3>
-      <p className="text-sm">Check the source menu and select the dishes you want to save. Resolve unclear prices and options first. New dishes stay unavailable until you enable them in the menu editor.</p>
-      <datalist id="import-categories">{categories.map(category => <option key={category.name} value={category.name} />)}</datalist>
+      <h3 className="font-bold">{sample ? 'Review sample dishes' : 'Review extracted dishes'}</h3>
+      <p role="status" className="text-sm"><strong>{includedCount} of {rows.length} selected</strong> · {flaggedCount} with issues to check.</p>
+      {sample && <p className="text-sm font-semibold">These are sample rows, not extracted facts. They cannot be imported.</p>}
+      <p className="text-sm">Check the source menu and select the dishes you want to save. Resolve unclear prices and categories first. A row without flags still needs a source check; no confidence score is provided. New dishes stay unavailable until you enable them in the menu editor.</p>
+      <datalist id={categoryListId}>{categories.map(category => <option key={category.name} value={category.name} />)}</datalist>
       <fieldset className="space-y-4" disabled={Boolean(confirmation || progress)}>
         <legend className="sr-only">Extracted dishes</legend>
         {[...groups].map(([group, dishes]) => <section key={group} className="space-y-2">
           <h4 className="break-words font-semibold">{group}</h4>
           {dishes.map(row => {
+            const flags = extractionReviewFlags(row, matching.has(normalizedDishName(row.name)));
             const inputField = (label: string, field: 'name' | 'category' | 'price' | 'currency', maxLength: number) => (
               <label className="min-w-0 space-y-1 text-sm"><span>{label}</span><input className={control} maxLength={maxLength}
-                inputMode={field === 'price' ? 'decimal' : undefined} list={field === 'category' ? 'import-categories' : undefined}
+                inputMode={field === 'price' ? 'decimal' : undefined} list={field === 'category' ? categoryListId : undefined}
                 value={row[field] ?? ''} onChange={event => edit(row.id, { [field]: event.target.value })} /></label>
             );
             return <fieldset key={row.id} className="min-w-0 space-y-2 rounded-xl border border-current/20 px-3 pb-3">
@@ -177,9 +210,9 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
                 <input type="checkbox" checked={row.selected} onChange={event => edit(row.id, { selected: event.target.checked })} />
                 Include dish
               </label>
-              {matching.has(normalizedDishName(row.name)) && <p className="text-sm text-amber-800 dark:text-amber-200">Possible duplicate. Existing dishes are preserved.</p>}
-              {!row.price && <p className="text-sm text-amber-800 dark:text-amber-200">Price missing or unclear.</p>}
-              {row.warning && <p className="break-words text-sm text-amber-800 dark:text-amber-200">{row.warning}</p>}
+              {flags.length > 0 && <ul aria-label="Review issues" className="list-disc space-y-1 break-words pl-5 text-sm text-amber-800 dark:text-amber-200">
+                {flags.map((flag, index) => <li key={index}>{flag}</li>)}
+              </ul>}
               <div className="grid gap-2 sm:grid-cols-2">
                 {inputField('Dish name', 'name', 120)}{inputField('Category', 'category', 100)}
                 {inputField('Price', 'price', 16)}{inputField('Currency (PKR)', 'currency', 12)}
@@ -195,14 +228,19 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
         <div className="flex flex-wrap gap-2">
           <button className={button} disabled={rows.length >= menuImportLimits.items} onClick={() => setRows([...rows,
             { ...blank, id: crypto.randomUUID(), group: 'Added manually', selected: true }])}>Add dish</button>
-          <button className={button} onClick={confirm}>Review selected dishes</button>
-          <button className={button} onClick={() => { setRows(null); setNotice(''); }}>Start over</button>
+          {!sample && <button type="button" className={button} disabled={!includedCount} onClick={confirm}>Review selected dishes</button>}
+          <button className={button} onClick={() => { setRows(null); setSample(false); setNotice(''); }}>Start over</button>
         </div>
       </fieldset>
       {confirmation && <div className="space-y-2 border-t border-current/20 pt-3">
-        <p>Save {confirmation.rows.length} selected dishes as unavailable?</p>
+        <h4 className="font-bold">Confirm {confirmation.rows.length} selected dishes</h4>
+        <ul className="max-h-48 space-y-1 overflow-auto rounded-xl border border-current/20 p-3 text-sm">
+          {confirmation.rows.map((row, index) => <li key={index} className="break-words">{row.name} · {row.category} · {formatPrice(row.price)}</li>)}
+        </ul>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={Boolean(progress)} onChange={event => setSourceChecked(event.target.checked)} />I checked the selected dishes and prices against the original menu.</label>
+        <p className="text-sm">Approved dishes will be saved as unavailable until you enable them.</p>
         <div className="flex flex-wrap gap-2">
-          <button className={button} disabled={Boolean(progress)} onClick={() => void save()}>Import approved dishes</button>
+          <button className={button} disabled={Boolean(progress) || !sourceChecked} onClick={() => void save()}>Import approved dishes</button>
           <button className={button} disabled={Boolean(progress)} onClick={() => { setConfirmation(null); setNotice(''); }}>Back to review</button>
         </div>
       </div>}

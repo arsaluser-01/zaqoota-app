@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · inline 3D identity and readable imports
+
+Verify saved branding propagation and real file review on protected staging using only approved disposable fixtures; native phone AR and actual extraction accuracy remain separate.
+
 ## 8 December · visit feedback and owner insights
 
 Verify the closed-visit feedback link with synthetic served data and recheck the owner analytics drill-downs on protected staging. Keep payment, actual sales and loyalty qualification unverified until supported by appropriate fixtures.

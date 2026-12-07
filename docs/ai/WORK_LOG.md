@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · inline 3D identity and readable imports
+
+V3 F10/F11 candidate: four focused branding cases plus synthetic owner and inline transitions, and 14 focused import checks plus two local interactions. No package changes, new provider requests during testing, or real uploads. Existing native AR handoff unchanged.
+
 ## 8 December · visit feedback and owner insights
 
 V3 F07 and F09 candidate: five focused table-status tests and five owner analytics drill-down tests passed in isolated workspaces, plus a synthetic analytics UI interaction. No migrations or new dependencies. This does not verify signed-in hosted views or real rewards qualification.
