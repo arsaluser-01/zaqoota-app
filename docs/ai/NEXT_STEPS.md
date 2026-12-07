@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · offline synthetic restore rehearsal
+
+Independently verify current offsite backup recency, key access on a clean approved replacement machine, and timed managed-service recovery separately. Do not enable backup scheduling or open actual private backup data as part of this synthetic rehearsal.
+
 ## 8 December · read-only package impact preview
 
 Verify with a legitimate signed-in operator. Actual feature package decisions, renewal/proration, new grace policy and commercial actions remain separate.

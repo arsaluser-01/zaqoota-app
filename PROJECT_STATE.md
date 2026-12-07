@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · offline synthetic restore rehearsal
+
+An optional isolated restore rehearsal verifies the existing backup container with generated database rows and media only. It adds no app dependencies or monitoring and does not prove production recovery.
+
 ## 8 December · read-only package impact preview
 
 The operator can compare a restaurant’s current menu against defaults in a published package version. The comparison is read-only; it distinguishes backend gates, uncertain modules, and grace or suspension information.

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · offline synthetic restore rehearsal
+
+V3 recovery candidate: two local encrypted-container extraction and embedded database restore drills passed, with matched rows and media hash, reinstated constraints and tenant read scope, and wrong-key/corruption rejection. The drill clock is not operational RPO/RTO.
+
 ## 8 December · read-only package impact preview
 
 V3 commercial candidate: ten focused tests and one synthetic inspector interaction passed. Existing billing snapshot only; no new RPC, migration, assignment, access change or charge.
