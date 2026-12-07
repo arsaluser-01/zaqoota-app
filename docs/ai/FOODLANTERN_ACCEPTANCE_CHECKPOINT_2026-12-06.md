@@ -4,6 +4,8 @@
 
 **Totals:** 7 scoped passes, 16 partial, 3 blocked, 1 deferred. Full app CI at the pinned staging commit: **555 app tests across 90 files**, lint, build and continuity successful. These are automated checks, not hosted role or physical-device acceptance.
 
+**8 December PKT update:** The canonical staging application suite reached **660 tests across 99 files**. Scope-specific operator workspace and moderation results are recorded in [the separate admin evidence](FOODLANTERN_ADMIN_OPERATOR_ACCEPTANCE.md). This does not replace the 27-item roles/device acceptance matrix or change its totals.
+
 ## Requirement-by-requirement
 
 | # | Requirement | Status | Verified evidence and remaining check |

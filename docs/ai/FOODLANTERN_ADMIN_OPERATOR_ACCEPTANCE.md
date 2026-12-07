@@ -1,12 +1,12 @@
 # FoodLantern platform admin: access and acceptance
 
-Evidence pinned to protected staging `00bbd521f4a897c8d4c68282955902120ec93d8c` on 7 December 2026. This is an audit and a test plan, not authorization to modify billing, tenants or entitlements. Status labels apply only to the scope in the row.
+Historical and current protected-staging evidence is dated by section. This is an audit and a test plan, not authorization to modify billing, tenants or entitlements. Status labels apply only to the scope in the row.
 
 ## Who should be able to do what
 
 | Role | Current product surface | Acceptance |
 | --- | --- | --- |
-| Platform operator with MFA | Restaurant directory, support summaries, plan and billing screens, privileged audit history, named actions below | Earlier signed-in synthetic reads passed. Recently shipped report recovery, catalog and activity views await a new signed-in session. |
+| Platform operator with MFA | Restaurant directory, support summaries, plan and billing screens, privileged audit history, named actions below | Signed-in synthetic reads now cover directory, support, catalog, report inbox and order value. Privileged writes have separate acceptance evidence. |
 | Restaurant owner | Owner dashboard for the selected business, including live operations; not automatically a platform operator | Separate staging role acceptance remains open. |
 | Restaurant manager | Staff workspace and management for the assigned restaurant; not automatically a platform operator | Separate staging role acceptance remains open. |
 | Waiter | Assigned tables and permitted staff actions only | Some scoped synthetic unit/SQL tests passed; current signed-in acceptance remains open. |
@@ -36,6 +36,19 @@ These operations share the platform-operator MFA gate, require a reason, and use
 The MFA-verified operator saw all five staging restaurants in the default directory. Searching for the designated Phase 2 synthetic restaurant narrowed the directory to one result, and Manage opened that fixture. The Subscription and Billing position rendered; Charges and renewals, Payment history, and Privileged action history each opened. All five read-only support reports returned timestamped results: menu/QR/import (including photo and Urdu-name indicators), order/service/staffing, guest setup, AR model links, and recorded guest activity. Only the synthetic restaurant workspace was opened. No restaurant, role, billing, or customer record was changed.
 
 Separately, the Table 2 guest menu passed lemon search, focus restoration after Clear search, display of current offers, and switching English to Urdu and back without losing Table 2. Nothing was ordered. Hosted error paths, billing writes, other signed-in roles, and physical-phone behavior remain unverified by this session.
+
+## 8 December PKT · operator workspace, moderation and order value
+
+Protected staging at `f14830f91d0b3c9e2d7679a3b45809897ce4b190` is live on the canonical preview (Pages `dd9d341a-9497-42ca-ac83-774132f99b51`). Exact application and continuity checks passed. The application suite reported 660 tests across 99 files, separate from hosted role acceptance.
+
+| Surface | Scoped result | Boundary |
+| --- | --- | --- |
+| Needs attention and restaurant directory | **PASS, signed-in staging.** Three flagged records in the staged queue; the directory showed five. One click opened the selected synthetic restaurant workspace. | Queue does not establish that every possible issue is detected. |
+| Catalog Review | **PASS, signed-in staging for reads and search.** The synthetic restaurant showed two items and a correct no-match state. | This is a view of published listings and linked media indicators, not access to private uploads or proof of AR playback. |
+| Report this item and listing inbox | **PARTIAL.** Diner sign-in prompt and signed-in empty inbox rendered; a disposable database covered authenticated intake, duplicate prevention, and reporter privacy. | No actual report was submitted against a hosted restaurant. A report does not hide the item or make a legal finding. |
+| Hold and lift | **PARTIAL.** Deployed to staging; database safeguards were read back. Disposable SQL covered the lifecycle, stable retries, and private decision history. | No hosted moderation write was performed. Lift does not republish. The current action is scoped to a reported listing, not an entire restaurant. |
+| In-app order value | **PASS for the scoped signed-in read.** Both 7 and 30 days rendered the correct PKT window and empty state for the synthetic restaurant. Nonzero, multi-currency totals were exercised in an isolated fixture. | This is placed order value by current status, excluding cancelled amounts. Not payments, refunds, settlements, or POS sales. No hosted orders or payments changed. |
+| Public catalog preview for uncategorized listings | **PARTIAL.** Reproduced the same menu error on both routes before the fix. Valid published items with a null category now get a display-only Other items group; regression tests passed and staging rollout succeeded. | Post-release Windows browser navigation closed the connection before the page loaded. A successful live root and direct dish-link check remains open. |
 
 ## Shortest path to acceptance
 
