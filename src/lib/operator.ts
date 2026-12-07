@@ -78,6 +78,43 @@ type AdminWorkspace = {
   sort: string;
 };
 
+const dashboardCountKeys = ['restaurants','published','draft','active','grace','pending','upcoming','expired',
+  'suspended','unassigned','active_dishes','active_ar','over_capacity'] as const;
+const dashboardAmountKeys = ['outstanding_paisa','verified_receipts_paisa','unverified_receipts_paisa','unallocated_credit_paisa'] as const;
+const optionalReportText = (value: unknown) => value == null || typeof value === 'string';
+const reportDate = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const validReportRows = (value: unknown, valid: (row: Record<string, unknown>) => boolean) =>
+  Array.isArray(value) && value.every(row => isReportObject(row) && valid(row));
+
+function validAdminWorkspaceResult(data: unknown, workspace: AdminWorkspace): boolean {
+  if (!isReportObject(data)) return false;
+  const restaurant = data.restaurant;
+  const plan = data.plan;
+  const subscription = data.subscription;
+  if (workspace.restaurant) return isReportObject(restaurant) && typeof restaurant.id === 'string' &&
+    restaurant.id.toLowerCase() === workspace.restaurant.toLowerCase() &&
+    reportText(restaurant.name) && reportText(restaurant.public_code) && typeof restaurant.is_published === 'boolean' &&
+    (plan === null || (isReportObject(plan) && reportText(plan.name) && reportPaisa(plan.version))) &&
+    (subscription === null || (isReportObject(subscription) &&
+      (subscription.paid_until == null || reportDate(subscription.paid_until))));
+  if (workspace.view !== 'overview') return reportPaisa(data.total) &&
+    validReportRows(data.restaurants, row => reportText(row.id) && reportText(row.name) &&
+      reportText(row.public_code) && typeof row.is_published === 'boolean' &&
+      reportPaisa(row.active_dishes) && reportPaisa(row.active_ar) && optionalReportText(row.status) &&
+      optionalReportText(row.plan_name) && (row.plan_version == null || reportPaisa(row.plan_version)) &&
+      (row.dish_limit == null || reportPaisa(row.dish_limit)) && (row.ar_limit == null || reportPaisa(row.ar_limit)) &&
+      (row.paid_until == null || reportDate(row.paid_until)));
+  const counts = data.counts;
+  const financial = data.financial;
+  return isReportObject(counts) && dashboardCountKeys.every(key => reportPaisa(counts[key])) &&
+    isReportObject(financial) && dashboardAmountKeys.every(key => reportPaisa(financial[key])) &&
+    validReportRows(data.renewals, row => reportText(row.id) && reportText(row.name) && reportDate(row.paid_until)) &&
+    validReportRows(data.packages, row => reportText(row.name) && reportPaisa(row.restaurants) &&
+      (row.version === null || reportPaisa(row.version))) &&
+    validReportRows(data.recent_actions, row => (reportText(row.id) || reportPaisa(row.id)) &&
+      reportText(row.action) && reportText(row.relation) && optionalReportText(row.reason) && reportDate(row.created_at));
+}
+
 export async function readAdminWorkspace(client: RpcClient, workspace: AdminWorkspace) {
   const scope = workspace.restaurant ? 'restaurant details' : workspace.view === 'overview' ? 'platform overview' : 'restaurant directory';
   try {
@@ -97,6 +134,8 @@ export async function readAdminWorkspace(client: RpcClient, workspace: AdminWork
         p_sort: sort,
       });
     });
+    if (!validAdminWorkspaceResult(data, workspace))
+      throw Error(`The ${scope} report was incomplete. Please try again.`);
     return { data };
   } catch (error) {
     if ((error as { code?: string })?.code === 'OPERATOR_CHECK_TIMEOUT')

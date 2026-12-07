@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · reject incomplete admin reports safely
+
+The overview, directory and detail screens now show a retryable error when essential data is missing or a detail response names a different restaurant. Empty reports and actual zeroes remain distinct from incomplete data. Local typecheck and 58 focused checks, including actual React portal simulations, passed. No data or permissions changed.
+
 ## 7 December · recover old restaurant directory bookmarks
 
 Invalid bookmark filters now use the directory defaults instead of getting stuck in Retry. If the result count shrinks, an out-of-range page returns to the last available page and replaces the obsolete URL without clearing the search. Seventeen focused checks, including local simulated navigation, passed. No database changes.

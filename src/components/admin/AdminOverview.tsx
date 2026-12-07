@@ -187,8 +187,7 @@ export default function AdminOverview({
       <section className={panel}>
         <h3 className="font-bold">Recent operator actions</h3>
         <p className="mt-1 text-xs opacity-70">
-          Latest 10 actions; complete restaurant history is available in its
-          details.
+          Latest 10 platform actions. Restaurant details show up to 100 recent actions.
         </p>
         {!data.recent_actions.length ? (
           <p className="mt-4 text-sm">No operator activity recorded.</p>

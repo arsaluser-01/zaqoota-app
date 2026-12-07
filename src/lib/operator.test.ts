@@ -67,13 +67,22 @@ describe('operator API boundary', () => {
   });
 });
 
+const dashboardFixture = {
+  counts:{restaurants:0,published:0,draft:0,active:0,grace:0,pending:0,upcoming:0,expired:0,suspended:0,unassigned:0,active_dishes:0,active_ar:0,over_capacity:0},
+  financial:{outstanding_paisa:0,verified_receipts_paisa:0,unverified_receipts_paisa:0,unallocated_credit_paisa:0},
+  renewals:[],packages:[],recent_actions:[],
+};
+const restaurantFixture=(id:string)=>({
+  restaurant:{id,name:'Demo',public_code:'demo',is_published:false},plan:null,subscription:null,membership_count:0,
+});
+
 describe('admin workspace reads', () => {
   const context = { restaurant: null, view: 'overview', search: 'demo', offset: 25, publication: 'published', status: 'active', sort: 'name' };
   it('keeps the overview independent of plan catalog availability', async () => {
     const rpc = vi.fn(async (name: string) => name === 'get_operator_dashboard'
-      ? { data: { total: 42 }, error: null }
+      ? { data: dashboardFixture, error: null }
       : { data: null, error: { code: '503' } });
-    await expect(readAdminWorkspace({ rpc }, context)).resolves.toEqual({ data: { total: 42 } });
+    await expect(readAdminWorkspace({ rpc }, context)).resolves.toEqual({ data: dashboardFixture });
     expect(rpc.mock.calls).toEqual([['get_operator_dashboard', undefined]]);
   });
   it('keeps restaurant search independent and preserves filters and offset', async () => {
@@ -83,11 +92,11 @@ describe('admin workspace reads', () => {
     expect(rpc.mock.calls).toEqual([['get_operator_restaurant_page', { p_search: 'demo', p_offset: 25, p_publication: 'published', p_status: 'active', p_sort: 'name' }]]);
   });
   it('opens restaurant details independently of a failing package catalog', async () => {
-    const rpc = vi.fn(async (name: string) => name === 'get_operator_restaurant'
-      ? { data: { name: 'Demo' }, error: null }
-      : { data: null, error: { code: '503' } });
     const restaurant = '11111111-2222-3333-4444-555555555555';
-    await expect(readAdminWorkspace({ rpc }, { ...context, restaurant })).resolves.toEqual({ data: { name: 'Demo' } });
+    const rpc = vi.fn(async (name: string) => name === 'get_operator_restaurant'
+      ? { data: restaurantFixture(restaurant), error: null }
+      : { data: null, error: { code: '503' } });
+    await expect(readAdminWorkspace({ rpc }, { ...context, restaurant })).resolves.toEqual({ data: restaurantFixture(restaurant) });
     expect(rpc.mock.calls).toEqual([['get_operator_restaurant', { p_restaurant: restaurant }]]);
     await expect(readOperatorPlans({ rpc })).rejects.toMatchObject({ code: '503' });
   });
@@ -300,15 +309,37 @@ describe('admin workspace read deadline', () => {
     try {
       let settleFirst!: (value: unknown) => void;
       const old = new Promise(resolve => { settleFirst=resolve; });
-      const rpc=vi.fn().mockReturnValueOnce(old).mockResolvedValueOnce({data:{fresh:scope},error:null});
+      const fresh = 'restaurant' in workspace && workspace.restaurant ? restaurantFixture(workspace.restaurant)
+        : workspace.view === 'overview' ? dashboardFixture : {restaurants:[],total:0};
+      const rpc=vi.fn().mockReturnValueOnce(old).mockResolvedValueOnce({data:fresh,error:null});
       const first=expect(readAdminWorkspace({rpc},workspace))
         .rejects.toMatchObject({code:'OPERATOR_CHECK_TIMEOUT',message:`Loading the ${scope} took too long. Please try again.`});
       await vi.advanceTimersByTimeAsync(12000);
       await first;
-      await expect(readAdminWorkspace({rpc},workspace)).resolves.toEqual({data:{fresh:scope}});
+      await expect(readAdminWorkspace({rpc},workspace)).resolves.toEqual({data:fresh});
       settleFirst({data:{stale:scope},error:null});
       expect(rpc.mock.calls.map(([name])=>name)).toEqual([method,method]);
       expect(vi.getTimerCount()).toBe(0);
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('admin workspace report validation', () => {
+  const ctx={restaurant:null,view:'overview',search:'',offset:0,publication:'all',status:'all',sort:'newest'};
+  const read=(data:unknown,workspace:Parameters<typeof readAdminWorkspace>[1]=ctx)=>readAdminWorkspace({rpc:vi.fn().mockResolvedValue({data,error:null})},workspace);
+  it('rejects a partial dashboard or amounts that would display false zeroes or NaN', async () => {
+    await expect(read({ ...dashboardFixture, renewals:null })).rejects.toThrow('platform overview report was incomplete');
+    await expect(read({ ...dashboardFixture, financial:{...dashboardFixture.financial,outstanding_paisa:null} })).rejects.toThrow('platform overview report was incomplete');
+  });
+  it('rejects a malformed page but keeps a genuine empty result', async () => {
+    const workspace={...ctx,view:'restaurants'};
+    await expect(read({restaurants:[null],total:1},workspace)).rejects.toThrow('restaurant directory report was incomplete');
+    await expect(read({restaurants:[],total:0},workspace)).resolves.toEqual({data:{restaurants:[],total:0}});
+  });
+  it('refuses a detail response for a different restaurant and preserves a matching response', async () => {
+    const id='11111111-2222-3333-4444-555555555555';
+    const workspace={...ctx,restaurant:id};
+    await expect(read(restaurantFixture('another'),workspace)).rejects.toThrow('restaurant details report was incomplete');
+    await expect(read(restaurantFixture(id),workspace)).resolves.toEqual({data:restaurantFixture(id)});
   });
 });
