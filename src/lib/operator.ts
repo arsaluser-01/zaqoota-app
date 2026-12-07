@@ -41,7 +41,8 @@ export async function operatorReport(
     | 'get_operator_restaurant_page'
     | 'get_operator_financial_totals'
     | 'get_operator_menu_diagnostics'
-    | 'get_operator_operations_diagnostics',
+    | 'get_operator_operations_diagnostics'
+    | 'get_operator_guest_diagnostics',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
@@ -203,4 +204,25 @@ export async function readOperatorOperationsDiagnostics(client: RpcClient, resta
     return [group, Object.fromEntries(keys.map(key => [key, metrics[key]]))];
   }));
   return { checked_at: data.checked_at, ...groups } as OperatorOperationsDiagnostics;
+}
+
+const guestFlagKeys = ['loyalty_enabled', 'feedback_enabled', 'review_link_configured', 'recommendations_enabled'] as const;
+export type OperatorGuestDiagnostics = Record<typeof guestFlagKeys[number], boolean | null> & {
+  checked_at: string;
+  offers_switched_on: number;
+};
+
+export async function readOperatorGuestDiagnostics(client: RpcClient, restaurant: string): Promise<OperatorGuestDiagnostics> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_guest_diagnostics', {
+    p_restaurant: restaurant,
+  }));
+  if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)) ||
+      !guestFlagKeys.every((key) => data[key] === null || typeof data[key] === 'boolean') ||
+      !Number.isSafeInteger(data.offers_switched_on) || data.offers_switched_on < 0)
+    throw Error('Could not read guest feature diagnostics.');
+  return {
+    checked_at: data.checked_at, loyalty_enabled: data.loyalty_enabled, feedback_enabled: data.feedback_enabled,
+    review_link_configured: data.review_link_configured, recommendations_enabled: data.recommendations_enabled,
+    offers_switched_on: data.offers_switched_on,
+  };
 }

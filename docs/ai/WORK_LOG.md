@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · add read-only guest feature configuration checks
+
+A selected restaurant now shows whether loyalty, private feedback, a public review link, and recommendations are configured, plus the number of enabled non-archived offers. It does not expose review URLs, guest records, rules, or transactions. Thirty-five focused tests and eight isolated SQL assertions passed.
+
 ## 7 December · add read-only order, service and staffing visibility
 
 Selected restaurant diagnostics show new order batches over 24 hours, currently open service requests under 4 hours and configured waiter availability. The snapshot uses only aggregates and the existing operator MFA gate. Thirty-three focused tests and 13 isolated PostgreSQL assertions passed.

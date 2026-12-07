@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, readOperatorOperationsDiagnostics, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorGuestDiagnostics, readOperatorOperationsDiagnostics, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -182,5 +182,22 @@ describe('restaurant operations diagnostics', () => {
   it('preserves the access error so the portal can re-check the session', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
     await expect(readOperatorOperationsDiagnostics({ rpc }, restaurant)).rejects.toMatchObject({ code: '42501' });
+  });
+});
+
+describe('restaurant guest feature diagnostics', () => {
+  const restaurant = '11111111-1111-4111-8111-111111111111';
+  const result = {
+    checked_at: '2026-12-07T04:40:00Z', loyalty_enabled: null, feedback_enabled: false,
+    review_link_configured: true, recommendations_enabled: false, offers_switched_on: 0,
+  };
+  it('keeps off, not configured and a true zero separate, without exposing extra fields', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, google_review_url: 'not sent' }, error: null });
+    await expect(readOperatorGuestDiagnostics({ rpc }, restaurant)).resolves.toEqual(result);
+    expect(rpc.mock.calls).toEqual([['get_operator_guest_diagnostics', { p_restaurant: restaurant }]]);
+  });
+  it('rejects malformed flags rather than using truthy strings', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, feedback_enabled: 'false' }, error: null });
+    await expect(readOperatorGuestDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read guest feature diagnostics');
   });
 });
