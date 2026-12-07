@@ -1,7 +1,7 @@
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { operatorMoney, operatorReport } from '../../lib/operator';
+import { operatorMoney, operatorReport, type OperatorPlan } from '../../lib/operator';
 import {
   optionalLimit,
   parsePaisa,
@@ -51,7 +51,7 @@ export default function AdminBilling({
   restaurant: string;
   membershipCount: unknown;
   published: unknown;
-  plans: any[];
+  plans: OperatorPlan[];
   onChanged: () => void;
   onAccessLost: () => void;
 }) {
@@ -119,7 +119,8 @@ export default function AdminBilling({
     setTarget(id);
     setReason('');
     setConfirmed(false);
-    setPlan(data.subscription?.plan_version_id ?? plans[0]?.id ?? '');
+    const currentPlan = data.subscription?.plan_version_id;
+    setPlan(plans.some((p) => p.id === currentPlan) ? currentPlan : '');
     setStart(
       data.subscription?.starts_at
         ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(
@@ -157,6 +158,8 @@ export default function AdminBilling({
       throw Error('Confirm the effect of this change before continuing.');
     let name: OperatorCommand, args: Record<string, unknown>;
     if (action === 'package') {
+      if (!plans.some((p) => p.id === plan))
+        throw Error('Choose a current package from the catalog before continuing.');
       name = 'operator_assign_package';
       args = {
         ...base,
@@ -348,7 +351,7 @@ export default function AdminBilling({
           <h3 className="font-bold">Subscription · {data.effective.status}</h3>
           <button
             className={button}
-            disabled={busy || !!action}
+            disabled={busy || !!action || !plans.length}
             onClick={() => open('package')}
           >
             Assign / update package
@@ -433,6 +436,7 @@ export default function AdminBilling({
                       onChange={(e) => setPlan(e.target.value)}
                       required
                     >
+                      <option value="">Choose a package</option>
                       {plans.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} v{p.version} ·{' '}

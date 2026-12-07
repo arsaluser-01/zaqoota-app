@@ -31,3 +31,5 @@ The overview and directory had to wait for the package catalog even though they 
 The access form now bounds the initial verification attempt and offers a retry instead of waiting indefinitely. The signed-in browser still needs verification; a network timeout is not a reason to grant access or skip MFA.
 
 Portfolio shortcut cards now ignore any hidden directory search. The first read-only restaurant support snapshot uses existing report fields to show publication, entitlement, available items, AR switches and membership totals. It does not verify native AR, staff on shift or runtime health.
+
+The earlier report split accidentally left the overview catalog empty. It now has its own loading, empty, success and retry states. A transient catalog failure does not hide restaurant details, and an unavailable or unpublished package is not silently replaced.

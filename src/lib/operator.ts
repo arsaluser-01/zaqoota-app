@@ -75,16 +75,14 @@ type AdminWorkspace = {
 
 export async function readAdminWorkspace(client: RpcClient, workspace: AdminWorkspace) {
   if (workspace.restaurant) {
-    const [data, plans] = await Promise.all([
-      operatorReport(client, 'get_operator_restaurant', {
+    return {
+      data: await operatorReport(client, 'get_operator_restaurant', {
         p_restaurant: workspace.restaurant,
       }),
-      operatorReport(client, 'get_operator_plans'),
-    ]);
-    return { data, plans };
+    };
   }
   if (workspace.view === 'overview') {
-    return { data: await operatorReport(client, 'get_operator_dashboard'), plans: [] };
+    return { data: await operatorReport(client, 'get_operator_dashboard') };
   }
   const { search, offset, publication, status, sort } = workspace;
   return {
@@ -95,7 +93,6 @@ export async function readAdminWorkspace(client: RpcClient, workspace: AdminWork
       p_status: status,
       p_sort: sort,
     }),
-    plans: [],
   };
 }
 
@@ -115,4 +112,27 @@ export async function withOperatorCheckTimeout<T>(
   } finally {
     clearTimeout(timer);
   }
+}
+
+export type OperatorPlan = {
+  id: string;
+  name: string;
+  version: number;
+  monthly_price_paisa: number;
+  setup_price_paisa: number;
+  standard_model_price_paisa: number;
+  dish_limit: number;
+  ar_limit: number;
+};
+
+export async function readOperatorPlans(client: RpcClient): Promise<OperatorPlan[]> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_plans'));
+  const amounts = ['version', 'monthly_price_paisa', 'setup_price_paisa', 'standard_model_price_paisa', 'dish_limit', 'ar_limit'] as const;
+  if (!Array.isArray(data) || !data.every((plan) =>
+    plan && typeof plan.id === 'string' && plan.id.length > 0 &&
+    typeof plan.name === 'string' && plan.name.trim().length > 0 &&
+    amounts.every((key) => Number.isSafeInteger(plan[key]) && plan[key] >= 0) &&
+    plan.version > 0,
+  )) throw Error('Could not load package catalog.');
+  return data;
 }

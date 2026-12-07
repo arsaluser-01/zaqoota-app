@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · restore independent package catalog loading
+
+The versioned package catalog loads and retries independently from the portfolio, directory and individual restaurant details. Missing or malformed package data never blocks read-only operations, and assignment requires a published selection. Twenty-five focused tests passed. No operator grants, schema or billing records changed.
+
 ## 7 December · show a read-only restaurant support snapshot
 
 Operator details now distinguish publication, effective menu and AR entitlement, currently available menu items, enabled AR switches, and aggregate restaurant memberships. The snapshot uses only existing report fields and never treats missing data as zero. Three SSR and 24 focused checks passed. It does not measure shifts or verify AR playback.

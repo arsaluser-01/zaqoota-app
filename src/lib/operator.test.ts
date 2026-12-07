@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -70,20 +70,28 @@ describe('admin workspace reads', () => {
     const rpc = vi.fn(async (name: string) => name === 'get_operator_dashboard'
       ? { data: { total: 42 }, error: null }
       : { data: null, error: { code: '503' } });
-    await expect(readAdminWorkspace({ rpc }, context)).resolves.toEqual({ data: { total: 42 }, plans: [] });
+    await expect(readAdminWorkspace({ rpc }, context)).resolves.toEqual({ data: { total: 42 } });
     expect(rpc.mock.calls).toEqual([['get_operator_dashboard', undefined]]);
   });
   it('keeps restaurant search independent and preserves filters and offset', async () => {
     const page = { restaurants: [], total: 0 };
     const rpc = vi.fn().mockResolvedValue({ data: page, error: null });
-    await expect(readAdminWorkspace({ rpc }, { ...context, view: 'restaurants' })).resolves.toEqual({ data: page, plans: [] });
+    await expect(readAdminWorkspace({ rpc }, { ...context, view: 'restaurants' })).resolves.toEqual({ data: page });
     expect(rpc.mock.calls).toEqual([['get_operator_restaurant_page', { p_search: 'demo', p_offset: 25, p_publication: 'published', p_status: 'active', p_sort: 'name' }]]);
   });
-  it('requests plans only for a specific restaurant', async () => {
-    const rpc = vi.fn().mockResolvedValueOnce({ data: { name: 'Demo' }, error: null }).mockResolvedValueOnce({ data: [{ id: 'plan' }], error: null });
+  it('opens restaurant details independently of a failing package catalog', async () => {
+    const rpc = vi.fn(async (name: string) => name === 'get_operator_restaurant'
+      ? { data: { name: 'Demo' }, error: null }
+      : { data: null, error: { code: '503' } });
     const restaurant = '11111111-2222-3333-4444-555555555555';
-    await expect(readAdminWorkspace({ rpc }, { ...context, restaurant })).resolves.toEqual({ data: { name: 'Demo' }, plans: [{ id: 'plan' }] });
-    expect(rpc.mock.calls).toEqual([['get_operator_restaurant', { p_restaurant: restaurant }], ['get_operator_plans', undefined]]);
+    await expect(readAdminWorkspace({ rpc }, { ...context, restaurant })).resolves.toEqual({ data: { name: 'Demo' } });
+    expect(rpc.mock.calls).toEqual([['get_operator_restaurant', { p_restaurant: restaurant }]]);
+    await expect(readOperatorPlans({ rpc })).rejects.toMatchObject({ code: '503' });
+  });
+  it('allows an independent catalog retry and keeps an empty catalog distinct from malformed data', async () => {
+    const rpc = vi.fn().mockResolvedValueOnce({ data: [null], error: null }).mockResolvedValueOnce({ data: [], error: null });
+    await expect(readOperatorPlans({ rpc })).rejects.toThrow('Could not load package catalog');
+    await expect(readOperatorPlans({ rpc })).resolves.toEqual([]);
   });
   it('does not mask access errors', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });

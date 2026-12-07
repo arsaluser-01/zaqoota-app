@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import {
   operatorMoney,
+  readOperatorPlans,
   readAdminWorkspace,
   OperatorRestaurant,
   readOperatorAccess,
@@ -46,7 +47,9 @@ export default function AdminPortal() {
       () => readAdminLocation(window.location.search).restaurant,
     ),
     [detail, setDetail] = useState<any>(null),
-    [plans, setPlans] = useState<any[]>([]),
+    [plans, setPlans] = useState<Awaited<ReturnType<typeof readOperatorPlans>>>([]),
+    [planState, setPlanState] = useState<'loading' | 'ready' | 'error'>('loading'),
+    [planRetry, setPlanRetry] = useState(0),
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
   const controls = () => {
@@ -160,6 +163,7 @@ export default function AdminPortal() {
     setRows([]);
     setDetail(null);
     setPlans([]);
+    setPlanState('loading');
     setDashboard(null);
     setError('');
     setQr('');
@@ -218,6 +222,7 @@ export default function AdminPortal() {
       setRows([]);
       setDetail(null);
       setPlans([]);
+      setPlanState('loading');
       setPhase('checking');
       setTimeout(() => void check(), 0);
     }) ?? { data: null };
@@ -229,6 +234,25 @@ export default function AdminPortal() {
   useEffect(() => {
     if (phase !== 'allowed' || !supabase) return;
     let stale = false;
+    setPlanState('loading');
+    setPlans([]);
+    void readOperatorPlans(supabase).then((versions) => {
+      if (!stale) {
+        setPlans(versions);
+        setPlanState('ready');
+      }
+    }).catch((error) => {
+      if (!stale) {
+        setPlanState('error');
+        if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(error?.code))
+          void check();
+      }
+    });
+    return () => { stale = true; };
+  }, [phase, planRetry, check]);
+  useEffect(() => {
+    if (phase !== 'allowed' || !supabase) return;
+    let stale = false;
     const timer = setTimeout(async () => {
       setLoading(true);
       setError('');
@@ -237,7 +261,7 @@ export default function AdminPortal() {
       try {
         if (selected && !restaurantIdValid(selected))
           throw Error('Invalid restaurant link. Return to All restaurants.');
-        const { data, plans: versions } = await readAdminWorkspace(supabase!, {
+        const { data } = await readAdminWorkspace(supabase!, {
           restaurant: selected,
           view,
           search,
@@ -253,7 +277,6 @@ export default function AdminPortal() {
           setRows(data.restaurants);
           setTotal(data.total);
         }
-        setPlans(versions);
       } catch (e: any) {
         if (!stale) {
           setError(e.message);
@@ -347,6 +370,7 @@ export default function AdminPortal() {
     setRows([]);
     setDetail(null);
     setPlans([]);
+    setPlanState('loading');
     setQr('');
     setFactor('');
     setSelected(null);
@@ -372,7 +396,10 @@ export default function AdminPortal() {
             : 'Restaurants'
       }
       onNavigate={(view) => changeControls({ view })}
-      onRefresh={() => setRetry((x) => x + 1)}
+      onRefresh={() => {
+        setRetry((x) => x + 1);
+        setPlanRetry((x) => x + 1);
+      }}
       onLogout={() => void logout()}
     >
       {error && (
@@ -795,6 +822,14 @@ export default function AdminPortal() {
           )}
           <section className={panel}>
             <h3 className="font-bold">Versioned packages</h3>
+            {planState === 'loading' && <p role="status" className="mt-3 text-sm">Loading package catalog…</p>}
+            {planState === 'error' && (
+              <div className="mt-3 text-sm">
+                <p role="alert">Package catalog unavailable. Other restaurant tools are still available.</p>
+                <button className="min-h-11 underline" onClick={() => setPlanRetry((x) => x + 1)}>Retry package catalog</button>
+              </div>
+            )}
+            {planState === 'ready' && !plans.length && <p className="mt-3 text-sm">No published packages yet.</p>}
             <div className="mt-5 admin-package-grid">
               {plans.map((p) => (
                 <div key={p.id} className="admin-package">
@@ -814,11 +849,12 @@ export default function AdminPortal() {
                 </div>
               ))}
             </div>
-            <p className="mt-4 text-sm">
-              Setup and approved standard model creation are separate charges at
-              the displayed package version’s rates. Photography is quoted
-              separately. Ordering is not enabled.
-            </p>
+            {plans.length > 0 && (
+              <p className="mt-4 text-sm">
+                Setup and approved standard models are charged separately at the displayed rates.
+                Photography is quoted separately. This catalog does not take orders or payments.
+              </p>
+            )}
           </section>
         </>
       )}
