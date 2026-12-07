@@ -7,6 +7,8 @@ import { previewRecommendationPlan, recommend, ruleLimit, type RecommendationRul
 import type { OwnerMenuItem } from '../../types/owner';
 import type { Category, MenuItem } from '../../types/menu';
 import { Recommendations } from '../Recommendations';
+import { OwnerTopDishes } from './OwnerTopDishes';
+import { addTopDish, isTopDishRule, moveTopDish, removeTopDish } from '../../lib/ownerTopDishes';
 
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
@@ -18,8 +20,9 @@ function asTarget(value: string): Target {
   return { kind: value.startsWith('category:') ? 'category' : 'dish', id: value.slice(separator + 1) };
 }
 
-export function OwnerRecommendations({ restaurantId, menu, categories }: {
+export function OwnerRecommendations({ restaurantId, menu, categories, onCreateDish, recentDishId }: {
   restaurantId: string; menu: OwnerMenuItem[]; categories: Category[];
+  onCreateDish?: () => void; recentDishId?: string;
 }) {
   const [settings, setSettings] = useState(disabledSettings);
   const [readState, setReadState] = useState<{ restaurantId: string; phase: 'loading' | 'ready' | 'error' }>();
@@ -93,11 +96,11 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
 
   function draftIdea(id: string) {
     if (!ideas.some(idea => idea.id === id)) return;
-    setNotice('Featured fallback added to your draft. Save recommendations to apply it.');
+    setNotice('Top Dish added to your draft. Save recommendations to apply it.');
     ideasButton.current?.focus();
     setSettings(previous => {
       if (!currentIdeas?.data || !ownerRecommendationIdeas(restaurantId, menu, currentIdeas.data, previous.rules).some(idea => idea.id === id)) return previous;
-      return { ...previous, rules: [...previous.rules, { from: null, to: { kind: 'dish', id }, priority: 100 }] };
+      return { ...previous, rules: addTopDish(restaurantId, menu, previous.rules, id) };
     });
   }
 
@@ -126,10 +129,13 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
     } finally { setSaving(false); }
   }
 
-  const optionsFor = (value: string) => <>
-    {value && !targets.some(target => target.value === value) && <option value={value}>Removed or archived reference</option>}
-    {targets.map(target => <option value={target.value} key={target.value}>{target.label}</option>)}
-  </>;
+  const optionsFor = (value: string, onlyCategories = false) => {
+    const options = onlyCategories ? targets.filter(target => target.value.startsWith('category:')) : targets;
+    return <>
+    {value && !options.some(target => target.value === value) && <option value={value}>Removed or archived reference</option>}
+    {options.map(target => <option value={target.value} key={target.value}>{target.label}</option>)}
+    </>;
+  };
 
   return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
     <h2 className="text-xl font-bold">Smart recommendations</h2>
@@ -153,8 +159,8 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
         {ideas.length > 0 && <ul className="space-y-1">
           {ideas.map(idea => <li key={idea.id} className="flex flex-wrap items-center justify-between gap-2">
             <span className="min-w-0 break-words text-sm"><strong>{idea.name}</strong> · {idea.views} {idea.views === 1 ? 'view' : 'views'}</span>
-            <button type="button" className={button} disabled={saving} aria-label={'Draft featured fallback for ' + idea.name}
-              onClick={() => draftIdea(idea.id)}>Draft fallback</button>
+            <button type="button" className={button} disabled={saving} aria-label={'Add Top Dish from ideas: ' + idea.name}
+              onClick={() => draftIdea(idea.id)}>Add to Top Dishes</button>
           </li>)}
         </ul>}
       </section>
@@ -165,16 +171,23 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
             <input type="checkbox" checked={settings.enabled} onChange={e => setSettings({ ...settings, enabled: e.target.checked })} />
             Enable smart recommendations
           </label>
-          <p className="text-sm">Recognizable categories suggest complementary dishes automatically. Add pairings, featured fallbacks, or exclusions. Priority 1 is highest.</p>
-          {settings.rules.map((rule, index) => <fieldset className="min-w-0 space-y-2 rounded-xl border border-current/25 px-3 pb-3" key={index}>
+          <OwnerTopDishes restaurantId={restaurantId} dishes={menu} rules={settings.rules} enabled={settings.enabled}
+            onAdd={id => setSettings(previous => ({ ...previous, rules: addTopDish(restaurantId, menu, previous.rules, id) }))}
+            onRemove={id => setSettings(previous => ({ ...previous, rules: removeTopDish(previous.rules, id) }))}
+            onMove={(id, direction) => setSettings(previous => ({ ...previous, rules: moveTopDish(previous.rules, id, direction) }))}
+            onCreateDish={onCreateDish} recentDishId={recentDishId} />
+          <h3 className="font-semibold">Advanced recommendation rules</h3>
+          <p className="text-sm">Recognizable categories suggest complementary dishes automatically. Add pairings, category fallbacks, or exclusions. Priority 1 is highest.</p>
+          {settings.rules.map((rule, index) => isTopDishRule(rule) ? null : <fieldset className="min-w-0 space-y-2 rounded-xl border border-current/25 px-3 pb-3" key={index}>
             <legend className="px-1 text-sm font-semibold">Rule {index + 1}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="min-w-0 text-sm">When viewing or selecting
                 <select className={control + ' owner-menu-select'} value={rule.excluded ? 'exclude' : rule.from ? valueOf(rule.from) : ''} onChange={e => {
                   const value = e.target.value;
-                  change(index, { ...rule, excluded: value === 'exclude', from: !value || value === 'exclude' ? null : asTarget(value) });
+                  change(index, { ...rule, excluded: value === 'exclude', from: !value || value === 'exclude' ? null : asTarget(value),
+                    to: !value && rule.to.kind === 'dish' ? { kind: 'category', id: '' } : rule.to });
                 }}>
-                  <option value="">Featured fallback</option>
+                  <option value="">Suggest a category without a source</option>
                   <option value="exclude">Exclude from all suggestions</option>
                   {optionsFor(rule.from ? valueOf(rule.from) : '')}
                 </select>
@@ -182,7 +195,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
               <label className="min-w-0 text-sm">{rule.excluded ? 'Exclude' : 'Suggest'}
                 <select className={control + ' owner-menu-select'} required value={rule.to.id ? valueOf(rule.to) : ''} onChange={e => change(index, { ...rule, to: asTarget(e.target.value) })}>
                   <option value="">Choose a dish or category</option>
-                  {optionsFor(rule.to.id ? valueOf(rule.to) : '')}
+                  {optionsFor(rule.to.id ? valueOf(rule.to) : '', !rule.from && !rule.excluded)}
                 </select>
               </label>
               <label className="text-sm">Priority<input className={control} type="number" min={1} max={100} required
@@ -195,7 +208,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories }: {
           <div className="flex flex-wrap gap-2">
             <button className={button} type="button" disabled={settings.rules.length >= ruleLimit}
               onClick={() => setSettings(previous => ({ ...previous, rules: [
-                ...previous.rules, { from: null, to: { kind: 'dish', id: '' }, priority: 10 },
+                ...previous.rules, { from: null, to: { kind: 'category', id: '' }, priority: 10 },
               ] }))}>Add recommendation rule</button>
             <button className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} type="submit">Save recommendations</button>
           </div>

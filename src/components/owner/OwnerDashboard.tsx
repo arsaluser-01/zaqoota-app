@@ -117,6 +117,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
   // Dish Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const topDishCreationRestaurant = useRef<string | null>(null);
+  const [recentTopDish, setRecentTopDish] = useState<{ restaurantId: string; id: string }>();
   const [editingItem, setEditingItem] = useState<OwnerMenuItem | null>(null);
   const [defaultDishCategoryId, setDefaultDishCategoryId] = useState<string | number | null>(null);
   const [togglingId, setTogglingId] = useState<string | number | null>(null);
@@ -186,6 +188,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   }, [loadUserData]);
 
   useEffect(() => {
+    topDishCreationRestaurant.current = null;
+    setRecentTopDish(undefined);
     setIsModalOpen(false);
     setEditingItem(null);
     setDefaultDishCategoryId(null);
@@ -955,7 +959,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </div>
             )}
             {menuReady && activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
-              <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories} />
+              <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories}
+                recentDishId={recentTopDish?.restaurantId === activeRestaurant.id ? recentTopDish.id : undefined}
+                onCreateDish={() => {
+                  topDishCreationRestaurant.current = activeRestaurant.id;
+                  setEditingItem(null);
+                  setDefaultDishCategoryId(null);
+                  setIsModalOpen(true);
+                }} />
             )}
             {menuReady && activeOwnerTab === 'menu' && (
               <div className="space-y-4 sm:space-y-6">
@@ -1647,6 +1658,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         key={selectedRestaurantId}
         isOpen={menuReady && isModalOpen}
         onClose={() => {
+          topDishCreationRestaurant.current = null;
           setIsModalOpen(false);
           setDefaultDishCategoryId(null);
         }}
@@ -1658,6 +1670,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         onSave={handleSaveDish}
         onPhotoUploadedAfterRetry={handlePhotoUploadedAfterRetry}
         onDishSaved={async (savedItem) => {
+          if (!editingItem && savedItem.restaurant_id === selectedRestaurantId &&
+            topDishCreationRestaurant.current === savedItem.restaurant_id) {
+            topDishCreationRestaurant.current = null;
+            setRecentTopDish({ restaurantId: savedItem.restaurant_id, id: String(savedItem.id) });
+          }
           setMenuItems((prev) => {
             const exists = prev.some((i) => i.id === savedItem.id);
             if (exists) {

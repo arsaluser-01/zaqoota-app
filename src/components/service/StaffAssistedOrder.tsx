@@ -10,6 +10,7 @@ import { getPosterUrl, supabase } from '../../lib/supabase';
 import type { CartItem } from '../../types/cart';
 import type { DishOptionGroup, DishOptionSelections } from '../../types/menu';
 import { button, input } from './service';
+import { scopedStaffOrderTable } from './staffWorkspace';
 
 type AssistedCategory = { id: string; name: string; name_ur: string | null; sort_order: number };
 type AssistedDish = { id: string; category_id: string; category_name: string; name: string; name_ur: string | null; description: string | null; price: number; poster_path: string | null; order_options: DishOptionGroup[] };
@@ -17,10 +18,10 @@ type AssistedBundle = { id: string; title: string; price: number; original: numb
 type AssistedCatalog = { currency: string; tables: string[]; categories: AssistedCategory[]; items: AssistedDish[]; bundles: AssistedBundle[] };
 type DraftLine = { id: string; type: 'dish' | 'bundle'; name: string; quantity: number; price: number; selections: DishOptionSelections; optionLabel: string; preparationNote: string };
 
-export default function StaffAssistedOrder({ restaurant, preferredTable = '', onSubmitted }: { restaurant: string; preferredTable?: string; onSubmitted: () => void }) {
+export default function StaffAssistedOrder({ restaurant, preferredTable = '', tableScope = '', onSubmitted }: { restaurant: string; preferredTable?: string; tableScope?: string; onSubmitted: () => void }) {
   const [catalog, setCatalog] = useState<AssistedCatalog | null>(null);
   const [loading, setLoading] = useState(true);
-  const [table, setTable] = useState('');
+  const [currentTable, setTable] = useState('');
   const [choice, setChoice] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [selections, setSelections] = useState<DishOptionSelections>({});
@@ -32,6 +33,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
   const draftRef = useRef<HTMLDivElement>(null);
   const submittedRef = useRef(false);
   const handledPreference = useRef<string | null>(null);
+  const table = scopedStaffOrderTable(catalog?.tables ?? [], tableScope, currentTable);
   const tableLocked = busy || lines.length > 0;
   const limitNotice = tableOrderLimitNotice(lines);
   const canSubmit = Boolean(table && catalog?.tables.includes(table)) && !busy && !limitNotice;
@@ -141,13 +143,13 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', on
     <header className="rounded-t-3xl border-b border-[#E6E2D8] bg-[#F7F3E9] px-4 py-4 dark:border-[#2F3B32] dark:bg-[#202720] sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Table-side service</p><h3 id="assisted-order-title" className="mt-1 font-heading text-xl font-extrabold">Build an order</h3>
         <p className="mt-1 text-sm text-[#636D64] dark:text-[#AAB4AA]">Choose dishes, review options, and submit to the existing table session.</p></div>
-        <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} disabled={tableLocked} onChange={event => { if (!tableLocked && !submittedRef.current) setTable(event.target.value); }}>
+        {tableScope ? <p className="font-bold">Table {tableScope}</p> : <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} disabled={tableLocked} onChange={event => { if (!tableLocked && !submittedRef.current) setTable(event.target.value); }}>
           {catalog?.tables.map(value => <option key={value} value={value}>Table {value}</option>)}
-        </select>{tableLocked && <span className="block font-normal text-[#636D64] dark:text-[#AAB4AA]">{busy ? 'Sending this order to the selected table.' : 'Remove all draft items to change tables.'}</span>}</label>
+        </select>{tableLocked && <span className="block font-normal text-[#636D64] dark:text-[#AAB4AA]">{busy ? 'Sending this order to the selected table.' : 'Remove all draft items to change tables.'}</span>}</label>}
       </div>
     </header>
-    {loading ? <p role="status" className="p-5 text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 ?
-      <p role="status" className="m-4 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">No active tables are assigned to this account.</p> : <div className="grid gap-4 p-4 pb-32 sm:p-5 sm:pb-5 md:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)]">
+    {loading ? <p role="status" className="p-5 text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 || (tableScope !== '' && !table) ?
+      <p role="status" className="m-4 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">{tableScope ? 'Staff ordering is not available for this table.' : 'No active tables are assigned to this account.'}</p> : <div className="grid gap-4 p-4 pb-32 sm:p-5 sm:pb-5 md:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)]">
         <div className="min-w-0 space-y-4">
           <label className="relative block"><Search aria-hidden="true" className="absolute left-3 top-3.5 text-[#788178]" size={18} /><span className="sr-only">Search menu</span><input className={input + ' pl-10'} value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a dish…" /></label>
           <nav aria-label="Menu categories" className="flex gap-2 overflow-x-auto pb-1">

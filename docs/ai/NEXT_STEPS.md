@@ -1,5 +1,13 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · offer imagery from the current menu
+
+Check a synthetic offer with real approved dish imagery on narrow and wide staging screens, plus no-photo fallback. Preserve current pricing and publication rules.
+
+## 8 December · table workspace and curated Top Dishes
+
+After exact CI, verify separate authorized owner and manager roles in protected staging without submitting changes to existing records. Keep waiter assignment behavior and payout eligibility separate.
+
 ## 8 December · distinct checkout modes
 
 After protected CI, verify mode switching, required contact/address fields, price review and no table information in off-premise drafts. Do not open or send real WhatsApp messages in QA.
