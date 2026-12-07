@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · read-only catalog review
+
+Local catalog helper tests, React checks for on-demand loading, retry, search and public dish links, and an isolated PostgreSQL fixture for scope, media matching, authorization and pagination passed. No restaurant records were changed.
+
 ## 7 December · restaurant attention queue
 
 Added a restaurant attention queue under the existing MFA gate. An isolated PostgreSQL fixture tested role grants, grouping, unrelated model links, capacity, empty results and the 20-row cap. Local React testing covered retry, detail navigation, and opening the complete directory from previously filtered state. The queue does not report import failures or establish AR playback.

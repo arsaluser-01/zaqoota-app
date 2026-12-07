@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · read-only catalog review
+
+Verify Catalog Review signed in using a synthetic restaurant. Next design the diner report inbox and reversible item hold with a defined permission, reasons, audit history, and synthetic test cases. Do not label order values as paid sales.
+
 ## 7 December · restaurant attention queue
 
 After exact staging rollout, verify the queue and one-click restaurant directory with the signed-in synthetic operator. Separately track unsuccessful imports only once a reliable server-side failure record exists. Billing writes, separate staff roles and physical devices remain open.

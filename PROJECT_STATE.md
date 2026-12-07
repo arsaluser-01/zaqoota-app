@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · read-only catalog review
+
+Catalog Review can list available dishes on a selected restaurant’s published menu, including both languages, price, linked photo indicators, and approved AR linkage. It can search both languages, paginate and open a public listing. Drafts, unavailable/archived dishes, raw storage paths, and unrelated records are excluded.
+
 ## 7 December · restaurant attention queue
 
 The read-only admin overview queue links flagged restaurants to their workspace and groups expired/expiring agreements, missing agreements, over-capacity plans, empty published menus and missing approved AR model links. View all restaurants clears search, filters and paging. Queue failures remain independent of the dashboard. No access or tenant records changed.
