@@ -1,0 +1,44 @@
+import React, { useEffect, useState } from 'react';
+import { listingReportCategories, readListingReportPage, type ListingReportPage, type ReportClient } from '../../lib/listingReports';
+
+export default function AdminListingReports({restaurant,client,onAccessLost}: {restaurant:string;client:ReportClient|null;onAccessLost:()=>void}) {
+  const [open,setOpen]=useState(false),[offset,setOffset]=useState(0),[attempt,setAttempt]=useState(0);
+  const [state,setState]=useState<{kind:'loading'|'error'}|{kind:'ready';page:ListingReportPage}>({kind:'loading'});
+  const load=(page:number)=>{setState({kind:'loading'});setOffset(page);setAttempt(n=>n+1);};
+  useEffect(()=>{
+    if(!open)return;
+    if(!client){setState({kind:'error'});return;}
+    let current=true;
+    void readListingReportPage(client,restaurant,offset).then(page=>{
+      if(!current)return;
+      if(offset&&offset>=page.total){setOffset(page.total?Math.floor((page.total-1)/25)*25:0);return;}
+      setState({kind:'ready',page});
+    },error=>{
+      if(!current)return;
+      setState({kind:'error'});
+      if(error?.code==='42501')onAccessLost();
+    });
+    return ()=>{current=false;};
+  },[open,offset,attempt,client,restaurant,onAccessLost]);
+  return <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="listing-report-inbox">
+    <h3 id="listing-report-inbox" className="font-bold">Listing report inbox</h3>
+    <p className="mt-1 text-sm">Private reports from signed-in customers. A report is not a finding and never hides a listing.</p>
+    <button type="button" className="min-h-11 underline" aria-expanded={open} onClick={()=>{setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
+    {open && state.kind==='loading' && <p role="status">Loading listing reports…</p>}
+    {open && state.kind==='error' && <><p role="status">Couldn’t load listing reports.</p><button type="button" className="min-h-11 underline" onClick={()=>load(offset)}>Retry listing reports</button></>}
+    {open && state.kind==='ready' && <>
+      <p className="text-sm" role="status">{state.page.total?`Showing ${offset+1}–${offset+state.page.rows.length} of ${state.page.total} reports.`:'No listing reports for this restaurant.'}</p>
+      <ul className="divide-y divide-[#C5A059]/20">
+        {state.page.rows.map(report=><li key={report.id} className="py-3 break-words text-sm">
+          <p className="font-semibold">{report.item_name || 'Unnamed listing'} · {listingReportCategories[report.category]}</p>
+          {report.item_description&&<p>{report.item_description}</p>}
+          <p className="opacity-80">{new Date(report.created_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} PKT · Report {report.id.slice(0,8)}</p>
+        </li>)}
+      </ul>
+      {state.page.total>25&&<div className="flex gap-4">
+        <button type="button" className="min-h-11 underline disabled:opacity-50" disabled={offset===0} onClick={()=>load(offset-25)}>Previous report page</button>
+        <button type="button" className="min-h-11 underline disabled:opacity-50" disabled={offset+25>=state.page.total||offset>=100000} onClick={()=>load(offset+25)}>Next report page</button>
+      </div>}
+    </>}
+  </section>;
+}

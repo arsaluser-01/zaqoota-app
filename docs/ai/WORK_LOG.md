@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · private listing reports
+
+Added listing report intake and a restaurant-scoped private inbox, preserving public menu workflows. Disposable SQL covered auth, tenant/item binding, retries, throttles, snapshot and no menu mutations; React simulations covered signed-out state, true receipt, retry and inbox privacy.
+
 ## 7 December · read-only catalog review
 
 Local catalog helper tests, React checks for on-demand loading, retry, search and public dish links, and an isolated PostgreSQL fixture for scope, media matching, authorization and pagination passed. No restaurant records were changed.

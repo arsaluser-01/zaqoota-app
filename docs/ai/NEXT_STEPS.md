@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · private listing reports
+
+Verify the signed-in report form and operator inbox without sending a report against an existing tenant. For the next slice, implement a reviewed, reversible listing hold that also protects direct items and new order paths; no suspension or public takedown occurs through reporting alone.
+
 ## 7 December · read-only catalog review
 
 Verify Catalog Review signed in using a synthetic restaurant. Next design the diner report inbox and reversible item hold with a defined permission, reasons, audit history, and synthetic test cases. Do not label order values as paid sales.

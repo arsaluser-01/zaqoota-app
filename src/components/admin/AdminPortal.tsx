@@ -14,6 +14,7 @@ import AdminBilling from './AdminBilling';
 import AdminOverview from './AdminOverview';
 import AdminMenuDiagnostics from './AdminMenuDiagnostics';
 import AdminOperationsDiagnostics from './AdminOperationsDiagnostics';
+import AdminListingReports from './AdminListingReports';
 import AdminCatalogReview from './AdminCatalogReview';
 import AdminSupportChecks from './AdminSupportChecks';
 import AdminGuestActivity from './AdminGuestActivity';
@@ -669,6 +670,7 @@ export default function AdminPortal() {
                   </dl>
                 </section>
                 <AdminCatalogReview key={`catalog-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
+                <AdminListingReports key={`listing-reports-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
                 <AdminSupportChecks key={selected}>
                   <AdminMenuDiagnostics key={`diagnostics-${selected}`} restaurant={selected} onAccessLost={check} />
                   <AdminOperationsDiagnostics key={`operations-${selected}`} restaurant={selected} onAccessLost={check} />

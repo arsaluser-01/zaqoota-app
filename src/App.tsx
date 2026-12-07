@@ -45,6 +45,7 @@ const OwnerLogin = lazy(() => import('./components/owner/OwnerLogin').then(m => 
 const OwnerSignup = lazy(() => import('./components/owner/OwnerSignup').then(m => ({ default: m.OwnerSignup })));
 const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').then(m => ({ default: m.OwnerDashboard })));
 const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then(m => ({ default: m.ResetPassword })));
+const ListingReport = lazy(() => import('./components/ListingReport').then(m => ({ default: m.ListingReport })));
 const CustomerAccount = lazy(() => import('./components/CustomerAccount').then(m => ({ default: m.CustomerAccount })));
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
@@ -902,6 +903,7 @@ function Application() {
             cartQuantity={selectedItem.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(selectedItem.id)] || 0}
             onAddToCart={handleAddToCart}
             onUpdateCartQuantity={handleUpdateCartQuantity}
+            reportAction={<Suspense fallback={null}><ListingReport client={customerSupabase} code={route.code} itemId={String(selectedItem.id)} signedIn={!!customerUserId} onSignIn={() => navigate(`/account?restaurant=${encodeURIComponent(route.code)}${route.tableId ? `&t=${encodeURIComponent(route.tableId)}` : ''}`)} /></Suspense>}
             recommendations={recommendationSection('Goes well with', [selectedItem.id])}
           />
         </DishDetailsModal>

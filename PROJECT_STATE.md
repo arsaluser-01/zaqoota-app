@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · private listing reports
+
+Signed-in diners may send a category-only listing report, with replay and per-account limits. A selected restaurant’s private operator inbox shows the listing name/description snapshot and reason, not reporter identity. Reporting never changes menu visibility and makes no legal determination.
+
 ## 7 December · read-only catalog review
 
 Catalog Review can list available dishes on a selected restaurant’s published menu, including both languages, price, linked photo indicators, and approved AR linkage. It can search both languages, paginate and open a public listing. Drafts, unavailable/archived dishes, raw storage paths, and unrelated records are excluded.
