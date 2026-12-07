@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { WhatsAppCheckout } from '../WhatsAppCheckout';
+import { CheckoutMethodPicker } from '../WhatsAppCheckout';
 import { fetchOwnerOrdering, saveOwnerOrdering } from '../../lib/orderingApi';
-import { defaultOrdering, getActiveOrdering, normalizePakistaniMobile, orderingModes, type OrderingMode } from '../../lib/whatsappOrder';
+import { defaultOrdering, formatOrderMessage, getActiveOrdering, normalizePakistaniMobile, orderingModes, type OrderingMode } from '../../lib/whatsappOrder';
 import type { OwnerRestaurant } from '../../types/owner';
 
 const previewItems = [{ id: 'preview', name: 'Sample dish', quantity: 2, price: 450, currency: 'PKR', poster_path: null }];
@@ -11,9 +11,11 @@ export function OwnerOrderingSection({ restaurant }: { restaurant: OwnerRestaura
   const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
   const [preview, setPreview] = useState(false);
+  const [previewMode, setPreviewMode] = useState<OrderingMode | null>(null);
   const [message, setMessage] = useState('');
   const [reload, setReload] = useState(0);
   const ordering = getActiveOrdering(settings);
+  const selectedPreviewMode = previewMode && ordering?.modes.includes(previewMode) ? previewMode : ordering?.modes[0];
 
   useEffect(() => {
     let active = true;
@@ -104,8 +106,17 @@ export function OwnerOrderingSection({ restaurant }: { restaurant: OwnerRestaura
       )}
       {preview && ordering && (
         <div className="max-w-md space-y-2">
-          <p className="text-sm font-semibold">Customer preview with a sample cart</p>
-          <WhatsAppCheckout ordering={ordering} restaurant={restaurant.name} items={previewItems} table="07" />
+
+          <p className="text-sm font-semibold">Customer message preview</p>
+          <p className="text-xs">This uses sample details. It cannot open WhatsApp or submit an order.</p>
+          {selectedPreviewMode && <>
+            <CheckoutMethodPicker modes={ordering.modes} mode={selectedPreviewMode} table={null}
+              disabled={false} onChange={setPreviewMode} />
+            <pre className="whitespace-pre-wrap break-words rounded-xl border border-current/20 p-3 text-sm font-sans">
+              {formatOrderMessage({ restaurant:restaurant.name, mode:selectedPreviewMode, table:null, items:previewItems, instructions:'',
+                details:{ customerName:'Sample customer', contact:'0300 0000000', address:'Sample delivery address' } })}
+            </pre>
+          </>}
         </div>
       )}
     </section>
