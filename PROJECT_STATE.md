@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · restaurant attention queue
+
+The read-only admin overview queue links flagged restaurants to their workspace and groups expired/expiring agreements, missing agreements, over-capacity plans, empty published menus and missing approved AR model links. View all restaurants clears search, filters and paging. Queue failures remain independent of the dashboard. No access or tenant records changed.
+
 ## 7 December · reject incomplete admin reports safely
 
 The overview, directory and detail screens now show a retryable error when essential data is missing or a detail response names a different restaurant. Empty reports and actual zeroes remain distinct from incomplete data. Local typecheck and 58 focused checks, including actual React portal simulations, passed. No data or permissions changed.

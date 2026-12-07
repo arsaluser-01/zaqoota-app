@@ -5,6 +5,8 @@ import {
   CalendarClock,
   ArrowUpRight,
 } from 'lucide-react';
+import AdminAttentionQueue from './AdminAttentionQueue';
+import type { readAdminAttention } from '../../lib/adminAttention';
 import { operatorMoney } from '../../lib/operator';
 const panel =
   'rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]';
@@ -12,10 +14,12 @@ export default function AdminOverview({
   data,
   onOpen,
   onFilter,
+  attentionClient,
 }: {
   data: any;
   onOpen: (id: string) => void;
   onFilter: (status: string) => void;
+  attentionClient?: Parameters<typeof readAdminAttention>[0] | null;
 }) {
   if (!data) return null;
   const c = data.counts,
@@ -102,38 +106,15 @@ export default function AdminOverview({
           </p>
         </section>
       </div>
-      {(c.expired > 0 || c.over_capacity > 0 || c.unassigned > 0) && (
-        <section
-          className={panel + ' border-[#C5A059]'}
-          aria-label="Actionable warnings"
-        >
-          <h3 className="font-bold">Needs attention</h3>
-          <div className="mt-3 flex flex-wrap gap-4 text-sm">
-            {c.expired > 0 && (
-              <button
-                className="min-h-11 underline"
-                onClick={() => onFilter('expired')}
-              >
-                {c.expired} expired agreements — review renewal
-              </button>
-            )}
-            {c.unassigned > 0 && (
-              <button
-                className="min-h-11 underline"
-                onClick={() => onFilter('unassigned')}
-              >
-                {c.unassigned} restaurants without an agreement
-              </button>
-            )}
-            {c.over_capacity > 0 && (
-              <p>
-                {c.over_capacity} restaurants over recorded capacity — review
-                limits before release.
-              </p>
-            )}
+      <AdminAttentionQueue client={attentionClient} onOpen={onOpen} onViewAll={() => onFilter('all')}>
+        {(c.expired > 0 || c.unassigned > 0 || c.over_capacity > 0) && (
+          <div className="mt-3 flex flex-wrap gap-x-4 text-sm" aria-label="Portfolio totals">
+            {c.expired > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('expired')}>{c.expired} expired agreements</button>}
+            {c.unassigned > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('unassigned')}>{c.unassigned} restaurants without an agreement</button>}
+            {c.over_capacity > 0 && <span className="self-center">{c.over_capacity} restaurants over recorded capacity</span>}
           </div>
-        </section>
-      )}
+        )}
+      </AdminAttentionQueue>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={panel}>
           <h3 className="font-bold">Renewals in the next 7 days</h3>

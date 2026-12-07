@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · restaurant attention queue
+
+Added a restaurant attention queue under the existing MFA gate. An isolated PostgreSQL fixture tested role grants, grouping, unrelated model links, capacity, empty results and the 20-row cap. Local React testing covered retry, detail navigation, and opening the complete directory from previously filtered state. The queue does not report import failures or establish AR playback.
+
 ## 7 December · reject incomplete admin reports safely
 
 The overview, directory and detail screens now show a retryable error when essential data is missing or a detail response names a different restaurant. Empty reports and actual zeroes remain distinct from incomplete data. Local typecheck and 58 focused checks, including actual React portal simulations, passed. No data or permissions changed.

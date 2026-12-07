@@ -403,7 +403,7 @@ export default function AdminPortal() {
             ? 'Platform overview'
             : 'Restaurants'
       }
-      onNavigate={(view) => changeControls({ view })}
+      onNavigate={(view) => changeControls(view === 'restaurants' ? adminOverviewFilter('all') : { view })}
       onRefresh={() => {
         setRetry((x) => x + 1);
         setPlanRetry((x) => x + 1);
@@ -525,7 +525,7 @@ export default function AdminPortal() {
           {selected ? (
             <button
               className="min-h-11 underline"
-              onClick={() => changeControls({ view: 'restaurants' }, false)}
+              onClick={() => changeControls(adminOverviewFilter('all'))}
             >
               ← All restaurants
             </button>
@@ -613,6 +613,7 @@ export default function AdminPortal() {
           ) : !selected && view === 'overview' ? (
             <AdminOverview
               data={dashboard}
+              attentionClient={supabase}
               onOpen={(id) => navigate(id)}
               onFilter={(status) => changeControls(adminOverviewFilter(status))}
             />

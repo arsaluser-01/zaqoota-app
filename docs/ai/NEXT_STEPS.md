@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · restaurant attention queue
+
+After exact staging rollout, verify the queue and one-click restaurant directory with the signed-in synthetic operator. Separately track unsuccessful imports only once a reliable server-side failure record exists. Billing writes, separate staff roles and physical devices remain open.
+
 ## 7 December · reject incomplete admin reports safely
 
 The overview, directory and detail screens now show a retryable error when essential data is missing or a detail response names a different restaurant. Empty reports and actual zeroes remain distinct from incomplete data. Local typecheck and 58 focused checks, including actual React portal simulations, passed. No data or permissions changed.
