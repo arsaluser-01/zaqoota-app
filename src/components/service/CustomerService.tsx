@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { supabase } from '../../lib/supabase';
 import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
+import { bottledWaterItem, noTableWater, readTableWater, type TableWater } from '../../lib/tableWater';
+import type { MenuItem } from '../../types/menu';
+
 const checkingSend = 'Connection interrupted. Checking whether your request reached staff…';
 const retrySend = 'Could not confirm your request yet. You can retry the same request.';
 
@@ -12,7 +15,10 @@ function isReceipt(value: unknown): value is Receipt {
     typeof row.status === 'string' && Object.prototype.hasOwnProperty.call(statuses, row.status);
 }
 
-export default function CustomerService({ code, table, orderStatus }: { code: string; table: string; orderStatus?: ReactNode }) {
+export default function CustomerService({ code, table, orderStatus, menuItems = [], onOpenPaidWater }: {
+  code: string; table: string; orderStatus?: ReactNode;
+  menuItems?: MenuItem[]; onOpenPaidWater?: (id: MenuItem['id']) => void;
+}) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const pendingKey = `${key}:pending`;
   const [initialPending] = useState(() => {
@@ -29,6 +35,11 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
   const receiptsRef = useRef(receipts);
   receiptsRef.current = receipts;
   const [available, setAvailable] = useState(false);
+  const [water, setWater] = useState<TableWater>(noTableWater);
+  const [waterIssue, setWaterIssue] = useState(false);
+  const [waterAttempt, setWaterAttempt] = useState(0);
+  const paidWater = bottledWaterItem(water, menuItems);
+  const canRequestWater = available && water.complimentary;
   const [availabilityIssue, setAvailabilityIssue] = useState(false);
   const [statusIssue, setStatusIssue] = useState(false);
   const [open, setOpen] = useState(false);
@@ -71,6 +82,31 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
       window.removeEventListener('online', checkAvailability);
     };
   }, [code, table]);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+    let loading = false;
+    let controller: AbortController | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    const refreshWater = async () => {
+      if (!active || loading) return;
+      loading = true;
+      const request = new AbortController();
+      controller = request;
+      timeout = setTimeout(() => request.abort(), 10000);
+      try {
+        const { data, error } = await client.rpc('get_table_water_options', { p_code: code, p_table: table }).abortSignal(request.signal);
+        if (error) throw error;
+        if (active) { setWater(readTableWater(data)); setWaterIssue(false); }
+      } catch { if (active) { setWater(noTableWater); setWaterIssue(true); } }
+      finally { loading = false; clearTimeout(timeout); }
+    };
+    void refreshWater();
+    window.addEventListener('online', refreshWater);
+    return () => { active = false; clearTimeout(timeout); controller?.abort(); window.removeEventListener('online', refreshWater); };
+  }, [code, table, waterAttempt]);
 
   useEffect(() => {
     const client = supabase;
@@ -135,7 +171,7 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
   }
 
   async function submit(kind: ServiceKind) {
-    if (!supabase || busyKindsRef.current.has(kind)) return;
+    if (!supabase || busyKindsRef.current.has(kind) || (kind === 'water' && !canRequestWater)) return;
     if (openRequests.some(row => row.receipt?.kind === kind)) {
       setMessage('Staff already have this request for your table. You can choose another type of help.');
       return;
@@ -169,10 +205,13 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
       } else {
         delete retryTokens.current[kind];
         storePending();
-        if (data.status === 'unavailable') setAvailable(false);
+        if (data.status === 'unavailable') {
+          if (kind === 'water') setWater(previous => ({ ...previous, complimentary: false }));
+          else setAvailable(false);
+        }
         setMessage(data.status === 'duplicate' ? 'Staff already have this request for your table.'
           : data.status === 'limited' ? 'Please wait before sending another request.'
-          : 'Service requests are unavailable for this table.');
+          : kind === 'water' ? 'Complimentary water is no longer available for this table.' : 'Service requests are unavailable for this table.');
       }
     } catch {
       if (requestToken) {
@@ -191,7 +230,7 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
     .filter((row): row is { token: string; receipt: Receipt } => Boolean(row.receipt) &&
       (row.receipt!.status === 'pending' || row.receipt!.status === 'accepted'));
   const history = tokens.map(token => ({ token, receipt: receipts[token] })).filter(row => Boolean(row.receipt));
-  if (!available && history.length === 0 && !message && !availabilityIssue && !statusIssue) return orderStatus ?? null;
+  if (!available && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return orderStatus ?? null;
   return (
     <section aria-label="Table tools" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 shadow-2xs dark:bg-[#1A201B]">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -204,17 +243,26 @@ export default function CustomerService({ code, table, orderStatus }: { code: st
       </div>
       {history.length > 0 && <ul aria-label="Your service request status" className="flex flex-wrap gap-2">
         {history.slice(-6).map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E6E2D8] bg-[#F3EFEA] px-3 py-1.5 text-xs dark:border-[#2F3B32] dark:bg-[#242D26]">
-          <span className="truncate font-semibold">{actions[receipt!.kind]}</span><span className="shrink-0 text-[#636D64] dark:text-[#C5A059]">{statuses[receipt!.status]}</span>
+          <span className="truncate font-semibold">{receipt!.kind === 'water' ? 'Complimentary water' : actions[receipt!.kind]}</span><span className="shrink-0 text-[#636D64] dark:text-[#C5A059]">{statuses[receipt!.status]}</span>
         </li>)}
       </ul>}
       {available && open && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Object.entries(actions).map(([kind, label]) => {
           const serviceKind = kind as ServiceKind;
+          if (serviceKind === 'water' && !canRequestWater) return null;
+          const actionLabel = serviceKind === 'water' ? 'Request complimentary water' : label;
           const alreadyOpen = openRequests.some(row => row.receipt.kind === serviceKind);
           return <button key={kind} className={button + ' w-full'} type="button" disabled={isServiceActionDisabled(serviceKind, busyKinds, alreadyOpen)}
-            onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? `${label} requested` : label}</button>;
+            onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? serviceKind === 'water' ? 'Complimentary water requested' : `${label} requested` : actionLabel}</button>;
         })}
       </div>}
+      {available && open && canRequestWater && <p className="text-xs">Complimentary water is a staff request, not a purchase.</p>}
+      {paidWater && onOpenPaidWater && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-current/20 p-3">
+        <button type="button" className={button} onClick={() => onOpenPaidWater(paidWater.id)}>View bottled water (paid)</button>
+        <p className="text-xs">Choose size and quantity from the menu and review your cart before ordering.</p>
+      </div>}
+      {waterIssue && <p role="status" className="text-xs">Water options could not refresh. Other table tools still work.{' '}
+        <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>Retry water options</button></p>}
       {(availabilityIssue || statusIssue) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
         {availabilityIssue ? 'Table service could not refresh. Reconnect to try again.' : 'Some service statuses could not refresh. The last known statuses are shown.'}
       </p>}

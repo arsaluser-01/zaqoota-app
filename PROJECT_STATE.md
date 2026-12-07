@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · separate complimentary and paid water
+
+Free water is an unpriced service request, distinct from paid bottled water routed through the normal catalog and checkout. Previously service-enabled restaurants keep complimentary water until explicitly changed. The owner chooses a published eligible item; no bottle or price is inferred.
+
 ## 8 December · operator package drafts and foreground alert tone
 
 Package proposals are append-only operator-MFA drafts, separate from assignable published plans. Staff can test a foreground Web Audio tone separately from recurring alerts. Browser playback confirmation is not proof of physical sound.

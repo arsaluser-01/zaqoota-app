@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · separate complimentary and paid water
+
+Confirm legacy service still works and paid water follows the expected dish options with protected synthetic fixtures. Leave real table orders and hosted tenant settings untouched during quality checks.
+
 ## 8 December · operator package drafts and foreground alert tone
 
 Apply only the additive package-drafts migration to protected staging after exact CI and SQL checks; keep package publication, assignment and billing out of scope for this slice. Verify alert device audio and locked-screen behavior separately.

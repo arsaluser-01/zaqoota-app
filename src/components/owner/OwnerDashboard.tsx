@@ -39,6 +39,7 @@ import { PublishStatusModal } from './PublishStatusModal';
 import { OwnerOverview } from './OwnerOverview';
 import { OwnerQrSection } from './OwnerQrSection';
 import { OwnerOrderingSection } from './OwnerOrderingSection';
+import OwnerWaterOptions from '../service/OwnerWaterOptions';
 import { OwnerMenuImport } from './OwnerMenuImport';
 import { StructuredMenuImport } from './StructuredMenuImport';
 import { OwnerBrandingSection } from './OwnerBrandingSection';
@@ -948,7 +949,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             )}
 
             {activeOwnerTab === 'ordering' && activeRestaurant && canManageOrdering && (
-              <OwnerOrderingSection key={activeRestaurant.id} restaurant={activeRestaurant} />
+              <>
+                <OwnerOrderingSection key={activeRestaurant.id} restaurant={activeRestaurant} />
+                {menuReady && <OwnerWaterOptions key={'water:' + activeRestaurant.id} restaurantId={activeRestaurant.id} menuItems={menuItems} />}
+              </>
             )}
             {menuReady && activeOwnerTab === 'import' && activeRestaurant && canImportMenu && (
               <div className="space-y-5">

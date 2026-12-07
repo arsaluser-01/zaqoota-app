@@ -736,6 +736,7 @@ function Application() {
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
+              menuItems={translatedMenu.items} onOpenPaidWater={openDish}
               orderStatus={route.code.toLowerCase() !== 'demo'
                 ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} /> : undefined}
             />

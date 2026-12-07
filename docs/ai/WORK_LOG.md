@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · separate complimentary and paid water
+
+V3 F05 candidate: 23 isolated service/migration checks and nine helper plus synthetic interaction checks. Normal cart continues to own prices, options and quantities; complimentary service still uses its existing retry and moderation limits.
+
 ## 8 December · operator package drafts and foreground alert tone
 
 V3 admin drafts and F15 candidate: 22 isolated package SQL assertions, 11 helper cases and one local UI check; 15 focused sound/alert cases including browser denial and stale mute. No package publication/assignment, charges, hosted write or push service tested.
