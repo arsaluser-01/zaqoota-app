@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · add read-only menu, QR setup and import diagnostics
+
+Restaurant operators can request a timestamped snapshot of publication, table-service configuration, available dishes and saved import counts. The snapshot is separate from billing. It uses the existing operator MFA gate and returns only counts and configuration, not table labels, imported contents or customer records. Thirty focused UI/data-boundary tests and nine isolated PostgreSQL assertions passed. Hosted verification remains separate.
+
 ## 7 December · keep billing history available when totals fail
 
 The restaurant’s all-time financial totals now load and retry separately. A report failure shows unavailable instead of zero without hiding the subscription, support snapshot, or billing history. Twenty-eight focused mocked and SSR checks passed.

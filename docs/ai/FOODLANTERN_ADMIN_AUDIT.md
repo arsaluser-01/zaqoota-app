@@ -35,3 +35,5 @@ Portfolio shortcut cards now ignore any hidden directory search. The first read-
 The earlier report split accidentally left the overview catalog empty. It now has its own loading, empty, success and retry states. A transient catalog failure does not hide restaurant details, and an unavailable or unpublished package is not silently replaced.
 
 A separate financial totals failure no longer makes the whole restaurant workspace look down. Fresh totals use the existing restaurant-scoped report and preserve a real zero without inventing one from an incomplete payload.
+
+Menu/QR/support diagnostics are on demand. Stored configuration is not QR hardware acceptance or delivery; saved imports do not measure extraction success. The private aggregate function checks the established platform operator with verified MFA; the public wrapper is security invoker. No customer rows or mutation functions. SQL fixture uses synthetic tenants and scoped allow/deny cases. Revert frontend selection first if needed; the additive read-only routine can be retired after a separate reviewed staging change.

@@ -39,7 +39,8 @@ export async function operatorReport(
     | 'get_operator_billing'
     | 'get_operator_dashboard'
     | 'get_operator_restaurant_page'
-    | 'get_operator_financial_totals',
+    | 'get_operator_financial_totals'
+    | 'get_operator_menu_diagnostics',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
@@ -147,4 +148,33 @@ export async function readOperatorFinancialTotals(client: RpcClient, restaurant:
   if (!financialFields.every((key) => Number.isSafeInteger(data[key]) && data[key] >= 0))
     throw Error('Could not load financial totals.');
   return data;
+}
+
+export type OperatorMenuDiagnostics = {
+  checked_at: string;
+  published: boolean;
+  table_service_configured: boolean | null;
+  configured_service_tables: number;
+  active_menu_items: number;
+  saved_menu_imports: number;
+};
+
+export async function readOperatorMenuDiagnostics(client: RpcClient, restaurant: string): Promise<OperatorMenuDiagnostics> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_menu_diagnostics', {
+    p_restaurant: restaurant,
+  }));
+  const counts = ['configured_service_tables', 'active_menu_items', 'saved_menu_imports'] as const;
+  if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)) ||
+      typeof data.published !== 'boolean' ||
+      (data.table_service_configured !== null && typeof data.table_service_configured !== 'boolean') ||
+      !counts.every((key) => Number.isSafeInteger(data[key]) && data[key] >= 0))
+    throw Error('Could not read menu support diagnostics.');
+  return {
+    checked_at: data.checked_at,
+    published: data.published,
+    table_service_configured: data.table_service_configured,
+    configured_service_tables: data.configured_service_tables,
+    active_menu_items: data.active_menu_items,
+    saved_menu_imports: data.saved_menu_imports,
+  };
 }

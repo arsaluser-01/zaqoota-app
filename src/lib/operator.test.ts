@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -142,5 +142,22 @@ describe('independent restaurant financial totals', () => {
   it('does not convert expired operator access into an empty report', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
     await expect(readOperatorFinancialTotals({ rpc }, restaurant)).rejects.toMatchObject({ code: '42501' });
+  });
+});
+
+describe('restaurant menu diagnostics', () => {
+  const restaurant = '11111111-1111-4111-8111-111111111111';
+  const result = {
+    checked_at: '2026-12-07T04:00:00Z', published: true, table_service_configured: null,
+    configured_service_tables: 0, active_menu_items: 3, saved_menu_imports: 0,
+  };
+  it('keeps unsettled configuration distinct and returns only supported metrics', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, extra: ['omitted'] }, error: null });
+    await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).resolves.toEqual(result);
+    expect(rpc.mock.calls).toEqual([['get_operator_menu_diagnostics', { p_restaurant: restaurant }]]);
+  });
+  it('does not display partial diagnostics as zeroes', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, saved_menu_imports: undefined }, error: null });
+    await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read menu support diagnostics');
   });
 });

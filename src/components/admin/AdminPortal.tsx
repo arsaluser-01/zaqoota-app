@@ -12,6 +12,7 @@ import AdminShell from './AdminShell';
 import { Store, ArrowUpRight } from 'lucide-react';
 import AdminBilling from './AdminBilling';
 import AdminOverview from './AdminOverview';
+import AdminMenuDiagnostics from './AdminMenuDiagnostics';
 import {
   adminLocation,
   adminOverviewFilter,
@@ -663,6 +664,7 @@ export default function AdminPortal() {
                     </div>
                   </dl>
                 </section>
+                <AdminMenuDiagnostics key={`diagnostics-${selected}`} restaurant={selected} onAccessLost={check} />
                 <AdminBilling
                   key={selected}
                   restaurant={selected}
