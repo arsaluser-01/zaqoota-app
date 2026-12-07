@@ -15,6 +15,7 @@ import AdminOverview from './AdminOverview';
 import AdminMenuDiagnostics from './AdminMenuDiagnostics';
 import AdminOperationsDiagnostics from './AdminOperationsDiagnostics';
 import AdminSupportChecks from './AdminSupportChecks';
+import AdminGuestActivity from './AdminGuestActivity';
 import AdminArDiagnostics from './AdminArDiagnostics';
 import AdminGuestDiagnostics from './AdminGuestDiagnostics';
 import {
@@ -673,6 +674,7 @@ export default function AdminPortal() {
                   <AdminOperationsDiagnostics key={`operations-${selected}`} restaurant={selected} onAccessLost={check} />
                   <AdminGuestDiagnostics key={`guest-${selected}`} restaurant={selected} onAccessLost={check} />
                   <AdminArDiagnostics key={`ar-${selected}`} restaurant={selected} onAccessLost={check} />
+                  <AdminGuestActivity key={`activity-${selected}`} restaurant={selected} onAccessLost={check} />
                 </AdminSupportChecks>
                 <AdminBilling
                   key={selected}

@@ -7,7 +7,7 @@ export default function AdminSupportChecks({ children }: { children: ReactNode }
         Restaurant support checks
       </summary>
       <div className="space-y-4 px-5 pb-5">
-        <p className="text-sm">Read-only checks for menu and QR setup, orders and staffing, guest features, and AR models.</p>
+        <p className="text-sm">Read-only checks for menu and QR setup, orders and staffing, guest features and activity, and AR models.</p>
         {children}
       </div>
     </details>

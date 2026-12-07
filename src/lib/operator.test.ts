@@ -1,3 +1,4 @@
+import { readOperatorGuestActivity } from './operator';
 import { maySubmitOperatorBilling, readOperatorBillingSnapshot } from './operator';
 import { readOperatorArDiagnostics } from './operator';
 import { describe, it, expect, vi } from 'vitest';
@@ -271,5 +272,19 @@ describe('core operator billing snapshot', () => {
     expect(maySubmitOperatorBilling(false,false)).toBe(false);
     expect(maySubmitOperatorBilling(false,true)).toBe(true);
     expect(maySubmitOperatorBilling(true,false)).toBe(true);
+  });
+});
+
+describe('operator recorded guest activity', () => {
+  const restaurant='synthetic-restaurant';
+  const data={checked_at:'2026-12-07T07:30:00Z',menu_opens:1,dish_views:0,ar_starts:0,ar_failures:2};
+  it('keeps real zeroes and independent event counts, without returning event details', async () => {
+    const rpc=vi.fn().mockResolvedValue({data:{...data,event_rows:['omitted']},error:null});
+    await expect(readOperatorGuestActivity({rpc},restaurant)).resolves.toEqual(data);
+    expect(rpc.mock.calls).toEqual([['get_operator_guest_activity',{p_restaurant:restaurant}]]);
+  });
+  it.each([{dish_views:undefined},{menu_opens:-1},{ar_starts:'0'}])('rejects an invalid or unavailable count: %j',async patch=>{
+    const rpc=vi.fn().mockResolvedValue({data:{...data,...patch},error:null});
+    await expect(readOperatorGuestActivity({rpc},restaurant)).rejects.toThrow('Could not read guest activity');
   });
 });

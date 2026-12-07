@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · show recorded guest activity without diner details
+
+The restaurant support checks can now show recorded menu opens, dish views, AR starts and AR failures from the preceding 168 hours. Repeated events count; zero does not establish no use. No event rows, unique guest counts, conversion or playback rates are exposed. Forty-seven focused app tests and eleven isolated SQL assertions passed.
+
 ## 7 December · show photo and Urdu dish-name coverage
 
 Menu diagnostics now count available dishes with neither a configured poster nor a same-restaurant gallery reference, and dishes that use their original name when the Urdu menu is shown. These are setup counts, not file delivery or translation quality tests. Existing admin access and tenant records are unchanged. Forty-five focused app checks and ten isolated SQL assertions passed.

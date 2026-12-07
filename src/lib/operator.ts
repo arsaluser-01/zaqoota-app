@@ -43,7 +43,8 @@ export async function operatorReport(
     | 'get_operator_menu_diagnostics'
     | 'get_operator_operations_diagnostics'
     | 'get_operator_guest_diagnostics'
-    | 'get_operator_ar_diagnostics',
+    | 'get_operator_ar_diagnostics'
+    | 'get_operator_guest_activity',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
@@ -292,4 +293,24 @@ export async function readOperatorBillingSnapshot(client: RpcClient, restaurant:
 
 export function maySubmitOperatorBilling(writeReady: boolean, pending: boolean) {
   return writeReady || pending;
+}
+
+const activityCounts = ['menu_opens', 'dish_views', 'ar_starts', 'ar_failures'] as const;
+
+export type OperatorGuestActivity = Record<typeof activityCounts[number], number> & { checked_at: string };
+
+export async function readOperatorGuestActivity(client: RpcClient, restaurant: string): Promise<OperatorGuestActivity> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_guest_activity', {
+    p_restaurant: restaurant,
+  }));
+  if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)) ||
+      !activityCounts.every(key => Number.isSafeInteger(data[key]) && data[key] >= 0))
+    throw Error('Could not read guest activity.');
+  return {
+    checked_at: data.checked_at,
+    menu_opens: data.menu_opens,
+    dish_views: data.dish_views,
+    ar_starts: data.ar_starts,
+    ar_failures: data.ar_failures,
+  };
 }
