@@ -72,3 +72,32 @@ describe('base menu response integrity before pricing',()=>{
     expect(got.snapshot).toEqual(snapshot);
   });
 });
+
+describe('published listings without a category',()=>{
+  it('shows a category-free restaurant and keeps diner item IDs unchanged',async()=>{
+    readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,categories:[],items:[{...dish,category_id:null}]}});
+    const result=await fetchPricedMenu('cafe');
+    expect(result.errorType).toBeNull();
+    const category=result.data?.categories[0];
+    expect(category).toMatchObject({name:'Other items',name_ur:'دیگر آئٹمز'});
+    expect(result.data?.items[0]).toMatchObject({id:dish.id,category_id:category?.id,price:100});
+  });
+  it('keeps existing groups and handles a conflict with the display category ID',async()=>{
+    const id='__foodlantern_other_items__';
+    const categories=[...menu.data.categories,{id,name:'Existing'}];
+    const ungrouped={...dish,id:'uncategorized',category_id:null};
+    readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,categories,items:[dish,ungrouped]}});
+    const result=await fetchPricedMenu('cafe');
+    expect(result.data?.categories.slice(0,2)).toEqual(categories);
+    const other=result.data?.categories.at(-1);
+    expect(other?.id).not.toBe(id);
+    expect(result.data?.items.map(item=>item.category_id)).toEqual(['drinks',other?.id]);
+    expect(ungrouped.category_id).toBeNull();
+  });
+  it('continues to reject missing or non-null invalid category values',async()=>{
+    for (const category_id of [undefined,{},'',false]) {
+      readMenu.mockResolvedValueOnce({...menu,data:{...menu.data,items:[{...dish,category_id}]}});
+      await expect(fetchPricedMenu('cafe')).resolves.toMatchObject({data:null,errorType:'server_error',snapshot:null});
+    }
+  });
+});

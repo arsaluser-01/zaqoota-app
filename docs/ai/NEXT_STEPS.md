@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · listings without categories
+
+On the exact protected preview, verify the synthetic restaurant menu root and public listing as a diner. Confirm the Other items group, dish links, and no checkout/tenant changes.
+
 ## 8 December · in-app order-value summary
 
 After CI and the exact protected-preview rollout, verify the selected restaurant’s 7- and 30-day aggregate from a signed-in QA session without submitting, editing, or settling any orders.

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · listings without categories
+
+Reproduced the staging preview error at both the menu root and dish URL. The fixture has two published items with null category IDs and no category rows. Added a localized display group and regression tests without changing menu data.
+
 ## 8 December · in-app order-value summary
 
 Added a read-only, MFA-scoped order-value summary. Isolated PostgreSQL verified status, currency, decimal arithmetic, restaurant and time isolation. Local UI checks verified the latest selected period wins and amounts are not presented as payments.

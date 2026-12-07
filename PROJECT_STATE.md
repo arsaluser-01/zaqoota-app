@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · listings without categories
+
+Menus with published items whose category is explicitly null show them in a display-only Other items group. Dish IDs and order validation are unchanged. Missing and invalid category values still fail validation.
+
 ## 8 December · in-app order-value summary
 
 The selected restaurant’s workspace can summarize 7 or 30 days of in-app order value by status and currency. Cancelled amounts are excluded. This is not paid sales, refunds, settlements, or POS revenue.

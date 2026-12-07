@@ -43,7 +43,7 @@ function hasDisplayableMenu(value: unknown): boolean {
     Array.isArray(value.categories) && value.categories.every(category =>
       record(category) && menuId(category.id) && text(category.name) && menuText(category.name_ur)) &&
     Array.isArray(value.items) && value.items.every(item =>
-      record(item) && menuId(item.id) && menuId(item.category_id) && text(item.name) &&
+      record(item) && menuId(item.id) && (item.category_id === null || menuId(item.category_id)) && text(item.name) &&
       price(item.price) && menuText(item.description) && menuText(item.name_ur) && menuText(item.description_ur) &&
       (item.order_options == null || (Array.isArray(item.order_options) && item.order_options.every(group =>
         record(group) && menuText(group.name_ur) && Array.isArray(group.choices) && group.choices.every(choice =>
@@ -75,5 +75,24 @@ export async function fetchPricedMenu(code: string) {
     data: null, error: 'The menu response was incomplete.', errorType: 'server_error' as const, snapshot: null,
   };
 
-  return { ...menu, data: { ...menu.data, items: pricedDishes(menu.data.items, snapshot) }, snapshot };
+  const { categories, items } = menu.data;
+  if (!items.some(item => item.category_id === null)) {
+    return { ...menu, data: { ...menu.data, items: pricedDishes(items, snapshot) }, snapshot };
+  }
+
+  // A NULL category is a valid published item. Group it for display only.
+  // Never send a synthetic category to the server or modify an item's actual ID.
+  const used = new Set([...categories.map(category => String(category.id)), ...items.map(item => String(item.category_id))]);
+  let other = '__foodlantern_other_items__';
+  while (used.has(other)) other += '_';
+  const displayItems = items.map(item => item.category_id === null ? { ...item, category_id: other } : item);
+  return {
+    ...menu,
+    data: {
+      ...menu.data,
+      categories: [...categories, { id:other, name:'Other items', name_ur:'دیگر آئٹمز' }],
+      items: pricedDishes(displayItems, snapshot),
+    },
+    snapshot,
+  };
 }
