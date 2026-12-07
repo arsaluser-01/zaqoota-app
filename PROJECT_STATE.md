@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · review loyalty changes before saving
+
+Owner loyalty settings now show an unsaved guest preview and require a review before saving changed rules. Unchanged settings are not submitted. An uncertain write asks to check current settings before any retry.
+
 ## 8 December · offline synthetic restore rehearsal
 
 An optional isolated restore rehearsal verifies the existing backup container with generated database rows and media only. It adds no app dependencies or monitoring and does not prove production recovery.

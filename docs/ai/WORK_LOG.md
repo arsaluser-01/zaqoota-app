@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · review loyalty changes before saving
+
+V3 loyalty review: twelve focused validation tests and one synthetic interaction passed. Saving uses the existing owner-only operation. Amounts retain exact minor units, stamp balances are not rewritten, and no hosted loyalty transaction was attempted.
+
 ## 8 December · offline synthetic restore rehearsal
 
 V3 recovery candidate: two local encrypted-container extraction and embedded database restore drills passed, with matched rows and media hash, reinstated constraints and tenant read scope, and wrong-key/corruption rejection. The drill clock is not operational RPO/RTO.

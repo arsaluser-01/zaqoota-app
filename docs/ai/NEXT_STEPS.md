@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · review loyalty changes before saving
+
+Verify the staged owner view using a legitimate signed-in role, without modifying a real rewards program. Actual earn/redeem acceptance still requires authorized qualifying test data.
+
 ## 8 December · offline synthetic restore rehearsal
 
 Independently verify current offsite backup recency, key access on a clean approved replacement machine, and timed managed-service recovery separately. Do not enable backup scheduling or open actual private backup data as part of this synthetic rehearsal.

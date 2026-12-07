@@ -2,37 +2,79 @@ import React, { useEffect, useRef, useState } from 'react';
 import { LoyaltyCardView } from '../MenuLoyalty';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import { OwnerMessage } from './OwnerMessage';
-import { adjust, loyaltyButton, loyaltyField, loyaltyPanel, readReport, saveProgram, toMinorUnits, type Program, type Report } from '../../lib/loyalty';
+import { adjust, loyaltyButton, loyaltyField, loyaltyPanel, readReport, saveProgram, type Program, type Report } from '../../lib/loyalty';
 import type { OwnerRestaurant } from '../../types/owner';
+import { loyaltyDraftChanges, prepareLoyaltyDraft } from '../../lib/ownerLoyaltyReview';
+
+const programFieldNames = {
+  enabled: 'Program availability', name: 'Program name', target: 'Stamps required', reward: 'Reward',
+  minimum_minor: 'Minimum purchase', terms: 'Program terms',
+} as const;
 
 function ProgramSettings({ restaurant, initial, onSaved }: { restaurant: OwnerRestaurant; initial: Program; onSaved: () => void }) {
+  const [saved, setSaved] = useState(initial);
   const [program, setProgram] = useState(initial);
   const [minimum, setMinimum] = useState((initial.minimum_minor / 100).toFixed(2));
+  const [review, setReview] = useState(false);
+  const [needsRecheck, setNeedsRecheck] = useState(false);
+  const busyRef = useRef(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
+  const draft = prepareLoyaltyDraft(program, minimum);
+  const changes = draft ? loyaltyDraftChanges(saved, draft) : [];
+  const clearReview = () => { setReview(false); setMessage(''); };
   function change<K extends keyof Program>(key: K, value: Program[K]) {
     setProgram(previous => ({ ...previous, [key]: value }));
-    setMessage('');
+    clearReview();
+  }
+  async function recheck() {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setBusy(true);
+    try {
+      const current = await readReport(restaurant.id, 0, true);
+      setSaved(current.program);
+      setReview(false);
+      setNeedsRecheck(false);
+      setError(false);
+      setMessage('Current settings checked. Review any remaining changes before saving.');
+    } catch {
+      setError(true);
+      setMessage('Could not recheck current settings. Your draft is unchanged.');
+    } finally { setBusy(false); busyRef.current = false; }
   }
   async function save(event: React.FormEvent) {
     event.preventDefault();
-    const minor = minimum.trim() ? toMinorUnits(minimum) : 0;
-    if (minor === null || minor > 100000000 || !program.name.trim() || !program.reward.trim()) {
+    if (busyRef.current || needsRecheck) return;
+    if (!draft) {
       setError(true);
-      setMessage('Enter a program name, reward and valid minimum purchase.');
+      setMessage('Check the name, reward, stamp threshold and minimum purchase. Use at most two decimal places for the purchase amount.');
       return;
     }
+    if (!changes.length) return;
+    if (!review) {
+      setError(false);
+      setMessage('');
+      setReview(true);
+      return;
+    }
+    busyRef.current = true;
     setBusy(true);
     try {
-      await saveProgram(restaurant.id, { ...program, minimum_minor: minor });
+      await saveProgram(restaurant.id, draft);
+      setSaved(draft);
+      setProgram(draft);
+      setReview(false);
       setError(false);
       setMessage('Program saved.');
       onSaved();
     } catch {
       setError(true);
-      setMessage('Could not save the program.');
-    } finally { setBusy(false); }
+      setReview(false);
+      setNeedsRecheck(true);
+      setMessage('Could not confirm the save. Check current settings before trying again.');
+    } finally { setBusy(false); busyRef.current = false; }
   }
 
   return <section className={loyaltyPanel}>
@@ -53,20 +95,33 @@ function ProgramSettings({ restaurant, initial, onSaved }: { restaurant: OwnerRe
           <input className={loyaltyField} required maxLength={200} value={program.reward} onChange={event => change('reward', event.target.value)} />
         </label>
         <label className="block text-sm">Minimum purchase ({restaurant.currency}, optional)
-          <input className={loyaltyField} inputMode="decimal" maxLength={10} value={minimum} onChange={event => setMinimum(event.target.value)} />
+          <input className={loyaltyField} inputMode="decimal" maxLength={10} value={minimum} onChange={event => { setMinimum(event.target.value); clearReview(); }} />
         </label>
         <label className="block text-sm sm:col-span-2">Program terms
           <textarea className={loyaltyField} rows={2} maxLength={1000} value={program.terms} onChange={event => change('terms', event.target.value)} />
         </label>
-        <div><button type="submit" className={loyaltyButton}>{busy ? 'Saving…' : 'Save program'}</button></div>
+        {review && draft && changes.length > 0 && <section aria-label="Review loyalty changes" className="space-y-2 rounded-xl border border-current/20 p-3 sm:col-span-2">
+          <h4 className="font-semibold">Review before saving</h4>
+          <p className="text-sm">Changing: {changes.map(field => programFieldNames[field]).join(', ')}.</p>
+          <p className="text-sm">Earned stamps stay in members’ balances. Saving invalidates outstanding one-time codes.</p>
+          {draft.target !== saved.target && <p className="text-sm">The reward threshold will change from {saved.target} to {draft.target} stamps. Members’ reward eligibility may change.</p>}
+          {draft.minimum_minor !== saved.minimum_minor && <p className="text-sm">The minimum on future qualifying purchases will change to {restaurant.currency} {(draft.minimum_minor / 100).toFixed(2)}.</p>}
+          {!draft.enabled && saved.enabled && <p className="text-sm">Enrollment, stamp issuance and redemption will pause until the program is enabled again.</p>}
+          <button type="button" className={loyaltyButton} onClick={clearReview}>Back to settings</button>
+        </section>}
+        <div><button type="submit" className={loyaltyButton} disabled={needsRecheck || (!!draft && !changes.length)}>
+          {busy ? 'Saving…' : review ? 'Confirm and save' : 'Review changes'}
+        </button></div>
       </fieldset>
     </form>
+    {needsRecheck && <button type="button" className={loyaltyButton} disabled={busy} onClick={() => void recheck()}>Check current settings</button>}
     {message && <div role={error ? 'alert' : 'status'} className="text-sm"><OwnerMessage message={message} fallback="Could not save the program." /></div>}
-    <p className="text-sm">Existing stamps carry over. Saving new requirements invalidates outstanding codes. Disabling the program pauses enrollment, stamp issuance and redemption while keeping balances.</p>
     <details className="space-y-2">
       <summary className="min-h-11 cursor-pointer content-center font-semibold">Preview customer card</summary>
-      <LoyaltyCardView program={{ ...program, target: Math.max(1, program.target), minimum_minor: toMinorUnits(minimum) ?? 0 }}
-        restaurant={restaurant.name} balance={0} currency={restaurant.currency} />
+      <p className="text-sm">Unsaved guest preview. Purchases do not award stamps automatically in this preview.</p>
+      {!draft ? <p className="text-sm">Enter valid settings to see the card.</p>
+        : draft.enabled ? <LoyaltyCardView program={draft} restaurant={restaurant.name} balance={0} joined={false} currency={restaurant.currency} />
+          : <p className="text-sm">The rewards card is not shown to diners while the program is paused.</p>}
     </details>
   </section>;
 }
