@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminLocation, readAdminLocation, restaurantIdValid } from './adminNavigation';
+import { adminLocation, adminOverviewFilter, readAdminLocation, restaurantIdValid } from './adminNavigation';
 const id='50000000-0000-4000-8000-000000000003';
 describe('Admin URL navigation',()=>{
  it('preserves list search/page through details, back, forward and refresh',()=>{
@@ -27,5 +27,9 @@ describe('Admin URL navigation',()=>{
    const detail=adminLocation('name',25,id,'?status=expired&sort=name');
    expect(detail).toContain('status=expired');expect(detail).toContain('sort=name');
    expect(adminLocation('name',25,null,detail.split('?')[1])).not.toContain('restaurant=');
+ });
+ it('opens a portfolio total with no hidden directory search or filters', () => {
+   expect(adminOverviewFilter('active')).toEqual({ view: 'restaurants', status: 'active', publication: 'all', search: '', sort: 'newest' });
+   expect(adminOverviewFilter('all').status).toBe('all');
  });
 });

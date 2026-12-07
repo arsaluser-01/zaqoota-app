@@ -12,3 +12,7 @@ export function adminLocation(search: string, offset: number, restaurant: string
   }
   return '/admin' + (p.size ? '?' + p.toString() : '');
 }
+
+export function adminOverviewFilter(status: string) {
+  return { view: 'restaurants', status, publication: 'all', search: '', sort: 'newest' };
+}

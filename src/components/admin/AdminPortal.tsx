@@ -13,6 +13,7 @@ import AdminBilling from './AdminBilling';
 import AdminOverview from './AdminOverview';
 import {
   adminLocation,
+  adminOverviewFilter,
   readAdminLocation,
   restaurantIdValid,
 } from '../../lib/adminNavigation';
@@ -65,7 +66,7 @@ export default function AdminPortal() {
   function changeControls(next: Record<string, string>, resetPage = true) {
     const p = new URLSearchParams(window.location.search);
     for (const [k, v] of Object.entries(next)) {
-      if (v === 'all' || v === 'newest' || v === 'overview') p.delete(k);
+      if (!v || v === 'all' || v === 'newest' || v === 'overview') p.delete(k);
       else p.set(k, v);
     }
     p.delete('restaurant');
@@ -77,6 +78,7 @@ export default function AdminPortal() {
       url,
     );
     const c = controls();
+    setSearch(readAdminLocation(url.split('?')[1] ?? '').search);
     setView(c.view);
     setPublication(c.publication);
     setStatus(c.status);
@@ -582,13 +584,7 @@ export default function AdminPortal() {
             <AdminOverview
               data={dashboard}
               onOpen={(id) => navigate(id)}
-              onFilter={(status) =>
-                changeControls({
-                  view: 'restaurants',
-                  status,
-                  publication: 'all',
-                })
-              }
+              onFilter={(status) => changeControls(adminOverviewFilter(status))}
             />
           ) : selected ? (
             detail && (
@@ -660,7 +656,6 @@ export default function AdminPortal() {
                     <button
                       className="mt-4 min-h-11 underline"
                       onClick={() => {
-                        setSearch('');
                         changeControls({
                           search: '',
                           publication: 'all',

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · make platform totals open the matching restaurant list
+
+The portfolio cards show global totals. Their directory shortcuts now clear retained search and publication filters and reset to the first page with the intended subscription filter. Back navigation preserves prior URL state. Twenty-one focused operator and navigation tests passed.
+
 ## 7 December · recover from a stalled operator access check
 
 An unresponsive operator session, access check or MFA-method lookup now surfaces an explicit Retry after 12 seconds instead of leaving the portal on Checking operator access. No change to who can sign in, what an operator may see, or the MFA requirement. Sixteen focused operator tests passed; protected browser review remains open.
