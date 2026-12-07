@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · add read-only order, service and staffing visibility
+
+Selected restaurant diagnostics show new order batches over 24 hours, currently open service requests under 4 hours and configured waiter availability. The snapshot uses only aggregates and the existing operator MFA gate. Thirty-three focused tests and 13 isolated PostgreSQL assertions passed.
+
 ## 7 December · add read-only menu, QR setup and import diagnostics
 
 Restaurant operators can request a timestamped snapshot of publication, table-service configuration, available dishes and saved import counts. The snapshot is separate from billing. It uses the existing operator MFA gate and returns only counts and configuration, not table labels, imported contents or customer records. Thirty focused UI/data-boundary tests and nine isolated PostgreSQL assertions passed. Hosted verification remains separate.

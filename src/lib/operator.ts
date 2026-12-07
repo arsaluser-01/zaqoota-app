@@ -40,7 +40,8 @@ export async function operatorReport(
     | 'get_operator_dashboard'
     | 'get_operator_restaurant_page'
     | 'get_operator_financial_totals'
-    | 'get_operator_menu_diagnostics',
+    | 'get_operator_menu_diagnostics'
+    | 'get_operator_operations_diagnostics',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
@@ -177,4 +178,29 @@ export async function readOperatorMenuDiagnostics(client: RpcClient, restaurant:
     active_menu_items: data.active_menu_items,
     saved_menu_imports: data.saved_menu_imports,
   };
+}
+
+const operationCountKeys = {
+  orders: ['submitted', 'confirmed', 'served', 'cancelled'],
+  requests: ['pending', 'accepted'],
+  staff: ['available', 'break', 'off_shift'],
+} as const;
+
+export type OperatorOperationsDiagnostics = { checked_at: string } & {
+  [Group in keyof typeof operationCountKeys]: Record<typeof operationCountKeys[Group][number], number>
+};
+
+export async function readOperatorOperationsDiagnostics(client: RpcClient, restaurant: string): Promise<OperatorOperationsDiagnostics> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_operations_diagnostics', {
+    p_restaurant: restaurant,
+  }));
+  if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)))
+    throw Error('Could not read operations diagnostics.');
+  const groups = Object.fromEntries(Object.entries(operationCountKeys).map(([group, keys]) => {
+    const metrics = data[group];
+    if (!metrics || !keys.every((key) => Number.isSafeInteger(metrics[key]) && metrics[key] >= 0))
+      throw Error('Could not read operations diagnostics.');
+    return [group, Object.fromEntries(keys.map(key => [key, metrics[key]]))];
+  }));
+  return { checked_at: data.checked_at, ...groups } as OperatorOperationsDiagnostics;
 }

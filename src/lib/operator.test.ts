@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorOperationsDiagnostics, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -159,5 +159,28 @@ describe('restaurant menu diagnostics', () => {
   it('does not display partial diagnostics as zeroes', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: { ...result, saved_menu_imports: undefined }, error: null });
     await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read menu support diagnostics');
+  });
+});
+
+describe('restaurant operations diagnostics', () => {
+  const restaurant = '11111111-1111-4111-8111-111111111111';
+  const result = {
+    checked_at: '2026-12-07T04:30:00Z',
+    orders: { submitted: 0, confirmed: 2, served: 1, cancelled: 1 },
+    requests: { pending: 0, accepted: 1 },
+    staff: { available: 2, break: 0, off_shift: 1 },
+  };
+  it('returns only named aggregate fields and keeps real zeroes', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, orders: { ...result.orders, extras: [] } }, error: null });
+    await expect(readOperatorOperationsDiagnostics({ rpc }, restaurant)).resolves.toEqual(result);
+    expect(rpc.mock.calls).toEqual([['get_operator_operations_diagnostics', { p_restaurant: restaurant }]]);
+  });
+  it('rejects unavailable or invalid counts instead of substituting zeroes', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, staff: { ...result.staff, off_shift: -1 } }, error: null });
+    await expect(readOperatorOperationsDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read operations diagnostics');
+  });
+  it('preserves the access error so the portal can re-check the session', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
+    await expect(readOperatorOperationsDiagnostics({ rpc }, restaurant)).rejects.toMatchObject({ code: '42501' });
   });
 });
