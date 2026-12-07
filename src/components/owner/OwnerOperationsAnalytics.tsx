@@ -90,7 +90,11 @@ export function OwnerOperationsAnalyticsPanel({ report, days, selection }: {
   const detailId = useId();
   return <section className="space-y-3" aria-labelledby="operations-analytics-title">
     <div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div>
-    <div className="flex items-start gap-2 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] p-3"><Activity className="w-4 h-4 mt-0.5 shrink-0 text-[#9E7B35] dark:text-[#C5A059]"/><p className={`text-xs leading-relaxed ${muted}`}>Numbers come from recorded Zaqoota orders, service requests, feedback and loyalty activity. Order totals are not POS bills or settled revenue. Insights use transparent rules, not AI predictions.</p></div><Summary report={report} selected={selected} onSelect={setSelected} detailId={detailId}/><Detail report={report} selected={selected} id={detailId}/><Insight report={report}/>
+    <div className="flex items-start gap-2 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] p-3"><Activity className="w-4 h-4 mt-0.5 shrink-0 text-[#9E7B35] dark:text-[#C5A059]"/><p className={`text-xs leading-relaxed ${muted}`}>Numbers come from recorded Zaqoota orders, service requests, feedback and loyalty activity. Order totals are not POS bills or settled revenue. Insights use transparent rules, not AI predictions.</p></div><Summary report={report} selected={selected} onSelect={setSelected} detailId={detailId}/>
+    {selected !== 'service' && <p className={`text-xs ${muted}`}>{report.service.total === 0
+      ? 'No guest service requests in this period.'
+      : `Response-time sample: ${n(report.service.response_sample_count)} accepted responses. Unanswered requests are excluded.`}</p>}
+    <Detail report={report} selected={selected} id={detailId}/><Insight report={report}/>
   </section>;
 }
 
