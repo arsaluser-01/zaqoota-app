@@ -160,12 +160,15 @@ export type OperatorMenuDiagnostics = {
   configured_service_tables: number;
   active_menu_items: number;
   saved_menu_imports: number;
+  items_without_configured_photo?: number;
+  items_using_original_name_in_urdu?: number;
 };
 
 export async function readOperatorMenuDiagnostics(client: RpcClient, restaurant: string): Promise<OperatorMenuDiagnostics> {
   const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_menu_diagnostics', {
     p_restaurant: restaurant,
   }));
+  const coverageKeys = ['items_without_configured_photo', 'items_using_original_name_in_urdu'] as const;
   const counts = ['configured_service_tables', 'active_menu_items', 'saved_menu_imports'] as const;
   if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)) ||
       typeof data.published !== 'boolean' ||
@@ -179,6 +182,9 @@ export async function readOperatorMenuDiagnostics(client: RpcClient, restaurant:
     configured_service_tables: data.configured_service_tables,
     active_menu_items: data.active_menu_items,
     saved_menu_imports: data.saved_menu_imports,
+    ...Object.fromEntries(coverageKeys.filter((key) =>
+      Number.isSafeInteger(data[key]) && data[key] >= 0 && data[key] <= data.active_menu_items
+    ).map((key) => [key, data[key]])),
   };
 }
 

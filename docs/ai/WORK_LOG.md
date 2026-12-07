@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · show photo and Urdu dish-name coverage
+
+Menu diagnostics now count available dishes with neither a configured poster nor a same-restaurant gallery reference, and dishes that use their original name when the Urdu menu is shown. These are setup counts, not file delivery or translation quality tests. Existing admin access and tenant records are unchanged. Forty-five focused app checks and ten isolated SQL assertions passed.
+
 ## 7 December · recover unavailable billing details
 
 The admin billing screen rejects incomplete history or amount data, bounds stalled reads, and lets operators retry core billing separately from financial totals. The last loaded detail remains visible on a transient refresh failure, with new actions disabled; the same already captured request can still be retried. Fifty-four focused tests and a helper type check passed. No billing records or permissions were changed.

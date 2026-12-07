@@ -50,11 +50,13 @@ export default function AdminMenuDiagnostics({ restaurant, onAccessLost }: {
               ['Tables configured for service', data.configured_service_tables],
               ['Available menu items', data.active_menu_items],
               ['Saved menu import runs', data.saved_menu_imports],
+              ['Available items without a configured photo', data.items_without_configured_photo ?? 'Unavailable'],
+              ['Available items using their original name in Urdu', data.items_using_original_name_in_urdu ?? 'Unavailable'],
             ].map(([label, value]) => (
               <div key={label}><dt className="opacity-70">{label}</dt><dd className="font-semibold">{value}</dd></div>
             ))}
           </dl>
-          <p className="mt-3 text-xs">Checked {new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} PKT. Counts reflect stored setup, not QR scans or device delivery. Saved imports do not measure extraction success.</p>
+          <p className="mt-3 text-xs">Checked {new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} PKT. Counts reflect stored setup, not QR scans or device delivery. Saved imports do not measure extraction success. Photo checks look for a stored poster or gallery reference, not whether a file loads. Urdu fallback is allowed and is not a translation quality check.</p>
         </>
       )}
     </section>

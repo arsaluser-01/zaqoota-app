@@ -158,6 +158,15 @@ describe('restaurant menu diagnostics', () => {
     await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).resolves.toEqual(result);
     expect(rpc.mock.calls).toEqual([['get_operator_menu_diagnostics', { p_restaurant: restaurant }]]);
   });
+  it('distinguishes catalog coverage zeroes from missing or impossible counts', async () => {
+    const rpc = vi.fn().mockResolvedValue({
+      data: { ...result, items_without_configured_photo: 0, items_using_original_name_in_urdu: 4, photo_paths: ['omitted'] },
+      error: null,
+    });
+    await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).resolves.toEqual({
+      ...result, items_without_configured_photo: 0,
+    });
+  });
   it('does not display partial diagnostics as zeroes', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: { ...result, saved_menu_imports: undefined }, error: null });
     await expect(readOperatorMenuDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read menu support diagnostics');
