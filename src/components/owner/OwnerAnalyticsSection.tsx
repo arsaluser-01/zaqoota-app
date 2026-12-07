@@ -15,6 +15,7 @@ const metricInfo = {
   ar_failed: { label: 'AR failures', detail: 'Recorded errors only', icon: TriangleAlert },
 };
 const fullCount = (value: number) => value.toLocaleString('en-GB');
+const viewShare = new Intl.NumberFormat('en-GB', { style: 'percent', maximumFractionDigits: 1 });
 const displayCount = (value: number) => value >= 1_000_000 ? new Intl.NumberFormat('en-GB', { notation: 'compact', maximumFractionDigits: 1 }).format(value) : fullCount(value);
 export function analyticsDate(date: string, year = true) {
   return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', ...(year ? { year: 'numeric' as const } : {}), timeZone: 'UTC' }).format(new Date(date + 'T00:00:00Z'));
@@ -76,12 +77,13 @@ export interface AnalyticsPanelProps {
 }
 export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error }: AnalyticsPanelProps) {
   const [metric, setMetric] = useState<AnalyticsMetric>('menu_open');
-  const metricId = useId();
+  const trendId = useId();
+  const titleId = useId();
   const available = !loading && !error ? report : null;
   const empty = available && analyticsMetrics.every(key => available.totals[key] === 0);
-  return <section className="space-y-4 sm:space-y-5 text-[#1C2520] dark:text-[#F5F2EB]" aria-labelledby="owner-analytics-title">
+  return <section className="space-y-4 sm:space-y-5 text-[#1C2520] dark:text-[#F5F2EB]" aria-labelledby={titleId}>
     <div className="flex flex-wrap items-start justify-between gap-4">
-      <div><h2 id="owner-analytics-title" className="text-2xl font-extrabold font-heading">Analytics</h2>
+      <div><h2 id={titleId} className="text-2xl font-extrabold font-heading">Analytics</h2>
         <p className={`text-xs mt-1 ${muted}`}>{available ? `${analyticsDate(available.start_date)} – ${analyticsDate(available.end_date)} · UTC` : `Last ${days} UTC calendar days · Includes today`}</p>
       </div>
       <div role="group" aria-label="Analytics date range" className={`${card} flex gap-1 p-1 rounded-2xl`}>
@@ -100,26 +102,37 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
       <p className={`max-w-md text-sm ${muted}`}>{error.message}</p><p className={`text-xs ${muted}`}>Your menu remains available. Missing data is not shown as zero.</p>
       <button type="button" onClick={onRetry} className={`${button} ${activeButton} inline-flex items-center gap-2 mt-2`}><RefreshCw className="w-4 h-4" />Try again</button>
     </div> : available ? <>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-        {analyticsMetrics.map(key => { const Icon = metricInfo[key].icon; return <section key={key} aria-label={metricInfo[key].label} className={`${card} p-4 min-w-0`}>
-          <div className={`flex items-start justify-between gap-2 text-xs ${muted}`}><span>{metricInfo[key].label}</span><Icon className="w-4 h-4 shrink-0 text-[#9E7B35] dark:text-[#C5A059]" /></div>
-          <p title={fullCount(available.totals[key])} aria-label={`${fullCount(available.totals[key])} ${metricInfo[key].label.toLowerCase()}`} className="text-2xl sm:text-3xl font-extrabold font-heading mt-3 mb-1 tabular-nums break-words">{displayCount(available.totals[key])}</p>
-          <p className={`text-xs ${muted}`}>{metricInfo[key].detail}</p>
-        </section>; })}
+      <div role="group" aria-label="Menu activity metrics" className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+        {analyticsMetrics.map(key => { const Icon = metricInfo[key].icon; const selected = key === metric; return <button type="button" key={key} aria-pressed={selected}
+          aria-controls={trendId} onClick={() => setMetric(key)} className={`${card} min-h-24 min-w-0 p-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] ${selected ? 'ring-2 ring-inset ring-[#65794D] dark:ring-[#C5A059]' : ''}`}>
+          <span className={`flex items-start justify-between gap-2 text-xs ${muted}`}><span>{metricInfo[key].label}</span><Icon aria-hidden="true" className="w-4 h-4 shrink-0 text-[#9E7B35] dark:text-[#C5A059]" /></span>
+          <span title={fullCount(available.totals[key])} className="block text-2xl sm:text-3xl font-extrabold font-heading my-1 tabular-nums break-words"><span aria-hidden="true">{displayCount(available.totals[key])}</span><span className="sr-only">{fullCount(available.totals[key])}</span></span>
+          <span className={`block text-xs ${muted}`}>{metricInfo[key].detail}</span>
+        </button>; })}
       </div>
       <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4 items-start">
-        <section className={`${card} p-4 sm:p-5 min-w-0`}>
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-4"><div><h3 className="text-base font-bold font-heading">Menu activity</h3><p className={`text-xs mt-1 ${muted}`}>Daily recorded totals · UTC</p></div>
-            {!empty && <><label htmlFor={metricId} className="sr-only">Activity metric</label><select id={metricId} value={metric} onChange={event => setMetric(event.target.value as AnalyticsMetric)} className="min-h-11 max-w-full w-full sm:w-auto text-xs rounded-xl px-3 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline-2 focus-visible:outline-[#C5A059]">{analyticsMetrics.map(key => <option key={key} value={key}>{metricInfo[key].label}</option>)}</select></>}
-          </div>
+        <section id={trendId} className={`${card} p-4 sm:p-5 min-w-0`} aria-label={metricInfo[metric].label + ' daily trend'}>
+          <div className="mb-4"><h3 className="text-base font-bold font-heading">{metricInfo[metric].label} by day</h3><p className={`text-xs mt-1 ${muted}`}>Daily recorded totals · UTC</p></div>
           {empty ? <div role="status" className="min-h-48 flex flex-col items-center justify-center text-center gap-3"><BarChart3 className="w-7 h-7 text-[#C5A059]" /><h4 className="font-bold text-sm">No recorded activity in this period</h4><p className={`text-xs max-w-sm ${muted}`}>This does not prove that nobody visited your menu.</p>{days === 7 && <button type="button" onClick={() => onDaysChange(30)} className={`${button} ${activeButton}`}>Try last 30 days</button>}</div> : <ActivityChart report={available} metric={metric} />}
         </section>
         <section className={`${card} p-4 sm:p-5 min-w-0`}>
-          <h3 className="text-base font-bold font-heading">Most-viewed dishes</h3><p className={`text-xs mt-1 mb-2 ${muted}`}>Dish detail opens, not orders · Last {days} days</p>
-          {available.popular_dishes.length ? <ol>{available.popular_dishes.map((dish, index) => <li key={dish.item_id ?? 'unattributed'} className="grid grid-cols-[20px_minmax(0,1fr)_auto] gap-3 items-center py-4 border-b last:border-0 border-[#E6E2D8] dark:border-[#2F3B32]">
-            <span className={`text-xs tabular-nums ${muted}`}>{String(index + 1).padStart(2, '0')}</span><span className="font-bold text-sm break-words [overflow-wrap:anywhere]">{dish.name}</span><span className="font-bold text-sm text-right tabular-nums" title={fullCount(dish.views)}>{displayCount(dish.views)}<span className={`block text-xs font-normal ${muted}`}>views</span></span>
-          </li>)}</ol> : <p className={`text-sm py-8 text-center ${muted}`}>No dish views recorded in this period.</p>}
-          {available.unattributed_dish_views > 0 && <p className={`text-xs mt-3 ${muted}`}>{fullCount(available.unattributed_dish_views)} dish views have no matching dish. Historical views include archived dishes.</p>}
+          <h3 className="text-base font-bold font-heading">Most-viewed dishes</h3>
+          <p className={`text-xs mt-1 mb-2 ${muted}`}>Up to 10 dishes · detail opens, not orders · last {days} days</p>
+          {available.popular_dishes.length ? <>
+            <p className={`text-xs ${muted}`}>Share is out of all {fullCount(available.totals.item_view)} recorded dish views, including unlisted and unattributed views.</p>
+            <ol className="mt-2">{available.popular_dishes.map((dish, index) => {
+              const share = dish.views / available.totals.item_view;
+              return <li key={dish.item_id ?? 'unattributed'} className="grid grid-cols-[20px_minmax(0,1fr)_auto] gap-2 items-center py-3 border-b last:border-0 border-[#E6E2D8] dark:border-[#2F3B32]">
+                <span aria-hidden="true" className={`text-xs tabular-nums ${muted}`}>{String(index + 1).padStart(2, '0')}</span>
+                <span className="font-bold text-sm break-words [overflow-wrap:anywhere]">{dish.name}
+                  <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#ECE8DD] dark:bg-[#2F3B32]"><span className="block h-full rounded-full bg-[#65794D] dark:bg-[#C5A059]" style={{width: share * 100 + '%'}} /></span>
+                </span>
+                <span className="font-bold text-sm text-right tabular-nums">{fullCount(dish.views)}<span className={`block text-xs font-normal ${muted}`}>{share < .001 ? '<0.1%' : viewShare.format(share)} of views</span></span>
+              </li>;
+            })}</ol>
+          </> : <p className={`text-sm py-8 text-center ${muted}`}>{available.totals.item_view > 0 ? 'Dish views were recorded, but no matching dishes were available to rank.' : 'No dish views recorded in this period.'}</p>}
+          {available.unattributed_dish_views > 0 && <p className={`text-xs mt-3 ${muted}`}>{fullCount(available.unattributed_dish_views)} dish views have no matching dish.</p>}
+          {available.totals.item_view > 0 && <p className={`text-xs mt-2 ${muted}`}>Historical views may include archived dishes.</p>}
         </section>
       </div>
       <details className={`${card} px-4 sm:px-5 py-3 text-xs ${muted}`}><summary className="min-h-9 content-center cursor-pointer font-bold text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline-2 focus-visible:outline-[#C5A059]">How to read these numbers</summary>

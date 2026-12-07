@@ -116,7 +116,7 @@ export function MenuFeedback({ code, table }: { code: string; table: string | nu
 
   if (!available) return null;
 
-  return <section className="mx-auto mt-3 max-w-md rounded-2xl border border-[#E6E2D8] p-3 text-start dark:border-[#2F3B32]">
+  return <section id="restaurant-feedback" tabIndex={-1} className="mx-auto mt-3 max-w-md scroll-mt-32 rounded-2xl border border-[#E6E2D8] p-3 text-start dark:border-[#2F3B32]">
     <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)}
       className="flex min-h-11 w-full items-center gap-2 px-1 font-semibold focus-visible:outline-2 focus-visible:outline-[#C5A059]">
       <MessageSquare aria-hidden="true" className="h-4 w-4" />

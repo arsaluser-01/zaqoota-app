@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · visit feedback and owner insights
+
+A table visit observed in this browser can show a closed notice and a link to enabled private feedback, without treating it as a payment or awarding loyalty. Owner analytics add drill-downs for existing report data with visible sample and period labels.
+
 ## 8 December · clearer restaurant rewards entry
 
 Restaurant rewards have a dedicated compact entry below dishes, with separate guest, earning and reward-ready labels. Guests see qualifying rules, not a made-up balance. No earning, redemption, account or payment logic changed.

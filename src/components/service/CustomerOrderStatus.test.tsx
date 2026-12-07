@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import CustomerOrderStatus, { currentCustomerOrderStatus, CustomerOrderStatusContent } from './CustomerOrderStatus';
 import type { CustomerTableOrder } from '../../lib/tableOrders';
 
+vi.mock('../../lib/feedback', () => ({ isFeedbackAvailable: vi.fn() }));
 vi.mock('../../lib/tableOrders', () => ({ getCustomerTableOrder: vi.fn() }));
 
 describe('read-only table order status', () => {
@@ -48,3 +49,25 @@ describe('read-only table order status', () => {
   });
 });
 
+
+describe('post-dining feedback handoff',()=>{
+  const closed = { session_id:'same',session_status:'closed',estimated_total:450,batches:[
+    {id:'batch',status:'served',lines:[{id:'line',quantity:1,name:'Private previous dish'}]},
+  ] } as CustomerTableOrder;
+  it('shows a generic closure, without amounts or order details, only for the observed served visit',()=>{
+    const status=currentCustomerOrderStatus(closed,'same');
+    const html=renderToStaticMarkup(<CustomerOrderStatusContent status={status} feedbackAvailable />);
+    expect(status).toEqual({ kind:'closed-visit' });
+    expect(html).toContain('Your table visit has closed');
+    expect(html).toContain('does not verify payment or award loyalty stamps');
+    expect(html).toContain('href="#restaurant-feedback"');
+    expect(html).not.toContain('Private previous dish');
+    expect(html).not.toContain('450');
+  });
+  it('keeps earlier or unserved visits hidden and suppresses feedback links when disabled',()=>{
+    expect(currentCustomerOrderStatus(closed,'different')).toEqual({kind:'empty'});
+    expect(currentCustomerOrderStatus({...closed,batches:closed.batches.map(b=>({...b,status:'cancelled'}))},'same')).toEqual({kind:'empty'});
+    const html=renderToStaticMarkup(<CustomerOrderStatusContent status={currentCustomerOrderStatus(closed,'same')} />);
+    expect(html).not.toContain('href=');
+  });
+});

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · visit feedback and owner insights
+
+V3 F07 and F09 candidate: five focused table-status tests and five owner analytics drill-down tests passed in isolated workspaces, plus a synthetic analytics UI interaction. No migrations or new dependencies. This does not verify signed-in hosted views or real rewards qualification.
+
 ## 8 December · clearer restaurant rewards entry
 
 F06 first slice: seven customer loyalty tests passed, including real distinctions among the rendered guest, member and reward-ready states. Earn and redemption acceptance still requires legitimate eligible fixtures.

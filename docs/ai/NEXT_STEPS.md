@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · visit feedback and owner insights
+
+Verify the closed-visit feedback link with synthetic served data and recheck the owner analytics drill-downs on protected staging. Keep payment, actual sales and loyalty qualification unverified until supported by appropriate fixtures.
+
 ## 8 December · clearer restaurant rewards entry
 
 Check staged English/Urdu and narrow browser treatment with a configured loyalty program. F07 private feedback after table closure remains separate from loyalty qualification; no fake receipts or automatic stamps.
