@@ -31,9 +31,15 @@ These operations share the platform-operator MFA gate, require a reason, and use
 - If more people need admin access, separate read-only support, finance operations and platform owner privileges. The inspected receipt workflow distinguishes recording from verification, but it does not require a different operator to verify the receipt. Treat a second reviewer as a proposed safeguard, not as an existing feature.
 - Keep a reason, actor, target, outcome and request identity auditable for any new privileged action. Before designing cancellations/refunds or role changes, name the one action to support and how to reverse or reconcile it. Do not enable them by default.
 
+## 7 December · latest signed-in staging read checks
+
+The MFA-verified operator saw all five staging restaurants in the default directory. Searching for the designated Phase 2 synthetic restaurant narrowed the directory to one result, and Manage opened that fixture. The Subscription and Billing position rendered; Charges and renewals, Payment history, and Privileged action history each opened. All five read-only support reports returned timestamped results: menu/QR/import (including photo and Urdu-name indicators), order/service/staffing, guest setup, AR model links, and recorded guest activity. Only the synthetic restaurant workspace was opened. No restaurant, role, billing, or customer record was changed.
+
+Separately, the Table 2 guest menu passed lemon search, focus restoration after Clear search, display of current offers, and switching English to Urdu and back without losing Table 2. Nothing was ordered. Hosted error paths, billing writes, other signed-in roles, and physical-phone behavior remain unverified by this session.
+
 ## Shortest path to acceptance
 
-1. Reuse the approved signed-in synthetic operator fixture. Verify latest detail and each support check, including unavailable/zero states and keyboard access.
+1. Keep the signed-in successful reads above separate from hosted unavailable-data, retry and additional keyboard checks.
 2. Accept owner, manager and waiter separately. Confirm legitimate role labels rather than treating an owner tab as a manager or waiter pass.
 3. Exercise writes only on a designated disposable environment and synthetic billing data after agreement on exactly which actions may run. Keep access, audit and replay evidence, not screenshots of sensitive records.
 4. Verify physical QR, AR and phone alert behavior separately; a browser-alert button or desktop emulation is not proof of locked-screen delivery.
