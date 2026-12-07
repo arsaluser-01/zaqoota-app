@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · show a read-only restaurant support snapshot
+
+Operator details now distinguish publication, effective menu and AR entitlement, currently available menu items, enabled AR switches, and aggregate restaurant memberships. The snapshot uses only existing report fields and never treats missing data as zero. Three SSR and 24 focused checks passed. It does not measure shifts or verify AR playback.
+
 ## 7 December · make platform totals open the matching restaurant list
 
 The portfolio cards show global totals. Their directory shortcuts now clear retained search and publication filters and reset to the first page with the intended subscription filter. Back navigation preserves prior URL state. Twenty-one focused operator and navigation tests passed.

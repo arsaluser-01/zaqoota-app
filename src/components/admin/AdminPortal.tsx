@@ -639,6 +639,8 @@ export default function AdminPortal() {
                 <AdminBilling
                   key={selected}
                   restaurant={selected}
+                  membershipCount={detail.membership_count}
+                  published={detail.restaurant.is_published}
                   plans={plans}
                   onChanged={() => setRetry((x) => x + 1)}
                   onAccessLost={check}

@@ -1,3 +1,4 @@
+import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { operatorMoney, operatorReport } from '../../lib/operator';
@@ -41,11 +42,15 @@ type Action =
   | 'void';
 export default function AdminBilling({
   restaurant,
+  membershipCount,
+  published,
   plans,
   onChanged,
   onAccessLost,
 }: {
   restaurant: string;
+  membershipCount: unknown;
+  published: unknown;
   plans: any[];
   onChanged: () => void;
   onAccessLost: () => void;
@@ -258,6 +263,13 @@ export default function AdminBilling({
           {notice}
         </p>
       )}
+      <AdminRestaurantReadiness
+        members={membershipCount}
+        published={published}
+        dishes={data.dishes}
+        menuAccess={data.effective?.menu}
+        arAccess={data.effective?.ar}
+      />
       <section className={panel} aria-label="Restaurant financial position">
         <h3 className="font-bold">Billing position</h3>
         <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
