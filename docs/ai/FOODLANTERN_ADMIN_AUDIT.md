@@ -1,6 +1,10 @@
 # FoodLantern platform admin audit · 7 December 2026
 
-This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The connected QA browser reached “Checking operator access…” but did not show a verified operator dashboard during this first pass. No billing, entitlement, permissions or tenant records were changed.
+## 7 December · distinguish AR switches from approved model links
+
+Read-only per-restaurant AR diagnostics count available dishes with AR on and an approved active model bound to the same dish and restaurant. Forty focused application tests and eleven isolated SQL assertions passed. File availability and device playback remain separate.
+
+This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The signed-in QA browser verified the overview, restaurant details, billing views, and menu, operations and guest diagnostics on the protected staging synthetic restaurant. Linked AR counts require their own hosted check. No billing, entitlement, permissions or tenant records were changed.
 
 ## Coverage map
 

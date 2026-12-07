@@ -42,7 +42,8 @@ export async function operatorReport(
     | 'get_operator_financial_totals'
     | 'get_operator_menu_diagnostics'
     | 'get_operator_operations_diagnostics'
-    | 'get_operator_guest_diagnostics',
+    | 'get_operator_guest_diagnostics'
+    | 'get_operator_ar_diagnostics',
   args?: Record<string, unknown>,
 ) {
   const { data, error } = await client.rpc(name, args);
@@ -224,5 +225,27 @@ export async function readOperatorGuestDiagnostics(client: RpcClient, restaurant
     checked_at: data.checked_at, loyalty_enabled: data.loyalty_enabled, feedback_enabled: data.feedback_enabled,
     review_link_configured: data.review_link_configured, recommendations_enabled: data.recommendations_enabled,
     offers_switched_on: data.offers_switched_on,
+  };
+}
+
+export type OperatorArDiagnostics = {
+  checked_at: string;
+  ar_switched_on: number;
+  approved_active_models: number;
+};
+
+export async function readOperatorArDiagnostics(client: RpcClient, restaurant: string): Promise<OperatorArDiagnostics> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_ar_diagnostics', {
+    p_restaurant: restaurant,
+  }));
+  if (typeof data.checked_at !== 'string' || !Number.isFinite(Date.parse(data.checked_at)) ||
+      !Number.isSafeInteger(data.ar_switched_on) || data.ar_switched_on < 0 ||
+      !Number.isSafeInteger(data.approved_active_models) || data.approved_active_models < 0 ||
+      data.approved_active_models > data.ar_switched_on)
+    throw Error('Could not read AR model diagnostics.');
+  return {
+    checked_at: data.checked_at,
+    ar_switched_on: data.ar_switched_on,
+    approved_active_models: data.approved_active_models,
   };
 }

@@ -1,3 +1,4 @@
+import { readOperatorArDiagnostics } from './operator';
 import { describe, it, expect, vi } from 'vitest';
 import { readAdminWorkspace, readOperatorGuestDiagnostics, readOperatorOperationsDiagnostics, readOperatorMenuDiagnostics, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
@@ -200,4 +201,25 @@ describe('restaurant guest feature diagnostics', () => {
     const rpc = vi.fn().mockResolvedValue({ data: { ...result, feedback_enabled: 'false' }, error: null });
     await expect(readOperatorGuestDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read guest feature diagnostics');
   });
+});
+
+describe('restaurant AR model diagnostics', () => {
+  const restaurant = '11111111-1111-4111-8111-111111111111';
+  const result = { checked_at: '2026-12-07T05:05:00Z', ar_switched_on: 2, approved_active_models: 1 };
+  it('reads only counts for the selected restaurant', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { ...result, private_path: 'not returned' }, error: null });
+    await expect(readOperatorArDiagnostics({ rpc }, restaurant)).resolves.toEqual(result);
+    expect(rpc.mock.calls).toEqual([['get_operator_ar_diagnostics', { p_restaurant: restaurant }]]);
+  });
+  it('accepts real zero counts', async () => {
+    const empty = { ...result, ar_switched_on: 0, approved_active_models: 0 };
+    const rpc = vi.fn().mockResolvedValue({ data: empty, error: null });
+    await expect(readOperatorArDiagnostics({ rpc }, restaurant)).resolves.toEqual(empty);
+  });
+  it.each([{ approved_active_models: 3 }, { approved_active_models: -1 }, { ar_switched_on: undefined }])(
+    'rejects invalid counts rather than showing false readiness: %j', async (invalid) => {
+      const rpc = vi.fn().mockResolvedValue({ data: { ...result, ...invalid }, error: null });
+      await expect(readOperatorArDiagnostics({ rpc }, restaurant)).rejects.toThrow('Could not read AR model diagnostics');
+    },
+  );
 });

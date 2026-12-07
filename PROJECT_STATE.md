@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · distinguish AR switches from approved model links
+
+Read-only per-restaurant AR diagnostics count available dishes with AR on and an approved active model bound to the same dish and restaurant. Forty focused application tests and eleven isolated SQL assertions passed. File availability and device playback remain separate.
+
 ## 7 December · add read-only guest feature configuration checks
 
 A selected restaurant now shows whether loyalty, private feedback, a public review link, and recommendations are configured, plus the number of enabled non-archived offers. It does not expose review URLs, guest records, rules, or transactions. Thirty-five focused tests and eight isolated SQL assertions passed.
