@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · table workspace and curated Top Dishes
+
+F08, F12 and F14. Six focused staff tests, a synthetic manager UI run, and seven owner tests passed locally. This does not change assignment authorization or create any actual order or dish.
+
 ## 8 December · distinct checkout modes
 
 F02 checkout mode and contact details. Eighteen helper tests and two isolated real-component simulations passed; no actual order or WhatsApp message was sent.

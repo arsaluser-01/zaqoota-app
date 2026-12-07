@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · table workspace and curated Top Dishes
+
+Managers can open an individual table without mixing in unrelated orders; status wording shows pending, in progress, completed, expired and cancelled explicitly. The owner’s Top Dishes selects existing available dishes, separates dish creation and only removes the association.
+
 ## 8 December · distinct checkout modes
 
 Dine-in and off-premise checkout use one active mode; takeaway and delivery show structured WhatsApp details and no table send controls. WhatsApp handoff is not a sent or accepted order.
