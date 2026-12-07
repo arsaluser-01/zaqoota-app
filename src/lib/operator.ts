@@ -98,3 +98,21 @@ export async function readAdminWorkspace(client: RpcClient, workspace: AdminWork
     plans: [],
   };
 }
+
+export async function withOperatorCheckTimeout<T>(
+  start: () => Promise<T>,
+  timeoutMs = 12_000,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(
+        Error('Operator access check timed out.'),
+        { code: 'OPERATOR_CHECK_TIMEOUT' },
+      )), timeoutMs);
+    });
+    return await Promise.race([start(), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

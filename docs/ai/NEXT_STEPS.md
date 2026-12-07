@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · recover from a stalled operator access check
+
+An unresponsive operator session, access check or MFA-method lookup now surfaces an explicit Retry after 12 seconds instead of leaving the portal on Checking operator access. No change to who can sign in, what an operator may see, or the MFA requirement. Sixteen focused operator tests passed; protected browser review remains open.
+
 ## 7 December · separate workspace reads from package catalog
 
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.

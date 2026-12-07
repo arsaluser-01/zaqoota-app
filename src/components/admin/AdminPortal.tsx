@@ -5,6 +5,7 @@ import {
   readAdminWorkspace,
   OperatorRestaurant,
   readOperatorAccess,
+  withOperatorCheckTimeout,
 } from '../../lib/operator';
 import AdminShell from './AdminShell';
 import { Store, ArrowUpRight } from 'lucide-react';
@@ -167,26 +168,28 @@ export default function AdminPortal() {
       return;
     }
     try {
-      const { data, error } = await supabase.auth.getSession();
-      if (error) throw error;
-      if (id !== generation.current) return;
-      if (!data.session) {
-        setPhase('login');
-        return;
-      }
-      const access = await readOperatorAccess(supabase);
-      if (id !== generation.current) return;
-      if (access === 'mfa') {
-        const factors = await supabase.auth.mfa.listFactors();
+      const client = supabase;
+      const result = await withOperatorCheckTimeout(async () => {
+        const { data, error } = await client.auth.getSession();
+        if (error) throw error;
+        if (!data.session || id !== generation.current)
+          return { phase: 'login' as const, factor: '' };
+        const access = await readOperatorAccess(client);
+        if (access !== 'mfa' || id !== generation.current)
+          return { phase: access, factor: '' };
+        const factors = await client.auth.mfa.listFactors();
         if (factors.error) throw factors.error;
-        if (id !== generation.current) return;
-        setFactor(
-          factors.data.totp.find((x) => x.status === 'verified')?.id ?? '',
-        );
-      }
-      setPhase(access);
+        return {
+          phase: access,
+          factor: factors.data.totp.find((x) => x.status === 'verified')?.id ?? '',
+        };
+      });
+      if (id !== generation.current) return;
+      setFactor(result.factor);
+      setPhase(result.phase);
     } catch (e: any) {
       if (id === generation.current) {
+        if (e?.code === 'OPERATOR_CHECK_TIMEOUT') generation.current++;
         const expired =
           [
             'PGRST301',
@@ -199,7 +202,9 @@ export default function AdminPortal() {
         setError(
           expired
             ? 'Your session expired. Sign in again to return here.'
-            : 'Operator access could not be verified. Please try again.',
+            : e?.code === 'OPERATOR_CHECK_TIMEOUT'
+              ? 'Operator access check took too long. Retry when your connection is stable.'
+              : 'Operator access could not be verified. Please try again.',
         );
       }
     }

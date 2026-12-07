@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -88,5 +88,33 @@ describe('admin workspace reads', () => {
   it('does not mask access errors', async () => {
     const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
     await expect(readAdminWorkspace({ rpc }, context)).rejects.toMatchObject({ code: '42501' });
+  });
+});
+
+describe('operator access check deadline', () => {
+  it('permits a normal result and clears the deadline', async () => {
+    vi.useFakeTimers();
+    try {
+      await expect(withOperatorCheckTimeout(async () => 'allowed', 50)).resolves.toBe('allowed');
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+  it('gives a pending check a retryable failure instead of hanging', async () => {
+    vi.useFakeTimers();
+    try {
+      const response = withOperatorCheckTimeout(() => new Promise(() => {}), 50);
+      const assertion = expect(response).rejects.toMatchObject({ code: 'OPERATOR_CHECK_TIMEOUT' });
+      await vi.advanceTimersByTimeAsync(50);
+      await assertion;
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
+  });
+  it('preserves a sign-in failure and clears the deadline', async () => {
+    vi.useFakeTimers();
+    try {
+      const authError = Object.assign(new Error('Expired'), { status: 401 });
+      await expect(withOperatorCheckTimeout(async () => { throw authError; }, 50)).rejects.toBe(authError);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally { vi.useRealTimers(); }
   });
 });

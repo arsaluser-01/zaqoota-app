@@ -27,3 +27,5 @@ This is a platform-operator audit, separate from restaurant owner and waiter acc
 ## First verified code change
 
 The overview and directory had to wait for the package catalog even though they never render it. The selected restaurant still has its original package read, while dashboard and directory now use only their own reports. Focused mocked tests cover the request split, filters, detail lookup and access-error propagation. Existing operator access checks are unchanged.
+
+The access form now bounds the initial verification attempt and offers a retry instead of waiting indefinitely. The signed-in browser still needs verification; a network timeout is not a reason to grant access or skip MFA.
