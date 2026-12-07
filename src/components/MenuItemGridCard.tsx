@@ -4,7 +4,8 @@ import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React from 'react';
 import { MenuItem } from '../types/menu';
 import { DishCardPhoto } from './DishCardPhoto';
-import { Box, Heart } from 'lucide-react';
+import { Box } from 'lucide-react';
+import { DishFavoriteButton } from './DishFavoriteButton';
 
 interface MenuItemGridCardProps {
   item: MenuItem;
@@ -34,9 +35,7 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
       className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-start select-none group"
     >
       <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
-      {onToggleFavorite && <button type="button" aria-label={`${isFavorite ? 'Remove' : 'Save'} ${item.name} ${isFavorite ? 'from' : 'to'} favorites`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(item)} className="absolute right-2 top-2 z-10 grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E6E2D8] bg-white/95 text-[#7A5645] shadow-sm hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
-        <Heart aria-hidden="true" className={`h-5 w-5 ${isFavorite ? 'fill-[#C5A059] text-[#88621E] dark:text-[#EADCB9]' : ''}`} />
-      </button>}
+      {onToggleFavorite && <div className="absolute end-2 top-2 z-10"><DishFavoriteButton name={item.name} pressed={isFavorite} onToggle={() => onToggleFavorite(item)} /></div>}
       <div className="pointer-events-none">
         {/* Top Dish Photo */}
         <div className="relative aspect-square w-full rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] mb-2.5">
@@ -44,7 +43,7 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
 
           {/* 3D badge */}
           {has3D && (
-            <div className="absolute top-1.5 right-1.5 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 px-1.5 py-0.5 rounded-md backdrop-blur-xs flex items-center gap-1 text-[10px] font-bold">
+            <div className="absolute top-1.5 start-1.5 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 px-1.5 py-0.5 rounded-md backdrop-blur-xs flex items-center gap-1 text-[10px] font-bold">
               <Box className="w-2.5 h-2.5 text-[#C5A059]" />
               <span>3D</span>
             </div>

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · compact table tools and bilingual card interactions
+
+Verify the protected preview and real 320/390 px list/grid with long Urdu titles, plus table switching and order status. Remain read-only: no diner orders or service requests. Continue distinct checkout, staff and owner workstreams.
+
 ## 8 December · listings without categories
 
 On the exact protected preview, verify the synthetic restaurant menu root and public listing as a diner. Confirm the Other items group, dish links, and no checkout/tenant changes.

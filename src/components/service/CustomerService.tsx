@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
 import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
@@ -12,7 +12,7 @@ function isReceipt(value: unknown): value is Receipt {
     typeof row.status === 'string' && Object.prototype.hasOwnProperty.call(statuses, row.status);
 }
 
-export default function CustomerService({ code, table }: { code: string; table: string }) {
+export default function CustomerService({ code, table, orderStatus }: { code: string; table: string; orderStatus?: ReactNode }) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const pendingKey = `${key}:pending`;
   const [initialPending] = useState(() => {
@@ -191,15 +191,16 @@ export default function CustomerService({ code, table }: { code: string; table: 
     .filter((row): row is { token: string; receipt: Receipt } => Boolean(row.receipt) &&
       (row.receipt!.status === 'pending' || row.receipt!.status === 'accepted'));
   const history = tokens.map(token => ({ token, receipt: receipts[token] })).filter(row => Boolean(row.receipt));
-  if (!available && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
+  if (!available && history.length === 0 && !message && !availabilityIssue && !statusIssue) return orderStatus ?? null;
   return (
-    <section aria-label="Table service" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 shadow-2xs dark:bg-[#1A201B]">
+    <section aria-label="Table tools" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 shadow-2xs dark:bg-[#1A201B]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Table {table} · Service</p>
+        <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Table {table}</p>
           {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{openRequests.length} request{openRequests.length === 1 ? '' : 's'} in progress</p>}</div>
         {available && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? 'Close requests' : openRequests.length ? 'Request more help' : 'Request service'}
         </button>}
+        {orderStatus}
       </div>
       {history.length > 0 && <ul aria-label="Your service request status" className="flex flex-wrap gap-2">
         {history.slice(-6).map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E6E2D8] bg-[#F3EFEA] px-3 py-1.5 text-xs dark:border-[#2F3B32] dark:bg-[#242D26]">

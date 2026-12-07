@@ -4,7 +4,8 @@ import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
 import React from 'react';
 import { MenuItem } from '../types/menu';
 import { DishCardPhoto } from './DishCardPhoto';
-import { Box, Heart } from 'lucide-react';
+import { Box } from 'lucide-react';
+import { DishFavoriteButton } from './DishFavoriteButton';
 
 interface MenuItemCardProps {
   item: MenuItem;
@@ -34,26 +35,14 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
       className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-3.5 flex items-center justify-between gap-3.5 transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs min-h-[96px] text-start select-none group"
     >
       <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
-      {onToggleFavorite && <button type="button" aria-label={`${isFavorite ? 'Remove' : 'Save'} ${item.name} ${isFavorite ? 'from' : 'to'} favorites`} aria-pressed={isFavorite} onClick={() => onToggleFavorite(item)} className="absolute right-2 top-2 z-10 grid min-h-11 min-w-11 place-items-center rounded-full border border-[#E6E2D8] bg-white/95 text-[#7A5645] shadow-sm hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B]/95 dark:text-[#EADCB9]">
-        <Heart aria-hidden="true" className={`h-5 w-5 ${isFavorite ? 'fill-[#C5A059] text-[#88621E] dark:text-[#EADCB9]' : ''}`} />
-      </button>}
       {/* Details */}
       <div className="pointer-events-none flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
         <div>
-          <div className="flex flex-wrap items-start gap-2 mb-1">
-            <h3 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words [overflow-wrap:anywhere] group-hover:text-[#283618] dark:group-hover:text-[#EADCB9] transition-colors">
+          <div className="flex min-w-0 items-start gap-2 mb-1" data-dish-title-row>
+            <h3 className="min-w-0 flex-1 py-1 text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words [overflow-wrap:anywhere] group-hover:text-[#283618] dark:group-hover:text-[#EADCB9] transition-colors">
               <bdi {...menuTextAttributes(item.name, item.name_ur)}>{item.name}</bdi>
             </h3>
-            {/* Small 3D badge only when glb_path exists */}
-            {has3D && (
-              <span
-                className="inline-flex items-center gap-1 bg-[#283618] dark:bg-[#242D26] text-[#FAF8F5] dark:text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-1.5 py-0.5 rounded tracking-wider shrink-0"
-                title="Interactive 3D model available"
-              >
-                <Box className="w-2.5 h-2.5 text-[#C5A059]" />
-                3D
-              </span>
-            )}
+            {onToggleFavorite && <DishFavoriteButton name={item.name} pressed={isFavorite} onToggle={() => onToggleFavorite(item)} />}
           </div>
           {item.description && (
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 leading-relaxed font-normal">
@@ -87,8 +76,9 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
         <DishCardPhoto posterPath={item.poster_path} />
 
         {has3D && (
-          <div className="absolute bottom-1 right-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-1 rounded-md backdrop-blur-xs">
-            <Box className="w-3.5 h-3.5 text-[#C5A059]" />
+          <div title="Interactive 3D model available" className="absolute bottom-1 end-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-1 rounded-md backdrop-blur-xs">
+            <Box aria-hidden="true" className="w-3.5 h-3.5 text-[#C5A059]" />
+            <span className="sr-only">Interactive 3D model available</span>
           </div>
         )}
       </div>

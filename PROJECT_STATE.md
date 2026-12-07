@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · compact table tools and bilingual card interactions
+
+Diners can open their table order from a compact button integrated with service tools. The status counts active batches without treating the estimate as paid. Favorites on list cards no longer overlap long Urdu titles; grid favorites and 3D badges use opposing logical sides.
+
 ## 8 December · listings without categories
 
 Menus with published items whose category is explicitly null show them in a display-only Other items group. Dish IDs and order validation are unchanged. Missing and invalid category values still fail validation.

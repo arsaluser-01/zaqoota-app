@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { ChevronDown, ClipboardList } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { getCustomerTableOrder, type CustomerTableOrder } from '../../lib/tableOrders';
@@ -23,7 +24,11 @@ export function CustomerOrderStatusContent({ status }: { status: CurrentStatus }
   if (status.kind === 'error') return <p role="status">Couldn’t check your table order. Try refreshing.</p>;
   if (status.kind === 'empty') return <p role="status">No current order is visible in this browser for this table.</p>;
   if (status.kind !== 'ready') return null;
+  const active = status.order.batches.filter(batch => batch.status !== 'cancelled');
+  const itemCount = active.reduce((sum, batch) => sum + batch.lines.reduce((n, line) => n + line.quantity, 0), 0);
+  const pending = active.filter(batch => batch.status === 'submitted').length;
   return <>
+    <p className="font-semibold">{itemCount} {itemCount === 1 ? 'item' : 'items'} across {active.length} active {active.length === 1 ? 'batch' : 'batches'}{pending > 0 ? ` · ${pending} awaiting confirmation` : ''}</p>
     <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">Estimated total, not your final bill: <strong>{formatPrice(status.order.estimated_total)}</strong></p>
     <ul className="space-y-2">{status.order.batches.map(batch => <li key={batch.id} className="rounded-xl border border-current/20 p-3">
       <p className="font-semibold">Batch {batch.batch_no} · {labels[batch.status] ?? 'Status unavailable'} <span className="font-normal">· {formatPrice(batch.estimated_total)}</span></p>
@@ -66,13 +71,16 @@ export default function CustomerOrderStatus({ code, table }: { code: string; tab
       window.removeEventListener('online', onVisible);
     };
   }, [expanded, code, table, attempt]);
-  return <section aria-labelledby={headingId} className="rounded-xl border border-[#D9C99F] bg-white p-3 dark:border-[#455145] dark:bg-[#1A201B]">
+  return <section aria-labelledby={headingId} className={expanded ? 'basis-full min-w-0' : 'min-w-0'}>
     <h2 id={headingId} className="sr-only">Table {table} order status</h2>
-    <button type="button" className="min-h-11 rounded-md px-2 text-sm font-semibold underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-      aria-expanded={expanded} aria-controls={contentId} onClick={() => setExpanded(value => !value)}>
-      {expanded ? 'Hide table order status' : 'View table order status'}
+    <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
+      aria-label={expanded ? 'Hide table order status' : 'View table order status'} aria-expanded={expanded} aria-controls={contentId}
+      onClick={() => setExpanded(value => !value)}>
+      <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
+      <span>{expanded ? 'Hide order' : 'Table order'}</span>
+      <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`} />
     </button>
-    <div id={contentId} hidden={!expanded} className="space-y-2 px-2 pb-2 text-sm">
+    <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} />}
       {expanded && status.kind === 'error' && <button type="button" className="min-h-11 rounded-md border border-current/30 px-3 font-semibold"
         onClick={() => setAttempt(value => value + 1)}>Refresh order status</button>}

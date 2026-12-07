@@ -735,12 +735,10 @@ function Application() {
       <main id="menu-main" className="menu-container scroll-mt-24 pt-3 md:pt-4 space-y-4 md:space-y-6">
         {route.tableId && supabase && (
           <Suspense fallback={null}>
-            <CustomerService key={JSON.stringify([route.code, route.tableId])} code={route.code} table={route.tableId} />
-          </Suspense>
-        )}
-        {route.tableId && supabase && route.code.toLowerCase() !== 'demo' && (
-          <Suspense fallback={null}>
-            <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} />
+            <CustomerService key={cartScope} code={route.code} table={route.tableId}
+              orderStatus={route.code.toLowerCase() !== 'demo'
+                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} /> : undefined}
+            />
           </Suspense>
         )}
         {hasSavedBrowseDraft && (

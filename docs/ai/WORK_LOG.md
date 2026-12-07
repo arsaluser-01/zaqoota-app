@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · compact table tools and bilingual card interactions
+
+First V3 slice addresses Founder observations F01 and F03. Six focused tests cover render semantics, title layout structure, order counts, cancellation, and previous closed sessions. The current V2 baseline and other observations remain independently tracked.
+
 ## 8 December · listings without categories
 
 Reproduced the staging preview error at both the menu root and dish URL. The fixture has two published items with null category IDs and no category rows. Added a localized display group and regression tests without changing menu data.
