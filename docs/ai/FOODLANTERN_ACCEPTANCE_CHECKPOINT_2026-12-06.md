@@ -87,3 +87,7 @@ The standard application build reports the entry, owner dashboard, PDF importer 
 ### 7 December · older table sessions in the staff queue
 
 **Code and isolated SQL PASS; hosted role acceptance remains open.** On exact protected staging source `90bc075da58ab1b7b76c06feffb88e70d116c15e`, a synthetic 72-hour open table stayed in the staff queue, as did a table closed an hour earlier. A table closed 25 hours earlier and a table from another restaurant did not appear. Their correct estimated totals were retained for the two visible sessions (Rs 260 and Rs 140). The deployed staging function’s definition includes the same open-session and recent closure conditions and retains its staff-assignment filter. This does not certify visibility for a specific signed-in waiter or any historical real record.
+
+### 7 December · platform admin action acceptance
+
+See the [platform operator access and acceptance checklist](./FOODLANTERN_ADMIN_OPERATOR_ACCEPTANCE.md) for current read-only versus privileged scope and the six existing action gates. This is a documentation-only change and does not change the 27 acceptance counts or deploy application code.
