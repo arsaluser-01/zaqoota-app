@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · defer dish-detail startup JavaScript
+
+Confirm direct dish link, back-to-same-table flow and keyboard recovery after a failed chunk in an authorized browser fixture. Measure actual browser and physical device timings separately.
+
 ## 8 December · separate complimentary and paid water
 
 Confirm legacy service still works and paid water follows the expected dish options with protected synthetic fixtures. Leave real table orders and hosted tenant settings untouched during quality checks.

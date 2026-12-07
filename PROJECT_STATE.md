@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · defer dish-detail startup JavaScript
+
+Dish details load only when needed. The native dialog remains available during the load, with a return control and recovery after a failure; direct dish and QR routing stay the same.
+
 ## 8 December · separate complimentary and paid water
 
 Free water is an unpriced service request, distinct from paid bottled water routed through the normal catalog and checkout. Previously service-enabled restaurants keep complimentary water until explicitly changed. The owner chooses a published eligible item; no bottle or price is inferred.

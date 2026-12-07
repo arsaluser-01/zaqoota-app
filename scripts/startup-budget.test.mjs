@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { getStartupFiles, measureStartup } from './startup-budget.mjs';
+import { assertDeferredEntry, getStartupFiles, measureStartup } from './startup-budget.mjs';
 
 const fixture = {
   'index.html': { isEntry: true, file: 'assets/index.js', imports: ['shared','vendor'], css: ['assets/main.css'], dynamicImports: ['ar','owner'] },
@@ -38,4 +38,19 @@ test('measures actual files in an isolated build folder', () => {
     writeManifest({ 'index.html': { isEntry: true, file: '../other.js' } });
     assert.throws(() => measureStartup(folder), /must be inside/);
   } finally { rmSync(folder, { recursive: true, force: true }); }
+});
+
+
+test('requires dish details to remain a reachable lazy chunk outside the ordinary startup closure', () => {
+  const dish = 'src/components/DishDetails.tsx';
+  const deferred = {
+    ...fixture,
+    shared: { ...fixture.shared, dynamicImports: [dish] },
+    [dish]: { file: 'assets/dish.js', isDynamicEntry: true },
+  };
+  assert.doesNotThrow(() => assertDeferredEntry(deferred, dish));
+  assert.throws(() => assertDeferredEntry(fixture, dish), /Expected a dynamic entry/);
+  assert.throws(() => assertDeferredEntry({ ...deferred, shared: { ...deferred.shared, file: 'assets/dish.js' } }, dish), /in the static startup graph/);
+  assert.throws(() => assertDeferredEntry({ ...deferred, shared: { ...deferred.shared, imports: ['vendor', dish] } }, dish), /in the static startup graph/);
+  assert.throws(() => assertDeferredEntry({ ...deferred, shared: fixture.shared }, dish), /no lazy import/);
 });

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · defer dish-detail startup JavaScript
+
+V3 performance candidate: six focused recovery and manifest checks passed. Protected staging PR CI now requires DishDetails outside the ordinary menu's static dependency graph. Compare exact equal-method gzip assets; do not infer physical speed.
+
 ## 8 December · separate complimentary and paid water
 
 V3 F05 candidate: 23 isolated service/migration checks and nine helper plus synthetic interaction checks. Normal cart continues to own prices, options and quantities; complimentary service still uses its existing retry and moderation limits.

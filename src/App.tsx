@@ -16,7 +16,7 @@ import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
 import { MenuItemCard } from './components/MenuItemCard';
 import { MenuItemGridCard } from './components/MenuItemGridCard';
-import { DishDetails } from './components/DishDetails';
+import { DishDetailsLoader } from './components/DishDetailsLoader';
 import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
@@ -894,7 +894,7 @@ function Application() {
 
       {route.type === 'dish' && selectedItem && (
         <DishDetailsModal onClose={closeDish}>
-          <DishDetails
+          <DishDetailsLoader
             key={`${route.code}:${selectedItem.id}`}
             item={selectedItem}
             restaurantBranding={menuData.restaurant}
