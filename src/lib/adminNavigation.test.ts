@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { adminLocation, adminOverviewFilter, readAdminLocation, restaurantIdValid } from './adminNavigation';
+import { adminDirectoryPageOffset, readAdminControls, adminLocation, adminOverviewFilter, readAdminLocation, restaurantIdValid } from './adminNavigation';
 const id='50000000-0000-4000-8000-000000000003';
 describe('Admin URL navigation',()=>{
  it('preserves list search/page through details, back, forward and refresh',()=>{
@@ -33,3 +33,17 @@ describe('Admin URL navigation',()=>{
    expect(adminOverviewFilter('all').status).toBe('all');
  });
 });
+
+it('defaults invalid bookmark filters instead of retrying an impossible report request', () => {
+  expect(readAdminControls('?view=restaurants&publication=deleted&status=unknown&sort=unknown')).toEqual({
+    view:'restaurants',publication:'all',status:'all',sort:'newest',
+  });
+  expect(readAdminControls('?view=restaurants&publication=draft&status=expired&sort=renewal')).toEqual({
+    view:'restaurants',publication:'draft',status:'expired',sort:'renewal',
+  });
+});
+
+it.each([[50,25,0],[50,26,25],[50,51,50],[25,0,0],[0,0,0],[50,'not a count',50]])(
+  'recovers a page beyond the end: offset %s total %s becomes %s',
+  (offset,total,result)=>expect(adminDirectoryPageOffset(offset,total)).toBe(result),
+);

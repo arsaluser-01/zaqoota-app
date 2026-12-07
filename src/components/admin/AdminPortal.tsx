@@ -19,7 +19,10 @@ import AdminGuestActivity from './AdminGuestActivity';
 import AdminArDiagnostics from './AdminArDiagnostics';
 import AdminGuestDiagnostics from './AdminGuestDiagnostics';
 import {
+  adminDirectoryPageOffset,
   adminLocation,
+  adminSubscriptionStatuses,
+  readAdminControls,
   adminOverviewFilter,
   readAdminLocation,
   restaurantIdValid,
@@ -58,15 +61,7 @@ export default function AdminPortal() {
     [planRetry, setPlanRetry] = useState(0),
     [loading, setLoading] = useState(false),
     [retry, setRetry] = useState(0);
-  const controls = () => {
-    const p = new URLSearchParams(window.location.search);
-    return {
-      view: p.get('view') === 'restaurants' ? 'restaurants' : 'overview',
-      publication: p.get('publication') ?? 'all',
-      status: p.get('status') ?? 'all',
-      sort: p.get('sort') ?? 'newest',
-    };
-  };
+  const controls = () => readAdminControls(window.location.search);
   const [view, setView] = useState(() => controls().view),
     [publication, setPublication] = useState(() => controls().publication),
     [status, setStatus] = useState(() => controls().status),
@@ -260,6 +255,7 @@ export default function AdminPortal() {
     if (phase !== 'allowed' || !supabase) return;
     let stale = false;
     const timer = setTimeout(async () => {
+      let movingPage = false;
       setLoading(true);
       setError('');
       setDetail(null);
@@ -280,6 +276,12 @@ export default function AdminPortal() {
         if (selected) setDetail(data);
         else if (view === 'overview') setDashboard(data);
         else {
+          const nextOffset = adminDirectoryPageOffset(offset, data.total);
+          if (nextOffset !== offset) {
+            movingPage = true;
+            navigate(null, true, search, nextOffset);
+            return;
+          }
           setRows(data.restaurants);
           setTotal(data.total);
         }
@@ -290,7 +292,7 @@ export default function AdminPortal() {
             void check();
         }
       } finally {
-        if (!stale) setLoading(false);
+        if (!stale && !movingPage) setLoading(false);
       }
     }, 250);
     return () => {
@@ -566,16 +568,7 @@ export default function AdminPortal() {
                   value={status}
                   onChange={(e) => changeControls({ status: e.target.value })}
                 >
-                  {[
-                    'all',
-                    'active',
-                    'grace',
-                    'pending',
-                    'upcoming',
-                    'expired',
-                    'suspended',
-                    'unassigned',
-                  ].map((s) => (
+                  {adminSubscriptionStatuses.map((s) => (
                     <option key={s} value={s}>
                       {s === 'all'
                         ? 'All subscription states'

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · recover old restaurant directory bookmarks
+
+Invalid bookmark filters now use the directory defaults instead of getting stuck in Retry. If the result count shrinks, an out-of-range page returns to the last available page and replaces the obsolete URL without clearing the search. Seventeen focused checks, including local simulated navigation, passed. No database changes.
+
 ## 7 December · recover from stalled admin workspace reports
 
 The platform overview, restaurant directory and details now stop waiting when a report stalls, explain which report timed out, and enable retry. Existing account access, package and billing checks stay separate. Local verification covered all three paths, successful retry, and a previous restaurant response settling after navigation. No database changes.
