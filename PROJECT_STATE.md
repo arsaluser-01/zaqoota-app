@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · owner feedback filters and response details
+
+Owners can filter the feedback inbox using the real rating counts and open submitted category ratings on each response. Filtered counts are labeled and are not shown as global zeros.
+
 ## 8 December · subscription wording and poster recovery
 
 Operator billing separates first agreement, current-term limits, package version changes, renewals and payment verification. Menu cards preserve native lazy loading and original poster paths, with asynchronous decode and bounded failure retry.

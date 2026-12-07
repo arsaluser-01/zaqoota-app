@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MenuFeedbackForm } from '../MenuFeedback';
 import { OwnerMessage } from './OwnerMessage';
 import {
   feedbackCategories, feedbackRatings, googleReviewUrl, loadFeedbackReport, loadFeedbackSettings,
-  saveFeedbackSettings, updateFeedback, type FeedbackAction, type FeedbackCategory, type FeedbackReport,
+  saveFeedbackSettings, updateFeedback, type FeedbackAction, type FeedbackCategory, type FeedbackReport, type FeedbackRow,
 } from '../../lib/feedback';
 
 const card = 'min-w-0 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]';
@@ -84,12 +84,15 @@ function SettingsCard({ restaurantId }: { restaurantId: string }) {
   </section>;
 }
 
-function ReportCards({ report }: { report: FeedbackReport }) {
+export function FeedbackReportCards({ report, rating, onRating }: {
+  report: FeedbackReport; rating: number | null; onRating: (rating: number | null) => void;
+}) {
   const average = (value: number | null) => value === null ? '—' : value.toFixed(2) + ' / 5';
 
   return <div className="grid gap-3 sm:grid-cols-2">
     <section className={card + ' space-y-2'}>
       <h3 className="font-bold">Ratings for this view</h3>
+      <p className={muted}>Summary for the selected date range, rating and folder across all result pages.</p>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between gap-2 font-semibold"><dt>Overall average</dt><dd>{average(report.overall)}</dd></div>
         <div className="flex justify-between gap-2"><dt>Total submissions</dt><dd>{report.total.toLocaleString()}</dd></div>
@@ -100,22 +103,41 @@ function ReportCards({ report }: { report: FeedbackReport }) {
     </section>
     <section className={card + ' space-y-2'}>
       <h3 className="font-bold">Rating distribution</h3>
-      {feedbackRatings.map(rating => {
-        const count = report.distribution[rating - 1];
-        return <div key={rating} className="grid grid-cols-[auto_1fr_auto] items-center gap-2 text-sm">
-          <span>{rating} ★</span>
-          <progress aria-label={rating + ' star submissions'} value={count} max={Math.max(report.total, 1)}
-            className="h-2 w-full accent-[#88621E] dark:accent-[#C5A059]" />
+      <p className={muted}>{rating === null ? 'Select a rating to narrow the inbox.' : 'Only the selected rating is included. Clear it to compare all ratings.'}</p>
+      {rating !== null && <button type="button" className={button} onClick={() => onRating(null)}>Clear rating filter</button>}
+      {feedbackRatings.filter(value => rating === null || rating === value).map(value => {
+        const count = report.distribution[value - 1];
+        return <button type="button" className={button + ' grid w-full grid-cols-[auto_1fr_auto] items-center gap-2 text-start'}
+          key={value} aria-pressed={rating === value} aria-label={`Filter ${value}-star feedback: ${count} submissions`}
+          onClick={() => onRating(rating === value ? null : value)}>
+          <span>{value} ★</span>
+          <span aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-[#E6E2D8] dark:bg-[#384438]">
+            <span className="block h-full bg-[#88621E] dark:bg-[#C5A059]" style={{ width: `${Math.min(100, (count / Math.max(report.total, 1)) * 100)}%` }} />
+          </span>
           <span>{count.toLocaleString()}</span>
-        </div>;
+        </button>;
       })}
     </section>
   </div>;
 }
 
+export function FeedbackRatingDetails({ row }: { row: FeedbackRow }) {
+  const selected = categories.filter(category => row[category] !== null);
+  if (!selected.length) return null;
+  return <details>
+    <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">View category ratings</summary>
+    <dl className="grid gap-2 rounded-lg bg-black/5 p-2 text-sm sm:grid-cols-2 dark:bg-white/5">
+      {selected.map(category => <div className="flex justify-between gap-2" key={category}>
+        <dt>{feedbackCategories[category]}</dt><dd>{row[category]} / 5</dd>
+      </div>)}
+    </dl>
+  </details>;
+}
+
 export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string }) {
   const [days, setDays] = useState(30);
   const [rating, setRating] = useState<number | null>(null);
+  const ratingFilter = useRef<HTMLSelectElement>(null);
   const [archived, setArchived] = useState(false);
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
@@ -161,7 +183,7 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
         </select>
       </label>
       <label className="space-y-1 text-sm"><span>Overall rating</span>
-        <select value={rating ?? ''} className={field} onChange={event => { setRating(Number(event.target.value) || null); setPage(0); }}>
+        <select ref={ratingFilter} value={rating ?? ''} className={field} onChange={event => { setRating(Number(event.target.value) || null); setPage(0); }}>
           <option value="">All ratings</option>
           {feedbackRatings.map(value => <option key={value} value={value}>{value} / 5</option>)}
         </select>
@@ -176,7 +198,7 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
     </fieldset>
     {actionError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">Feedback could not be updated.</p>}
     {report ? <>
-      <ReportCards report={report} />
+      <FeedbackReportCards report={report} rating={rating} onRating={value => { ratingFilter.current?.focus(); setRating(value); setPage(0); }} />
       <section className={card + ' space-y-3'}>
         <h3 className="font-bold">Recent feedback and comments</h3>
         {report.rows.length === 0 && <p className={muted}>No feedback matches these filters.</p>}
@@ -188,6 +210,7 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
             {row.table_label && <span className="break-all">Table {row.table_label}</span>}
           </div>
           {row.comment && <p className="whitespace-pre-wrap break-words text-sm [overflow-wrap:anywhere]">{row.comment}</p>}
+          <FeedbackRatingDetails row={row} />
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={working} className={button} onClick={() => change(row.id, row.reviewed_at ? 'unread' : 'review')}>
               {row.reviewed_at ? 'Mark unread' : 'Mark reviewed'}

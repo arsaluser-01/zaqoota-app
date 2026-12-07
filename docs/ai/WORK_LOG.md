@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · owner feedback filters and response details
+
+V3 owner feedback insight candidate: three focused render checks and one synthetic filter/focus interaction passed. The current report scope and owner permissions are unchanged; no public review gating or sentiment analysis was added.
+
 ## 8 December · subscription wording and poster recovery
 
 V3 lifecycle and media candidate: ten focused billing cases and five committed poster cases passed, plus two disposable browser-like media interactions. Billing still uses the same requests and gates. Image savings were not measured on the network.

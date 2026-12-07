@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · owner feedback filters and response details
+
+Verify the owner view with authorized read-only feedback fixtures. A longer trend view would require a separately scoped, consistently bucketed aggregate rather than estimating from the first page.
+
 ## 8 December · subscription wording and poster recovery
 
 Use authorized operator QA to verify wording without saving charges or subscriptions. Test poster recovery in an isolated throttled fixture and measure actual browser behavior before attributing real performance gains.
