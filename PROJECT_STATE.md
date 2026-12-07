@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · in-app order-value summary
+
+The selected restaurant’s workspace can summarize 7 or 30 days of in-app order value by status and currency. Cancelled amounts are excluded. This is not paid sales, refunds, settlements, or POS revenue.
+
 ## 7 December · reversible listing holds
 
 MFA-verified platform operators can hold one reported listing, with a reason and explicit confirmation. Holds disable new publication/order availability for that listing. Lifting a hold does not relist it. The private append-only ledger retains the operator, reason, linked report and action; the inbox shows up to five recent decisions per listing without account identifiers.

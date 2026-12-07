@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · in-app order-value summary
+
+Added a read-only, MFA-scoped order-value summary. Isolated PostgreSQL verified status, currency, decimal arithmetic, restaurant and time isolation. Local UI checks verified the latest selected period wins and amounts are not presented as payments.
+
 ## 7 December · reversible listing holds
 
 Implemented explicit report-scoped hold/lift with an atomic item update and a publication guard. Isolated PostgreSQL checked role gating, tenant scope, stale decisions, replay, private history, and lift without relisting. Local React checks covered explicit confirmation, retry without a duplicate decision, refresh on changed state, and the permission-loss callback.

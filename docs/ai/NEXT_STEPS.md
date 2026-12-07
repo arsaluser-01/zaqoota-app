@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · in-app order-value summary
+
+After CI and the exact protected-preview rollout, verify the selected restaurant’s 7- and 30-day aggregate from a signed-in QA session without submitting, editing, or settling any orders.
+
 ## 7 December · reversible listing holds
 
 Verify exact migration, app/continuity CI and protected preview separately. Run real hold/lift only on a dedicated disposable listing with a signed-in test report; no existing tenant mutations. Later, add a read-only aggregate of in-app order value, with clear payment/settlement limitations. Recheck the synthetic Catalog Review public preview error, distinct desktop-role acceptance and the physical-phone checks.
