@@ -33,3 +33,5 @@ The access form now bounds the initial verification attempt and offers a retry i
 Portfolio shortcut cards now ignore any hidden directory search. The first read-only restaurant support snapshot uses existing report fields to show publication, entitlement, available items, AR switches and membership totals. It does not verify native AR, staff on shift or runtime health.
 
 The earlier report split accidentally left the overview catalog empty. It now has its own loading, empty, success and retry states. A transient catalog failure does not hide restaurant details, and an unavailable or unpublished package is not silently replaced.
+
+A separate financial totals failure no longer makes the whole restaurant workspace look down. Fresh totals use the existing restaurant-scoped report and preserve a real zero without inventing one from an incomplete payload.

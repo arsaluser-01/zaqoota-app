@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · keep billing history available when totals fail
+
+The restaurant’s all-time financial totals now load and retry separately. A report failure shows unavailable instead of zero without hiding the subscription, support snapshot, or billing history. Twenty-eight focused mocked and SSR checks passed.
+
 ## 7 December · restore independent package catalog loading
 
 The versioned package catalog loads and retries independently from the portfolio, directory and individual restaurant details. Missing or malformed package data never blocks read-only operations, and assignment requires a published selection. Twenty-five focused tests passed. No operator grants, schema or billing records changed.

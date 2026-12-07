@@ -136,3 +136,15 @@ export async function readOperatorPlans(client: RpcClient): Promise<OperatorPlan
   )) throw Error('Could not load package catalog.');
   return data;
 }
+
+const financialFields = ['outstanding_paisa', 'verified_receipts_paisa', 'unverified_receipts_paisa', 'unallocated_credit_paisa'] as const;
+export type OperatorFinancialTotals = Record<typeof financialFields[number], number>;
+
+export async function readOperatorFinancialTotals(client: RpcClient, restaurant: string): Promise<OperatorFinancialTotals> {
+  const data = await withOperatorCheckTimeout(() => operatorReport(client, 'get_operator_financial_totals', {
+    p_restaurant: restaurant,
+  }));
+  if (!financialFields.every((key) => Number.isSafeInteger(data[key]) && data[key] >= 0))
+    throw Error('Could not load financial totals.');
+  return data;
+}

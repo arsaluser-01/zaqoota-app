@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { readAdminWorkspace, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
+import { readAdminWorkspace, readOperatorFinancialTotals, readOperatorPlans, withOperatorCheckTimeout, readOperatorAccess, operatorReport, operatorMoney } from './operator';
 describe('operator API boundary', () => {
   it('preserves an expired-session code for safe reauthentication without losing the URL', async () => {
     await expect(
@@ -124,5 +124,23 @@ describe('operator access check deadline', () => {
       await expect(withOperatorCheckTimeout(async () => { throw authError; }, 50)).rejects.toBe(authError);
       expect(vi.getTimerCount()).toBe(0);
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('independent restaurant financial totals', () => {
+  const restaurant = '11111111-2222-3333-4444-555555555555';
+  it('keeps an actual zero and scopes the request to the selected restaurant', async () => {
+    const totals = { outstanding_paisa: 0, verified_receipts_paisa: 400, unverified_receipts_paisa: 50, unallocated_credit_paisa: 20 };
+    const rpc = vi.fn().mockResolvedValue({ data: totals, error: null });
+    await expect(readOperatorFinancialTotals({ rpc }, restaurant)).resolves.toEqual(totals);
+    expect(rpc.mock.calls).toEqual([['get_operator_financial_totals', { p_restaurant: restaurant }]]);
+  });
+  it('rejects an incomplete totals report instead of displaying false zeroes', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: { outstanding_paisa: 0 }, error: null });
+    await expect(readOperatorFinancialTotals({ rpc }, restaurant)).rejects.toThrow('Could not load financial totals');
+  });
+  it('does not convert expired operator access into an empty report', async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: null, error: { code: '42501' } });
+    await expect(readOperatorFinancialTotals({ rpc }, restaurant)).rejects.toMatchObject({ code: '42501' });
   });
 });

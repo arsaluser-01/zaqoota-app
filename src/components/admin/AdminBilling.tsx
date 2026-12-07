@@ -1,7 +1,7 @@
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { operatorMoney, operatorReport, type OperatorPlan } from '../../lib/operator';
+import { operatorMoney, operatorReport, readOperatorFinancialTotals, type OperatorFinancialTotals, type OperatorPlan } from '../../lib/operator';
 import {
   optionalLimit,
   parsePaisa,
@@ -61,6 +61,9 @@ export default function AdminBilling({
     [notice, setNotice] = useState(''),
     [loading, setLoading] = useState(true),
     [revision, setRevision] = useState(0);
+  const [financial, setFinancial] = useState<OperatorFinancialTotals | null>(null),
+    [financialState, setFinancialState] = useState<'loading' | 'ready' | 'error'>('loading'),
+    [financialRetry, setFinancialRetry] = useState(0);
   const [action, setAction] = useState<Action | null>(null),
     [target, setTarget] = useState(''),
     [busy, setBusy] = useState(false),
@@ -87,17 +90,8 @@ export default function AdminBilling({
     let stale = false;
     setLoading(true);
     setError('');
-    Promise.all([
-      operatorReport(supabase!, 'get_operator_billing', {
-        p_restaurant: restaurant,
-      }),
-      operatorReport(supabase!, 'get_operator_financial_totals', {
-        p_restaurant: restaurant,
-      }),
-    ])
-      .then(([result, financial]) => {
-        if (!stale) setData({ ...result, financial });
-      })
+    operatorReport(supabase!, 'get_operator_billing', { p_restaurant: restaurant })
+      .then((result) => { if (!stale) setData(result); })
       .catch((e) => {
         if (!stale) {
           setError(e.message);
@@ -111,6 +105,25 @@ export default function AdminBilling({
       stale = true;
     };
   }, [restaurant, revision, onAccessLost]);
+  useEffect(() => {
+    if (!supabase) return;
+    let stale = false;
+    setFinancial(null);
+    setFinancialState('loading');
+    void readOperatorFinancialTotals(supabase, restaurant).then((result) => {
+      if (!stale) {
+        setFinancial(result);
+        setFinancialState('ready');
+      }
+    }).catch((e) => {
+      if (!stale) {
+        setFinancialState('error');
+        if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e?.code))
+          onAccessLost();
+      }
+    });
+    return () => { stale = true; };
+  }, [restaurant, revision, financialRetry, onAccessLost]);
   function open(next: Action, id = '') {
     pending.current = null;
     setError('');
@@ -275,26 +288,37 @@ export default function AdminBilling({
       />
       <section className={panel} aria-label="Restaurant financial position">
         <h3 className="font-bold">Billing position</h3>
-        <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
-          {[
-            ['Outstanding charges', data.financial.outstanding_paisa],
-            ['Verified receipts', data.financial.verified_receipts_paisa],
-            ['Awaiting verification', data.financial.unverified_receipts_paisa],
-            ['Unallocated credit', data.financial.unallocated_credit_paisa],
-          ].map(([label, amount]) => (
-            <div key={label}>
-              <dt className="text-xs opacity-70">{label}</dt>
-              <dd className="mt-1 text-lg font-bold">
-                {operatorMoney(Number(amount))}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-xs opacity-70">
-          All-time totals, independent of the latest 100 history entries.
-          Recorded receipts are not verified payments. Credits do not
-          automatically renew service.
-        </p>
+        {financialState === 'loading' && <p role="status" className="mt-3 text-sm">Loading financial totals…</p>}
+        {financialState === 'error' && (
+          <div className="mt-3 text-sm">
+            <p role="alert">Financial totals are unavailable. Subscription and recent history remain available.</p>
+            <button className="min-h-11 underline" onClick={() => setFinancialRetry((x) => x + 1)}>Retry financial totals</button>
+          </div>
+        )}
+        {financial && (
+          <>
+          <dl className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
+            {[
+              ['Outstanding charges', financial.outstanding_paisa],
+              ['Verified receipts', financial.verified_receipts_paisa],
+              ['Awaiting verification', financial.unverified_receipts_paisa],
+              ['Unallocated credit', financial.unallocated_credit_paisa],
+            ].map(([label, amount]) => (
+              <div key={label}>
+                <dt className="text-xs opacity-70">{label}</dt>
+                <dd className="mt-1 text-lg font-bold">
+                  {operatorMoney(Number(amount))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-xs opacity-70">
+            All-time totals, independent of the latest 100 history entries.
+            Recorded receipts are not verified payments. Credits do not
+            automatically renew service.
+          </p>
+          </>
+        )}
       </section>
       <nav
         aria-label="Restaurant detail sections"
