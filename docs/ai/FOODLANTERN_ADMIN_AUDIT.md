@@ -1,10 +1,14 @@
 # FoodLantern platform admin audit · 7 December 2026
 
+## 7 December · group restaurant support checks
+
+Read-only diagnostics now live under one keyboard-operable disclosure, separate from billing. Collapsing it preserves results for the current restaurant. The prior AR release was verified by a signed-in operator on a synthetic restaurant: one available dish switched on, one approved active model, zero missing approved links. This does not establish phone playback.
+
 ## 7 December · distinguish AR switches from approved model links
 
 Read-only per-restaurant AR diagnostics count available dishes with AR on and an approved active model bound to the same dish and restaurant. Forty focused application tests and eleven isolated SQL assertions passed. File availability and device playback remain separate.
 
-This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The signed-in QA browser verified the overview, restaurant details, billing views, and menu, operations and guest diagnostics on the protected staging synthetic restaurant. Linked AR counts require their own hosted check. No billing, entitlement, permissions or tenant records were changed.
+This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The signed-in QA browser verified the overview, restaurant details, billing views, and menu, operations and guest diagnostics on the protected staging synthetic restaurant. The approved-link counts were also verified on the same restaurant: 1 linked, 0 missing. This is not storage or native device QA. No billing, entitlement, permissions or tenant records were changed.
 
 ## Coverage map
 
@@ -14,9 +18,9 @@ This is a platform-operator audit, separate from restaurant owner and waiter acc
 | Lifecycle and package | Publication summary, effective menu/AR, agreement dates, limits, assignment and restore/suspend actions | Show why access is off and which setting wins; test read-only against a synthetic tenant before exercising writes |
 | Billing | Separate charges, receipts and verification, totals, history and reasons | Test currency, reconciliation, retry and audit labels using synthetic records only; never mark an unverified receipt as paid |
 | Catalog and guest routes | Link to public menu, dish and AR capacity | Add read-only catalog, publication/QR and localization health; support listings should not publish or edit menus implicitly |
-| Menus, options, import and offers | No dedicated platform support view found in current navigation | Add aggregate counts and import/publish failure diagnostics, then permissioned support actions only if independently warranted |
-| Orders, table service and staff | No dedicated platform support view found | Add restaurant-scoped diagnostics with last-updated times and status counts, not customer contact details or order creation |
-| Customer features, loyalty and feedback | No dedicated platform support view found | Show privacy-safe health/config flags first; no impersonation, unneeded personal data, manual loyalty credit, or public review posting |
+| Menus, options, import and offers | Signed-in menu and import setup counts; guest diagnostics include enabled offers | Add aggregate counts and import/publish failure diagnostics, then permissioned support actions only if independently warranted |
+| Orders, table service and staff | Signed-in aggregate batches, service requests and configured waiter status | Verify changing counts with an approved isolated fixture; no customer contacts or order creation |
+| Customer features, loyalty and feedback | Signed-in setup flags for loyalty, feedback, review link and recommendations | Verify behavior with separate synthetic guest flows; no impersonation, unneeded personal data, manual loyalty credit, or public review posting |
 | Analytics and recommendations | Business/portfolio overview and owner analytics are separate | Distinguish platform metrics from owner analytics; do not label saved suggestions as conversions |
 | Media, AR and reliability | Package AR controls and usage summary | Add media processing/availability and known-signal status. Distinguish missing monitoring from healthy |
 | Staff entitlements, audit and support | Operator authentication with MFA plus billing-side action history | Document a role and capability matrix and audit/reason workflow before adding any finance, tenant or support privileges |
