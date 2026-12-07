@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification } from './staffNotifications';
+import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification } from './staffNotifications';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -62,4 +62,37 @@ it('does not announce completed or newly observed accepted requests', () => {
   const complete = { ...initialRequest, status: 'completed' };
   expect(classifyStaffQueueAlerts([complete, acceptedRequest], new Map([['request-a','normal']]), snapshot))
     .toEqual({ newRequests: [], escalatedRequests: [] });
+});
+
+it('local alert test never prompts or attempts a browser alert without permission', () => {
+  const ask = vi.fn(); const create = vi.fn();
+  vi.stubGlobal('window', {Notification: class {
+    static permission = 'default';
+    static requestPermission = ask;
+    constructor() { create(); }
+  }});
+  expect(sendStaffBrowserAlertTest()).toEqual({permission:'default',result:'unavailable'});
+  expect(ask).not.toHaveBeenCalled();
+  expect(create).not.toHaveBeenCalled();
+});
+
+it('requests only a generic silent test, never a guest or table notification', () => {
+  const create = vi.fn();
+  vi.stubGlobal('window', {Notification: class {
+    static permission = 'granted';
+    constructor(...args: unknown[]) { create(...args); }
+  }});
+  expect(sendStaffBrowserAlertTest()).toEqual({permission:'granted',result:'requested'});
+  expect(create).toHaveBeenCalledWith('FoodLantern browser alert test',{
+    body:'This is a test from the open staff page. No guest request was created.',
+    tag:'foodlantern-staff-browser-test',silent:true,
+  });
+});
+
+it('reports mobile-style notification constructor rejection even with permission', () => {
+  vi.stubGlobal('window', {Notification: class {
+    static permission = 'granted';
+    constructor() { throw new TypeError('Notification constructor unsupported'); }
+  }});
+  expect(sendStaffBrowserAlertTest()).toEqual({permission:'granted',result:'failed'});
 });

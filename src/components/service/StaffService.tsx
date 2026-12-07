@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
-import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
+import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, statuses, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
@@ -157,6 +157,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<StaffNotificationPermission>(getStaffNotificationPermission);
+  const [browserAlertTest, setBrowserAlertTest] = useState('');
   const [browserAlertResult, setBrowserAlertResult] = useState<'untested' | 'requested' | 'failed'>('untested');
   const [managerData, setManagerData] = useState<ManagerData | null>(null);
   const managerRead = useRef(0);
@@ -312,11 +313,22 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
   }
 
   async function enableBrowserAlerts() {
+    setBrowserAlertTest('');
     const permission = await requestStaffNotificationPermission();
     setNotificationPermission(permission);
     if (permission === 'granted') setBrowserAlertResult('untested');
     if (permission === 'denied') setMessage('Browser alerts are blocked in this browser. You can change them in the site’s browser settings.');
     else if (permission === 'unsupported') setMessage('Browser notifications are unavailable here; the in-app request list remains available.');
+  }
+
+  function testBrowserAlert() {
+    const check = sendStaffBrowserAlertTest();
+    setNotificationPermission(check.permission);
+    setBrowserAlertTest(check.result === 'requested'
+      ? 'Test requested. Check this device for a test notification; acceptance does not confirm it was displayed.'
+      : check.result === 'failed'
+        ? 'This browser could not create a test notification. Keep the request list open.'
+        : 'Browser alerts are not currently allowed on this device.');
   }
 
   async function update(row: ServiceRequest) {
@@ -379,17 +391,19 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
               {sound ? 'Sound on · Mute' : 'Enable sound'}
             </button>
             {notificationPermission === 'default' && <button className={button} onClick={() => void enableBrowserAlerts()}>Enable browser alerts</button>}
+            {notificationPermission === 'granted' && <button type="button" className={button} onClick={testBrowserAlert}>Test browser alert</button>}
             {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
               {browserAlertResult === 'failed' ? 'Browser could not open an alert' : 'Browser alerts allowed'}
             </span>}
             {notificationPermission === 'denied' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts blocked</span>}
             {notificationPermission === 'unsupported' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">In-app alerts only</span>}
           </div>
+          {browserAlertTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{browserAlertTest}</p>}
           {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
             {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
               browserAlertResult === 'requested' ? 'The browser accepted the last alert request, but delivery is not confirmed. ' :
-              'Permission is granted; delivery has not been tested on this page. '}
-            Browser alerts need this page open and are not guaranteed with the phone locked.
+              'Permission is granted; no live alert has been attempted on this page. '}
+            Browser alerts need this page open. The test is silent and does not verify locked-screen delivery.
           </p>}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · test staff browser alerts without a guest request
+
+Staff with browser permission can request a silent local test from the open staff page. The UI distinguishes a browser refusing the test from a request accepted by the browser, which is not proof the notification appeared. No guest data, requests, push subscriptions or database writes. Phone lock-screen and sound acceptance remain open. Ten focused tests passed.
+
 ## 7 December · show recorded guest activity without diner details
 
 The restaurant support checks can now show recorded menu opens, dish views, AR starts and AR failures from the preceding 168 hours. Repeated events count; zero does not establish no use. No event rows, unique guest counts, conversion or playback rates are exposed. Forty-seven focused app tests and eleven isolated SQL assertions passed.

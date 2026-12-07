@@ -27,6 +27,18 @@ export function showStaffNotification(title: string, body: string, tag: string):
   }
 }
 
+/** A local device check only. Never creates a diner request or asks for OS permission. */
+export function sendStaffBrowserAlertTest(): { permission: StaffNotificationPermission; result: 'unavailable' | 'requested' | 'failed' } {
+  const permission = getStaffNotificationPermission();
+  if (permission !== 'granted') return { permission, result: 'unavailable' };
+  const requested = showStaffNotification(
+    'FoodLantern browser alert test',
+    'This is a test from the open staff page. No guest request was created.',
+    'foodlantern-staff-browser-test',
+  );
+  return { permission, result: requested ? 'requested' : 'failed' };
+}
+
 const urgencyRank: Readonly<Record<string, number>> = { normal: 0, reminder: 1, overdue: 2, critical: 3 };
 
 /** The initial snapshot sets a baseline. New requests are not also escalations. */
