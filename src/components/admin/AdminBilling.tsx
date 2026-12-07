@@ -1,3 +1,4 @@
+import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlementSummary';
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -372,7 +373,7 @@ export default function AdminBilling({
         className={panel + ' scroll-mt-4'}
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h3 className="font-bold">Subscription · {data.effective.status}</h3>
+          <h3 className="font-bold">Subscription · <AdminEntitlementStatus effective={data.effective} /></h3>
           <button
             className={button}
             disabled={busy || !!action || !plans.length}
@@ -381,35 +382,11 @@ export default function AdminBilling({
             Assign / update package
           </button>
         </div>
-        <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <dt>Agreement start</dt>
-            <dd>{date(data.subscription?.starts_at)}</dd>
-          </div>
-          <div>
-            <dt>Paid through (exclusive)</dt>
-            <dd>{date(data.subscription?.paid_until)}</dd>
-          </div>
-          <div>
-            <dt>Effective access</dt>
-            <dd>
-              Menu {data.effective.menu ? 'on' : 'off'} · AR{' '}
-              {data.effective.ar ? 'on' : 'off'}
-            </dd>
-          </div>
-          <div>
-            <dt>Active limits</dt>
-            <dd>
-              {data.effective.dish_limit ?? 'Legacy'} dishes ·{' '}
-              {data.effective.ar_limit ?? 'Legacy'} AR
-            </dd>
-          </div>
-        </dl>
-        <p className="mt-3 text-xs">
-          Dates use Pakistan time. Expiry is enforced on each public menu/media
-          request. Pre-cutover unassigned restaurants retain legacy access until
-          explicitly assigned.
-        </p>
+        <AdminEntitlementSummary
+          effective={data.effective}
+          start={date(data.subscription?.starts_at)}
+          paidThrough={date(data.subscription?.paid_until)}
+        />
         {data.subscription && (
           <div className="mt-4 flex flex-wrap gap-3">
             {(['ar_only', 'full', 'restore'] as const).map((scope) => (

@@ -1,5 +1,9 @@
 # FoodLantern platform admin audit · 7 December 2026
 
+## 7 December · explain effective access without changing it
+
+The admin Subscription panel distinguishes demos, legacy access, unassigned limits, and missing data using the server’s effective status and flags. It no longer labels a missing limit as legacy or missing access as off. This is display-only; agreement, enforcement and payment actions are unchanged. Thirteen focused checks passed.
+
 ## 7 December · group restaurant support checks
 
 Read-only diagnostics now live under one keyboard-operable disclosure, separate from billing. Collapsing it preserves results for the current restaurant. The prior AR release was verified by a signed-in operator on a synthetic restaurant: one available dish switched on, one approved active model, zero missing approved links. This does not establish phone playback.
@@ -10,20 +14,26 @@ Read-only per-restaurant AR diagnostics count available dishes with AR on and an
 
 This is a platform-operator audit, separate from restaurant owner and waiter acceptance. Code presence is not a hosted pass. The signed-in QA browser verified the overview, restaurant details, billing views, and menu, operations and guest diagnostics on the protected staging synthetic restaurant. The approved-link counts were also verified on the same restaurant: 1 linked, 0 missing. This is not storage or native device QA. No billing, entitlement, permissions or tenant records were changed.
 
-## Coverage map
+## Platform-admin acceptance map
 
-| Area | What /admin already exposes in source | Next acceptance or build |
+PASS means the stated read-only scope was observed while signed in on the Phase 2 synthetic restaurant in protected staging, not that the whole underlying product feature is accepted. PARTIAL means the admin can inspect setup or summary data, but runtime behavior, writes or additional operational evidence are still open. NOT TESTED means no hosted acceptance for that scope is recorded here.
+
+| Capability | Assessment and accepted scope | What remains |
 | --- | --- | --- |
-| Platform overview and restaurants | Portfolio summary, searchable/filterable restaurant directory, detail deep links | Test failure and empty states, refresh, filter reset, link and virtual keyboard; verify with legitimate operator session |
-| Lifecycle and package | Publication summary, effective menu/AR, agreement dates, limits, assignment and restore/suspend actions | Show why access is off and which setting wins; test read-only against a synthetic tenant before exercising writes |
-| Billing | Separate charges, receipts and verification, totals, history and reasons | Test currency, reconciliation, retry and audit labels using synthetic records only; never mark an unverified receipt as paid |
-| Catalog and guest routes | Link to public menu, dish and AR capacity | Add read-only catalog, publication/QR and localization health; support listings should not publish or edit menus implicitly |
-| Menus, options, import and offers | Signed-in menu and import setup counts; guest diagnostics include enabled offers | Add aggregate counts and import/publish failure diagnostics, then permissioned support actions only if independently warranted |
-| Orders, table service and staff | Signed-in aggregate batches, service requests and configured waiter status | Verify changing counts with an approved isolated fixture; no customer contacts or order creation |
-| Customer features, loyalty and feedback | Signed-in setup flags for loyalty, feedback, review link and recommendations | Verify behavior with separate synthetic guest flows; no impersonation, unneeded personal data, manual loyalty credit, or public review posting |
-| Analytics and recommendations | Business/portfolio overview and owner analytics are separate | Distinguish platform metrics from owner analytics; do not label saved suggestions as conversions |
-| Media, AR and reliability | Package AR controls and usage summary | Add media processing/availability and known-signal status. Distinguish missing monitoring from healthy |
-| Staff entitlements, audit and support | Operator authentication with MFA plus billing-side action history | Document a role and capability matrix and audit/reason workflow before adding any finance, tenant or support privileges |
+| Platform overview and restaurant directory | PASS, portfolio shortcut reset, directory/detail navigation and package overview observed | Large directories and real network failures; access timeout only simulated |
+| Restaurant support navigation | PASS, collapsed by default, opens by keyboard, results retained, billing stays visible | Physical mobile and assistive technology |
+| Lifecycle and effective access | PARTIAL, publication, entitlement and agreement visible; new explanations locally tested | Hosted explanation check; package-change, restore, suspension and renewal writes not exercised |
+| Billing and audit history | PARTIAL, billing tabs, totals and history opened while signed in | No real charges, receipts, verifications, or reconciliation; mocked failures are not hosted passes |
+| Menu and QR (#13, #19, #21–23) | PARTIAL, publication, item and table setup checked | Physical scans, per-table behavior, localization coverage and owner layout remain separate |
+| Import and offers (#1, #25) | PARTIAL, saved imports and enabled offers counted | No claim of successful OCR, current offers, live publishing or option health |
+| Orders and table service (#2–5, #9, #14, #16) | PARTIAL, staging snapshot opens; nonzero scope and expiry checked in isolated SQL | Hosted real-time acceptance, device sound and screen-off delivery not proven; no live orders sent |
+| Staffing (#11, #12, #15) | PARTIAL, configured waiter availability visible | Physical presence, signed-in manager/waiter workflows and balancing separate |
+| Guest accounts, offers, loyalty and feedback (#1, #6–8, #10, #17–20, #24) | PARTIAL, setup flags and enabled offers work in staging | Identity, wallet/points, review submissions, conversion, checkout and cross-device behavior not certified |
+| Media and AR | PARTIAL, one approved active link and zero missing signed-in; mismatches checked in isolated SQL | File availability, processing reliability and device playback not tested |
+| Owner analytics and operational recovery (#26–27) | NOT TESTED from the admin audit | Owner analytics semantics, backup restoration and alerting require separate evidence |
+| Privileged support changes | NOT TESTED | No newly granted permissions, impersonation, existing tenant edits or live billing writes |
+
+The broader [27-item checkpoint](https://github.com/arsaluser-01/zaqoota-app/pull/86) is separate. Its seven scoped passes, sixteen partial items, three blocked items and one deferred item are not changed by inspecting a related setting in admin.
 
 ## Execution order
 
