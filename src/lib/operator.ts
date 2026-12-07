@@ -41,6 +41,7 @@ export async function operatorReport(
     | 'get_operator_attention'
     | 'get_operator_catalog_review'
     | 'get_operator_listing_reports'
+    | 'set_operator_listing_hold'
     | 'get_operator_restaurant_page'
     | 'get_operator_financial_totals'
     | 'get_operator_menu_diagnostics'

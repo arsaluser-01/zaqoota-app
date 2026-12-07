@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 7 December · reversible listing holds
+
+MFA-verified platform operators can hold one reported listing, with a reason and explicit confirmation. Holds disable new publication/order availability for that listing. Lifting a hold does not relist it. The private append-only ledger retains the operator, reason, linked report and action; the inbox shows up to five recent decisions per listing without account identifiers.
+
 ## 7 December · private listing reports
 
 Signed-in diners may send a category-only listing report, with replay and per-account limits. A selected restaurant’s private operator inbox shows the listing name/description snapshot and reason, not reporter identity. Reporting never changes menu visibility and makes no legal determination.

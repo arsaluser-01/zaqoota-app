@@ -20,7 +20,9 @@ export async function sendListingReport(client: ReportClient, restaurantCode: st
   return data.status as ListingReportStatus;
 }
 
-type Report = { id: string; item_id: string; item_name: string; item_description: string | null; category: ListingReportCategory; created_at: string };
+export type ListingHoldAction = 'hold' | 'lift';
+export type ListingHoldDecision = { version:number; action:ListingHoldAction; reason:string; created_at:string };
+export type Report = { listing_exists?:boolean; decisions?:ListingHoldDecision[]; id: string; item_id: string; item_name: string; item_description: string | null; category: ListingReportCategory; created_at: string };
 export type ListingReportPage = { total: number; rows: Report[] };
 export function parseListingReportPage(data: unknown, restaurant: string, offset: number): ListingReportPage {
   const invalid = () => Error('Invalid listing report page.');
@@ -33,8 +35,9 @@ export function parseListingReportPage(data: unknown, restaurant: string, offset
       typeof x.item_id !== 'string' || !restaurantIdValid(x.item_id) || typeof x.item_name !== 'string' ||
       !(x.item_description === null || typeof x.item_description === 'string') ||
       !isListingReportCategory(x.category) || typeof x.created_at !== 'string' || !Number.isFinite(Date.parse(x.created_at))) throw invalid();
+    const moderation = x.listing_exists === undefined && x.decisions === undefined ? {} : parseModeration(x);
     seen.add(x.id.toLowerCase());
-    return {id:x.id,item_id:x.item_id,item_name:x.item_name,item_description:x.item_description,category:x.category,created_at:x.created_at};
+    return {id:x.id,item_id:x.item_id,item_name:x.item_name,item_description:x.item_description,category:x.category,created_at:x.created_at,...moderation};
   });
   return {total:data.total,rows};
 }
@@ -43,4 +46,31 @@ export async function readListingReportPage(client: ReportClient, restaurant: st
   return parseListingReportPage(await withOperatorCheckTimeout(() => operatorReport(client,'get_operator_listing_reports',{
     p_restaurant:restaurant,p_offset:offset,
   })),restaurant,offset);
+}
+
+function parseModeration(row: Record<string,unknown>) {
+  const invalid = () => Error('Invalid listing moderation history.');
+  if (typeof row.listing_exists !== 'boolean' || !Array.isArray(row.decisions) || row.decisions.length > 5) throw invalid();
+  let previous: ListingHoldDecision | undefined;
+  const decisions: ListingHoldDecision[] = row.decisions.map((d: unknown) => {
+    if (!object(d) || typeof d.version !== 'number' || !Number.isSafeInteger(d.version) || d.version < 1 ||
+        (d.action !== 'hold' && d.action !== 'lift') || typeof d.reason !== 'string' || d.reason.length < 8 ||
+        typeof d.created_at !== 'string' || !Number.isFinite(Date.parse(d.created_at)) ||
+        (previous && (previous.version !== d.version + 1 || previous.action === d.action))) throw invalid();
+    previous = {version:d.version,action:d.action,reason:d.reason,created_at:d.created_at};
+    return previous;
+  });
+  return { listing_exists: row.listing_exists, decisions };
+}
+
+export async function writeListingHold(client:ReportClient, restaurant:string, report:Report, request:string, action:ListingHoldAction, reason:string) {
+  const version=report.decisions?.[0]?.version??0;
+  const data = await withOperatorCheckTimeout(() => operatorReport(client,'set_operator_listing_hold',{
+    p_restaurant:restaurant,p_item:report.item_id,p_report:report.id,p_request:request,p_version:version,p_action:action,p_reason:reason.trim(),
+  }));
+  if (object(data)) {
+    if (data.status==='recorded' && data.version===version+1) return 'recorded';
+    if (data.status==='changed' || data.status==='unavailable') return data.status;
+  }
+  throw Error('Moderation decision not confirmed.');
 }

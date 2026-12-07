@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 7 December · reversible listing holds
+
+Verify exact migration, app/continuity CI and protected preview separately. Run real hold/lift only on a dedicated disposable listing with a signed-in test report; no existing tenant mutations. Later, add a read-only aggregate of in-app order value, with clear payment/settlement limitations. Recheck the synthetic Catalog Review public preview error, distinct desktop-role acceptance and the physical-phone checks.
+
 ## 7 December · private listing reports
 
 Verify the signed-in report form and operator inbox without sending a report against an existing tenant. For the next slice, implement a reviewed, reversible listing hold that also protects direct items and new order paths; no suspension or public takedown occurs through reporting alone.

@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import AdminListingHold from './AdminListingHold';
 import { listingReportCategories, readListingReportPage, type ListingReportPage, type ReportClient } from '../../lib/listingReports';
 
 export default function AdminListingReports({restaurant,client,onAccessLost}: {restaurant:string;client:ReportClient|null;onAccessLost:()=>void}) {
+  const [notice,setNotice]=useState('');
   const [open,setOpen]=useState(false),[offset,setOffset]=useState(0),[attempt,setAttempt]=useState(0);
   const [state,setState]=useState<{kind:'loading'|'error'}|{kind:'ready';page:ListingReportPage}>({kind:'loading'});
   const load=(page:number)=>{setState({kind:'loading'});setOffset(page);setAttempt(n=>n+1);};
@@ -24,6 +26,7 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
     <h3 id="listing-report-inbox" className="font-bold">Listing report inbox</h3>
     <p className="mt-1 text-sm">Private reports from signed-in customers. A report is not a finding and never hides a listing.</p>
     <button type="button" className="min-h-11 underline" aria-expanded={open} onClick={()=>{setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
+    {open && notice && <p role="status">{notice}</p>}
     {open && state.kind==='loading' && <p role="status">Loading listing reports…</p>}
     {open && state.kind==='error' && <><p role="status">Couldn’t load listing reports.</p><button type="button" className="min-h-11 underline" onClick={()=>load(offset)}>Retry listing reports</button></>}
     {open && state.kind==='ready' && <>
@@ -33,6 +36,8 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
           <p className="font-semibold">{report.item_name || 'Unnamed listing'} · {listingReportCategories[report.category]}</p>
           {report.item_description&&<p>{report.item_description}</p>}
           <p className="opacity-80">{new Date(report.created_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} PKT · Report {report.id.slice(0,8)}</p>
+          <AdminListingHold restaurant={restaurant} report={report} client={client}
+            onAccessLost={onAccessLost} onRefresh={message=>{setNotice(message);load(offset);}}/>
         </li>)}
       </ul>
       {state.page.total>25&&<div className="flex gap-4">

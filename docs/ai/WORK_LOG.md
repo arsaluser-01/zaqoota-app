@@ -1,5 +1,9 @@
 # Work log
 
+## 7 December · reversible listing holds
+
+Implemented explicit report-scoped hold/lift with an atomic item update and a publication guard. Isolated PostgreSQL checked role gating, tenant scope, stale decisions, replay, private history, and lift without relisting. Local React checks covered explicit confirmation, retry without a duplicate decision, refresh on changed state, and the permission-loss callback.
+
 ## 7 December · private listing reports
 
 Added listing report intake and a restaurant-scoped private inbox, preserving public menu workflows. Disposable SQL covered auth, tenant/item binding, retries, throttles, snapshot and no menu mutations; React simulations covered signed-out state, true receipt, retry and inbox privacy.
