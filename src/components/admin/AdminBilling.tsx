@@ -1,4 +1,5 @@
 import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlementSummary';
+import AdminEntitlementInspector from './AdminEntitlementInspector';
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -417,6 +418,7 @@ export default function AdminBilling({
           start={date(data.subscription?.starts_at)}
           paidThrough={date(data.subscription?.paid_until)}
         />
+        <AdminEntitlementInspector key={restaurantId} effective={data.effective} subscription={data.subscription} dishes={data.dishes} plans={plans} />
         {data.subscription && (
           <div className="mt-4 flex flex-wrap gap-3">
             {(['ar_only', 'full', 'restore'] as const).map((scope) => (

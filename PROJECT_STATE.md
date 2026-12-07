@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · read-only package impact preview
+
+The operator can compare a restaurant’s current menu against defaults in a published package version. The comparison is read-only; it distinguishes backend gates, uncertain modules, and grace or suspension information.
+
 ## 8 December · defer dish-detail startup JavaScript
 
 Dish details load only when needed. The native dialog remains available during the load, with a return control and recovery after a failure; direct dish and QR routing stay the same.

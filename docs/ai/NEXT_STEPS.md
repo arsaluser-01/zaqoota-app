@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · read-only package impact preview
+
+Verify with a legitimate signed-in operator. Actual feature package decisions, renewal/proration, new grace policy and commercial actions remain separate.
+
 ## 8 December · defer dish-detail startup JavaScript
 
 Confirm direct dish link, back-to-same-table flow and keyboard recovery after a failed chunk in an authorized browser fixture. Measure actual browser and physical device timings separately.

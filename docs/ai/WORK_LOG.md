@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · read-only package impact preview
+
+V3 commercial candidate: ten focused tests and one synthetic inspector interaction passed. Existing billing snapshot only; no new RPC, migration, assignment, access change or charge.
+
 ## 8 December · defer dish-detail startup JavaScript
 
 V3 performance candidate: six focused recovery and manifest checks passed. Protected staging PR CI now requires DishDetails outside the ordinary menu's static dependency graph. Compare exact equal-method gzip assets; do not infer physical speed.
