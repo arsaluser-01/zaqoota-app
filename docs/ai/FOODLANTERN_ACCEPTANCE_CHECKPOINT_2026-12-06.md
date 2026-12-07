@@ -91,3 +91,7 @@ The standard application build reports the entry, owner dashboard, PDF importer 
 ### 7 December · platform admin action acceptance
 
 See the [platform operator access and acceptance checklist](./FOODLANTERN_ADMIN_OPERATOR_ACCEPTANCE.md) for current read-only versus privileged scope and the six existing action gates. This is a documentation-only change and does not change the 27 acceptance counts or deploy application code.
+
+### 7 December · private feedback and optional public review recheck
+
+**PASS in focused simulations; hosted moderation remains open.** The guest and owner feedback components and their API helper from protected staging `2f4ca7b7007aa14814741806d97cb9b7a2943c69` passed all 10 checks, including the six draft flow tests from #88. Different ratings see the same optional Google review invitation, interrupted submits can retry, disabled collection stays disabled, owner archive/restore uses a synthetic record, and preview does not write. The DOM test dependency was already present in the disposable test workspace; no app dependency or staging deployment was changed. No genuine feedback, review, or hosted moderation action was performed.
