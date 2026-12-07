@@ -1,21 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ChevronDown, Gift } from 'lucide-react';
 import {
   isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, presentCard, readCard, readCustomerLoyaltyHistory,
   type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
 } from '../lib/loyalty';
 
-export function LoyaltyCardView({ program, restaurant, balance, currency }: {
-  program: Program; restaurant: string; balance: number; currency: string;
+export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
+  program: Program; restaurant: string; balance: number; currency: string; joined?: boolean;
 }) {
   const rewards = Math.floor(balance / program.target);
   return <div className="space-y-2 text-start [overflow-wrap:anywhere]">
     <p className="text-sm">{restaurant}</p>
     <h3 className="text-lg font-bold">{program.name}</h3>
     <p>{program.reward}</p>
+    {joined ? <>
     <progress aria-label="Progress toward a reward" value={Math.min(balance, program.target)} max={program.target}
       className="h-3 w-full accent-[#88621E] dark:accent-[#C5A059]" />
     <p className="text-sm">{balance} earned stamps · {Math.max(program.target - balance, 0)} more for a reward</p>
     <p className="text-sm">Rewards available: {rewards}</p>
+    </> : <p className="text-sm">Earn {program.target} {program.target === 1 ? 'stamp' : 'stamps'} from eligible purchases for a reward.</p>}
     {program.minimum_minor > 0 && <p className="text-sm">Minimum purchase: {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
     {program.terms && <p className="whitespace-pre-wrap text-sm">{program.terms}</p>}
   </div>;
@@ -33,6 +36,21 @@ export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }
       <time className="text-xs text-[#636D64] dark:text-[#9BA69C]" dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
     </li>)}
   </ol>;
+}
+
+export function LoyaltyEntrySummary({ program, memberBalance }: { program: Program; memberBalance: number | null }) {
+  const label = memberBalance === null ? 'See rewards and how to join'
+    : memberBalance >= program.target ? 'You have a reward to claim'
+    : `${memberBalance} of ${program.target} stamps toward a reward`;
+  return <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A] [&::-webkit-details-marker]:hidden">
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#F6C66A]/45 text-[#253B31] dark:bg-[#F6C66A]/20 dark:text-[#F6C66A]"><Gift aria-hidden="true" className="size-5" /></span>
+    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+      <span className="block text-[10px] font-bold uppercase tracking-widest text-[#4d6252] dark:text-[#b6c4b6]">Restaurant rewards</span>
+      <strong className="block text-base"><bdi>{program.name}</bdi></strong>
+      <span className="block text-sm">{label}</span>
+    </span>
+    <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
+  </summary>;
 }
 
 export function MenuLoyalty({ code }: { code: string }) {
@@ -118,9 +136,10 @@ export function MenuLoyalty({ code }: { code: string }) {
 
   if (!card) return null;
   const member = card.member;
-  return <details className={'mx-auto mt-3 max-w-md text-start ' + loyaltyPanel}>
-    <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">Loyalty card</summary>
-    <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} />
+  return <details className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
+    <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} />
+    <div className="space-y-3 border-t border-[#D9C99F] px-3 pb-3 pt-3 dark:border-[#455145]">
+    <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} joined={!!member} />
     {member ? <>
       <p className="text-sm">Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.</p>
       <div className="flex flex-wrap gap-2">
@@ -155,7 +174,7 @@ export function MenuLoyalty({ code }: { code: string }) {
       <button type="button" className={loyaltyButton} disabled={busy} onClick={() => run(async () => {
         pendingJoin.current ||= crypto.randomUUID();
         await load(pendingJoin.current, true);
-      }, 'Could not join the loyalty program.')}>Join program</button>
+      }, 'Could not join the loyalty program.')}>Join rewards</button>
       <form className="space-y-2" onSubmit={event => {
         event.preventDefault();
         void run(() => load(restore.trim()), 'No card was found for that recovery key.');
@@ -168,5 +187,6 @@ export function MenuLoyalty({ code }: { code: string }) {
       </form>
     </>}
     {message && <p className="text-sm" role="status">{message}</p>}
+    </div>
   </details>;
 }

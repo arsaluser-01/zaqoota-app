@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · clearer restaurant rewards entry
+
+Restaurant rewards have a dedicated compact entry below dishes, with separate guest, earning and reward-ready labels. Guests see qualifying rules, not a made-up balance. No earning, redemption, account or payment logic changed.
+
 ## 8 December · offer imagery from the current menu
 
 Offer cards reuse current dish photos. Bundles use at most three distinct available dish posters, fall back to explicit artwork or a neutral placeholder.

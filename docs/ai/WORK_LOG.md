@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · clearer restaurant rewards entry
+
+F06 first slice: seven customer loyalty tests passed, including real distinctions among the rendered guest, member and reward-ready states. Earn and redemption acceptance still requires legitimate eligible fixtures.
+
 ## 8 December · offer imagery from the current menu
 
 F04 guest presentation: six offer tests (three new), including hidden and duplicate media, bounded requests and honest fallback. Owner offer-editor preview still tracked separately.

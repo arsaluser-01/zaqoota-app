@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · clearer restaurant rewards entry
+
+Check staged English/Urdu and narrow browser treatment with a configured loyalty program. F07 private feedback after table closure remains separate from loyalty qualification; no fake receipts or automatic stamps.
+
 ## 8 December · offer imagery from the current menu
 
 Check a synthetic offer with real approved dish imagery on narrow and wide staging screens, plus no-photo fallback. Preserve current pricing and publication rules.

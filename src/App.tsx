@@ -878,6 +878,8 @@ function Application() {
         )}
         </>}
 
+        <MenuLoyalty key={route.code} code={route.code} />
+
         {/* Quiet heritage footer */}
         <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">
           <div className="flex items-center justify-center gap-1.5 font-medium">
@@ -886,7 +888,6 @@ function Application() {
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
           <MenuFeedback key={route.code} code={route.code} table={route.tableId} />
-          <MenuLoyalty key={route.code} code={route.code} />
         </footer>
       </main>
 

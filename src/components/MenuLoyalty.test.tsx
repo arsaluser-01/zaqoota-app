@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
 
-import { LoyaltyActivity, LoyaltyCardView } from './MenuLoyalty';
+import { LoyaltyActivity, LoyaltyCardView, LoyaltyEntrySummary } from './MenuLoyalty';
 import { LoyaltyOperator } from './LoyaltyOperator';
 import { isLoyaltyCredential, readCard, readCustomerLoyaltyHistory, operate, toMinorUnits } from '../lib/loyalty';
 
@@ -51,5 +51,23 @@ describe('loyalty card and operator', () => {
     rpc.mockResolvedValue({ data: { entries: [], has_more: false }, error: null });
     await readCustomerLoyaltyHistory('kitchen', 'credential', 2);
     expect(rpc).toHaveBeenLastCalledWith('loyalty_customer_history', { p_code: 'kitchen', p_credential: 'credential', p_page: 2 });
+  });
+});
+
+describe('loyalty entry states', () => {
+  const program = { enabled:true, name:'Regulars', reward:'Free dessert', target:5, minimum_minor:50000, terms:'' };
+  it('offers details without inventing a guest balance or earned rewards', () => {
+    const html = renderToStaticMarkup(<><LoyaltyEntrySummary program={program} memberBalance={null} />
+      <LoyaltyCardView program={program} restaurant="Fixture" balance={0} joined={false} currency="PKR" /></>);
+    expect(html).toContain('See rewards and how to join');
+    expect(html).toContain('from eligible purchases');
+    expect(html).not.toContain('<progress');
+    expect(html).not.toContain('Rewards available');
+  });
+  it('distinguishes signed-in card progress from an earned reward', () => {
+    const progress = renderToStaticMarkup(<LoyaltyEntrySummary program={program} memberBalance={3} />);
+    const reward = renderToStaticMarkup(<LoyaltyEntrySummary program={program} memberBalance={5} />);
+    expect(progress).toContain('3 of 5 stamps');
+    expect(reward).toContain('You have a reward to claim');
   });
 });
