@@ -131,7 +131,12 @@ export async function getCustomerTableOrder(code: string, table: string, signal?
   return data as CustomerTableOrder | null;
 }
 
-export async function submitTableOrder(code: string, table: string, items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[]) {
+export async function submitTableOrder(
+  code: string,
+  table: string,
+  items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[],
+  { deferAttemptRelease = false }: { deferAttemptRelease?: boolean } = {},
+) {
   const notice = tableOrderLimitNotice(items);
   if (notice) throw new Error(notice);
   if (!supabase) throw new Error('Table ordering is unavailable.');
@@ -154,14 +159,21 @@ export async function submitTableOrder(code: string, table: string, items: Pick<
     // It may have reached the restaurant. Reuse this attempt's key on retry.
     throw new Error('The restaurant did not confirm receipt. Your selection was kept. Try again to check the same order.');
   }
-  clearIdempotencyKey(code, table, lines);
-  return { status: 'submitted', replayed: result.replayed === true, batch: batch as TableOrderBatch } as const;
+  // The drawer may have unmounted since sending. Keep the key until that draft
+  // handles this receipt, so its exact retry cannot accidentally start a new batch.
+  const releaseAttempt = () => clearIdempotencyKey(code, table, lines, key);
+  if (!deferAttemptRelease) releaseAttempt();
+  return {
+    status: 'submitted', replayed: result.replayed === true, batch: batch as TableOrderBatch,
+    ...(deferAttemptRelease ? { releaseAttempt } : {}),
+  } as const;
 }
 
-function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[]) {
+function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[], expectedKey?: string) {
   const fingerprint = JSON.stringify(lines);
   const context = contextKey(code, table);
   const entries = { ...loadOrderKeys(context) };
+  if (expectedKey !== undefined && entries[fingerprint] !== expectedKey) return;
   delete entries[fingerprint];
   persistOrderKeys(context, entries);
 }

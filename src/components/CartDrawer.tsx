@@ -2,7 +2,7 @@ import { formatPrice } from '../lib/currency';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
-import { calculateCartTotals } from '../lib/cart';
+import { calculateCartTotals, remainingSubmittedCartItems } from '../lib/cart';
 import { BundleContents, DisplayOfferPrice } from './MenuOffers';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
@@ -30,6 +30,7 @@ interface CartDrawerProps {
   tableId: string | null;
   onUpdateQuantity: (id: string | number, newQuantity: number) => void;
   onClearCart: () => void;
+  onAcknowledgeTableOrder: (submitted: readonly CartItem[]) => void;
   restaurant?: string;
   restaurantCode?: string;
   cartNotice?: string | null;
@@ -49,6 +50,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   tableId,
   onUpdateQuantity,
   onClearCart,
+  onAcknowledgeTableOrder,
   restaurant,
   restaurantCode,
   cartNotice,
@@ -71,11 +73,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [sentBatch, setSentBatch] = useState<{ scope: string; notice: string } | null>(null);
   const [tableOrderBusy, setTableOrderBusy] = useState(false);
   const inFlightTable = useRef<string | null>(null);
+  const submittedItemsRemaining = useRef<CartItem[]>([]);
   const [tableOrderScope, setTableOrderScope] = useState<string | null>(null);
   const [tableConnectionAttempt, setTableConnectionAttempt] = useState(0);
   const [canRetryTableConnection, setCanRetryTableConnection] = useState(false);
   const scopeKey = JSON.stringify([restaurantCode, tableId]);
   const liveScope = useRef<string | null>(null);
+  const mountedScope = useRef<object | null>(null);
   const liveTableRead = useRef<AbortController | null>(null);
   const ordering = orderingState && orderingState.code === restaurantCode ? orderingState.settings : null;
   const hasTableQr = Boolean(tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo');
@@ -88,11 +92,18 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const runningOrder = showTable && tableOrderScope === scopeKey ? tableOrder : null;
   const sentNotice = sentBatch?.scope === scopeKey ? sentBatch.notice : '';
   useLayoutEffect(() => {
+    mountedScope.current = {};
+    setSentBatch(null);
+    return () => { mountedScope.current = null; };
+  }, [scopeKey]);
+  useLayoutEffect(() => {
     const controller = new AbortController();
     liveScope.current = isOpen ? scopeKey : null;
     liveTableRead.current = controller;
-    setSentBatch(null);
-    return () => controller.abort();
+    return () => {
+      liveScope.current = null;
+      controller.abort();
+    };
   }, [isOpen, scopeKey]);
   useEffect(() => {
     setCheckoutNotice('');
@@ -184,6 +195,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     return activateModal(dialogRef.current, '[data-cart-close]', '[aria-label="Search dishes"]');
   }, [isOpen]);
   useLayoutEffect(() => {
+    if (inFlightTable.current === scopeKey) {
+      submittedItemsRemaining.current = remainingSubmittedCartItems(items, submittedItemsRemaining.current);
+    }
+  }, [items, scopeKey]);
+  useLayoutEffect(() => {
     if (restoreCloseFocus.current) { closeRef.current?.focus({ preventScroll: true }); restoreCloseFocus.current = false; }
   }, [items]);
   if (!isOpen) return null;
@@ -208,24 +224,30 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }
 
   async function sendTableOrder() {
-    if (!restaurantCode || !tableId || !tableReady || liveScope.current !== scopeKey || !items.length || inFlightTable.current || reviewing || pricesUnverified || orderLimitNotice) return;
+    const originalScope = mountedScope.current;
+    if (!originalScope || !restaurantCode || !tableId || !tableReady || liveScope.current !== scopeKey || !items.length || inFlightTable.current || reviewing || pricesUnverified || orderLimitNotice) return;
     inFlightTable.current = scopeKey;
+    submittedItemsRemaining.current = items;
     setSentBatch(null);
     setTableOrderBusy(true);
     setTableOrderNotice('Sending your order to the restaurant…');
     try {
-      const result = await submitTableOrder(restaurantCode, tableId, items);
-      if (liveScope.current !== scopeKey) return;
+      const result = await submitTableOrder(restaurantCode, tableId, items, { deferAttemptRelease: true });
+      if (mountedScope.current !== originalScope) return;
       if (result.status === 'unavailable') {
+        if (liveScope.current !== scopeKey) return;
         setTableOrderReady(false);
         setTableOrderNotice('This table is no longer accepting orders.');
         return;
       }
       if (result.status === 'limited') {
+        if (liveScope.current !== scopeKey) return;
         setTableOrderNotice('Please wait briefly before sending another table order.');
         return;
       }
       if (result.batch.status === 'cancelled') {
+        if (liveScope.current !== scopeKey) return;
+        result.releaseAttempt?.();
         setTableOrderNotice('A previous attempt with this selection was cancelled. Review the table order and submit again if needed.');
         return;
       }
@@ -233,8 +255,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         ? `Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`
         : `Order batch ${result.batch.batch_no} · ${tableOrderStatus(result.batch.status)}.`;
       setSentBatch({ scope: scopeKey, notice });
+      onAcknowledgeTableOrder(submittedItemsRemaining.current);
+      result.releaseAttempt?.();
+      submittedItemsRemaining.current = [];
+      if (liveScope.current !== scopeKey) return;
       setTableOrderNotice('');
-      onClearCart();
       const requestScope = liveTableRead.current;
       if (!requestScope) return;
       try {
@@ -243,8 +268,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }
       catch { /* An interrupted details read doesn't change the acknowledged batch. */ }
     } catch (error) {
-      if (liveScope.current === scopeKey) setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
-    } finally { inFlightTable.current = null; setTableOrderBusy(false); }
+      if (mountedScope.current === originalScope && liveScope.current === scopeKey) setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
+    } finally {
+      submittedItemsRemaining.current = [];
+      inFlightTable.current = null;
+      setTableOrderBusy(false);
+    }
   }
 
   return (

@@ -30,7 +30,7 @@ import { MenuFeedback } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
-import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
+import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, removeAcknowledgedCartItems, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { useCustomerFavorites } from './lib/useCustomerFavorites';
 import { prepareCustomerReorder } from './lib/customerReorder';
@@ -224,6 +224,19 @@ function Application() {
     cartItemsRef.current = [];
     setCartItems([]);
     setCartNotice(null);
+  }, [route.code, route.tableId, cartScope]);
+
+  // Acknowledge only the submitted quantities, even if the drawer was dismissed.
+  const handleAcknowledgeTableOrder = useCallback((submitted: readonly CartItem[]) => {
+    if (!route.code || !route.tableId) return;
+    if (cartScopeRef.current !== cartScope) return;
+    const current = cartItemsRef.current;
+    const remaining = removeAcknowledgedCartItems(current, submitted);
+    if (remaining !== current) {
+      saveLocalCart(route.code, remaining, route.tableId);
+      cartItemsRef.current = remaining;
+      setCartItems(remaining);
+    }
   }, [route.code, route.tableId, cartScope]);
 
   const handleUpgradeBundle = useCallback((bundleId: string) => {
@@ -935,6 +948,7 @@ function Application() {
         tableId={route.tableId}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={handleClearCart}
+        onAcknowledgeTableOrder={handleAcknowledgeTableOrder}
         restaurant={menuData.restaurant.name}
         restaurantCode={route.code}
         cartNotice={cartNotice}

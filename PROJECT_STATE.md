@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · reconcile acknowledged orders when diners close the cart
+
+A confirmed table-order batch removes only acknowledged quantities even if the cart is closed. Later draft additions remain, and leaving the table before receipt keeps the key for an exact retry.
+
 ## 8 December · admin listing reports retry focus
 
 Admin listing reports keep the Retry control focused and inactive while retrying. When results load, focus returns to the inbox control only if Retry still held it.

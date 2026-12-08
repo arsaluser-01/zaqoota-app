@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · reconcile acknowledged orders when diners close the cart
+
+One prior mounted failure, four baseline controls; 11 mounted and 42 focused regression cases now pass. Verified exact retry identity after navigation and preserved unconfirmed or unrelated cart contents. No real orders, data, access or production changes.
+
 ## 8 December · admin listing reports retry focus
 
 Four reproduced focus failures and three baseline controls; all seven mounted cases now pass, including a retry that corrects an outdated page offset. Four repository checks and targeted TypeScript passed. No hosted access or moderation changes.

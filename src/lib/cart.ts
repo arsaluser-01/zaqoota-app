@@ -13,6 +13,45 @@ export function localCartScope(restaurantCode: string, tableId: string | null = 
     : `${STORAGE_PREFIX}${restaurantCode}`;
 }
 
+function cartOrderConfiguration(item: CartItem): string {
+  return JSON.stringify([
+    String(item.sourceId ?? item.id),
+    item.preparationNote?.trim() ?? '',
+    Object.entries(item.optionSelections ?? {}).filter(([, choices]) => choices.length > 0)
+      .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
+      .map(([group, choices]) => [group, [...choices].sort()]),
+  ]);
+}
+
+function partitionAcknowledgedCartItems(current: readonly CartItem[], submitted: readonly CartItem[]) {
+  const accepted = new Map<string, number>();
+  for (const item of submitted) {
+    const key = cartOrderConfiguration(item);
+    accepted.set(key, (accepted.get(key) ?? 0) + item.quantity);
+  }
+  const sent: CartItem[] = [];
+  const remaining = current.flatMap(item => {
+    const key = cartOrderConfiguration(item);
+    const used = Math.min(item.quantity, accepted.get(key) ?? 0);
+    if (!used) return [item];
+    accepted.set(key, (accepted.get(key) ?? 0) - used);
+    sent.push(item.quantity === used ? item : { ...item, quantity: used });
+    return item.quantity > used ? [{ ...item, quantity: item.quantity - used }] : [];
+  });
+  return { sent, remaining };
+}
+
+/** Track the submitted quantities still present; additions cannot raise this ceiling. */
+export function remainingSubmittedCartItems(current: readonly CartItem[], submitted: readonly CartItem[]): CartItem[] {
+  return partitionAcknowledgedCartItems(current, submitted).sent;
+}
+
+/** Remove acknowledged quantities, not later additions or a different preparation. */
+export function removeAcknowledgedCartItems(current: CartItem[], submitted: readonly CartItem[]): CartItem[] {
+  const { sent, remaining } = partitionAcknowledgedCartItems(current, submitted);
+  return sent.length ? remaining : current;
+}
+
 /** Only items returned by the current public menu remain selectable. */
 export function reconcileLocalCart(saved: CartItem[], menuItems: MenuItem[], currency: string): { items: CartItem[]; changed: boolean } {
   const current = new Map(menuItems.map(item => [String(item.id), item]));

@@ -123,3 +123,41 @@ describe('guest order acknowledgement', () => {
       .resolves.toEqual({ status: 'submitted', replayed: true, batch });
   });
 });
+
+
+describe('deferred guest receipt handling', () => {
+  it('keeps the deferred attempt through a malformed receipt and releases only when handled', async () => {
+    const option = { deferAttemptRelease: true };
+    const items = [{ id: 'synthetic-dish', quantity: 1 }];
+    const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 1, status: 'submitted' } };
+    rpc.mockResolvedValueOnce({ data: { status: 'submitted' }, error: null })
+      .mockResolvedValue({ data: received, error: null });
+    await expect(submitTableOrder('qa-drawer-unclear-ack', '1', items, option)).rejects.toThrow(/Your selection was kept/);
+    const handled = await submitTableOrder('qa-drawer-unclear-ack', '1', items, option);
+    if (handled.status !== 'submitted') throw new Error('Expected a receipt');
+    handled.releaseAttempt?.();
+    await submitTableOrder('qa-drawer-unclear-ack', '1', items, option);
+    const keys = rpc.mock.calls.map(([, request]) => request.p_idempotency_key);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[1]).not.toBe(keys[2]);
+  });
+
+  it('retries the same attempt after a drawer unmount and does not let its stale handle release a newer key', async () => {
+    const option = { deferAttemptRelease: true };
+    const items = [{ id: 'synthetic-dish', quantity: 1 }];
+    const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 1, status: 'submitted' } };
+    rpc.mockResolvedValue({ data: received, error: null });
+    const abandoned = await submitTableOrder('qa-drawer-unmount', '1', items, option);
+    const recovered = await submitTableOrder('qa-drawer-unmount', '1', items, option);
+    if (abandoned.status !== 'submitted' || recovered.status !== 'submitted') throw new Error('Expected a receipt');
+    expect(recovered.releaseAttempt).toBeTypeOf('function');
+    recovered.releaseAttempt?.();
+    await submitTableOrder('qa-drawer-unmount', '1', items, option);
+    abandoned.releaseAttempt?.();
+    await submitTableOrder('qa-drawer-unmount', '1', items, option);
+    const keys = rpc.mock.calls.map(([, request]) => request.p_idempotency_key);
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
+    expect(keys[3]).toBe(keys[2]);
+  });
+});

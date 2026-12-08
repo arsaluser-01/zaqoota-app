@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade, getLocalCart, saveLocalCart, clearLocalCart, localCartScope } from './cart';
+import { reconcileLocalCart, calculateCartTotals, applyBundleUpgrade, getLocalCart, saveLocalCart, clearLocalCart, localCartScope, remainingSubmittedCartItems, removeAcknowledgedCartItems } from './cart';
 import { MenuItem } from '../types/menu';
 import { CartItem } from '../types/cart';
 
@@ -204,5 +204,29 @@ describe('persisted cart hydration', () => {
     expect(reconcileLocalCart(allowed, [dish], 'PKR')).toMatchObject({
       changed: true, items: [{ quantity: 1, price: 550 }],
     });
+  });
+});
+
+
+describe('acknowledged table order quantities', () => {
+  it('removes only accepted quantities and leaves separate configurations and new items alone', () => {
+    const accepted: CartItem = {...saved, quantity: 2, optionSelections: { extras: ['lemon', 'ice'] }};
+    const addedToSame = {...accepted, quantity: 3, price: 510, optionSelections: { extras: ['ice', 'lemon'] }};
+    const differentlyPrepared = {...accepted, preparationNote: 'No chilli'};
+    const otherChoice = {...accepted, optionSelections: { extras: ['ice'] }};
+    const newItem = {...saved, id: 'rice'};
+    expect(removeAcknowledgedCartItems([addedToSame, differentlyPrepared, otherChoice, newItem],[accepted])).toEqual([
+      {...addedToSame, quantity: 1}, differentlyPrepared, otherChoice, newItem,
+    ]);
+  });
+
+  it('does not remove re-added quantities once the original was removed from the draft', () => {
+    const submitted = [saved];
+    const reduced = remainingSubmittedCartItems([{...saved, quantity: 1}], submitted);
+    const increased = [{...saved, quantity: 3}];
+    expect(remainingSubmittedCartItems(increased, reduced)).toEqual(reduced);
+    expect(removeAcknowledgedCartItems(increased, reduced)).toEqual([{...saved, quantity: 2}]);
+    const removed = remainingSubmittedCartItems([], submitted);
+    expect(removeAcknowledgedCartItems(increased, remainingSubmittedCartItems(increased, removed))).toBe(increased);
   });
 });

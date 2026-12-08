@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · reconcile acknowledged orders when diners close the cart
+
+Verify on an authorized disposable table with separate diner and waiter sessions. Compare the acknowledged batch and remaining draft. Do not submit real orders or treat the isolated checks as hosted acceptance.
+
 ## 8 December · admin listing reports retry focus
 
 Verify listing-report recovery with a legitimate staging operator and a suitable existing fixture. Do not induce a hosted failure or change any report or moderation decision.
