@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · independent restaurant support checks
+
+V3 admin scan/navigation candidate: two focused checks and a simulated admin-route interaction passed, along with targeted TypeScript. Fixed two sibling sections sharing a React key. No new data or privilege changes.
+
 ## 8 December · owner feedback filters and response details
 
 V3 owner feedback insight candidate: three focused render checks and one synthetic filter/focus interaction passed. The current report scope and owner permissions are unchanged; no public review gating or sentiment analysis was added.

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · independent restaurant support checks
+
+Verify the support disclosures with a legitimate signed-in staging operator. Explicit report controls still require their own action; no billing change is part of this verification.
+
 ## 8 December · owner feedback filters and response details
 
 Verify the owner view with authorized read-only feedback fixtures. A longer trend view would require a separately scoped, consistently bucketed aggregate rather than estimating from the first page.

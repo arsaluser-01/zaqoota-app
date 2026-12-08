@@ -674,13 +674,13 @@ export default function AdminPortal() {
                 <AdminCatalogReview key={`catalog-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
                 <AdminOrderValue key={`order-value-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
                 <AdminListingReports key={`listing-reports-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
-                <AdminSupportChecks key={selected}>
-                  <AdminMenuDiagnostics key={`diagnostics-${selected}`} restaurant={selected} onAccessLost={check} />
-                  <AdminOperationsDiagnostics key={`operations-${selected}`} restaurant={selected} onAccessLost={check} />
-                  <AdminGuestDiagnostics key={`guest-${selected}`} restaurant={selected} onAccessLost={check} />
-                  <AdminArDiagnostics key={`ar-${selected}`} restaurant={selected} onAccessLost={check} />
-                  <AdminGuestActivity key={`activity-${selected}`} restaurant={selected} onAccessLost={check} />
-                </AdminSupportChecks>
+                <AdminSupportChecks key={`support-${selected}`} sections={[
+                  { id: 'menu', title: 'Menu, QR & imports', content: <AdminMenuDiagnostics restaurant={selected} onAccessLost={check} /> },
+                  { id: 'operations', title: 'Orders, service & staff', content: <AdminOperationsDiagnostics restaurant={selected} onAccessLost={check} /> },
+                  { id: 'guest', title: 'Guest features', content: <AdminGuestDiagnostics restaurant={selected} onAccessLost={check} /> },
+                  { id: 'ar', title: 'AR models', content: <AdminArDiagnostics restaurant={selected} onAccessLost={check} /> },
+                  { id: 'activity', title: 'Guest activity', content: <AdminGuestActivity restaurant={selected} onAccessLost={check} /> },
+                ]} />
                 <AdminBilling
                   key={selected}
                   restaurant={selected}

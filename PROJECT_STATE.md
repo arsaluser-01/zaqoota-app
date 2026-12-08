@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · independent restaurant support checks
+
+Restaurant support checks use independent, keyboard-native disclosure groups. Each panel loads only when opened, can be closed, and clears when the operator switches restaurants.
+
 ## 8 December · owner feedback filters and response details
 
 Owners can filter the feedback inbox using the real rating counts and open submitted category ratings on each response. Filtered counts are labeled and are not shown as global zeros.
