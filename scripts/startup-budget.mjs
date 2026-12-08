@@ -66,9 +66,12 @@ export function measureStartup(folder) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const folder = process.argv[2] ?? 'dist';
-  if (process.argv.includes('--require-lazy-dish')) {
+  const protectedRoutes = process.argv.includes('--require-protected-lazy');
+  if (protectedRoutes || process.argv.includes('--require-lazy-dish')) {
     const manifest = JSON.parse(readFileSync(join(folder, '.vite', 'manifest.json'), 'utf8'));
-    assertDeferredEntry(manifest, 'src/components/DishDetails.tsx');
+    const lazyEntries = ['src/components/DishDetails.tsx'];
+    if (protectedRoutes) lazyEntries.push('src/components/owner/OwnerDashboard.tsx', 'src/components/admin/AdminPortal.tsx');
+    for (const entry of lazyEntries) assertDeferredEntry(manifest, entry);
   }
   console.log(JSON.stringify(measureStartup(folder), null, 2));
 }

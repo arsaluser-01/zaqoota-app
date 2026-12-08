@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · guard workspace code outside guest startup
+
+Keep the protected manifest checks while measuring cold and warm guest routes on an authorized browser and physical phone. Static build size is not a latency or field metric.
+
 ## 8 December · align dining closure and private feedback
 
 In the one authorized disposable dining rehearsal, observe closure and the private feedback entrance in the already-open diner tab. Then use a fresh context to verify that generic feedback can be found without displaying prior order details. No second order or feedback submission is needed.

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · guard workspace code outside guest startup
+
+The protected staging startup manifest check covers dish details, Owner Dashboard and Admin Portal. It checks build chunk boundaries without claiming network or phone performance.
+
 ## 8 December · align dining closure and private feedback
 
 The diner closure notice and feedback form now use the same restaurant-scoped availability check. Interrupted checks can recover on reconnect without a dead link. Fresh scans still do not display prior visit details; this change does not award stamps or verify payment.

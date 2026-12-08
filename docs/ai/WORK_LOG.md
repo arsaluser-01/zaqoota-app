@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · guard workspace code outside guest startup
+
+The startup graph guard previously checked only DishDetails. Protected CI now also requires lazy owner and admin entry points outside the ordinary static graph, with positive, missing entry, alias and missing lazy trigger checks. The single-dish reproduction flag still works. No app, permissions, release thresholds or production changes.
+
 ## 8 December · align dining closure and private feedback
 
 Mounted the real order-status and menu feedback components. Reproduced a dead link when only the footer availability call failed. Share one restaurant-scoped availability read, retry an interrupted check on reconnect/visibility and ignore stale responses. Focused tests cover observed closure, fresh contexts, disabled feedback and failure recovery. No hosted actions, schema or payment changes.

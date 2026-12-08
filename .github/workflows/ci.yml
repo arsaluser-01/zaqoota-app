@@ -29,4 +29,4 @@ jobs:
         if: github.event_name == 'pull_request' && github.base_ref == 'codex/commercial-demo'
         run: |
           ./node_modules/.bin/vite build --manifest --outDir "$RUNNER_TEMP/foodlantern-startup"
-          node scripts/startup-budget.mjs "$RUNNER_TEMP/foodlantern-startup" --require-lazy-dish
+          node scripts/startup-budget.mjs "$RUNNER_TEMP/foodlantern-startup" --require-protected-lazy
