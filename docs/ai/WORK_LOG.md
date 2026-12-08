@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · clean replay requires an explicit baseline
+
+Read-only catalog evidence confirms the initial app table definitions are in the historical staging baseline. No baseline SQL was exported and no hosted history was changed.
+
 ## 8 December · accessible owner promotion dialog
 
 V3 owner accessibility candidate: three committed contract checks and one simulated component interaction passed. It does not change promotion, upload, or tenant requests. No hosted promotions or files were created.

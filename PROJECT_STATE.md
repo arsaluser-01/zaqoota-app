@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · clean replay requires an explicit baseline
+
+The tracked migration folder assumes an earlier app schema and bucket. Protected staging has a separately registered baseline; it must not be blindly prepended or replayed.
+
 ## 8 December · accessible owner promotion dialog
 
 The owner promotion form follows the shared native dialog behavior. It has a readable name and labels, starts keyboard focus at the title, and restores focus when closed. The file input remains keyboard reachable.

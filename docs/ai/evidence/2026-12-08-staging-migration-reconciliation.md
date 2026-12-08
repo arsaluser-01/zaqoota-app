@@ -69,6 +69,12 @@ Matched basenames, kept exact hosted version IDs, then computed Git-format hashe
 | No repository file | `20261112113526` | Existing staging-only schema baseline |
 | No repository file | `20261112113705` | Existing staging-only pg_cron enablement |
 
+## Repository bootstrap prerequisite
+
+The first tracked migration is `20261107211332_private_model_delivery`. It assumes that the application restaurants, memberships, and menu-items tables already exist, and that the `models` bucket is available. The exact repository tree has no preceding application schema migration or Supabase seed/config file. Staging's separately registered baseline was checked in place: its recorded DDL defines those three tables and already mentions the signed-model policy, immutable public-code trigger, and owner-analytics routine. These signals explain why replaying the repository folder alone into an empty standard project is not a defined bootstrap, and why prepending the hosted baseline may duplicate already included objects. No baseline SQL was exported or added to the repository.
+
+Before clean replay, agree an inspectable, data-free pre-migration baseline or another reproducible supported bootstrap. Preserve the current migrations and use a throwaway target to verify starting schema and final catalog. Do not copy an arbitrary hosted snapshot or prepend it merely to make migration numbers line up.
+
 ## Still required for the release gate
 
 Do not run repair, replay, or destructive changes against hosted staging or production based on this ledger. Full structural catalog equivalence, a clean migration replay from independently defined starting conditions, and forward-compatibility testing require a disposable authorized Supabase environment with the necessary extensions and Auth/Storage services. Only then decide whether the documentation needs any additional baseline mapping. The synthetic backup drill and the runtime tests are separate from this check.

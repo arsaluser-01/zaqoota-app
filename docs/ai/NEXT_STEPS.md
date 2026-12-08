@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · clean replay requires an explicit baseline
+
+Define a reproducible data-free bootstrap with necessary platform schemas before testing a clean replay in an authorized disposable target. Compare final schema, then decide whether any history mapping change is warranted.
+
 ## 8 December · accessible owner promotion dialog
 
 Verify the owner promotion dialog in a legitimate signed-in host and on a small physical screen. Do not equate isolated keyboard checks to full accessibility conformance.
