@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useId, useLayoutEffect, useRef } from 'react';
+import { activateModal } from '../../lib/modalLifecycle';
 import { OwnerRestaurant, OwnerPromotion } from '../../types/owner';
 import {
   fetchOwnerPromotions,
@@ -40,6 +41,19 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
   const [newImagePath, setNewImagePath] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const createId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useLayoutEffect(() => {
+    if (!isModalOpen || !dialogRef.current) return;
+    return activateModal(dialogRef.current, '[data-promotion-title]', '[data-add-promotion]');
+  }, [isModalOpen]);
+
+  function openCreate(event: React.MouseEvent<HTMLButtonElement>) {
+    event.currentTarget.focus({ preventScroll: true });
+    setIsModalOpen(true);
+  }
 
   // Load Promotions
   const loadPromotions = useCallback(async () => {
@@ -187,7 +201,8 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
           </button>
           <button
             type="button"
-            onClick={() => setIsModalOpen(true)}
+            onClick={openCreate}
+            data-add-promotion
             className="min-h-[42px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -197,13 +212,13 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
       </div>
 
       {/* Messages */}
-      {errorMsg && (
+      {errorMsg && !isModalOpen && (
         <div className="p-4 rounded-2xl bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/30 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
-            <span>{errorMsg}</span>
+            <span role="alert">{errorMsg}</span>
           </div>
-          <button onClick={() => setErrorMsg(null)} className="cursor-pointer">✕</button>
+          <button type="button" aria-label="Dismiss promotion error" onClick={() => setErrorMsg(null)} className="min-h-11 min-w-11 cursor-pointer">✕</button>
         </div>
       )}
 
@@ -211,9 +226,9 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
         <div className="p-4 rounded-2xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-            <span>{successMsg}</span>
+            <span role="status">{successMsg}</span>
           </div>
-          <button onClick={() => setSuccessMsg(null)} className="cursor-pointer">✕</button>
+          <button type="button" aria-label="Dismiss promotion confirmation" onClick={() => setSuccessMsg(null)} className="min-h-11 min-w-11 cursor-pointer">✕</button>
         </div>
       )}
 
@@ -237,7 +252,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
             </p>
             <button
               type="button"
-              onClick={() => setIsModalOpen(true)}
+              onClick={openCreate}
               className="mt-2 min-h-[40px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
             >
               <Plus className="w-4 h-4" />
@@ -292,6 +307,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                     <button
                       type="button"
                       onClick={() => handleToggleActive(promo)}
+                      aria-label={(promo.is_active ? 'Pause promotion: ' : 'Activate promotion: ') + promo.title}
                       className={`min-h-[38px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                         promo.is_active
                           ? 'border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
@@ -315,7 +331,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                       type="button"
                       onClick={() => handleDeletePromotion(promo.id)}
                       className="min-h-[38px] px-2.5 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl cursor-pointer transition-colors"
-                      title="Delete promotion"
+                      aria-label={'Delete promotion: ' + promo.title}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -329,57 +345,67 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
 
       {/* Create Promotion Modal */}
       {isModalOpen && (
-        <div
-          role="dialog"
+        <dialog
+          ref={dialogRef}
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#131714]/60 backdrop-blur-xs animate-fade-in"
-          onClick={() => !isSubmitting && setIsModalOpen(false)}
+          aria-labelledby={createId + '-heading'}
+          onCancel={event => { event.preventDefault(); if (!isSubmitting) setIsModalOpen(false); }}
+          onPointerDown={event => {
+            if (event.target !== event.currentTarget || isSubmitting) return;
+            const box = event.currentTarget.getBoundingClientRect();
+            if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) {
+              setIsModalOpen(false);
+            }
+          }}
+          className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-3xl border border-[#E6E2D8] bg-[#FAF8F5] p-5 text-[#1C2520] shadow-2xl backdrop:bg-[#131714]/60 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB]"
         >
-          <div
-            className="w-full max-w-md bg-[#FAF8F5] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-5 sm:p-6 shadow-2xl text-[#1C2520] dark:text-[#F5F2EB] space-y-4"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#E6E2D8] dark:border-[#2F3B32]">
-              <h3 className="text-base font-bold font-heading">Add Special Offer / Promotion</h3>
+              <h3 id={createId + '-heading'} className="text-base font-bold font-heading">Add Special Offer / Promotion</h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
+                aria-label="Close promotion form"
                 disabled={isSubmitting}
-                className="p-1 rounded-lg text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <form onSubmit={handleCreatePromotion} className="space-y-4">
+              {errorMsg && <p role="alert" className="rounded-xl border border-rose-500/30 p-3 text-sm text-rose-800 dark:text-rose-300">{errorMsg}</p>}
               <div>
-                <label className="block text-xs font-bold mb-1">Promotion Title *</label>
+                <label htmlFor={createId + '-title'} className="block text-xs font-bold mb-1">Promotion Title *</label>
                 <input
+                  id={createId + '-title'}
+                  data-promotion-title
                   type="text"
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Chef's Weekend Tasting Menu"
                   disabled={isSubmitting}
-                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059]"
+                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold mb-1">Subtitle / Details (optional)</label>
+                <label htmlFor={createId + '-subtitle'} className="block text-xs font-bold mb-1">Subtitle / Details (optional)</label>
                 <input
+                  id={createId + '-subtitle'}
                   type="text"
                   value={newSubtitle}
                   onChange={(e) => setNewSubtitle(e.target.value)}
                   placeholder="e.g. Complimentary beverage pairing with every Signature entrée"
                   disabled={isSubmitting}
-                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059]"
+                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
                 />
               </div>
 
               {/* Promo Image */}
               <div>
-                <label className="block text-xs font-bold mb-1">Banner Image (optional)</label>
+                <p id={createId + '-image-label'} className="block text-xs font-bold mb-1">Banner Image (optional)</p>
                 <div className="flex items-center gap-3">
                   {newImagePath ? (
                     <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#242D26] border border-[#C5A059]/40 shrink-0">
@@ -391,15 +417,16 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                     </div>
                   ) : null}
 
-                  <label className="min-h-[38px] px-3.5 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
+                  <label className="min-h-11 px-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
                     <Upload className="w-3.5 h-3.5 text-[#C5A059]" />
                     <span>{isUploadingImage ? 'Uploading...' : 'Choose Image'}</span>
                     <input
                       type="file"
+                      aria-labelledby={createId + '-image-label'}
                       accept="image/png,image/jpeg,image/webp"
                       onChange={handleImageFileChange}
                       disabled={isUploadingImage || isSubmitting}
-                      className="hidden"
+                      className="sr-only"
                     />
                   </label>
                   {newImagePath && (
@@ -434,7 +461,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
               </div>
             </form>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

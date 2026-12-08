@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · accessible owner promotion dialog
+
+Verify the owner promotion dialog in a legitimate signed-in host and on a small physical screen. Do not equate isolated keyboard checks to full accessibility conformance.
+
 ## 8 December · intent-only report form and staging schema evidence
 
 Verify the signed-in report form against an authorized fixture without submitting a real report. For migration readiness, run a fully isolated Supabase replay before considering any hosted migration-history changes.

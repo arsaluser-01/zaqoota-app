@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · accessible owner promotion dialog
+
+V3 owner accessibility candidate: three committed contract checks and one simulated component interaction passed. It does not change promotion, upload, or tenant requests. No hosted promotions or files were created.
+
 ## 8 December · intent-only report form and staging schema evidence
 
 V3 report deferral candidate: two committed render checks and two disposable interaction scenarios passed. Staging migration ledger identified timestamp/format drift and verified the relevant current objects for three files without standalone registrations; no migration changed.

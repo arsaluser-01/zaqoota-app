@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · accessible owner promotion dialog
+
+The owner promotion form follows the shared native dialog behavior. It has a readable name and labels, starts keyboard focus at the title, and restores focus when closed. The file input remains keyboard reachable.
+
 ## 8 December · intent-only report form and staging schema evidence
 
 Listing report data entry now loads only when a signed-in diner opens it. The existing signed-out guidance, private reporting path, and 3D/AR launch are unchanged. Read-only staging migration reconciliation is recorded separately.
