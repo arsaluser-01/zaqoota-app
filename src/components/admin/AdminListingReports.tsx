@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import AdminListingHold from './AdminListingHold';
 import { listingReportCategories, readListingReportPage, type ListingReportPage, type ReportClient } from '../../lib/listingReports';
 
@@ -6,6 +6,9 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
   const [notice,setNotice]=useState('');
   const [open,setOpen]=useState(false),[offset,setOffset]=useState(0),[attempt,setAttempt]=useState(0);
   const [hasPager,setHasPager]=useState(false);
+  const [retrying,setRetrying]=useState(false);
+  const retryButton=useRef<HTMLButtonElement>(null);
+  const disclosure=useRef<HTMLButtonElement>(null);
   const [state,setState]=useState<{kind:'loading'|'error'}|{kind:'ready';page:ListingReportPage}>({kind:'loading'});
   const load=(page:number)=>{setState({kind:'loading'});setOffset(page);setAttempt(n=>n+1);};
   useEffect(()=>{
@@ -16,6 +19,9 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
       if(!current)return;
       if(offset&&offset>=page.total){setOffset(page.total?Math.floor((page.total-1)/25)*25:0);return;}
       if(page.total>25)setHasPager(true);
+      // Only restore focus if it is still on the Retry action about to disappear.
+      if(retryButton.current===document.activeElement)disclosure.current?.focus();
+      setRetrying(false);
       setState({kind:'ready',page});
     },error=>{
       if(!current)return;
@@ -33,10 +39,12 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
   return <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="listing-report-inbox">
     <h3 id="listing-report-inbox" className="font-bold">Listing report inbox</h3>
     <p className="mt-1 text-sm">Private reports from signed-in customers. A report is not a finding and never hides a listing.</p>
-    <button type="button" className="min-h-11 underline" aria-expanded={open} onClick={()=>{setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
+    <button type="button" ref={disclosure} className="min-h-11 underline" aria-expanded={open} onClick={()=>{setRetrying(false);setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
     {open && notice && <p role="status">{notice}</p>}
     {open && <p className="text-sm" role="status">{pageStatus}</p>}
-    {open && state.kind==='error' && <button type="button" className="min-h-11 underline" onClick={()=>load(offset)}>Retry listing reports</button>}
+    {open && (state.kind==='error' || retrying) && <button type="button" ref={retryButton}
+      className="min-h-11 underline aria-disabled:opacity-50" aria-disabled={state.kind!=='error'}
+      onClick={()=>{if(state.kind==='error'){setRetrying(true);load(offset);}}}>Retry listing reports</button>}
     {open && state.kind==='ready' && (
       <ul className="divide-y divide-[#C5A059]/20">
         {state.page.rows.map(report=><li key={report.id} className="py-3 break-words text-sm">

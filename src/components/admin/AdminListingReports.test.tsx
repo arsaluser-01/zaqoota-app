@@ -18,3 +18,15 @@ describe('listing report inbox pagination', () => {
     expect(component).toMatch(/aria-disabled=\{!nextAvailable\}[\s\S]*?if\(nextAvailable\)load\(offset\+25\)/);
   });
 });
+
+it('keeps a focused Retry control available while the same report page refreshes', () => {
+  expect(component).toContain("state.kind==='error' || retrying");
+  expect(component).toContain("aria-disabled={state.kind!=='error'}");
+  expect(component).toContain("if(state.kind==='error'){setRetrying(true);load(offset);}");
+});
+
+it('restores disclosure focus only when the disappearing Retry is still focused', () => {
+  expect(component).toContain('ref={disclosure}');
+  expect(component).toContain('ref={retryButton}');
+  expect(component).toMatch(/if\(retryButton\.current===document\.activeElement\)disclosure\.current\?\.focus\(\);\s*setRetrying\(false\);\s*setState\(\{kind:'ready',page\}\);/);
+});

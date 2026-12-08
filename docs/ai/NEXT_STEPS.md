@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · admin listing reports retry focus
+
+Verify listing-report recovery with a legitimate staging operator and a suitable existing fixture. Do not induce a hosted failure or change any report or moderation decision.
+
 ## 8 December · assisted catalog retry and immediate diner acknowledgement
 
 Use a legitimate assisted-order staging role to verify correctly scoped catalog reads. Use an authorized disposable table before trying any confirmed order scenario. Do not submit a real order, change staff assignment, or treat isolated component tests as current hosted role proof.

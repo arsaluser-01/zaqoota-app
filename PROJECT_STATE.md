@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · admin listing reports retry focus
+
+Admin listing reports keep the Retry control focused and inactive while retrying. When results load, focus returns to the inbox control only if Retry still held it.
+
 ## 8 December · assisted catalog retry and immediate diner acknowledgement
 
 Assisted-order catalog failures now offer a retry instead of claiming there are no assigned tables. The diner sees the acknowledged batch immediately; a separate, bounded, scoped status read no longer hides the receipt or holds the send control indefinitely.

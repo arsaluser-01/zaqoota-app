@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · admin listing reports retry focus
+
+Four reproduced focus failures and three baseline controls; all seven mounted cases now pass, including a retry that corrects an outdated page offset. Four repository checks and targeted TypeScript passed. No hosted access or moderation changes.
+
 ## 8 December · assisted catalog retry and immediate diner acknowledgement
 
 Four mounted assisted-catalog and four mounted diner-cart cases passed against the actual components, with four repository regression checks and targeted TypeScript. Confirmed-empty, genuinely unconfirmed submit, and close/reopen on the same live table remain distinct. No actual ordering, staffing, data, permissions, or production activity.
