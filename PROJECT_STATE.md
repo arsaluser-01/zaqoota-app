@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · diner table status and staff post-action recovery
+
+Diners retain the last confirmed table status on an interrupted read. Staff order actions wait for a fresh post-action snapshot before controls re-enable, and last-known queue data cannot cross a role or restaurant change.
+
 ## 8 December · reconcile acknowledged orders when diners close the cart
 
 A confirmed table-order batch removes only acknowledged quantities even if the cart is closed. Later draft additions remain, and leaving the table before receipt keeps the key for an exact retry.

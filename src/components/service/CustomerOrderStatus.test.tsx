@@ -71,3 +71,32 @@ describe('post-dining feedback handoff',()=>{
     expect(html).not.toContain('href=');
   });
 });
+
+describe('last confirmed status rendering', () => {
+  it('labels a retained table order as last confirmed only after a failed refresh', () => {
+    const order = { session_status: 'open', estimated_total: 130, batches: [
+      { id: 'batch', batch_no: 1, status: 'confirmed', estimated_total: 130, lines: [{ id: 'line', quantity: 1, name: 'QA dish' }] },
+    ] } as CustomerTableOrder;
+    const status = currentCustomerOrderStatus(order);
+    const previous = renderToStaticMarkup(<CustomerOrderStatusContent status={status} refreshFailed />);
+    expect(previous).toContain('Showing the last confirmed status');
+    expect(previous).toContain('QA dish');
+    expect(renderToStaticMarkup(<CustomerOrderStatusContent status={status} />)).not.toContain('last confirmed status');
+  });
+
+  it('labels a confirmed closure during recovery without resurrecting previous order details', () => {
+    const html = renderToStaticMarkup(<CustomerOrderStatusContent status={{ kind: 'closed-visit' }} refreshFailed refreshing />);
+    expect(html).toContain('Refreshing your table order. Showing the last confirmed status');
+    expect(html).toContain('Your table visit has closed');
+    expect(html).not.toContain('Estimated total');
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+  });
+
+  it('does not claim to have confirmed data when the first request failed', () => {
+    const errored = renderToStaticMarkup(<CustomerOrderStatusContent status={{ kind: 'error' }} refreshFailed />);
+    const retrying = renderToStaticMarkup(<CustomerOrderStatusContent status={{ kind: 'error' }} refreshFailed refreshing />);
+    expect(errored).toContain('Try refreshing');
+    expect(retrying).toContain('Checking your table order');
+    for (const html of [errored, retrying]) expect(html).not.toMatch(/last confirmed|No current order/);
+  });
+});

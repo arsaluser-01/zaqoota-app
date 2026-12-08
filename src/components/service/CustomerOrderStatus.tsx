@@ -22,11 +22,15 @@ const labels: Record<string, string> = {
   submitted: 'Waiting for restaurant', confirmed: 'Confirmed', served: 'Served', cancelled: 'Cancelled',
 };
 
-export function CustomerOrderStatusContent({ status, feedbackAvailable = false }: { status: CurrentStatus; feedbackAvailable?: boolean }) {
+export function CustomerOrderStatusContent({ status, feedbackAvailable = false, refreshing = false, refreshFailed = false }: { status: CurrentStatus; feedbackAvailable?: boolean; refreshing?: boolean; refreshFailed?: boolean }) {
   if (status.kind === 'loading') return <p role="status">Checking your table order…</p>;
-  if (status.kind === 'error') return <p role="status">Couldn’t check your table order. Try refreshing.</p>;
+  if (status.kind === 'error') return <p role="status">{refreshing ? 'Checking your table order…' : 'Couldn’t check your table order. Try refreshing.'}</p>;
   if (status.kind === 'empty') return <p role="status">No current order is visible in this browser for this table.</p>;
+  const refreshNotice = refreshFailed
+    ? refreshing ? 'Refreshing your table order. Showing the last confirmed status.' : 'Couldn’t refresh your table order. Showing the last confirmed status.'
+    : '';
   if (status.kind === 'closed-visit') return <div role="status" className="space-y-2">
+    {refreshNotice && <p>{refreshNotice}</p>}
     <p className="font-semibold">Your table visit has closed.</p>
     <p>Closing the table does not verify payment or award loyalty stamps.</p>
     {feedbackAvailable && <a className="inline-flex min-h-11 items-center rounded-lg border border-current/30 px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -37,6 +41,7 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false }
   const itemCount = active.reduce((sum, batch) => sum + batch.lines.reduce((n, line) => n + line.quantity, 0), 0);
   const pending = active.filter(batch => batch.status === 'submitted').length;
   return <>
+    {refreshNotice && <p role="status">{refreshNotice}</p>}
     <p className="font-semibold">{itemCount} {itemCount === 1 ? 'item' : 'items'} across {active.length} active {active.length === 1 ? 'batch' : 'batches'}{pending > 0 ? ` · ${pending} awaiting confirmation` : ''}</p>
     <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">Estimated total, not your final bill: <strong>{formatPrice(status.order.estimated_total)}</strong></p>
     <ul className="space-y-2">{status.order.batches.map(batch => <li key={batch.id} className="rounded-xl border border-current/20 p-3">
@@ -48,22 +53,33 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false }
 
 /** An explicit read-only status view, available even after the local cart empties. */
 export default function CustomerOrderStatus({ code, table }: { code: string; table: string }) {
+  return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table} />;
+}
+
+function ScopedCustomerOrderStatus({ code, table }: { code: string; table: string }) {
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
   const observedSession = useRef<{code:string;table:string;id:string}|null>(null);
   const feedbackScope = JSON.stringify([code,table]);
   const [feedbackScopeChecked,setFeedbackScopeChecked] = useState<string|null>(null);
-  const [attempt, setAttempt] = useState(0);
+  const [readError, setReadError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const disclosure = useRef<HTMLButtonElement>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const refreshNow = useRef<(() => void) | null>(null);
   const [status, setStatus] = useState<CurrentStatus>({ kind: 'loading' });
   useEffect(() => {
     if (!expanded) return;
     const control = new AbortController();
     let busy = false;
     setStatus({ kind: 'loading' });
+    setReadError(false);
+    setRefreshing(false);
     const refresh = async () => {
       if (busy || document.hidden || control.signal.aborted) return;
       busy = true;
+      setRefreshing(true);
       try {
         const order = await withTableConnectionDeadline(signal => getCustomerTableOrder(code, table, signal), control.signal);
         if (!control.signal.aborted) {
@@ -71,24 +87,35 @@ export default function CustomerOrderStatus({ code, table }: { code: string; tab
             observedSession.current = {code,table,id:order.session_id};
           }
           const previous = observedSession.current;
-          setStatus(currentCustomerOrderStatus(order, previous?.code === code && previous.table === table ? previous.id : null));
+          const next = currentCustomerOrderStatus(order, previous?.code === code && previous.table === table ? previous.id : null);
+          if (retryButton.current && retryButton.current === document.activeElement) disclosure.current?.focus();
+          setStatus(next);
+          setReadError(false);
         }
       } catch {
-        if (!control.signal.aborted) setStatus({ kind: 'error' });
-      } finally { busy = false; }
+        if (!control.signal.aborted) {
+          setStatus(previous => previous.kind === 'ready' || previous.kind === 'closed-visit' ? previous : { kind: 'error' });
+          setReadError(true);
+        }
+      } finally {
+        busy = false;
+        if (!control.signal.aborted) setRefreshing(false);
+      }
     };
+    refreshNow.current = () => void refresh();
     void refresh();
     const timer = window.setInterval(() => void refresh(), 10000);
     const onVisible = () => { if (!document.hidden) void refresh(); };
     document.addEventListener('visibilitychange', onVisible);
     window.addEventListener('online', onVisible);
     return () => {
+      refreshNow.current = null;
       control.abort();
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onVisible);
     };
-  }, [expanded, code, table, attempt]);
+  }, [expanded, code, table]);
   useEffect(() => {
     if (!expanded || status.kind !== 'closed-visit' || feedbackScopeChecked === feedbackScope) return;
     let live = true;
@@ -99,7 +126,7 @@ export default function CustomerOrderStatus({ code, table }: { code: string; tab
   }, [expanded, status.kind, code, feedbackScope, feedbackScopeChecked]);
   return <section aria-labelledby={headingId} className={expanded ? 'basis-full min-w-0' : 'min-w-0'}>
     <h2 id={headingId} className="sr-only">Table {table} order status</h2>
-    <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
+    <button type="button" ref={disclosure} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
       aria-label={expanded ? 'Hide table order status' : 'View table order status'} aria-expanded={expanded} aria-controls={contentId}
       onClick={() => setExpanded(value => !value)}>
       <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
@@ -107,9 +134,11 @@ export default function CustomerOrderStatus({ code, table }: { code: string; tab
       <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`} />
     </button>
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
-      {expanded && <CustomerOrderStatusContent status={status} feedbackAvailable={feedbackScopeChecked === feedbackScope} />}
-      {expanded && status.kind === 'error' && <button type="button" className="min-h-11 rounded-md border border-current/30 px-3 font-semibold"
-        onClick={() => setAttempt(value => value + 1)}>Refresh order status</button>}
+      {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
+        feedbackAvailable={feedbackScopeChecked === feedbackScope} />}
+      {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
+        className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
+        onClick={() => { if (!refreshing) refreshNow.current?.(); }}>Refresh order status</button>}
     </div>
   </section>;
 }

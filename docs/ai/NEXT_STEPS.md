@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · diner table status and staff post-action recovery
+
+Use legitimate current diner and staff roles with an authorized disposable visit. Compare the closure and confirm that retries only reload the current status. Do not disrupt the hosted network, mutate real restaurant data, or submit a real order.
+
 ## 8 December · reconcile acknowledged orders when diners close the cart
 
 Verify on an authorized disposable table with separate diner and waiter sessions. Compare the acknowledged batch and remaining draft. Do not submit real orders or treat the isolated checks as hosted acceptance.

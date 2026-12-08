@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · diner table status and staff post-action recovery
+
+Reproduced three diner status and six staff queue regressions. Seven diner and ten staff mounted cases now pass, with eight diner and four staff repository checks and targeted TypeScript. No hosted, order, authorization or production changes.
+
 ## 8 December · reconcile acknowledged orders when diners close the cart
 
 One prior mounted failure, four baseline controls; 11 mounted and 42 focused regression cases now pass. Verified exact retry identity after navigation and preserved unconfirmed or unrelated cart contents. No real orders, data, access or production changes.
