@@ -21,6 +21,8 @@ type DraftLine = { id: string; type: 'dish' | 'bundle'; name: string; quantity: 
 export default function StaffAssistedOrder({ restaurant, preferredTable = '', tableScope = '', onSubmitted }: { restaurant: string; preferredTable?: string; tableScope?: string; onSubmitted: () => void }) {
   const [catalog, setCatalog] = useState<AssistedCatalog | null>(null);
   const [loading, setLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState('');
+  const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [currentTable, setTable] = useState('');
   const [choice, setChoice] = useState('');
   const [quantity, setQuantity] = useState(1);
@@ -31,6 +33,10 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const draftRef = useRef<HTMLDivElement>(null);
+  const catalogRetryRef = useRef<HTMLButtonElement>(null);
+  const catalogSearchRef = useRef<HTMLInputElement>(null);
+  const catalogStatusRef = useRef<HTMLParagraphElement>(null);
+  const focusedCatalogRetry = useRef(false);
   const submittedRef = useRef(false);
   const handledPreference = useRef<string | null>(null);
   const table = scopedStaffOrderTable(catalog?.tables ?? [], tableScope, currentTable);
@@ -42,20 +48,39 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
     let active = true;
     setLoading(true);
     void (async () => {
-      if (!supabase) { if (active) { setCatalog(null); setMessage('Staff ordering is unavailable.'); setLoading(false); } return; }
-      const { data, error } = await supabase.rpc('get_staff_order_catalog', { p_restaurant: restaurant });
-      if (!active) return;
-      if (error) { setCatalog(null); setMessage('Could not load the menu for your assigned restaurant.'); }
-      else {
+      try {
+        if (!supabase) {
+          if (active) { setCatalog(null); setCatalogError('Staff ordering is unavailable.'); }
+          return;
+        }
+        const { data, error } = await supabase.rpc('get_staff_order_catalog', { p_restaurant: restaurant });
+        if (!active) return;
+        if (error || !Array.isArray(data?.tables) || !Array.isArray(data?.categories) ||
+          !Array.isArray(data?.items) || !Array.isArray(data?.bundles)) {
+          setCatalog(null);
+          setCatalogError('Could not load the menu for your assigned restaurant.');
+          return;
+        }
         const result = data as AssistedCatalog;
         setCatalog(result);
         setTable(current => result.tables.includes(current) ? current : result.tables[0] ?? '');
-        setMessage('');
+        setCatalogError('');
+      } catch {
+        if (active) { setCatalog(null); setCatalogError('Could not load the menu for your assigned restaurant.'); }
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     })();
     return () => { active = false; };
-  }, [restaurant]);
+  }, [restaurant, catalogAttempt]);
+
+  useEffect(() => {
+    if (loading || !focusedCatalogRetry.current) return;
+    focusedCatalogRetry.current = false;
+    if (!catalogError && document.activeElement === document.body) {
+      (catalogSearchRef.current ?? catalogStatusRef.current)?.focus({ preventScroll: true });
+    }
+  }, [loading, catalogError]);
 
   useEffect(() => {
     if (!catalog || handledPreference.current === preferredTable) return;
@@ -148,10 +173,18 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
         </select>{tableLocked && <span className="block font-normal text-[#636D64] dark:text-[#AAB4AA]">{busy ? 'Sending this order to the selected table.' : 'Remove all draft items to change tables.'}</span>}</label>}
       </div>
     </header>
-    {loading ? <p role="status" className="p-5 text-sm">Loading assigned menu…</p> : !catalog || catalog.tables.length === 0 || (tableScope !== '' && !table) ?
-      <p role="status" className="m-4 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">{tableScope ? 'Staff ordering is not available for this table.' : 'No active tables are assigned to this account.'}</p> : <div className="grid gap-4 p-4 pb-32 sm:p-5 sm:pb-5 md:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)]">
+    {loading || catalogError ? <div className="m-4 space-y-2 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">
+      <p role="status">{loading ? 'Loading assigned menu…' : catalogError}</p>
+      {catalogError && <button ref={catalogRetryRef} type="button" className={button + ' aria-disabled:opacity-50'} aria-disabled={loading} onClick={() => {
+        if (loading) return;
+        focusedCatalogRetry.current = document.activeElement === catalogRetryRef.current;
+        setLoading(true);
+        setCatalogAttempt(attempt => attempt + 1);
+      }}>Retry menu</button>}
+    </div> : !catalog || catalog.tables.length === 0 || (tableScope !== '' && !table) ?
+      <p ref={catalogStatusRef} tabIndex={-1} role="status" className="m-4 rounded-xl bg-[#F3EFEA] p-3 text-sm dark:bg-[#242D26]">{tableScope ? 'Staff ordering is not available for this table.' : 'No active tables are assigned to this account.'}</p> : <div className="grid gap-4 p-4 pb-32 sm:p-5 sm:pb-5 md:grid-cols-[minmax(0,1.2fr)_minmax(280px,.8fr)]">
         <div className="min-w-0 space-y-4">
-          <label className="relative block"><Search aria-hidden="true" className="absolute left-3 top-3.5 text-[#788178]" size={18} /><span className="sr-only">Search menu</span><input className={input + ' pl-10'} value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a dish…" /></label>
+          <label className="relative block"><Search aria-hidden="true" className="absolute left-3 top-3.5 text-[#788178]" size={18} /><span className="sr-only">Search menu</span><input ref={catalogSearchRef} className={input + ' pl-10'} value={search} onChange={event => setSearch(event.target.value)} placeholder="Find a dish…" /></label>
           <nav aria-label="Menu categories" className="flex gap-2 overflow-x-auto pb-1">
             <button type="button" className={`${button} shrink-0 ${category === 'all' ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-pressed={category === 'all'} onClick={() => setCategory('all')}>All dishes</button>
             {catalog.categories.map(value => <button type="button" key={value.id} className={`${button} shrink-0 ${category === String(value.id) ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`} aria-pressed={category === String(value.id)} onClick={() => setCategory(String(value.id))}>{value.name}</button>)}

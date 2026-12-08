@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · assisted catalog retry and immediate diner acknowledgement
+
+Use a legitimate assisted-order staging role to verify correctly scoped catalog reads. Use an authorized disposable table before trying any confirmed order scenario. Do not submit a real order, change staff assignment, or treat isolated component tests as current hosted role proof.
+
 ## 8 December · owner price clarity and operations read recovery
 
 Use an authorized owner synthetic draft to verify blank, intentional zero and decimal inputs without saving real prices. Use an authorized read-only operator fixture to check operations diagnostics recovery; do not deliberately interrupt staging. Actual signed-in and device checks remain open.

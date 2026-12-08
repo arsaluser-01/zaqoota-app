@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · assisted catalog retry and immediate diner acknowledgement
+
+Assisted-order catalog failures now offer a retry instead of claiming there are no assigned tables. The diner sees the acknowledged batch immediately; a separate, bounded, scoped status read no longer hides the receipt or holds the send control indefinitely.
+
 ## 8 December · owner price clarity and operations read recovery
 
 Clearing a dish size or add-on price leaves it blank so ordinary owner validation can stop an incomplete save; explicitly entering zero still makes the option free. Admin operations diagnostics preserve their last confirmed same-restaurant counts and label them on refresh failure; access failures clear the view.

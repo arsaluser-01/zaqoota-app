@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · assisted catalog retry and immediate diner acknowledgement
+
+Four mounted assisted-catalog and four mounted diner-cart cases passed against the actual components, with four repository regression checks and targeted TypeScript. Confirmed-empty, genuinely unconfirmed submit, and close/reopen on the same live table remain distinct. No actual ordering, staffing, data, permissions, or production activity.
+
 ## 8 December · owner price clarity and operations read recovery
 
 Exact prior tests reproduced two owner price clears converting to zero and two admin recovery failures. Two mounted owner and four mounted admin cases passed with exact targeted TypeScript, plus six repository checks. No actual prices, orders, staff, data, privileges, or database changed.

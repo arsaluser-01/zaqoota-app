@@ -68,6 +68,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [tableOrder, setTableOrder] = useState<CustomerTableOrder | null>(null);
   const [tableOrderReady, setTableOrderReady] = useState(false);
   const [tableOrderNotice, setTableOrderNotice] = useState('');
+  const [sentBatch, setSentBatch] = useState<{ scope: string; notice: string } | null>(null);
   const [tableOrderBusy, setTableOrderBusy] = useState(false);
   const inFlightTable = useRef<string | null>(null);
   const [tableOrderScope, setTableOrderScope] = useState<string | null>(null);
@@ -75,6 +76,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [canRetryTableConnection, setCanRetryTableConnection] = useState(false);
   const scopeKey = JSON.stringify([restaurantCode, tableId]);
   const liveScope = useRef<string | null>(null);
+  const liveTableRead = useRef<AbortController | null>(null);
   const ordering = orderingState && orderingState.code === restaurantCode ? orderingState.settings : null;
   const hasTableQr = Boolean(tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo');
   const modes = availableCheckoutModes(hasTableQr, ordering);
@@ -84,7 +86,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const showTable = channel === 'table';
   const tableReady = showTable && tableOrderReady && tableOrderScope === scopeKey;
   const runningOrder = showTable && tableOrderScope === scopeKey ? tableOrder : null;
-  useLayoutEffect(() => { liveScope.current = isOpen ? scopeKey : null; }, [isOpen, scopeKey]);
+  const sentNotice = sentBatch?.scope === scopeKey ? sentBatch.notice : '';
+  useLayoutEffect(() => {
+    const controller = new AbortController();
+    liveScope.current = isOpen ? scopeKey : null;
+    liveTableRead.current = controller;
+    setSentBatch(null);
+    return () => controller.abort();
+  }, [isOpen, scopeKey]);
   useEffect(() => {
     setCheckoutNotice('');
     if (!isOpen || !restaurantCode) {
@@ -201,6 +210,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   async function sendTableOrder() {
     if (!restaurantCode || !tableId || !tableReady || liveScope.current !== scopeKey || !items.length || inFlightTable.current || reviewing || pricesUnverified || orderLimitNotice) return;
     inFlightTable.current = scopeKey;
+    setSentBatch(null);
     setTableOrderBusy(true);
     setTableOrderNotice('Sending your order to the restaurant…');
     try {
@@ -219,13 +229,19 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         setTableOrderNotice('A previous attempt with this selection was cancelled. Review the table order and submit again if needed.');
         return;
       }
+      const notice = result.batch.status === 'submitted'
+        ? `Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`
+        : `Order batch ${result.batch.batch_no} · ${tableOrderStatus(result.batch.status)}.`;
+      setSentBatch({ scope: scopeKey, notice });
+      setTableOrderNotice('');
       onClearCart();
+      const requestScope = liveTableRead.current;
+      if (!requestScope) return;
       try {
-        const currentOrder = await getCustomerTableOrder(restaurantCode, tableId);
-        if (liveScope.current === scopeKey) setTableOrder(currentOrder);
+        const currentOrder = await withTableConnectionDeadline(signal => getCustomerTableOrder(restaurantCode, tableId, signal), requestScope.signal);
+        if (!requestScope.signal.aborted && liveScope.current === scopeKey) setTableOrder(currentOrder);
       }
-      catch { /* The acknowledged batch is still kept visible below. */ }
-      if (liveScope.current === scopeKey) setTableOrderNotice(`Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`);
+      catch { /* An interrupted details read doesn't change the acknowledged batch. */ }
     } catch (error) {
       if (liveScope.current === scopeKey) setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
     } finally { inFlightTable.current = null; setTableOrderBusy(false); }
@@ -287,7 +303,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
           <p className="text-sm leading-relaxed">
-            {runningOrder?.batches.length ? 'You already have a table order. Send your selection to add another batch.'
+            {(runningOrder?.batches.length || (showTable && sentNotice)) ? 'You already have a table order. Send your selection to add another batch.'
               : showTable ? 'Nothing from this selection has been sent. Send it when you are ready to order for this table.'
               : channel === 'whatsapp' ? 'Your selection is saved on this device. Review your draft before opening WhatsApp.'
               : 'Nothing has been sent. Show this selection to staff. It is saved only on this device.'}
@@ -305,9 +321,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Estimated summary only. Your restaurant’s POS provides the final bill.</p></div>
               {runningOrder && <span className="shrink-0 text-sm font-extrabold text-[#9E7B35] dark:text-[#C5A059]">{formatPrice(runningOrder.estimated_total)}</span>}
             </div>
+            {sentNotice && <p role="status" className="text-xs">{sentNotice}</p>}
             {tableOrderScope === scopeKey && tableOrderNotice && <p role="status" className="text-xs">{tableOrderNotice}</p>}
             {tableOrderScope === scopeKey && canRetryTableConnection && <button type="button" className="min-h-11 rounded-lg border border-current/25 px-3 text-sm font-semibold" onClick={() => setTableConnectionAttempt(attempt => attempt + 1)}>Retry table connection</button>}
-            {!runningOrder?.batches.length && tableReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">No submitted items yet. Add dishes below and send your first batch.</p>}
+            {!runningOrder?.batches.length && !sentNotice && tableReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">No submitted items yet. Add dishes below and send your first batch.</p>}
             {runningOrder?.batches.map(batch => <article key={batch.id} className="rounded-xl border border-current/15 p-3">
               <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">Batch {batch.batch_no} · {tableOrderStatus(batch.status)}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>
               <ul className="mt-1 space-y-1">{batch.lines.map(line => <li key={line.id} className="text-xs">{line.quantity} × {line.name}</li>)}</ul>
