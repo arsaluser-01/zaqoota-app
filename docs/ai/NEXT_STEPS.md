@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · intent-only report form and staging schema evidence
+
+Verify the signed-in report form against an authorized fixture without submitting a real report. For migration readiness, run a fully isolated Supabase replay before considering any hosted migration-history changes.
+
 ## 8 December · independent restaurant support checks
 
 Verify the support disclosures with a legitimate signed-in staging operator. Explicit report controls still require their own action; no billing change is part of this verification.

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · intent-only report form and staging schema evidence
+
+V3 report deferral candidate: two committed render checks and two disposable interaction scenarios passed. Staging migration ledger identified timestamp/format drift and verified the relevant current objects for three files without standalone registrations; no migration changed.
+
 ## 8 December · independent restaurant support checks
 
 V3 admin scan/navigation candidate: two focused checks and a simulated admin-route interaction passed, along with targeted TypeScript. Fixed two sibling sections sharing a React key. No new data or privilege changes.

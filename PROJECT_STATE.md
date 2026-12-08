@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · intent-only report form and staging schema evidence
+
+Listing report data entry now loads only when a signed-in diner opens it. The existing signed-out guidance, private reporting path, and 3D/AR launch are unchanged. Read-only staging migration reconciliation is recorded separately.
+
 ## 8 December · independent restaurant support checks
 
 Restaurant support checks use independent, keyboard-native disclosure groups. Each panel loads only when opened, can be closed, and clears when the operator switches restaurants.
