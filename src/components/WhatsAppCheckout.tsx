@@ -57,6 +57,9 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
   const [reviewed, setReviewed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const reviewing = useRef(false);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const focusPreview = useRef(false);
   const formRevision = useRef(0);
   const [notice, setNotice] = useState('');
   const takeaway = mode === 'takeaway';
@@ -71,8 +74,14 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
   useEffect(() => {
     if (pricesUnverified) setReviewed(null);
   }, [pricesUnverified]);
+  useEffect(() => {
+    if (!isReviewed || !focusPreview.current) return;
+    focusPreview.current = false;
+    // If focus moved somewhere else while checking the menu, leave it there.
+    if (document.activeElement === document.body) previewHeading.current?.focus();
+  }, [isReviewed]);
 
-  function resetReview() { formRevision.current++; setReviewed(null); setNotice(''); }
+  function resetReview() { formRevision.current++; focusPreview.current = false; setReviewed(null); setNotice(''); }
   function edit(field: keyof HandoffDetails, value: string) {
     resetReview();
     setDetails(old => ({ ...old, [field]: value }));
@@ -81,6 +90,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
     event.preventDefault();
     if (reviewing.current) return;
     const form = event.currentTarget;
+    focusPreview.current = false;
     setAttempted(true);
     setReviewed(null);
     setNotice('');
@@ -96,7 +106,10 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
       const problem = await onReview();
       if (revision !== formRevision.current) return;
       if (problem) setNotice(problem);
-      else setReviewed(href);
+      else {
+        focusPreview.current = document.activeElement === reviewButton.current;
+        setReviewed(href);
+      }
     } catch {
       if (revision === formRevision.current) setNotice('Could not check the latest menu. Try again.');
     } finally {
@@ -142,7 +155,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
       <p role="status" className={notice ? 'text-sm' : 'sr-only'}>{notice}</p>
       {isReviewed ? (
         <>
-          <p className="text-sm font-semibold">Review your WhatsApp message</p>
+          <h4 ref={previewHeading} tabIndex={-1} className="text-sm font-semibold">Review your WhatsApp message</h4>
           <p className="whitespace-pre-wrap break-words text-sm">{message}</p>
           <a href={href} target="_blank" rel="noopener noreferrer"
             className="flex min-h-11 items-center justify-center rounded-xl bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">
@@ -150,7 +163,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
           </a>
         </>
       ) : (
-        <button type="submit" className={control + ' font-bold disabled:opacity-50'} disabled={busy}>{busy ? 'Checking the menu…' : takeaway ? 'Review takeaway message' : delivery ? 'Review delivery message' : 'Review dine-in message'}</button>
+        <button ref={reviewButton} type="submit" className={control + ' font-bold aria-disabled:opacity-50'} aria-disabled={busy}>{busy ? 'Checking the menu…' : takeaway ? 'Review takeaway message' : delivery ? 'Review delivery message' : 'Review dine-in message'}</button>
       )}
       <p className="text-xs">Opening WhatsApp prepares a draft. You still need to send it. Wait for the restaurant to confirm your order in chat.</p>
     </form>

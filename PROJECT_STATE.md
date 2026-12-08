@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · keyboard focus through checkout and analytics
+
+WhatsApp checkout keeps keyboard focus during menu review, moves focus to the preview only after a successful check when needed, and leaves retry usable after failure. Owner Analytics moves focus from the disappearing empty-report shortcut to the selected 30-day range. Neither changes reported numbers or sends a message.
+
 ## 8 December · structured import receipt recovery
 
 A structured menu import that might have saved keeps the reviewed rows and exact request locked while the owner checks its receipt on the open page. An initial authoritative rejection remains editable. This does not persist dish contents across reloads or restaurant switches.

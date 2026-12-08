@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · keyboard focus through checkout and analytics
+
+V3 keyboard recovery: focused source/SSR tests, targeted TypeScript and five disposable component interactions passed. Both original components reproduced loss of focus after the initiating control disappeared. No hosted orders, messages, or analytics changes.
+
 ## 8 December · structured import receipt recovery
 
 V3 structured import recovery: nine focused repository checks, targeted strict TypeScript, and a mounted-owner-import simulation passed. A rejected recovery never abandons the original request. No upload, SQL, AI, or real menu data changed.

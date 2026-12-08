@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · keyboard focus through checkout and analytics
+
+Verify checkout review without opening or sending WhatsApp, then verify the owner range shortcut in a legitimate signed-in staging session. Screen-reader and physical-phone acceptance are separate.
+
 ## 8 December · structured import receipt recovery
 
 Verify the import flow in a legitimate signed-in staging owner session with a disposable fixture before claiming hosted acceptance. For a lost response, verify the existing receipt rather than submitting the same selection as a new import. Page reload recovery remains out of scope.

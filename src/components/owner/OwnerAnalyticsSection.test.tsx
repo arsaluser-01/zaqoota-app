@@ -24,6 +24,13 @@ describe('owner analytics presentation', () => {
     }
     expect(render({error: {kind: 'network', message: 'Offline'}})).toContain('Try again');
   });
+  it('keeps the selected range button available when the empty-state shortcut disappears', () => {
+    for (const extra of [{loading:true}, {error: {kind: 'network', message: 'Offline'}}]) {
+      const html = render({...extra, days:30});
+      expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Last 30 days<\/button>/);
+      expect(html).not.toContain('Try last 30 days');
+    }
+  });
   it('provides an accessible chart, exact daily values and escaped dish names', () => {
     const html = render({report: {...report, totals: {...report.totals, item_view: 2}, daily: daily.map((d,i) => ({...d,item_view:i===0?2:0})), popular_dishes: [{item_id: 'dish', name: '<script>bad</script>', views: 2}]}});
     expect(html).toContain('role="img"');

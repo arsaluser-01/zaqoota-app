@@ -77,6 +77,15 @@ export interface AnalyticsPanelProps {
 }
 export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error }: AnalyticsPanelProps) {
   const [metric, setMetric] = useState<AnalyticsMetric>('menu_open');
+  const wideRangeButton = useRef<HTMLButtonElement>(null);
+  const focusRangeAfterShortcut = useRef(false);
+  useEffect(() => {
+    if (days !== 30 || !focusRangeAfterShortcut.current) return;
+    focusRangeAfterShortcut.current = false;
+    const target = wideRangeButton.current;
+    // The shortcut unmounts on range change. Do not interrupt focus moved elsewhere.
+    if (target && target.ownerDocument.activeElement === target.ownerDocument.body) target.focus();
+  }, [days]);
   const trendId = useId();
   const titleId = useId();
   const available = !loading && !error ? report : null;
@@ -87,7 +96,7 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
         <p className={`text-xs mt-1 ${muted}`}>{available ? `${analyticsDate(available.start_date)} – ${analyticsDate(available.end_date)} · UTC` : `Last ${days} UTC calendar days · Includes today`}</p>
       </div>
       <div role="group" aria-label="Analytics date range" className={`${card} flex gap-1 p-1 rounded-2xl`}>
-        {([7, 30] as const).map(value => <button key={value} type="button" aria-pressed={days === value} onClick={() => onDaysChange(value)} className={`${button} ${days === value ? activeButton : muted}`}>Last {value} days</button>)}
+        {([7, 30] as const).map(value => <button key={value} ref={value === 30 ? wideRangeButton : undefined} type="button" aria-pressed={days === value} onClick={() => onDaysChange(value)} className={`${button} ${days === value ? activeButton : muted}`}>Last {value} days</button>)}
       </div>
     </div>
     <div className="flex items-start gap-2 p-3 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32]">
@@ -113,7 +122,10 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
       <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4 items-start">
         <section id={trendId} className={`${card} p-4 sm:p-5 min-w-0`} aria-label={metricInfo[metric].label + ' daily trend'}>
           <div className="mb-4"><h3 className="text-base font-bold font-heading">{metricInfo[metric].label} by day</h3><p className={`text-xs mt-1 ${muted}`}>Daily recorded totals · UTC</p></div>
-          {empty ? <div role="status" className="min-h-48 flex flex-col items-center justify-center text-center gap-3"><BarChart3 className="w-7 h-7 text-[#C5A059]" /><h4 className="font-bold text-sm">No recorded activity in this period</h4><p className={`text-xs max-w-sm ${muted}`}>This does not prove that nobody visited your menu.</p>{days === 7 && <button type="button" onClick={() => onDaysChange(30)} className={`${button} ${activeButton}`}>Try last 30 days</button>}</div> : <ActivityChart report={available} metric={metric} />}
+          {empty ? <div role="status" className="min-h-48 flex flex-col items-center justify-center text-center gap-3"><BarChart3 className="w-7 h-7 text-[#C5A059]" /><h4 className="font-bold text-sm">No recorded activity in this period</h4><p className={`text-xs max-w-sm ${muted}`}>This does not prove that nobody visited your menu.</p>{days === 7 && <button type="button" onClick={event => {
+            focusRangeAfterShortcut.current = event.currentTarget.ownerDocument.activeElement === event.currentTarget;
+            onDaysChange(30);
+          }} className={`${button} ${activeButton}`}>Try last 30 days</button>}</div> : <ActivityChart report={available} metric={metric} />}
         </section>
         <section className={`${card} p-4 sm:p-5 min-w-0`}>
           <h3 className="text-base font-bold font-heading">Most-viewed dishes</h3>
