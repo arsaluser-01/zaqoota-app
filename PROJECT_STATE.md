@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · report pagination recovery
+
+If feedback has shrunk since an earlier page was shown, the owner report now checks the nearest available page under the same filters. In the admin listing report inbox, pagination keeps its keyboard focus and announces loading or retry without exposing the prior page as current.
+
 ## 8 December · loyalty activity refresh ownership
 
 Refreshing a diner loyalty card successfully now replaces the activity feed. Slow earlier pages cannot alter the refreshed history or disable further pagination. If the card refresh fails, previously verified activity remains usable.

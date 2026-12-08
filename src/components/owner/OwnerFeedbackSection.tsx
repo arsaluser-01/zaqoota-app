@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { MenuFeedbackForm } from '../MenuFeedback';
 import { OwnerMessage } from './OwnerMessage';
 import {
-  feedbackCategories, feedbackRatings, googleReviewUrl, loadFeedbackReport, loadFeedbackSettings,
+  feedbackCategories, feedbackRatings, googleReviewUrl, lastFeedbackPage, loadFeedbackReport, loadFeedbackSettings,
   saveFeedbackSettings, updateFeedback, type FeedbackAction, type FeedbackCategory, type FeedbackReport, type FeedbackRow,
 } from '../../lib/feedback';
 
@@ -150,7 +150,15 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
   useEffect(() => {
     let current = true;
     loadFeedbackReport(restaurantId, days, rating, archived, page).then(result => {
-      if (current) setLoaded({ key, report: result });
+      if (!current) return;
+      // Result counts can shrink while this page is being requested. Recheck the
+      // nearest valid page with the same filters rather than showing a false empty inbox.
+      const lastPage = lastFeedbackPage(result.total);
+      if (lastPage < page) {
+        setPage(lastPage);
+        return;
+      }
+      setLoaded({ key, report: result });
     }).catch(() => { if (current) setLoaded({ key }); });
     return () => { current = false; };
   }, [restaurantId, days, rating, archived, page, key]);
@@ -220,10 +228,10 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
             </button>
           </div>
         </article>)}
-        {(page > 0 || report.total > 20) && <nav aria-label="Feedback pages" className="flex flex-wrap items-center gap-2">
+        {(page > 0 || lastFeedbackPage(report.total) > 0) && <nav aria-label="Feedback pages" className="flex flex-wrap items-center gap-2">
           <button type="button" className={button} disabled={working || page === 0} onClick={() => setPage(value => value - 1)}>Previous</button>
           <span className={muted}>Page {page + 1}</span>
-          <button type="button" className={button} disabled={working || (page + 1) * 20 >= report.total} onClick={() => setPage(value => value + 1)}>Next</button>
+          <button type="button" className={button} disabled={working || page >= lastFeedbackPage(report.total)} onClick={() => setPage(value => value + 1)}>Next</button>
         </nav>}
       </section>
     </> : loaded?.key === key ? <div role="alert" className={card + ' space-y-2'}>

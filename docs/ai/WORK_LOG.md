@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · report pagination recovery
+
+Five mounted synthetic owner cases plus two repository checks cover shrinking pages and current-scope reads. Three mounted synthetic admin cases plus two repository checks cover stable keyboard focus, retry, and page correction. Exact parent failures reproduced; no data, role, or moderation action changed.
+
 ## 8 December · loyalty activity refresh ownership
 
 Four mounted synthetic loyalty cases and two repository checks passed. Exact original UI failed three timing cases; the failed-refresh control passed on both. No loyalty award, redemption, data, access or hosting change.
