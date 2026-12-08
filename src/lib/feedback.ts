@@ -76,9 +76,15 @@ export const loadFeedbackSettings = (restaurant: string) =>
 export const saveFeedbackSettings = (restaurant: string, enabled: boolean, googleUrl: string | null) =>
   feedbackRpc<void>('save_owner_feedback_settings', { p_restaurant: restaurant, p_enabled: enabled, p_google_url: googleUrl });
 
+export const feedbackPageSize = 20;
+
+export function lastFeedbackPage(total: number) {
+  return Math.max(0, Math.ceil(total / feedbackPageSize) - 1);
+}
+
 export const loadFeedbackReport = (restaurant: string, days: number, rating: number | null, archived: boolean, page: number) =>
   feedbackRpc<FeedbackReport>('owner_feedback_report', {
-    p_restaurant: restaurant, p_days: days, p_rating: rating, p_archived: archived, p_offset: page * 20,
+    p_restaurant: restaurant, p_days: days, p_rating: rating, p_archived: archived, p_offset: page * feedbackPageSize,
   });
 
 export const updateFeedback = (restaurant: string, id: string, action: FeedbackAction) =>

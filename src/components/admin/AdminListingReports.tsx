@@ -5,6 +5,7 @@ import { listingReportCategories, readListingReportPage, type ListingReportPage,
 export default function AdminListingReports({restaurant,client,onAccessLost}: {restaurant:string;client:ReportClient|null;onAccessLost:()=>void}) {
   const [notice,setNotice]=useState('');
   const [open,setOpen]=useState(false),[offset,setOffset]=useState(0),[attempt,setAttempt]=useState(0);
+  const [hasPager,setHasPager]=useState(false);
   const [state,setState]=useState<{kind:'loading'|'error'}|{kind:'ready';page:ListingReportPage}>({kind:'loading'});
   const load=(page:number)=>{setState({kind:'loading'});setOffset(page);setAttempt(n=>n+1);};
   useEffect(()=>{
@@ -14,6 +15,7 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
     void readListingReportPage(client,restaurant,offset).then(page=>{
       if(!current)return;
       if(offset&&offset>=page.total){setOffset(page.total?Math.floor((page.total-1)/25)*25:0);return;}
+      if(page.total>25)setHasPager(true);
       setState({kind:'ready',page});
     },error=>{
       if(!current)return;
@@ -22,15 +24,20 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
     });
     return ()=>{current=false;};
   },[open,offset,attempt,client,restaurant,onAccessLost]);
+  const previousAvailable=state.kind==='ready'&&offset>0;
+  const nextAvailable=state.kind==='ready'&&offset+25<state.page.total&&offset<100000;
+  const pageStatus=state.kind==='ready'
+    ? (state.page.total?`Showing ${offset+1}–${offset+state.page.rows.length} of ${state.page.total} reports.`:
+      'No listing reports for this restaurant.')
+    : state.kind==='loading'?'Loading listing reports…':'Couldn’t load listing reports.';
   return <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="listing-report-inbox">
     <h3 id="listing-report-inbox" className="font-bold">Listing report inbox</h3>
     <p className="mt-1 text-sm">Private reports from signed-in customers. A report is not a finding and never hides a listing.</p>
     <button type="button" className="min-h-11 underline" aria-expanded={open} onClick={()=>{setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
     {open && notice && <p role="status">{notice}</p>}
-    {open && state.kind==='loading' && <p role="status">Loading listing reports…</p>}
-    {open && state.kind==='error' && <><p role="status">Couldn’t load listing reports.</p><button type="button" className="min-h-11 underline" onClick={()=>load(offset)}>Retry listing reports</button></>}
-    {open && state.kind==='ready' && <>
-      <p className="text-sm" role="status">{state.page.total?`Showing ${offset+1}–${offset+state.page.rows.length} of ${state.page.total} reports.`:'No listing reports for this restaurant.'}</p>
+    {open && <p className="text-sm" role="status">{pageStatus}</p>}
+    {open && state.kind==='error' && <button type="button" className="min-h-11 underline" onClick={()=>load(offset)}>Retry listing reports</button>}
+    {open && state.kind==='ready' && (
       <ul className="divide-y divide-[#C5A059]/20">
         {state.page.rows.map(report=><li key={report.id} className="py-3 break-words text-sm">
           <p className="font-semibold">{report.item_name || 'Unnamed listing'} · {listingReportCategories[report.category]}</p>
@@ -40,10 +47,13 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
             onAccessLost={onAccessLost} onRefresh={message=>{setNotice(message);load(offset);}}/>
         </li>)}
       </ul>
-      {state.page.total>25&&<div className="flex gap-4">
-        <button type="button" className="min-h-11 underline disabled:opacity-50" disabled={offset===0} onClick={()=>load(offset-25)}>Previous report page</button>
-        <button type="button" className="min-h-11 underline disabled:opacity-50" disabled={offset+25>=state.page.total||offset>=100000} onClick={()=>load(offset+25)}>Next report page</button>
-      </div>}
-    </>}
+    )}
+    {/* Keep pagination controls mounted while a page is replaced so keyboard focus is not lost. */}
+    {open && hasPager && <nav className="flex gap-4" aria-label="Listing report pages">
+      <button type="button" className="min-h-11 underline aria-disabled:opacity-50" aria-disabled={!previousAvailable}
+        onClick={()=>{if(previousAvailable)load(offset-25);}}>Previous report page</button>
+      <button type="button" className="min-h-11 underline aria-disabled:opacity-50" aria-disabled={!nextAvailable}
+        onClick={()=>{if(nextAvailable)load(offset+25);}}>Next report page</button>
+    </nav>}
   </section>;
 }
