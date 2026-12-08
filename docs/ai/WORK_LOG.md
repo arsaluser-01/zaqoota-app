@@ -1,5 +1,11 @@
 # Work log
 
+## 8 December 2026 · protected staging dining receipt retry
+
+- Exact normal dining journey passed in disposable PostgreSQL, including lost receipt, staff actions and manager closure. A late retry returned the original receipt but created an empty visit. The replacement returns the receipt before creating a visit while retaining the existing input, eligibility and duplicate handling. All four replacement cases passed locally.
+- Rehearsed the exact migration and its rollback. The guard refused definition drift, rolled back on an unexpected postcondition, preserved function metadata and restored the prior definition on the disposable instance.
+- With approval, applied only to protected staging. Registry returned `20261208111646_reuse_closed_table_order_receipt`; the installed definition matched the tested replacement, with the prior ownership, privileges and security settings intact. No existing records were edited or hosted order placed. Production was not changed. This repository copy records the exact applied SQL and provider version; do not reapply the migration to staging.
+
 ## 8 December · guard workspace code outside guest startup
 
 The startup graph guard previously checked only DishDetails. Protected CI now also requires lazy owner and admin entry points outside the ordinary static graph, with positive, missing entry, alias and missing lazy trigger checks. The single-dish reproduction flag still works. No app, permissions, release thresholds or production changes.

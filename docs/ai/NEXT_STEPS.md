@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · dining receipt recovery
+
+The guarded migration is already registered on protected staging. Do not replay it there. Preserve the disposable SQL evidence; actual role-based dining still needs its separately authorized hosted visit. Do not use the existing Table 1 or 2 demos to place an order.
+
 ## 8 December · guard workspace code outside guest startup
 
 Keep the protected manifest checks while measuring cold and warm guest routes on an authorized browser and physical phone. Static build size is not a latency or field metric.

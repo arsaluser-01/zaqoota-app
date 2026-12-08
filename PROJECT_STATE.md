@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · do not create a new visit while replaying a closed-table receipt
+
+A matching order retry returns the saved receipt before a new table visit can be created. Applied and verified on protected staging as migration `20261208111646_reuse_closed_table_order_receipt`; production is unchanged. Hosted role and phone acceptance remain separate.
+
 ## 8 December · guard workspace code outside guest startup
 
 The protected staging startup manifest check covers dish details, Owner Dashboard and Admin Portal. It checks build chunk boundaries without claiming network or phone performance.
