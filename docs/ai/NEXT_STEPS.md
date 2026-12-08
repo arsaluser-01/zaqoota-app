@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · distinguish backup identity from freshness
+
+Keep scheduled capture inactive. Verify freshness, independent key custody and a timed disposable restore only through the separately approved runbook.
+
 ## 8 December · diner table status and staff post-action recovery
 
 Use legitimate current diner and staff roles with an authorized disposable visit. Compare the closure and confirm that retries only reload the current status. Do not disrupt the hosted network, mutate real restaurant data, or submit a real order.

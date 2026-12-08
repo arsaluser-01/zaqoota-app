@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · distinguish backup identity from freshness
+
+Two authenticated identity mismatches failed baseline expectations; new controls and the complete isolated backup suite pass (36). No backup, credentials, remote verification, or configuration actions were taken.
+
 ## 8 December · diner table status and staff post-action recovery
 
 Reproduced three diner status and six staff queue regressions. Seven diner and ten staff mounted cases now pass, with eight diner and four staff repository checks and targeted TypeScript. No hosted, order, authorization or production changes.

@@ -5,7 +5,17 @@ import {postgresProcess} from './postgres.mjs';
 import {applicationArchiveOptions,capturePlatform,readApplicationSchemas} from './platform.mjs';
 export async function command(binary,args,env=process.env){return new Promise((resolve,reject)=>{const child=spawn(binary,args,{env,stdio:['ignore','pipe','pipe'],shell:false});let output='',diagnostics='';child.stdout.on('data',b=>{output+=b;if(output.length>1024*1024){child.kill();reject(Error('Command output exceeded safety bound'));}});child.stderr.on('data',b=>{diagnostics+=b;if(diagnostics.length>65536)diagnostics=diagnostics.slice(-65536);});child.on('error',()=>reject(Error(binary+' is not available')));child.on('close',code=>code===0?resolve(output):reject(Error(binary+' failed; inspect locally without publishing credential-bearing diagnostics')));});}
 async function loadManifest(repo,id,key){safeSnapshotId(id);const temp=inside(repo,'snapshots',id+'.read-'+randomBytes(8).toString('hex'));try{await decrypt(inside(repo,'snapshots',id+'.manifest.enc'),temp,key,'manifest:'+id);return JSON.parse(await readFile(temp,'utf8'));}finally{await unlink(temp).catch(()=>{});}}
-export async function snapshotMetadata(repo,env=process.env){const key=await keyFromEnvironment(env);try{return await loadManifest(repo,(await readFile(path.join(repo,'LATEST'),'utf8')).trim(),key);}finally{key.fill(0);}}
+export async function snapshotMetadata(repo,env=process.env){
+ const key=await keyFromEnvironment(env);
+ try{
+  const id=(await readFile(path.join(repo,'LATEST'),'utf8')).trim();
+  const manifest=await loadManifest(repo,id,key);
+  if(manifest?.id!==id)throw Error('Snapshot manifest does not match its recovery pointer');
+  if(env.ZAQOOTA_SOURCE_PROJECT_REF&&manifest.project_ref!==env.ZAQOOTA_SOURCE_PROJECT_REF)
+   throw Error('Backup repository belongs to another project');
+  return manifest;
+ }finally{key.fill(0);}
+}
 export async function capture(repo,env=process.env){
  validateSourceDatabase(env);
  const platformMode=env.ZAQOOTA_BACKUP_MODE==='supabase';

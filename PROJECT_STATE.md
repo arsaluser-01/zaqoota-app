@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · distinguish backup identity from freshness
+
+Backup health now requires the snapshot identity to match its current pointer and the configured project identity when present. Backup scheduling and off-site restore are not activated by this change.
+
 ## 8 December · diner table status and staff post-action recovery
 
 Diners retain the last confirmed table status on an interrupted read. Staff order actions wait for a fresh post-action snapshot before controls re-enable, and last-known queue data cannot cross a role or restaurant change.
