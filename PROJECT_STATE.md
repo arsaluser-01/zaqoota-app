@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · staff roster and admin status recovery
+
+After an unconfirmed manual staff assignment, Team labels the last confirmed roster and pauses further assignment actions until a read-only refresh succeeds. The admin Guest Activity check announces completion without losing keyboard focus, and a missing connection gives a retry instead of endless loading.
+
 ## 8 December · table-service retry and applied catalog search
 
 Table tools now offer a retry when the same venue/table availability read cannot be confirmed, including timeouts. Catalog Review identifies the search behind what is currently shown and distinguishes edits that have not been applied.

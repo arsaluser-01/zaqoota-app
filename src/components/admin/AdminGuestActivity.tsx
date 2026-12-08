@@ -27,7 +27,9 @@ export default function AdminGuestActivity({ restaurant, onAccessLost }: {
   }, [request, restaurant, onAccessLost]);
 
   function check() {
+    if (status === 'loading') return;
     setData(null);
+    if (!supabase) { setStatus('error'); return; }
     setStatus('loading');
     setRequest((n) => n + 1);
   }
@@ -36,10 +38,12 @@ export default function AdminGuestActivity({ restaurant, onAccessLost }: {
     <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-guest-activity">
       <h3 id="admin-guest-activity" className="font-bold">Recorded guest activity</h3>
       <p className="mt-2 text-sm">Check menu and AR activity recorded for this restaurant over the last seven days.</p>
-      <button type="button" className="min-h-11 underline" onClick={check} disabled={status === 'loading'}>
+      <button type="button" className="min-h-11 underline aria-disabled:cursor-wait aria-disabled:opacity-60" onClick={check} aria-disabled={status === 'loading'}>
         {status === 'error' ? 'Retry recorded guest activity' : status === 'ready' ? 'Refresh recorded guest activity' : 'Check recorded guest activity'}
       </button>
-      {status === 'loading' && <p role="status">Checking recorded activity…</p>}
+      <p role="status" aria-atomic="true" className={status === 'idle' || status === 'error' ? 'sr-only' : 'text-sm'}>
+        {status === 'loading' ? 'Checking recorded activity…' : status === 'ready' ? 'Recorded guest activity updated.' : ''}
+      </p>
       {status === 'error' && <p role="alert">Diagnostics unavailable. Basic restaurant information is still available.</p>}
       {data && (
         <>

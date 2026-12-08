@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · staff roster and admin status recovery
+
+V3 recovery changes verified in three simulated mounted checks plus focused contracts and strict TypeScript. No alternate routing, hosted assignments, guest counts, data, access or policies changed.
+
 ## 8 December · table-service retry and applied catalog search
 
 Three synthetic customer component checks and one synthetic admin component check passed, plus focused repository contracts/parser and strict TypeScript. No request, order, catalog moderation, hosted data, or permissions changed.

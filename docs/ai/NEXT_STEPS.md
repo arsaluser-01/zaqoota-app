@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · staff roster and admin status recovery
+
+Verify Team refresh and Guest Activity with legitimate signed-in staging fixtures, not live assignments. Alternate routing remains off; screen-reader and true managed transport checks remain separate.
+
 ## 8 December · table-service retry and applied catalog search
 
 Verify a temporarily interrupted Table 2 availability read without submitting a service request. For Catalog Review use a legitimate operator’s signed-in staging fixture and test draft/apply/retry/clear. No hosted signed-in acceptance is implied.
