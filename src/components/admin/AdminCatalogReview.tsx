@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { catalogPageSize, readCatalogReview, type CatalogReport } from '../../lib/adminCatalogReview';
 
 type Props = { restaurant: string; client: Parameters<typeof readCatalogReview>[0] | null; onAccessLost: () => void };
@@ -12,6 +12,9 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
   const [offset, setOffset] = useState(0);
   const [request, setRequest] = useState(0);
   const [view, setView] = useState<View>({kind:'loading'});
+  const searchField = useRef<HTMLInputElement>(null);
+  const searchContextId = useId();
+  const unapplied = draft.trim() !== search;
   useEffect(() => {
     if (!open) return;
     if (!client) { setView({kind:'error'}); return; }
@@ -52,13 +55,16 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
         }}>
           <label className="text-sm">
             Search dish name or description
-            <input value={draft} maxLength={100} onChange={e => setDraft(e.target.value)} className="mt-1 block min-h-11 w-full rounded border border-[#C5A059] bg-transparent px-2" />
+            <input ref={searchField} value={draft} maxLength={100} aria-describedby={`${searchContextId}-applied${unapplied ? ` ${searchContextId}-draft` : ''}`} onChange={e => setDraft(e.target.value)} className="mt-1 block min-h-11 w-full rounded border border-[#C5A059] bg-transparent px-2" />
           </label>
           <button type="submit" className="min-h-11 px-2 underline">Search catalog</button>
           {search && <button type="button" className="min-h-11 px-2 underline" onClick={() => {
+            searchField.current?.focus();
             setDraft(''); setSearch(''); load(0);
           }}>Clear catalog search</button>}
         </form>
+        <p id={`${searchContextId}-applied`} className="mt-2 text-sm">Applied search: {search ? <bdi>{search}</bdi> : 'none'}</p>
+        {unapplied && <p id={`${searchContextId}-draft`} className="text-sm">Your edit is not applied. Choose Search catalog to update the results.</p>}
         {view.kind === 'loading' && <p className="mt-3 text-sm" role="status">Loading published catalog…</p>}
         {view.kind === 'error' && <>
           <p role="status" className="mt-3 text-sm">Couldn’t load Catalog Review. Other restaurant details are still available.</p>

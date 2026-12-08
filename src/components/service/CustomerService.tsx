@@ -41,6 +41,8 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   const paidWater = bottledWaterItem(water, menuItems);
   const canRequestWater = available && water.complimentary;
   const [availabilityIssue, setAvailabilityIssue] = useState(false);
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const retryAvailability = useRef<(() => Promise<void>) | null>(null);
   const [statusIssue, setStatusIssue] = useState(false);
   const [open, setOpen] = useState(false);
   const busyKindsRef = useRef<Set<ServiceKind>>(new Set());
@@ -60,11 +62,17 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
     if (!client) return;
     let active = true;
     let loading = false;
+    let controller: AbortController | undefined;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
     const checkAvailability = async () => {
       if (!active || loading) return;
       loading = true;
+      setCheckingAvailability(true);
+      const request = new AbortController();
+      controller = request;
+      deadline = setTimeout(() => request.abort(), 10000);
       try {
-        const { data, error } = await client.rpc('service_available', { p_code: code, p_table: table });
+        const { data, error } = await client.rpc('service_available', { p_code: code, p_table: table }).abortSignal(request.signal);
         if (!active) return;
         if (error || typeof data !== 'boolean') setAvailabilityIssue(true);
         else {
@@ -73,12 +81,20 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
         }
       } catch {
         if (active) setAvailabilityIssue(true);
-      } finally { loading = false; }
+      } finally {
+        loading = false;
+        clearTimeout(deadline);
+        if (active) setCheckingAvailability(false);
+      }
     };
+    retryAvailability.current = checkAvailability;
     void checkAvailability();
     window.addEventListener('online', checkAvailability);
     return () => {
       active = false;
+      retryAvailability.current = null;
+      clearTimeout(deadline);
+      controller?.abort();
       window.removeEventListener('online', checkAvailability);
     };
   }, [code, table]);
@@ -263,8 +279,13 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
       </div>}
       {waterIssue && <p role="status" className="text-xs">Water options could not refresh. Other table tools still work.{' '}
         <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>Retry water options</button></p>}
-      {(availabilityIssue || statusIssue) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-        {availabilityIssue ? 'Table service could not refresh. Reconnect to try again.' : 'Some service statuses could not refresh. The last known statuses are shown.'}
+      {availabilityIssue && <div className="flex flex-wrap items-center gap-2">
+        <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">Table service could not refresh.</p>
+        <button type="button" className={button} aria-disabled={checkingAvailability}
+          onClick={() => void retryAvailability.current?.()}>{checkingAvailability ? 'Checking table service…' : 'Retry table service'}</button>
+      </div>}
+      {statusIssue && !availabilityIssue && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+        Some service statuses could not refresh. The last known statuses are shown.
       </p>}
       {message && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}
     </section>

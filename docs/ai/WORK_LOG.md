@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · table-service retry and applied catalog search
+
+Three synthetic customer component checks and one synthetic admin component check passed, plus focused repository contracts/parser and strict TypeScript. No request, order, catalog moderation, hosted data, or permissions changed.
+
 ## 8 December · accessible owner chart labels
 
 V3 chart accessibility: the original chart reproduced React warnings about ambiguous title content; five SSR tests and targeted strict TypeScript passed for the correction. No analytics calculation, query or permission changed.

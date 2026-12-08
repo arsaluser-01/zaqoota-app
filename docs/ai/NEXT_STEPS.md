@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · table-service retry and applied catalog search
+
+Verify a temporarily interrupted Table 2 availability read without submitting a service request. For Catalog Review use a legitimate operator’s signed-in staging fixture and test draft/apply/retry/clear. No hosted signed-in acceptance is implied.
+
 ## 8 December · accessible owner chart labels
 
 Check owner chart navigation and labels in the legitimate signed-in screen-reader session. Rendered label tests do not prove spoken output on a physical device.

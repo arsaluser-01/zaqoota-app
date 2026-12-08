@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · table-service retry and applied catalog search
+
+Table tools now offer a retry when the same venue/table availability read cannot be confirmed, including timeouts. Catalog Review identifies the search behind what is currently shown and distinguishes edits that have not been applied.
+
 ## 8 December · accessible owner chart labels
 
 Owner analytics charts use a single text value for each accessible label. Date, metric, amount, zero values, and the data table remain unchanged.
