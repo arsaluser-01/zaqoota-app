@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · catalog keyboard recovery and order value evidence
+
+Catalog Review now keeps keyboard focus in results during pagination and retries. The admin In-app order value report matched disposable SQL data, including multiple currencies and excluded cancelled amounts; signed-in hosted acceptance remains open.
+
 ## 8 December · owner operations range reentry
 
 The owner operations report waits for a fresh read when returning to a date range, and it keeps the selected drill-down.

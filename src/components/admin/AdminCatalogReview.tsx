@@ -13,6 +13,7 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
   const [request, setRequest] = useState(0);
   const [view, setView] = useState<View>({kind:'loading'});
   const searchField = useRef<HTMLInputElement>(null);
+  const resultsRegion = useRef<HTMLDivElement>(null);
   const searchContextId = useId();
   const unapplied = draft.trim() !== search;
   useEffect(() => {
@@ -34,7 +35,10 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
     return () => { current = false; };
   }, [open, client, restaurant, search, offset, request, onAccessLost]);
 
-  const load = (next: number) => {
+  const load = (next: number, retiringControl?: HTMLButtonElement) => {
+    if (retiringControl && retiringControl.ownerDocument.activeElement === retiringControl) {
+      resultsRegion.current?.focus({ preventScroll: true });
+    }
     setView({kind:'loading'});
     setOffset(next);
     setRequest(value => value + 1);
@@ -65,39 +69,42 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
         </form>
         <p id={`${searchContextId}-applied`} className="mt-2 text-sm">Applied search: {search ? <bdi>{search}</bdi> : 'none'}</p>
         {unapplied && <p id={`${searchContextId}-draft`} className="text-sm">Your edit is not applied. Choose Search catalog to update the results.</p>}
-        {view.kind === 'loading' && <p className="mt-3 text-sm" role="status">Loading published catalog…</p>}
-        {view.kind === 'error' && <>
-          <p role="status" className="mt-3 text-sm">Couldn’t load Catalog Review. Other restaurant details are still available.</p>
-          <button type="button" className="min-h-11 underline" onClick={() => load(offset)}>Retry catalog</button>
-        </>}
-        {view.kind === 'ready' && (view.report.published ? (
-          <>
-            <p role="status" className="mt-3 text-sm">
-              {view.report.total ? `Showing ${offset + 1}–${offset + view.report.rows.length} of ${view.report.total} listings.` :
-                search ? 'No published listings match that search.' : 'No available dishes on this published menu.'}
-            </p>
-            <ul className="mt-2 divide-y divide-[#C5A059]/20">
-              {view.report.rows.map(item => (
-                <li key={item.id} className="break-words py-3 text-sm">
-                  <h4 className="font-bold">{item.name}</h4>
-                  {item.name_ur && <p dir="rtl" lang="ur" className="text-start">{item.name_ur}</p>}
-                  {item.description && <p className="mt-1">{item.description}</p>}
-                  {item.description_ur && <p dir="rtl" lang="ur" className="mt-1 text-start">{item.description_ur}</p>}
-                  <p className="mt-1 opacity-80">{view.report.currency} {item.price.toFixed(2)} · {item.has_poster ? 'Poster configured' : 'No poster'} · {item.photo_count} gallery {item.photo_count === 1 ? 'photo' : 'photos'} · {arLabel[item.ar]}</p>
-                  <a className="inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer"
-                    href={`/m/${encodeURIComponent(view.report.public_code)}/item/${encodeURIComponent(item.id)}`}>Open public listing (new tab)</a>
-                </li>
-              ))}
-            </ul>
-            {view.report.total > catalogPageSize && (
-              <div className="mt-2 flex gap-4" aria-label="Catalog pages">
-                <button type="button" className="min-h-11 underline disabled:no-underline disabled:opacity-50" disabled={!offset} onClick={() => load(offset - catalogPageSize)}>Previous catalog page</button>
-                <button type="button" className="min-h-11 underline disabled:no-underline disabled:opacity-50" disabled={offset + catalogPageSize >= view.report.total || offset >= 100000} onClick={() => load(offset + catalogPageSize)}>Next catalog page</button>
-              </div>
-            )}
-            <p className="mt-2 text-xs opacity-80">Photos and model status describe linked media only. Open the public listing to check what a diner can actually view.</p>
-          </>
-        ) : <p role="status" className="mt-3 text-sm">This menu is not published. No draft content is shown here.</p>)}
+        <div ref={resultsRegion} role="region" aria-label="Catalog results" tabIndex={-1}
+          className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9E7B35]">
+          {view.kind === 'loading' && <p className="mt-3 text-sm" role="status">Loading published catalog…</p>}
+          {view.kind === 'error' && <>
+            <p role="status" className="mt-3 text-sm">Couldn’t load Catalog Review. Other restaurant details are still available.</p>
+            <button type="button" className="min-h-11 underline" onClick={e => load(offset, e.currentTarget)}>Retry catalog</button>
+          </>}
+          {view.kind === 'ready' && (view.report.published ? (
+            <>
+              <p role="status" className="mt-3 text-sm">
+                {view.report.total ? `Showing ${offset + 1}–${offset + view.report.rows.length} of ${view.report.total} listings.` :
+                  search ? 'No published listings match that search.' : 'No available dishes on this published menu.'}
+              </p>
+              <ul className="mt-2 divide-y divide-[#C5A059]/20">
+                {view.report.rows.map(item => (
+                  <li key={item.id} className="break-words py-3 text-sm">
+                    <h4 className="font-bold">{item.name}</h4>
+                    {item.name_ur && <p dir="rtl" lang="ur" className="text-start">{item.name_ur}</p>}
+                    {item.description && <p className="mt-1">{item.description}</p>}
+                    {item.description_ur && <p dir="rtl" lang="ur" className="mt-1 text-start">{item.description_ur}</p>}
+                    <p className="mt-1 opacity-80">{view.report.currency} {item.price.toFixed(2)} · {item.has_poster ? 'Poster configured' : 'No poster'} · {item.photo_count} gallery {item.photo_count === 1 ? 'photo' : 'photos'} · {arLabel[item.ar]}</p>
+                    <a className="inline-flex min-h-11 items-center underline" target="_blank" rel="noopener noreferrer"
+                      href={`/m/${encodeURIComponent(view.report.public_code)}/item/${encodeURIComponent(item.id)}`}>Open public listing (new tab)</a>
+                  </li>
+                ))}
+              </ul>
+              {view.report.total > catalogPageSize && (
+                <div className="mt-2 flex gap-4" aria-label="Catalog pages">
+                  <button type="button" className="min-h-11 underline disabled:no-underline disabled:opacity-50" disabled={!offset} onClick={e => load(offset - catalogPageSize, e.currentTarget)}>Previous catalog page</button>
+                  <button type="button" className="min-h-11 underline disabled:no-underline disabled:opacity-50" disabled={offset + catalogPageSize >= view.report.total || offset >= 100000} onClick={e => load(offset + catalogPageSize, e.currentTarget)}>Next catalog page</button>
+                </div>
+              )}
+              <p className="mt-2 text-xs opacity-80">Photos and model status describe linked media only. Open the public listing to check what a diner can actually view.</p>
+            </>
+          ) : <p role="status" className="mt-3 text-sm">This menu is not published. No draft content is shown here.</p>)}
+        </div>
       </div>
     </section>
   );

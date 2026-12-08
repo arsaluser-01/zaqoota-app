@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · catalog keyboard recovery and order value evidence
+
+On the authorized protected operator session, confirm catalog page/retry focus and open In-app order value for a legitimate restaurant. Read only: leave listings, orders and billing unchanged.
+
 ## 8 December · owner operations range reentry
 
 In hosted owner acceptance, compare the old and new periods, then rapidly switch 7 to 30 to 7 days under ordinary network conditions. No data edit is required.

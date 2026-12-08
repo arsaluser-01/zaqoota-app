@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · catalog keyboard recovery and order value evidence
+
+Reproduced focus loss when Catalog Review removed its retry or page action. Move focus to retained results only if the activated action held it. Focus and metadata rendering checks passed. Joined disposable order-value SQL totals to the mounted panel; exact decimals, separate currencies, period, cancellation and retry checked. No hosted records, payments or migrations changed.
+
 ## 8 December · owner operations range reentry
 
 Reproduced old operations totals reappearing during rapid 7-to-30-to-7 range changes. Isolate request state per mounted restaurant/range; keep the named retry region and selected drill-down. Two mounted cases on disposable report output and focused tests passed.
