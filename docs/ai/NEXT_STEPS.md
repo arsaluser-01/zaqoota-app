@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · staff floor freshness and guest bundle focus
+
+Use a legitimate staging staff session to check the current Tables overview; no real orders or service actions are needed. Check the meal bundle by keyboard on an authorized synthetic draft only. Browser/device acceptance is distinct from isolated component tests.
+
 ## 8 December · report pagination recovery
 
 Use a legitimate staging owner or operator role on an approved fixture to verify report pagination and keyboard/screen-reader behavior. The local simulations do not establish hosted acceptance; no feedback, listing, or moderation changes are required.

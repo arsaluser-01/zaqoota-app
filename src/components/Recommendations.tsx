@@ -28,6 +28,20 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
     });
   }
 
+  function chooseUpgrade(id: string, trigger: HTMLButtonElement) {
+    const focused = document.activeElement === trigger;
+    const dialog = trigger.closest('dialog');
+    onChooseUpgrade?.(id);
+    if (!focused) return;
+    requestAnimationFrame(() => {
+      // Only recover focus if the chosen action disappeared and focus did not move elsewhere.
+      if (trigger.isConnected || document.activeElement !== document.body) return;
+      if (dialog && (!dialog.isConnected || !dialog.open)) return;
+      const next = heading.current ?? dialog?.querySelector<HTMLElement>('[data-cart-close], [aria-label="Close dish details"]');
+      next?.focus({ preventScroll: true });
+    });
+  }
+
   return <section aria-labelledby={label} className="min-w-0 space-y-2 rounded-2xl border border-[#C5A059]/40 p-3">
     <h3 id={label} ref={heading} tabIndex={-1} className="font-bold">{title}</h3>
     <ul className="space-y-2">
@@ -41,7 +55,7 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
             {quote.contents?.length ? <ul className="space-y-0.5 text-xs text-[#636D64] dark:text-[#9BA69C]">{quote.contents.map((part, index) => <li key={`${part.id}-${index}`}>{part.quantity} × {part.name}</li>)}</ul> : null}
             {onChooseUpgrade && <><p className="text-xs">{upgradeMode === 'replace'
               ? 'Your matching loose items will be replaced with this bundle. Review the updated total before ordering.'
-              : 'Add this bundle as one item, then review the updated total before ordering.'}</p><button type="button" onClick={() => onChooseUpgrade(quote.id)}
+              : 'Add this bundle as one item, then review the updated total before ordering.'}</p><button type="button" onClick={event => chooseUpgrade(quote.id, event.currentTarget)}
               className="min-h-11 w-full rounded-lg bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">{upgradeMode === 'replace' ? 'Replace matching items' : 'Add meal bundle'}</button></>}
           </li>;
         }

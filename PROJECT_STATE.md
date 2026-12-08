@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · staff floor freshness and guest bundle focus
+
+Staff Tables no longer lets delayed reads reopen a closed table or show stale estimates from an earlier restaurant. A temporary interruption labels the last confirmed view. The diner’s meal-bundle action restores focus if applying it removes the focused button and focus has nowhere else to go.
+
 ## 8 December · report pagination recovery
 
 If feedback has shrunk since an earlier page was shown, the owner report now checks the nearest available page under the same filters. In the admin listing report inbox, pagination keeps its keyboard focus and announces loading or retry without exposing the prior page as current.

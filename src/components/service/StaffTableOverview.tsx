@@ -1,7 +1,8 @@
 import { staffOrderStatus, staffRequestStatus } from './staffWorkspace';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, CircleDollarSign, Clock3, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
+import { createOrderQueueRefreshGate } from '../../lib/orderQueueRefresh';
 import { summarizeStaffFloor } from '../../lib/staffFloorSummary';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import { supabase } from '../../lib/supabase';
@@ -11,27 +12,60 @@ type Session = { id: string; table_key: string; status: 'open' | 'closed'; opene
 type Data = { orders: TableOrderBatch[]; sessions: Session[] };
 type StaffMember = { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; open_requests: number; availability?: string; active_sessions?: number; overdue_requests?: number; completed_recent?: number };
 
-export default function StaffTableOverview({ restaurant, requests, staff, onAlerts, onOrders }: {
+type Props = {
   restaurant: ServiceRestaurant; requests: ServiceRequest[]; staff: StaffMember[] | null;
   onAlerts: (table?: string) => void; onOrders: (table: string) => void;
-}) {
+};
+
+export default function StaffTableOverview(props: Props) {
+  const { id, role } = props.restaurant;
+  return <StaffTableView key={JSON.stringify([id, role])} {...props} />;
+}
+
+function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders }: Props) {
   const [data, setData] = useState<Data | null>(null);
-  const [connection, setConnection] = useState('Loading your tables…');
+  const [connection, setConnection] = useState<'loading' | 'ready' | 'retrying' | 'unavailable'>('loading');
+  const [refreshGate] = useState(createOrderQueueRefreshGate);
+  const active = useRef(false);
   const refresh = useCallback(async () => {
-    if (!supabase || document.hidden) return;
-    const { data: result, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant.id });
-    if (error) { setConnection(error.code === '42501' ? 'Table access unavailable' : 'Could not refresh tables. Retrying…'); return; }
-    setData(result as Data);
-    setConnection('Updated just now · refreshes every 15 seconds');
-  }, [restaurant.id]);
+    if (!supabase || document.hidden || !active.current) return;
+    const acceptResult = refreshGate.begin();
+    try {
+      const { data: result, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant.id });
+      if (!active.current || !acceptResult()) return;
+      if (error?.code === '42501') {
+        setData(null);
+        setConnection('unavailable');
+      } else if (error || !Array.isArray(result?.orders) || !Array.isArray(result?.sessions)) {
+        setConnection('retrying');
+      } else {
+        setData(result as Data);
+        setConnection('ready');
+      }
+    } catch {
+      if (active.current && acceptResult()) setConnection('retrying');
+    }
+  }, [refreshGate, restaurant.id]);
 
   useEffect(() => {
+    active.current = true;
     void refresh();
     const timer = window.setInterval(() => void refresh(), 15000);
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', refresh);
-    return () => { window.clearInterval(timer); window.removeEventListener('online', refresh); document.removeEventListener('visibilitychange', refresh); };
-  }, [refresh]);
+    return () => {
+      active.current = false;
+      refreshGate.invalidate();
+      window.clearInterval(timer);
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [refresh, refreshGate]);
+
+  const connectionLabel = connection === 'ready' ? 'Updated just now · refreshes every 15 seconds' :
+    connection === 'unavailable' ? 'Table access unavailable' :
+    connection === 'retrying' ? (data ? 'Showing last confirmed table details. Retrying…' : 'Could not load table details. Retrying…') :
+    'Loading your tables…';
 
   const sessions = data?.sessions.filter(session => session.status === 'open') ?? [];
   const rows = (restaurant.tables ?? []).slice().sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
@@ -45,7 +79,7 @@ export default function StaffTableOverview({ restaurant, requests, staff, onAler
   });
 
   return <section className="space-y-5" aria-labelledby="staff-tables-title">
-    <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">{restaurant.role === 'waiter' ? 'Your section' : 'Floor overview'}</p><h2 id="staff-tables-title" className="mt-1 font-heading text-2xl font-extrabold">Tables</h2><p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
+    <header className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">{restaurant.role === 'waiter' ? 'Your section' : 'Floor overview'}</p><h2 id="staff-tables-title" className="mt-1 font-heading text-2xl font-extrabold">Tables</h2><p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connectionLabel}</p></div>
       <button type="button" className={button + ' inline-flex items-center gap-2'} onClick={() => onAlerts()}><Bell size={16} aria-hidden="true" /> Alerts <span className="rounded-full bg-[#F2E8CB] px-2 py-0.5 text-xs text-[#523E14] dark:bg-[#383221] dark:text-[#E4CB8B]">{openRequests.length}</span></button>
     </header>
     {overdue.length > 0 && <button type="button" onClick={() => onAlerts()} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-2xl border border-amber-500/40 bg-amber-50 px-4 py-3 text-left text-amber-950 dark:bg-amber-950/25 dark:text-amber-100"><span><strong>{overdue.length} request{overdue.length === 1 ? '' : 's'} need attention</strong><span className="block text-sm">Oldest waiting {requestAgeMinutes(overdue[0].created_at)} min</span></span><ChevronRight aria-hidden="true" /></button>}
@@ -57,7 +91,7 @@ export default function StaffTableOverview({ restaurant, requests, staff, onAler
         <span className="block text-[11px] font-bold uppercase tracking-wide text-[#687368] dark:text-[#AAB4AA]">Open requests</span><span className="mt-1 block text-xl font-extrabold">{floorSummary.openRequests}</span>
       </button>
     </div>}
-    {!data ? <div role="status" className="rounded-2xl border border-dashed border-[#B8C0B5] p-5 text-sm text-[#636D64] dark:border-[#425044] dark:text-[#9BA69C]">Loading session and order details…</div> : rows.length === 0 ? <div className="rounded-3xl border border-dashed border-[#B8C0B5] p-8 text-center dark:border-[#425044]"><UtensilsCrossed className="mx-auto text-[#788178]" aria-hidden="true" /><h3 className="mt-3 font-heading font-extrabold">No tables assigned</h3><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Ask a manager to add tables to your section.</p></div> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+    {!data ? <div role="status" className="rounded-2xl border border-dashed border-[#B8C0B5] p-5 text-sm text-[#636D64] dark:border-[#425044] dark:text-[#9BA69C]">{connection === 'unavailable' ? 'Session and order details are unavailable.' : connection === 'retrying' ? 'Session and order details could not be confirmed.' : 'Loading session and order details…'}</div> : rows.length === 0 ? <div className="rounded-3xl border border-dashed border-[#B8C0B5] p-8 text-center dark:border-[#425044]"><UtensilsCrossed className="mx-auto text-[#788178]" aria-hidden="true" /><h3 className="mt-3 font-heading font-extrabold">No tables assigned</h3><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Ask a manager to add tables to your section.</p></div> : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {rows.map(table => {
         const session = sessions.find(item => item.table_key === table);
         const tableRequests = openRequests.filter(request => request.table_key === table).sort((a, b) => a.created_at.localeCompare(b.created_at));

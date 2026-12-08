@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · staff floor freshness and guest bundle focus
+
+Staff Tables: the exact parent had four mounted regressions including a delayed close and rejected read; the corrected component passed all four and three repository checks. Guest recommendations: two reproduced missing-focus cases and two controls pass after correction, plus two repository checks. Targeted TypeScript checks passed. No hosted customer/staff actions, permission or schema change.
+
 ## 8 December · report pagination recovery
 
 Five mounted synthetic owner cases plus two repository checks cover shrinking pages and current-scope reads. Three mounted synthetic admin cases plus two repository checks cover stable keyboard focus, retry, and page correction. Exact parent failures reproduced; no data, role, or moderation action changed.
