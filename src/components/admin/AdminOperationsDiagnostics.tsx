@@ -8,26 +8,33 @@ export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }:
 }) {
   const [request, setRequest] = useState(0);
   const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
-  const [data, setData] = useState<OperatorOperationsDiagnostics | null>(null);
+  const [snapshot, setSnapshot] = useState<{ restaurant: string; data: OperatorOperationsDiagnostics } | null>(null);
+  const data = snapshot?.restaurant === restaurant ? snapshot.data : null;
 
   useEffect(() => {
     if (!request || !supabase) return;
     let current = true;
     void readOperatorOperationsDiagnostics(supabase, restaurant).then((result) => {
       if (!current) return;
-      setData(result);
+      setSnapshot({ restaurant, data: result });
       setStatus('ready');
     }).catch((e) => {
       if (!current) return;
       setStatus('error');
-      if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e?.code))
+      if (['42501', 'PGRST301', 'PGRST302', 'PGRST303'].includes(e?.code)) {
+        setSnapshot(null);
         onAccessLost();
+      }
     });
     return () => { current = false; };
   }, [request, restaurant, onAccessLost]);
 
   function check() {
-    setData(null);
+    if (status === 'loading') return;
+    if (!supabase) {
+      setStatus('error');
+      return;
+    }
     setStatus('loading');
     setRequest((n) => n + 1);
   }
@@ -36,11 +43,15 @@ export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }:
     <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-operations-diagnostics">
       <h3 id="admin-operations-diagnostics" className="font-bold">Order, service and staffing diagnostics</h3>
       <p className="mt-2 text-sm">Check an aggregate snapshot without changing orders, service requests or staff shifts.</p>
-      <button type="button" className="min-h-11 underline" onClick={check} disabled={status === 'loading'}>
+      <button type="button" className="min-h-11 underline aria-disabled:opacity-50" onClick={check} aria-disabled={status === 'loading'}>
         {status === 'error' ? 'Retry operations diagnostics' : status === 'ready' ? 'Refresh operations diagnostics' : 'Check operations diagnostics'}
       </button>
-      {status === 'loading' && <p role="status">Checking restaurant operations…</p>}
-      {status === 'error' && <p role="alert">Diagnostics unavailable. Basic restaurant information is still available.</p>}
+      <p role="status">{status === 'loading'
+        ? data ? 'Checking restaurant operations. Showing the last confirmed snapshot…' : 'Checking restaurant operations…'
+        : status === 'error'
+          ? data ? 'Could not refresh operations diagnostics. Showing the last confirmed snapshot.'
+            : 'Diagnostics unavailable. Basic restaurant information is still available.'
+          : status === 'ready' && data ? 'Operations diagnostics are current as of the check below.' : ''}</p>
       {data && (
         <>
           <div className="mt-3 grid gap-5 text-sm lg:grid-cols-3">

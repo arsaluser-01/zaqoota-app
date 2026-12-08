@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · owner price clarity and operations read recovery
+
+Exact prior tests reproduced two owner price clears converting to zero and two admin recovery failures. Two mounted owner and four mounted admin cases passed with exact targeted TypeScript, plus six repository checks. No actual prices, orders, staff, data, privileges, or database changed.
+
 ## 8 December · staff floor freshness and guest bundle focus
 
 Staff Tables: the exact parent had four mounted regressions including a delayed close and rejected read; the corrected component passed all four and three repository checks. Guest recommendations: two reproduced missing-focus cases and two controls pass after correction, plus two repository checks. Targeted TypeScript checks passed. No hosted customer/staff actions, permission or schema change.

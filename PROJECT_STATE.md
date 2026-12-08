@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · owner price clarity and operations read recovery
+
+Clearing a dish size or add-on price leaves it blank so ordinary owner validation can stop an incomplete save; explicitly entering zero still makes the option free. Admin operations diagnostics preserve their last confirmed same-restaurant counts and label them on refresh failure; access failures clear the view.
+
 ## 8 December · staff floor freshness and guest bundle focus
 
 Staff Tables no longer lets delayed reads reopen a closed table or show stale estimates from an earlier restaurant. A temporary interruption labels the last confirmed view. The diner’s meal-bundle action restores focus if applying it removes the focused button and focus has nowhere else to go.

@@ -15,6 +15,11 @@ const makeId = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yx
 });
 const fieldClass = 'w-full min-h-10 rounded-xl border border-[#E6E2D8] bg-[#FAF8F5] px-3 py-2 text-sm dark:border-[#2F3B32] dark:bg-[#242D26]';
 
+// An empty field is an unfinished price, not a deliberate free option.
+export function parseOptionPriceInput(value: string): number | undefined {
+  return value.trim() === '' ? undefined : Number(value);
+}
+
 export const DishOptionsEditor: React.FC<DishOptionsEditorProps> = ({ groups, basePrice, disabled = false, onChange }) => {
   const replaceGroup = (id: string, patch: Partial<DishOptionGroup>) => onChange(groups.map(group => group.id === id ? { ...group, ...patch } : group));
   const replaceChoice = (group: DishOptionGroup, id: string, patch: Partial<DishOptionGroup['choices'][number]>) =>
@@ -80,8 +85,11 @@ export const DishOptionsEditor: React.FC<DishOptionsEditorProps> = ({ groups, ba
                 <label className="space-y-1 text-[11px] font-semibold">Urdu choice
                   <input className={fieldClass} lang="ur" dir="rtl" maxLength={120} value={choice.name_ur ?? ''} disabled={disabled} onChange={e => replaceChoice(group, choice.id, { name_ur: e.target.value })} />
                 </label>
-                <label className="space-y-1 text-[11px] font-semibold">{group.kind === 'size' ? `Price (${group.kind === 'size' ? 'full price' : 'add-on'})` : 'Add-on price'}
-                  <input className={fieldClass} type="number" min="0" step="0.01" value={group.kind === 'size' ? choice.price_override ?? '' : choice.price_adjustment ?? 0} disabled={disabled} onChange={e => replaceChoice(group, choice.id, group.kind === 'size' ? { price_override: Number(e.target.value) } : { price_adjustment: Number(e.target.value) })} />
+                <label className="space-y-1 text-[11px] font-semibold">{group.kind === 'size' ? 'Price (full price)' : 'Add-on price'}
+                  <input className={fieldClass} type="number" min="0" step="0.01" value={(group.kind === 'size' ? choice.price_override : choice.price_adjustment) ?? ''} disabled={disabled} onChange={e => {
+                    const price = parseOptionPriceInput(e.currentTarget.value);
+                    replaceChoice(group, choice.id, group.kind === 'size' ? { price_override: price } : { price_adjustment: price });
+                  }} />
                 </label>
                 <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-center">
                   <label className="inline-flex min-h-10 items-center gap-2 text-[11px]"><input type="checkbox" checked={choice.is_available} disabled={disabled} onChange={e => replaceChoice(group, choice.id, { is_available: e.target.checked })} /> Available</label>

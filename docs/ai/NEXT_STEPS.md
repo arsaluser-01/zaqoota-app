@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · owner price clarity and operations read recovery
+
+Use an authorized owner synthetic draft to verify blank, intentional zero and decimal inputs without saving real prices. Use an authorized read-only operator fixture to check operations diagnostics recovery; do not deliberately interrupt staging. Actual signed-in and device checks remain open.
+
 ## 8 December · staff floor freshness and guest bundle focus
 
 Use a legitimate staging staff session to check the current Tables overview; no real orders or service actions are needed. Check the meal bundle by keyboard on an authorized synthetic draft only. Browser/device acceptance is distinct from isolated component tests.
