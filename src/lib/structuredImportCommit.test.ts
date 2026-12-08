@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { parseStructuredImportReceipt, structuredImportAttempt } from './structuredImportCommit';
+import { parseStructuredImportReceipt, structuredImportAttempt, structuredImportRejection } from './structuredImportCommit';
 
 it('reuses an unresolved request only for the same restaurant and approved rows', () => {
   const makeId = vi.fn().mockReturnValueOnce('one').mockReturnValueOnce('two').mockReturnValueOnce('three').mockReturnValueOnce('four');
@@ -18,4 +18,15 @@ it.each([null, {}, { imported: -1, skipped: 2 }, { imported: '1', skipped: 0 }, 
 
 it('recognizes a valid result when every selected dish was a duplicate', () => {
   expect(parseStructuredImportReceipt({ imported: 0, skipped: 2, categories: 0 }, 2)).toEqual({ imported: 0, skipped: 2 });
+});
+
+it('does not turn an uncertain import replay into permission for a new save', () => {
+  expect(structuredImportRejection({code:'42501'}, false)).toBe('access');
+  expect(structuredImportRejection({code:'22023',message:'Invalid approved dish or options'}, false)).toBe('review');
+  expect(structuredImportRejection({code:'22023',message:'Import request already used'}, false)).toBeNull();
+  expect(structuredImportRejection({code:'23514'}, false)).toBe('review');
+  expect(structuredImportRejection({code:'42501'}, true)).toBeNull();
+  expect(structuredImportRejection({code:'22023'}, true)).toBeNull();
+  expect(structuredImportRejection({code:'PGRST502'}, false)).toBeNull();
+  expect(structuredImportRejection(new Error('No valid import receipt'), false)).toBeNull();
 });

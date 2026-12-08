@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · structured import receipt recovery
+
+V3 structured import recovery: nine focused repository checks, targeted strict TypeScript, and a mounted-owner-import simulation passed. A rejected recovery never abandons the original request. No upload, SQL, AI, or real menu data changed.
+
 ## 8 December · order value report recovery
 
 V3 Order Value recovery passed five committed checks, targeted strict TypeScript, and a disposable admin-route interaction. The read-only report continues to use the existing RPC and permissions; no data, finance, or access was changed.

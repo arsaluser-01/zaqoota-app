@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · structured import receipt recovery
+
+Verify the import flow in a legitimate signed-in staging owner session with a disposable fixture before claiming hosted acceptance. For a lost response, verify the existing receipt rather than submitting the same selection as a new import. Page reload recovery remains out of scope.
+
 ## 8 December · order value report recovery
 
 Confirm report period switching and keyboard recovery in a legitimate signed-in staging operator session. Do not count synthetic fixtures as hosted evidence or treat in-app amounts as collected sales.

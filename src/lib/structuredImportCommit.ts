@@ -15,3 +15,13 @@ export function parseStructuredImportReceipt(value: unknown, selectedCount: numb
       imported + skipped !== selectedCount) return null;
   return { imported, skipped };
 }
+
+export function structuredImportRejection(error: unknown, recovering: boolean): 'review' | 'access' | null {
+  // A rejection during reconciliation says nothing about whether the original
+  // request committed. Only an authoritative first-attempt failure unlocks edits.
+  if (recovering || !error || typeof error !== 'object') return null;
+  const { code, message } = error as Record<string, unknown>;
+  if (code === '42501') return 'access';
+  if ((code === '22023' && message !== 'Import request already used') || code === '23514') return 'review';
+  return null;
+}

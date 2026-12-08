@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · structured import receipt recovery
+
+A structured menu import that might have saved keeps the reviewed rows and exact request locked while the owner checks its receipt on the open page. An initial authoritative rejection remains editable. This does not persist dish contents across reloads or restaurant switches.
+
 ## 8 December · order value report recovery
 
 Order value keeps the last verified report for the same date range during a failed refresh, labels its age, and clears it if operator access is denied. A different period cannot show those totals.

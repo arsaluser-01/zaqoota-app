@@ -1,7 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
-import { parseStructuredImportReceipt, structuredImportAttempt, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
+import { parseStructuredImportReceipt, structuredImportAttempt, structuredImportRejection, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
 import { parseStructuredMenu, structuredMenuInstructions, structuredMenuTemplate, type StructuredDishRow } from '../../lib/structuredMenuImport';
 
 const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
@@ -15,15 +15,22 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   const [rows, setRows] = useState<StructuredDishRow[] | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [needsReceipt, setNeedsReceipt] = useState(false);
   const [sourceChecked, setSourceChecked] = useState(false);
   const [notice, setNotice] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const pending = useRef<StructuredImportAttempt | null>(null);
+  const pending = useRef<{ attempt: StructuredImportAttempt; payload: StructuredDishRow[] } | null>(null);
+  const active = useRef(false);
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
   const saving = useRef(false);
   const fileRead = useRef(0);
   const duplicates = useMemo(() => new Set(existing.map(item => normalized(item.name))), [existing]);
 
   function read(value: string) {
+    if (pending.current) return;
     setNotice('');
     setSource(value);
     setSourceChecked(false);
@@ -45,24 +52,45 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
     if (!supabase || !rows || !selected.size || !sourceChecked || saving.current) return;
     saving.current = true;
     setBusy(true); setNotice('Saving the approved menu…');
+    const recovering = pending.current !== null;
     try {
-      const payload = rows.filter((_, index) => selected.has(index));
-      const attempt = structuredImportAttempt(pending.current, restaurantId, payload);
-      pending.current = attempt;
+      if (!pending.current) {
+        const payload = rows.filter((_, index) => selected.has(index));
+        pending.current = { attempt: structuredImportAttempt(null, restaurantId, payload), payload };
+      }
+      const { attempt, payload } = pending.current;
       const { data, error } = await supabase.rpc('commit_menu_import', {
         p_restaurant: restaurantId, p_request: attempt.id, p_rows: payload,
       });
+      if (!active.current) return;
       if (error) throw error;
       const result = parseStructuredImportReceipt(data, payload.length);
       if (!result) throw new Error('No valid import receipt');
       pending.current = null;
+      setNeedsReceipt(false);
       setNotice(`${result.imported} dishes saved as unavailable; ${result.skipped} duplicates skipped. Enable each dish after review.`);
       setRows(null); setSource(''); setSelected(new Set());
       if (input.current) input.current.value = '';
       onImported();
-    } catch {
-      setNotice('Could not confirm the import. Your selection was kept. Retry the same selection to check the import without saving it twice.');
-    } finally { saving.current = false; setBusy(false); }
+    } catch (error) {
+      if (!active.current) return;
+      const rejection = structuredImportRejection(error, recovering);
+      if (rejection || !pending.current) {
+        pending.current = null;
+        setNeedsReceipt(false);
+        setNotice(rejection === 'access'
+          ? 'The import was rejected. Sign in as this restaurant’s owner before trying again.'
+          : rejection === 'review'
+            ? 'The import was rejected. Your selection was kept. Review the JSON before trying again.'
+            : 'The import could not start on this device. Nothing was sent.');
+      } else {
+        setNeedsReceipt(true);
+        setNotice('The save was not confirmed. Check this same import before editing or starting another one.');
+      }
+    } finally {
+      saving.current = false;
+      if (active.current) setBusy(false);
+    }
   }
 
   const duplicateCount = rows?.filter(row => duplicates.has(normalized(row.name))).length ?? 0;
@@ -113,7 +141,8 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       <ol className="space-y-2">
         {rows.map((row, index) => <li key={index} className="min-w-0 break-words rounded-xl border border-current/20 p-3">
           <label className="flex min-h-11 min-w-0 items-start gap-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={selected.has(index)} disabled={busy} onChange={event => {
+            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0" checked={selected.has(index)} disabled={busy || needsReceipt} onChange={event => {
+              if (pending.current) return;
               const checked = event.target.checked;
               setSourceChecked(false);
               setSelected(previous => {
@@ -144,10 +173,11 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
           </details>}
         </li>)}
       </ol>
-      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={!selected.size || busy} onChange={event => setSourceChecked(event.target.checked)} />I checked the selected dishes, prices and options against the original menu.</label>
-      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || !sourceChecked || busy} onClick={() => void save()}>Approve and save {selected.size} dishes</button>
-        <button type="button" className={button} disabled={busy} onClick={() => { setRows(null); setNotice(''); }}>Edit JSON</button></div>
+      {needsReceipt && <p className="text-sm">Keep this page open to check the pending import. The reviewed rows stay locked until its receipt is confirmed.</p>}
+      <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={!selected.size || busy || needsReceipt} onChange={event => { if (!pending.current) setSourceChecked(event.target.checked); }} />I checked the selected dishes, prices and options against the original menu.</label>
+      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || !sourceChecked} aria-disabled={busy} onClick={() => void save()}>{needsReceipt ? 'Check the same import' : `Approve and save ${selected.size} dishes`}</button>
+        <button type="button" className={button} disabled={busy || needsReceipt} onClick={() => { if (!pending.current) { setRows(null); setNotice(''); } }}>Edit JSON</button></div>
     </div>}
-    {notice && <p role="status" aria-live="polite" className="text-sm">{notice}</p>}
+    {notice && <p role="status" aria-live="polite" aria-atomic="true" className="text-sm">{notice}</p>}
   </section>;
 }
