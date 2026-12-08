@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { FeedbackRatingDetails, FeedbackReportCards } from './OwnerFeedbackSection';
 
+// This suite renders UI in Node without a browser client or any RPC.
+vi.mock('../../lib/supabase', () => ({ supabase: null }));
+
 const report = { total: 25, overall: 4.3, food: null, cleanliness: 4.5, service: 4, value: null,
   distribution: [0, 1, 2, 5, 17], rows: [] };
 const response = { id: 'synthetic', overall: 4 as const, food: null, service: 4 as const,
