@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · order value report recovery
+
+V3 Order Value recovery passed five committed checks, targeted strict TypeScript, and a disposable admin-route interaction. The read-only report continues to use the existing RPC and permissions; no data, finance, or access was changed.
+
 ## 8 December · clean replay requires an explicit baseline
 
 Read-only catalog evidence confirms the initial app table definitions are in the historical staging baseline. No baseline SQL was exported and no hosted history was changed.

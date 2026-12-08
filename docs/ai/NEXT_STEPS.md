@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · order value report recovery
+
+Confirm report period switching and keyboard recovery in a legitimate signed-in staging operator session. Do not count synthetic fixtures as hosted evidence or treat in-app amounts as collected sales.
+
 ## 8 December · clean replay requires an explicit baseline
 
 Define a reproducible data-free bootstrap with necessary platform schemas before testing a clean replay in an authorized disposable target. Compare final schema, then decide whether any history mapping change is warranted.

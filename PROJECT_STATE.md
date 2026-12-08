@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · order value report recovery
+
+Order value keeps the last verified report for the same date range during a failed refresh, labels its age, and clears it if operator access is denied. A different period cannot show those totals.
+
 ## 8 December · clean replay requires an explicit baseline
 
 The tracked migration folder assumes an earlier app schema and bucket. Protected staging has a separately registered baseline; it must not be blindly prepended or replayed.

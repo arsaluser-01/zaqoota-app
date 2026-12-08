@@ -10,5 +10,9 @@ it('labels order value separately from payments and offers explicit 7- and 30-da
   expect(html).toContain('do not show payments collected');
   expect(html).toContain('Last 7 days');
   expect(html).toContain('Last 30 days');
+  expect(html).toContain('aria-label="Order value period"');
+  expect(html).toContain('role="status" aria-live="polite" aria-atomic="true"');
+  expect(html).toContain('Choose a period to load order values.');
+  expect(html).not.toContain('0 batches');
   expect(rpc).not.toHaveBeenCalled();
 });
