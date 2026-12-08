@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · report pagination recovery
+
+Use a legitimate staging owner or operator role on an approved fixture to verify report pagination and keyboard/screen-reader behavior. The local simulations do not establish hosted acceptance; no feedback, listing, or moderation changes are required.
+
 ## 8 December · loyalty activity refresh ownership
 
 Verify the activity feed on a permitted test card when hosted customer access is available. Use the existing read controls only; no purchase, stamp, redemption or account change is needed for the refresh test.
