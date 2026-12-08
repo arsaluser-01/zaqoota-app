@@ -100,19 +100,43 @@ export function MenuFeedbackForm({ onSubmit, preview = false }: {
   </form>;
 }
 
-export function MenuFeedback({ code, table }: { code: string; table: string | null }) {
-  const [available, setAvailable] = useState(false);
+// The order notice and the footer share one availability result per rendered menu.
+export function useMenuFeedbackAvailability(code: string | null) {
+  const [availability, setAvailability] = useState<{ code: string; enabled: boolean } | null>(null);
+  useEffect(() => {
+    setAvailability(null);
+    if (!code || code.toLowerCase() === 'demo') return;
+    let current = true;
+    let state: 'idle' | 'pending' | 'settled' = 'idle';
+    const refresh = () => {
+      if (!current || state !== 'idle') return;
+      state = 'pending';
+      void isFeedbackAvailable(code).then(enabled => {
+        if (!current) return;
+        state = 'settled';
+        setAvailability({ code, enabled: enabled === true });
+      }).catch(() => {
+        // An interrupted probe is not a claim that the restaurant disabled feedback.
+        if (current) state = 'idle';
+      });
+    };
+    const whenVisible = () => { if (!document.hidden) refresh(); };
+    refresh();
+    window.addEventListener('online', refresh);
+    document.addEventListener('visibilitychange', whenVisible);
+    return () => {
+      current = false;
+      window.removeEventListener('online', refresh);
+      document.removeEventListener('visibilitychange', whenVisible);
+    };
+  }, [code]);
+  return availability !== null && availability.code === code && availability.enabled;
+}
+
+export function MenuFeedback({ code, table, available }: { code: string; table: string | null; available: boolean }) {
   const [open, setOpen] = useState(false);
   const visit = useRef('');
   const request = useRef('');
-
-  useEffect(() => {
-    let current = true;
-    if (code !== 'demo') isFeedbackAvailable(code).then(enabled => {
-      if (current) setAvailable(enabled === true);
-    }).catch(() => { /* The public menu remains usable if feedback is unavailable. */ });
-    return () => { current = false; };
-  }, [code]);
 
   if (!available) return null;
 

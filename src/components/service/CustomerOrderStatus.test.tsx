@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from 'vitest';
 import CustomerOrderStatus, { currentCustomerOrderStatus, CustomerOrderStatusContent } from './CustomerOrderStatus';
 import type { CustomerTableOrder } from '../../lib/tableOrders';
 
-vi.mock('../../lib/feedback', () => ({ isFeedbackAvailable: vi.fn() }));
 vi.mock('../../lib/tableOrders', () => ({ getCustomerTableOrder: vi.fn() }));
 
 describe('read-only table order status', () => {
@@ -36,6 +35,14 @@ describe('read-only table order status', () => {
     expect(closed).not.toContain('QA dish');
     expect(closed).not.toContain('Served');
   });
+  it('only offers the private feedback shortcut when the matching menu confirms it', () => {
+    const status = { kind: 'closed-visit' } as const;
+    const ready = renderToStaticMarkup(<CustomerOrderStatusContent status={status} feedbackAvailable />);
+    expect(ready).toContain('href="#restaurant-feedback"');
+    expect(ready).toContain('does not verify payment or award loyalty stamps');
+    expect(renderToStaticMarkup(<CustomerOrderStatusContent status={status} />)).not.toContain('#restaurant-feedback');
+  });
+
   it('shows separate batches but excludes cancellations from the active counts', () => {
     const order = { session_status: 'open', estimated_total: 130, batches: [
       { id: 'one', batch_no: 1, status: 'submitted', estimated_total: 130, lines: [{ id: 'line-1', quantity: 2, name: 'QA dish' }] },

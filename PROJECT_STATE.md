@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · align dining closure and private feedback
+
+The diner closure notice and feedback form now use the same restaurant-scoped availability check. Interrupted checks can recover on reconnect without a dead link. Fresh scans still do not display prior visit details; this change does not award stamps or verify payment.
+
 ## 8 December · catalog keyboard recovery and order value evidence
 
 Catalog Review now keeps keyboard focus in results during pagination and retries. The admin In-app order value report matched disposable SQL data, including multiple currencies and excluded cancelled amounts; signed-in hosted acceptance remains open.

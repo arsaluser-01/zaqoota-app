@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
 
-import { GoogleReviewInvitation, MenuFeedbackForm } from './MenuFeedback';
+import { GoogleReviewInvitation, MenuFeedback, MenuFeedbackForm } from './MenuFeedback';
 import { googleReviewUrl, isFeedbackAvailable, loadFeedbackReport, submitFeedback } from '../lib/feedback';
 
 describe('menu feedback', () => {
@@ -19,6 +19,13 @@ describe('menu feedback', () => {
     expect(markup).toContain('maxLength="1000"');
     expect(markup).toContain('Add detailed ratings (optional)');
     expect(markup).not.toMatch(/type="(?:email|tel)"|name="(?:email|name|phone)"/);
+  });
+
+  it('renders the actual closure link destination only when feedback is available', () => {
+    const enabled = renderToStaticMarkup(<MenuFeedback code="test-kitchen" table="07" available />);
+    expect(enabled).toContain('id="restaurant-feedback"');
+    expect(enabled).toContain('Leave feedback');
+    expect(renderToStaticMarkup(<MenuFeedback code="test-kitchen" table="07" available={false} />)).toBe('');
   });
 
   it('links to valid direct Google review routes and omits other links', () => {

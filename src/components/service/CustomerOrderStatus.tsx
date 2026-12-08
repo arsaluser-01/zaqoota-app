@@ -1,7 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, ClipboardList } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
-import { isFeedbackAvailable } from '../../lib/feedback';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { getCustomerTableOrder, type CustomerTableOrder } from '../../lib/tableOrders';
 
@@ -52,17 +51,16 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
 }
 
 /** An explicit read-only status view, available even after the local cart empties. */
-export default function CustomerOrderStatus({ code, table }: { code: string; table: string }) {
-  return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table} />;
+type Props = { code: string; table: string; feedbackAvailable?: boolean };
+export default function CustomerOrderStatus({ code, table, feedbackAvailable = false }: Props) {
+  return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table} feedbackAvailable={feedbackAvailable} />;
 }
 
-function ScopedCustomerOrderStatus({ code, table }: { code: string; table: string }) {
+function ScopedCustomerOrderStatus({ code, table, feedbackAvailable }: Props) {
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
   const observedSession = useRef<{code:string;table:string;id:string}|null>(null);
-  const feedbackScope = JSON.stringify([code,table]);
-  const [feedbackScopeChecked,setFeedbackScopeChecked] = useState<string|null>(null);
   const [readError, setReadError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const disclosure = useRef<HTMLButtonElement>(null);
@@ -116,14 +114,6 @@ function ScopedCustomerOrderStatus({ code, table }: { code: string; table: strin
       window.removeEventListener('online', onVisible);
     };
   }, [expanded, code, table]);
-  useEffect(() => {
-    if (!expanded || status.kind !== 'closed-visit' || feedbackScopeChecked === feedbackScope) return;
-    let live = true;
-    void isFeedbackAvailable(code).then(enabled => {
-      if (live && enabled) setFeedbackScopeChecked(feedbackScope);
-    }).catch(() => { /* Menu feedback is optional; closing the visit does not depend on it. */ });
-    return () => { live = false; };
-  }, [expanded, status.kind, code, feedbackScope, feedbackScopeChecked]);
   return <section aria-labelledby={headingId} className={expanded ? 'basis-full min-w-0' : 'min-w-0'}>
     <h2 id={headingId} className="sr-only">Table {table} order status</h2>
     <button type="button" ref={disclosure} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
@@ -135,7 +125,7 @@ function ScopedCustomerOrderStatus({ code, table }: { code: string; table: strin
     </button>
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
-        feedbackAvailable={feedbackScopeChecked === feedbackScope} />}
+        feedbackAvailable={feedbackAvailable} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
         className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
         onClick={() => { if (!refreshing) refreshNow.current?.(); }}>Refresh order status</button>}

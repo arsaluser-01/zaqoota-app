@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · align dining closure and private feedback
+
+Mounted the real order-status and menu feedback components. Reproduced a dead link when only the footer availability call failed. Share one restaurant-scoped availability read, retry an interrupted check on reconnect/visibility and ignore stale responses. Focused tests cover observed closure, fresh contexts, disabled feedback and failure recovery. No hosted actions, schema or payment changes.
+
 ## 8 December · catalog keyboard recovery and order value evidence
 
 Reproduced focus loss when Catalog Review removed its retry or page action. Move focus to retained results only if the activated action held it. Focus and metadata rendering checks passed. Joined disposable order-value SQL totals to the mounted panel; exact decimals, separate currencies, period, cancellation and retry checked. No hosted records, payments or migrations changed.

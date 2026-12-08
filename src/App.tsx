@@ -26,7 +26,7 @@ import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './lib/recommendationApi';
 import { hasUrduMenuText, localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
-import { MenuFeedback } from './components/MenuFeedback';
+import { MenuFeedback, useMenuFeedbackAvailability } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
@@ -116,6 +116,9 @@ function Application() {
   const menuRequestId = useRef(0);
   const [menuDataCode, setMenuDataCode] = useState('');
   const isCustomerRoute = route.type === 'menu' || route.type === 'dish';
+  const feedbackAvailable = useMenuFeedbackAvailability(
+    isCustomerRoute && menuData && menuDataCode === route.code && !errorType ? route.code : null,
+  );
   const routeCodeRef = useRef(route.code);
   routeCodeRef.current = route.code;
   // Recommendations are only rendered in the dish dialog and cart.
@@ -751,7 +754,7 @@ function Application() {
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
               menuItems={translatedMenu.items} onOpenPaidWater={openDish}
               orderStatus={route.code.toLowerCase() !== 'demo'
-                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} /> : undefined}
+                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} feedbackAvailable={feedbackAvailable} /> : undefined}
             />
           </Suspense>
         )}
@@ -901,7 +904,7 @@ function Application() {
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
-          <MenuFeedback key={route.code} code={route.code} table={route.tableId} />
+          <MenuFeedback key={route.code} code={route.code} table={route.tableId} available={feedbackAvailable} />
         </footer>
       </main>
 

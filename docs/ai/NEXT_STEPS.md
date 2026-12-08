@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · align dining closure and private feedback
+
+In the one authorized disposable dining rehearsal, observe closure and the private feedback entrance in the already-open diner tab. Then use a fresh context to verify that generic feedback can be found without displaying prior order details. No second order or feedback submission is needed.
+
 ## 8 December · catalog keyboard recovery and order value evidence
 
 On the authorized protected operator session, confirm catalog page/retry focus and open In-app order value for a legitimate restaurant. Read only: leave listings, orders and billing unchanged.
