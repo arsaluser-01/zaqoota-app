@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · accessible owner chart labels
+
+Check owner chart navigation and labels in the legitimate signed-in screen-reader session. Rendered label tests do not prove spoken output on a physical device.
+
 ## 8 December · keyboard focus through checkout and analytics
 
 Verify checkout review without opening or sending WhatsApp, then verify the owner range shortcut in a legitimate signed-in staging session. Screen-reader and physical-phone acceptance are separate.

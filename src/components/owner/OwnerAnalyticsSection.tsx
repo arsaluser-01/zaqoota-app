@@ -40,8 +40,8 @@ function ActivityChart({ report, metric }: { report: OwnerAnalytics; metric: Ana
   const tickIndices = [0, Math.floor((report.daily.length - 1) / 2), report.daily.length - 1];
   return <div ref={ref} className="min-w-0">
     <svg width="100%" height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby={`${titleId} ${descId}`} className="block overflow-visible">
-      <title id={titleId}>{metricInfo[metric].label} by UTC day</title>
-      <desc id={descId}>{fullCount(report.totals[metric])} recorded events from {analyticsDate(report.start_date)} to {analyticsDate(report.end_date)}. Exact daily values are available below.</desc>
+      <title id={titleId}>{`${metricInfo[metric].label} by UTC day`}</title>
+      <desc id={descId}>{`${fullCount(report.totals[metric])} recorded events from ${analyticsDate(report.start_date)} to ${analyticsDate(report.end_date)}. Exact daily values are available below.`}</desc>
       {[0, 0.5, 1].map(fraction => {
         const y = top + plotHeight * (1 - fraction);
         return <g key={fraction}>
@@ -50,7 +50,7 @@ function ActivityChart({ report, metric }: { report: OwnerAnalytics; metric: Ana
         </g>;
       })}
       {report.daily.map((day, index) => <rect key={day.date} x={left + index * step + (step - barWidth) / 2} y={top + plotHeight * (1 - day[metric] / maximum)} width={barWidth} height={plotHeight * day[metric] / maximum} rx={3} className="fill-[#475B2E] dark:fill-[#C5A059] hover:fill-[#9E7B35] dark:hover:fill-[#EADCB9]">
-        <title>{analyticsDate(day.date)}: {fullCount(day[metric])} {metricInfo[metric].label.toLowerCase()}</title>
+        <title>{`${analyticsDate(day.date)}: ${fullCount(day[metric])} ${metricInfo[metric].label.toLowerCase()}`}</title>
       </rect>)}
       {tickIndices.map((index, position) => <text key={index} x={left + (index + 0.5) * step} y={height - 10} textAnchor={position === 0 ? 'start' : position === 2 ? 'end' : 'middle'} className="fill-[#636D64] dark:fill-[#9BA69C] text-xs">{analyticsDate(report.daily[index].date, false)}</text>)}
     </svg>

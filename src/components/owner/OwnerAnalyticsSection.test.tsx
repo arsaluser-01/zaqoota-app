@@ -39,4 +39,22 @@ describe('owner analytics presentation', () => {
     expect(html).not.toContain('<script>');
     expect(html).toContain('aria-pressed="true"');
   });
+  it('renders chart labels as text without React title warnings, including zero-count days', () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const warnings = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      const html = render({report: {...report, totals: {...report.totals, menu_open: 1234}, daily: daily.map((day, i) => ({...day, menu_open: i === 0 ? 1234 : 0}))}});
+      expect(errors).not.toHaveBeenCalled();
+      expect(warnings).not.toHaveBeenCalled();
+      const labelledBy = html.match(/role="img" aria-labelledby="(\S+) (\S+)"/)?.slice(1);
+      expect(labelledBy).toHaveLength(2);
+      expect(html).toContain(`<title id="${labelledBy?.[0]}">Menu opens by UTC day</title>`);
+      expect(html).toContain(`<desc id="${labelledBy?.[1]}">1,234 recorded events from 1 Nov 2026 to 7 Nov 2026. Exact daily values are available below.</desc>`);
+      expect(html).toContain('<title>1 Nov 2026: 1,234 menu opens</title>');
+      expect(html).toContain('<title>2 Nov 2026: 0 menu opens</title>');
+    } finally {
+      errors.mockRestore();
+      warnings.mockRestore();
+    }
+  });
 });

@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · accessible owner chart labels
+
+V3 chart accessibility: the original chart reproduced React warnings about ambiguous title content; five SSR tests and targeted strict TypeScript passed for the correction. No analytics calculation, query or permission changed.
+
 ## 8 December · keyboard focus through checkout and analytics
 
 V3 keyboard recovery: focused source/SSR tests, targeted TypeScript and five disposable component interactions passed. Both original components reproduced loss of focus after the initiating control disappeared. No hosted orders, messages, or analytics changes.

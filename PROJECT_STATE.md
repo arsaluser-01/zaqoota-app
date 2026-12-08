@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · accessible owner chart labels
+
+Owner analytics charts use a single text value for each accessible label. Date, metric, amount, zero values, and the data table remain unchanged.
+
 ## 8 December · keyboard focus through checkout and analytics
 
 WhatsApp checkout keeps keyboard focus during menu review, moves focus to the preview only after a successful check when needed, and leaves retry usable after failure. Owner Analytics moves focus from the disappearing empty-report shortcut to the selected 30-day range. Neither changes reported numbers or sends a message.
