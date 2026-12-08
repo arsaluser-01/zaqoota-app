@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · owner operations range reentry
+
+The owner operations report waits for a fresh read when returning to a date range, and it keeps the selected drill-down.
+
 ## 8 December · owner operations retry and analytics rehearsal
 
 Retrying the owner operations report keeps keyboard focus in the report. Menu activity, orders, service, feedback and loyalty were verified together with disposable data, not with a signed-in hosted session.

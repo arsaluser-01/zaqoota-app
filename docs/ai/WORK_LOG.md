@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · owner operations range reentry
+
+Reproduced old operations totals reappearing during rapid 7-to-30-to-7 range changes. Isolate request state per mounted restaurant/range; keep the named retry region and selected drill-down. Two mounted cases on disposable report output and focused tests passed.
+
 ## 8 December · owner operations retry and analytics rehearsal
 
 Mounted owner Analytics used responses from both exact reporting functions in disposable PostgreSQL. Confirmed the shared 7/30-day range, report-independent retry, aggregate semantics and an empty venue. Fixed focus loss on retry. No hosted data, schema, credentials or payment touched.

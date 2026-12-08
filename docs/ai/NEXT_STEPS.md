@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · owner operations range reentry
+
+In hosted owner acceptance, compare the old and new periods, then rapidly switch 7 to 30 to 7 days under ordinary network conditions. No data edit is required.
+
 ## 8 December · owner operations retry and analytics rehearsal
 
 Verify the current protected owner Analytics page with an authorized signed-in owner, including 7/30 days, independent reports and keyboard Retry. The isolated rehearsal is not hosted acceptance.
