@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · loyalty activity refresh ownership
+
+Four mounted synthetic loyalty cases and two repository checks passed. Exact original UI failed three timing cases; the failed-refresh control passed on both. No loyalty award, redemption, data, access or hosting change.
+
 ## 8 December · staff roster and admin status recovery
 
 V3 recovery changes verified in three simulated mounted checks plus focused contracts and strict TypeScript. No alternate routing, hosted assignments, guest counts, data, access or policies changed.

@@ -57,6 +57,8 @@ export function MenuLoyalty({ code }: { code: string }) {
   const key = 'zaqoota-loyalty:' + code;
   const credential = useRef<string | null>(null);
   const pendingJoin = useRef<string | null>(null);
+  // A confirmed card refresh replaces the activity feed, including in-flight pages.
+  const activityRevision = useRef(0);
   const [card, setCard] = useState<Card | null>(null);
   const [presented, setPresented] = useState<Code | null>(null);
   const [restore, setRestore] = useState('');
@@ -70,19 +72,21 @@ export function MenuLoyalty({ code }: { code: string }) {
 
   useEffect(() => {
     let mounted = true;
+    const revision = activityRevision.current;
+    const isCurrent = () => mounted && activityRevision.current === revision;
     if (code.toLowerCase() === 'demo') return;
     try {
       const saved = localStorage.getItem(key);
       credential.current = saved && isLoyaltyCredential(saved) ? saved : null;
     } catch { /* The current tab can still use the card. */ }
     readCard(code, credential.current).then(async value => {
-      if (!mounted) return;
+      if (!isCurrent()) return;
       setCard(value);
       if (value?.member && credential.current) {
         try {
           const history = await readCustomerLoyaltyHistory(code, credential.current);
-          if (mounted) setActivity(history);
-        } catch { if (mounted) setActivityError(true); }
+          if (isCurrent()) setActivity(history);
+        } catch { if (isCurrent()) setActivityError(true); }
       }
     }).catch(() => {});
     return () => { mounted = false; };
@@ -91,10 +95,13 @@ export function MenuLoyalty({ code }: { code: string }) {
   async function load(secret: string | null, join = false) {
     const result = await readCard(code, secret, join);
     if (result && !result.member) throw new Error('Card not found');
+    activityRevision.current += 1;
     setCard(result);
     setPresented(null);
     setActivity(null);
     setActivityPage(0);
+    setActivityBusy(false);
+    setActivityError(false);
     if (result?.member && secret) {
       credential.current = secret;
       try { localStorage.setItem(key, secret); } catch { setMessage('This browser cannot save the card. Keep your recovery key before closing the page.'); }
@@ -107,17 +114,20 @@ export function MenuLoyalty({ code }: { code: string }) {
 
   async function loadMoreActivity() {
     if (!credential.current || activityBusy || !activity?.has_more) return;
+    const revision = activityRevision.current;
+    const isCurrent = () => revision === activityRevision.current;
     setActivityBusy(true);
     try {
       const nextPage = activityPage + 1;
       const next = await readCustomerLoyaltyHistory(code, credential.current, nextPage);
+      if (!isCurrent()) return;
       if (next) {
         setActivity(previous => ({ entries: [...(previous?.entries ?? []), ...next.entries], has_more: next.has_more }));
         setActivityPage(nextPage);
       }
       setActivityError(false);
-    } catch { setActivityError(true); }
-    finally { setActivityBusy(false); }
+    } catch { if (isCurrent()) setActivityError(true); }
+    finally { if (isCurrent()) setActivityBusy(false); }
   }
 
   async function run(work: () => Promise<void>, error: string) {

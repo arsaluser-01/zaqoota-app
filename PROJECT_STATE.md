@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · loyalty activity refresh ownership
+
+Refreshing a diner loyalty card successfully now replaces the activity feed. Slow earlier pages cannot alter the refreshed history or disable further pagination. If the card refresh fails, previously verified activity remains usable.
+
 ## 8 December · staff roster and admin status recovery
 
 After an unconfirmed manual staff assignment, Team labels the last confirmed roster and pauses further assignment actions until a read-only refresh succeeds. The admin Guest Activity check announces completion without losing keyboard focus, and a missing connection gives a retry instead of endless loading.

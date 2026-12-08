@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · loyalty activity refresh ownership
+
+Verify the activity feed on a permitted test card when hosted customer access is available. Use the existing read controls only; no purchase, stamp, redemption or account change is needed for the refresh test.
+
 ## 8 December · staff roster and admin status recovery
 
 Verify Team refresh and Guest Activity with legitimate signed-in staging fixtures, not live assignments. Alternate routing remains off; screen-reader and true managed transport checks remain separate.
