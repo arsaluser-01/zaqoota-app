@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · owner operations retry and analytics rehearsal
+
+Retrying the owner operations report keeps keyboard focus in the report. Menu activity, orders, service, feedback and loyalty were verified together with disposable data, not with a signed-in hosted session.
+
 ## 8 December · current checkout review and venue-scoped QR
 
 Takeaway and delivery review only accepts the latest checkout details, prices and ordering settings. A new venue's QR starts at its general menu instead of keeping the previous venue's table.

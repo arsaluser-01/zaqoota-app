@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { Activity, Clock3, Gift, MessageSquareText, PackageCheck, RefreshCw, Utensils } from 'lucide-react';
 import { fetchOwnerOperationsAnalytics, OwnerOperationsReport } from '../../lib/ownerOperationsAnalytics';
 
@@ -13,7 +13,7 @@ function Insight({ report }: { report: OwnerOperationsReport }) {
   if (report.orders.submitted) insights.push({ title: `${n(report.orders.submitted)} order ${report.orders.submitted === 1 ? 'batch is' : 'batches are'} waiting for restaurant action`, detail: 'Review submitted orders in Staff → Orders. These are order states, not paid sales.' });
   if (report.service.awaiting_acceptance) insights.push({ title: `${n(report.service.awaiting_acceptance)} guest ${report.service.awaiting_acceptance === 1 ? 'request is' : 'requests are'} still awaiting acceptance`, detail: 'Check waiter assignments and coverage for the active tables.' });
   if (slower.length) insights.push({ title: `${slower.map(row => label[row.kind]).join(', ')} requests are slower to be accepted`, detail: 'Compare the request mix with waiter assignments during this reporting period.' });
-  if (report.feedback.low_ratings) insights.push({ title: `${n(report.feedback.low_ratings)} recent rating${report.feedback.low_ratings === 1 ? '' : 's'} were 1 or 2 stars`, detail: 'Read the private feedback comments and mark the follow-up reviewed.' });
+  if (report.feedback.low_ratings) insights.push({ title: `${n(report.feedback.low_ratings)} recent rating${report.feedback.low_ratings === 1 ? ' was' : 's were'} 1 or 2 stars`, detail: 'Read the private feedback comments and mark the follow-up reviewed.' });
   if (!insights.length) insights.push({ title: 'No monitored issue surfaced in these records', detail: 'Use order demand, request response times and private feedback together when deciding what to adjust.' });
   return <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">{insights.slice(0, 4).map(item => <article key={item.title} className="rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#F8F6F1] dark:bg-[#202820] p-3"><p className="text-sm font-bold leading-snug">{item.title}</p><p className={`mt-1.5 text-xs leading-relaxed ${muted}`}>{item.detail}</p><span className={`mt-2 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wide ${muted}`}><Activity className="h-3 w-3" />Rule-based · actual records</span></article>)}</div>;
 }
@@ -99,6 +99,7 @@ export function OwnerOperationsAnalyticsPanel({ report, days, selection }: {
 }
 
 export function OwnerOperationsAnalytics({ restaurantId, days }: { restaurantId: string; days: 7 | 30 }) {
+  const reportRegion = useRef<HTMLDivElement>(null);
   const [revision, setRevision] = useState(0);
   const [section, setSection] = useState<OperationsSection>('orders');
   const requestKey = JSON.stringify([restaurantId, days, revision]);
@@ -117,7 +118,14 @@ export function OwnerOperationsAnalytics({ restaurantId, days }: { restaurantId:
       });
     return () => controller.abort();
   }, [restaurantId, days, requestKey]);
-  return state.loading ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="status" className={`${card} text-sm ${muted}`}>Loading operational activity…</div></section>
-    : state.error ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="alert" className={`${card} flex flex-wrap items-center justify-between gap-3`}><div><p className="font-bold text-sm">Operational activity could not be verified</p><p className={`mt-1 text-xs ${muted}`}>Missing data is not shown as zero.</p></div><button type="button" onClick={() => setRevision(value => value + 1)} className="min-h-11 rounded-xl border border-[#D7D0C2] dark:border-[#3A483D] px-4 text-sm font-bold inline-flex items-center gap-2"><RefreshCw className="h-4 w-4" />Try again</button></div></section>
-      : state.report ? <OwnerOperationsAnalyticsPanel report={state.report} days={days} selection={{ value: section, onChange: setSection }} /> : null;
+  return <div ref={reportRegion} role="region" aria-label="Restaurant operations report" tabIndex={-1} className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9E7B35]">
+    {state.loading ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="status" className={`${card} text-sm ${muted}`}>Loading operational activity…</div></section>
+    : state.error ? <section className="space-y-3" aria-labelledby="operations-analytics-title"><div><h3 id="operations-analytics-title" className="text-lg font-extrabold font-heading">Restaurant operations</h3><p className={`mt-1 text-xs ${muted}`}>A practical view of order demand, service load, feedback and loyalty · last {days} UTC days</p></div><div role="alert" className={`${card} flex flex-wrap items-center justify-between gap-3`}><div><p className="font-bold text-sm">Operational activity could not be verified</p><p className={`mt-1 text-xs ${muted}`}>Missing data is not shown as zero.</p></div><button type="button" onClick={event => {
+        if (event.currentTarget.ownerDocument.activeElement === event.currentTarget) {
+          reportRegion.current?.focus({ preventScroll: true });
+        }
+        setRevision(value => value + 1);
+      }} className="min-h-11 rounded-xl border border-[#D7D0C2] dark:border-[#3A483D] px-4 text-sm font-bold inline-flex items-center gap-2"><RefreshCw className="h-4 w-4" />Try again</button></div></section>
+      : state.report ? <OwnerOperationsAnalyticsPanel report={state.report} days={days} selection={{ value: section, onChange: setSection }} /> : null}
+  </div>;
 }

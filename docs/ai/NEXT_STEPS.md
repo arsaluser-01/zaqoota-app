@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · owner operations retry and analytics rehearsal
+
+Verify the current protected owner Analytics page with an authorized signed-in owner, including 7/30 days, independent reports and keyboard Retry. The isolated rehearsal is not hosted acceptance.
+
 ## 8 December · current checkout review and venue-scoped QR
 
 Verify takeover-free preview with an authorized disposable venue on protected staging. Do not open WhatsApp or place an order. Verify physical print and scan separately when an approved phone is ready.

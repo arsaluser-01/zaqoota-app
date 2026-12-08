@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · owner operations retry and analytics rehearsal
+
+Mounted owner Analytics used responses from both exact reporting functions in disposable PostgreSQL. Confirmed the shared 7/30-day range, report-independent retry, aggregate semantics and an empty venue. Fixed focus loss on retry. No hosted data, schema, credentials or payment touched.
+
 ## 8 December · current checkout review and venue-scoped QR
 
 Mounted checkout fixtures cover stale prices/recipient responses, and real software-decoded sample QR proves venue/table scope. Targeted TypeScript and repository checks passed. No external checkout was opened.

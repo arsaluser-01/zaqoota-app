@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { OwnerOperationsAnalyticsPanel } from './OwnerOperationsAnalytics';
+import { OwnerOperationsAnalytics, OwnerOperationsAnalyticsPanel } from './OwnerOperationsAnalytics';
 import type { OwnerOperationsReport } from '../../lib/ownerOperationsAnalytics';
 
 const report: OwnerOperationsReport = {
@@ -22,6 +22,21 @@ describe('owner operations analytics presentation', () => {
     expect(html).toContain('Unanswered requests are excluded');
     expect(html).toContain('not POS bills or settled revenue');
     expect(html).toContain('Chicken Biryani');
+  });
+  it('renders a named focus destination even before operations have loaded', () => {
+    const html = renderToStaticMarkup(<OwnerOperationsAnalytics restaurantId="synthetic" days={7} />);
+    expect(html).toMatch(/role="region" aria-label="Restaurant operations report" tabindex="-1"/);
+    expect(html).toContain('Loading operational activity');
+  });
+  it('uses singular or plural language for actionable low ratings', () => {
+    const cases = [
+      [1, '1 recent rating was 1 or 2 stars'],
+      [2, '2 recent ratings were 1 or 2 stars'],
+    ] as const;
+    for (const [low_ratings, message] of cases) {
+      const html = renderToStaticMarkup(<OwnerOperationsAnalyticsPanel report={{...report, feedback: { responses: 2, average_rating: 2, low_ratings }}} days={7} />);
+      expect(html).toContain(message);
+    }
   });
   it('shows explicit empty-period states without implying missing data is zero', () => {
     const empty: OwnerOperationsReport = {
