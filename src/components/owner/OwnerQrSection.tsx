@@ -18,7 +18,12 @@ interface OwnerQrSectionProps {
   restaurant: OwnerRestaurant;
 }
 
-export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
+export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => (
+  <RestaurantQrSection key={restaurant.id} restaurant={restaurant} />
+);
+
+// A table label belongs to the selected restaurant, not to the dashboard tab.
+const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const [tableInput, setTableInput] = useState<string>('');
   const [qrResult, setQrResult] = useState<{ target: string; image: string | null }>();
   const [copiedTarget, setCopiedTarget] = useState('');

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 8 December · current checkout review and venue-scoped QR
+
+Takeaway and delivery review only accepts the latest checkout details, prices and ordering settings. A new venue's QR starts at its general menu instead of keeping the previous venue's table.
+
 ## 8 December · distinguish backup identity from freshness
 
 Backup health now requires the snapshot identity to match its current pointer and the configured project identity when present. Backup scheduling and off-site restore are not activated by this change.

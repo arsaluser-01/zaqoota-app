@@ -81,12 +81,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const liveScope = useRef<string | null>(null);
   const mountedScope = useRef<object | null>(null);
   const liveTableRead = useRef<AbortController | null>(null);
+  const whatsappReviewSequence = useRef(0);
   const ordering = orderingState && orderingState.code === restaurantCode ? orderingState.settings : null;
   const hasTableQr = Boolean(tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo');
   const modes = availableCheckoutModes(hasTableQr, ordering);
   const requested = modeChoice?.scope === scopeKey ? modeChoice.mode : null;
   const mode = requested ? modes.includes(requested) ? requested : null : modes[0] ?? null;
   const channel = checkoutChannel(mode, hasTableQr, ordering);
+  useLayoutEffect(() => () => {
+    // An ordering-settings reply belongs to the drawer and method that requested it.
+    whatsappReviewSequence.current++;
+  }, [isOpen, scopeKey, mode]);
   const showTable = channel === 'table';
   const tableReady = showTable && tableOrderReady && tableOrderScope === scopeKey;
   const runningOrder = showTable && tableOrderScope === scopeKey ? tableOrder : null;
@@ -210,8 +215,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   async function reviewOrder(): Promise<string | null> {
     if (!restaurantCode || !onRefreshOrder || !ordering) return 'WhatsApp ordering is unavailable.';
+    const sequence = ++whatsappReviewSequence.current;
     const [latest, notice] = await Promise.all([fetchPublicOrdering(restaurantCode), onRefreshOrder(restaurantCode)]);
-    if (liveScope.current !== scopeKey) return 'Your checkout changed. Review the current selection.';
+    if (liveScope.current !== scopeKey || sequence !== whatsappReviewSequence.current) return 'Your checkout changed. Review the current selection.';
     setOrderingState({ code: restaurantCode, settings: latest });
     if (!latest) {
       setCheckoutNotice('WhatsApp ordering is currently unavailable.');

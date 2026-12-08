@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import {
   buildWhatsAppOrderLink, formatOrderMessage, orderingModes, validateHandoffDetails,
   type ActiveOrdering, type HandoffDetails, type OrderingMode,
@@ -71,8 +71,18 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
   const message = formatOrderMessage({ restaurant, mode, table: null, items, instructions, details });
   const href = invalid || !ordering.modes.includes(mode) ? null : buildWhatsAppOrderLink(ordering.phone, message);
   const isReviewed = !pricesUnverified && reviewed === href && href !== null;
-  useEffect(() => {
-    if (pricesUnverified) setReviewed(null);
+  useLayoutEffect(() => {
+    // A discarded draft must not become reviewed again when inputs return to an old value.
+    formRevision.current++;
+    focusPreview.current = false;
+    setReviewed(null);
+  }, [href]);
+  useLayoutEffect(() => {
+    if (pricesUnverified) {
+      formRevision.current++;
+      focusPreview.current = false;
+      setReviewed(null);
+    }
   }, [pricesUnverified]);
   useEffect(() => {
     if (!isReviewed || !focusPreview.current) return;

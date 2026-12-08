@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 8 December · current checkout review and venue-scoped QR
+
+Verify takeover-free preview with an authorized disposable venue on protected staging. Do not open WhatsApp or place an order. Verify physical print and scan separately when an approved phone is ready.
+
 ## 8 December · distinguish backup identity from freshness
 
 Keep scheduled capture inactive. Verify freshness, independent key custody and a timed disposable restore only through the separately approved runbook.

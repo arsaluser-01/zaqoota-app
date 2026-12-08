@@ -1,5 +1,9 @@
 # Work log
 
+## 8 December · current checkout review and venue-scoped QR
+
+Mounted checkout fixtures cover stale prices/recipient responses, and real software-decoded sample QR proves venue/table scope. Targeted TypeScript and repository checks passed. No external checkout was opened.
+
 ## 8 December · distinguish backup identity from freshness
 
 Two authenticated identity mismatches failed baseline expectations; new controls and the complete isolated backup suite pass (36). No backup, credentials, remote verification, or configuration actions were taken.
