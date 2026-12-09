@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · check the owner’s Top Dishes with a keyboard
+
+With a legitimate staging owner and a disposable recommendation draft, move a dish to each boundary and use Show more with over 20 eligible dishes. Focus should stay on the moving dish or start at the new result. Do not save a real recommendation configuration; native assistive technology is a separate check.
+
 ## 9 December · verify the PDF/photo availability control without uploading
 
 Use a permitted signed-in owner to verify the availability message. Check failure and retry with disposable browser fixtures rather than disrupting hosted services. A status check must not extract, upload or save a menu.

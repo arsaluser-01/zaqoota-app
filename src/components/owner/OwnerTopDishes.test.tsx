@@ -34,4 +34,11 @@ describe('Owner Top Dishes UI', () => {
     }
     expect(baseProps.onAdd).not.toHaveBeenCalled();
   });
+
+  it('leaves rank-boundary actions disabled and keeps reversal available on the same dish', () => {
+    const html = renderToStaticMarkup(<OwnerTopDishes {...baseProps} />);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Move Tea up"/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-label="Move Archived dish down"/);
+    expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*aria-label="Move (Tea down|Archived dish up)"/);
+  });
 });

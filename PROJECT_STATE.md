@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · retain keyboard focus in owner Top Dishes
+
+In the owner recommendations draft, focus stays on the moved dish when reordering reaches the first or last rank, and Show more places focus on the first newly revealed result. Ordering rules and save behavior are unchanged.
+
 ## 9 December · distinguish import availability from a connection failure
 
 The PDF/photo entry point now reports a failed or stalled availability check with a Retry action and points to Structured menu import. A confirmed disabled result stays distinct. The retry checks only status; demo mode remains sample-only. No extraction, provider, authorization, or schema change.

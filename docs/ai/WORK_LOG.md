@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · keep Top Dishes keyboard navigation in place
+
+- Reproduced focus left on an unavailable move action and lost when the last “Show more dishes” control disappeared. Focus now follows the same dish or, during pagination, the first new result. The order and save semantics are unchanged.
+- Both mounted regressions fail on baseline and pass on the candidate; fixture typecheck and ten focused tests passed. No hosted restaurant draft was saved and no production or database changes were made.
+
 ## 9 December 2026 · make failed menu import availability retryable
 
 - A failed status request previously looked like a disabled feature, and a silent request could hang on “Checking availability”. The owner now gets a retryable unknown state distinct from confirmed disabled, demo and available states. A late response cannot affect another attempt or restaurant; keyboard focus stays on the status while it updates.

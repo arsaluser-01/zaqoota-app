@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ruleLimit, type RecommendationRule } from '../../lib/recommendations';
 import { orderedTopDishRules, topDishSearch, type TopDishCandidate } from '../../lib/ownerTopDishes';
 
@@ -23,6 +23,8 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
   const [limit, setLimit] = useState(pageSize);
   const searchRef = useRef<HTMLInputElement>(null);
   const openerRef = useRef<HTMLButtonElement>(null);
+  const matchesList = useRef<HTMLUListElement>(null);
+  const afterRenderFocus = useRef<(() => void) | null>(null);
   const currentDishes = useMemo(() => new Map(dishes.filter(dish => dish.restaurant_id === restaurantId)
     .map(dish => [String(dish.id), dish])), [restaurantId, dishes]);
   const selected = orderedTopDishRules(rules);
@@ -34,6 +36,27 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
   useEffect(() => {
     if (pickerOpen) searchRef.current?.focus();
   }, [pickerOpen]);
+
+  useLayoutEffect(() => {
+    const focus = afterRenderFocus.current;
+    afterRenderFocus.current = null;
+    focus?.();
+  });
+
+  function moveDish(id: string, direction: -1 | 1, control: HTMLButtonElement) {
+    if (document.activeElement === control) {
+      const other = direction < 0 ? control.nextElementSibling : control.previousElementSibling;
+      afterRenderFocus.current = () => {
+        if (document.activeElement !== control && document.activeElement !== document.body) return;
+        if (!control.disabled) {
+          if (document.activeElement !== control) control.focus();
+        } else if (other instanceof HTMLButtonElement && !other.disabled) {
+          other.focus();
+        }
+      };
+    }
+    onMove(id, direction);
+  }
 
   function togglePicker() {
     if (pickerOpen) {
@@ -65,9 +88,9 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={button} disabled={index === 0}
-              aria-label={'Move ' + name + ' up'} onClick={() => onMove(id, -1)}>Up</button>
+              aria-label={'Move ' + name + ' up'} onClick={event => moveDish(id, -1, event.currentTarget)}>Up</button>
             <button type="button" className={button} disabled={index === selected.length - 1}
-              aria-label={'Move ' + name + ' down'} onClick={() => onMove(id, 1)}>Down</button>
+              aria-label={'Move ' + name + ' down'} onClick={event => moveDish(id, 1, event.currentTarget)}>Down</button>
             <button type="button" className={button} aria-label={'Remove ' + name + ' from Top Dishes'} onClick={() => {
               onRemove(id);
               openerRef.current?.focus();
@@ -100,8 +123,9 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
           }} />
       </label>
       <p role="status" className="text-xs">{matches.length ? matches.length + ' available matching dishes' : 'No available matching dishes left to add.'}</p>
-      <ul className="max-h-64 divide-y divide-current/15 overflow-auto">
-        {matches.slice(0, limit).map(dish => <li key={dish.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+      <ul ref={matchesList} className="max-h-64 divide-y divide-current/15 overflow-auto">
+        {matches.slice(0, limit).map(dish => <li key={dish.id} tabIndex={-1}
+          className="flex flex-wrap items-center justify-between gap-2 py-2 focus:outline-2 focus:outline-inset focus:outline-[#C5A059]">
           <span className="min-w-0 break-words text-sm">{dish.name}
             {dish.name_ur && <> · <bdi lang="ur" dir="rtl">{dish.name_ur}</bdi></>}
           </span>
@@ -111,7 +135,15 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
           }}>Add</button>
         </li>)}
       </ul>
-      {matches.length > limit && <button type="button" className={button} onClick={() => setLimit(limit + pageSize)}>Show more dishes</button>}
+      {matches.length > limit && <button type="button" className={button} onClick={event => {
+        const control = event.currentTarget;
+        if (document.activeElement === control) afterRenderFocus.current = () => {
+          if (document.activeElement === control || document.activeElement === document.body) {
+            (matchesList.current?.children.item(limit) as HTMLLIElement | null)?.focus();
+          }
+        };
+        setLimit(limit + pageSize);
+      }}>Show more dishes</button>}
     </div>}
   </section>;
 }
