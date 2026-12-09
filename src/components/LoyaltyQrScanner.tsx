@@ -1,5 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { loyaltyButton } from '../lib/loyalty';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { readLoyaltyQr } from '../lib/loyaltyQr';
 
 function stopStream(value: MediaStream | null) {
@@ -8,8 +7,33 @@ function stopStream(value: MediaStream | null) {
 
 export default function LoyaltyQrScanner({ onCode, onClose }: { onCode: (code: string) => void; onClose: () => void }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const titleId = useId();
+  const hintId = useId();
   const [message, setMessage] = useState('Starting the camera…');
   const [failed, setFailed] = useState(false);
+
+  const dismissDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open && typeof dialog.close === 'function') dialog.close();
+  };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    const body = document.body;
+    const previousOverflow = body.style.overflow;
+    body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    return () => {
+      if (dialog.open && typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+      body.style.overflow = previousOverflow;
+    };
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -64,6 +88,8 @@ export default function LoyaltyQrScanner({ onCode, onClose }: { onCode: (code: s
                 const code = readLoyaltyQr(result.data);
                 if (code) {
                   stop();
+                  const dialog = dialogRef.current;
+                  if (dialog?.open && typeof dialog.close === 'function') dialog.close();
                   onCode(code);
                   return;
                 }
@@ -84,10 +110,31 @@ export default function LoyaltyQrScanner({ onCode, onClose }: { onCode: (code: s
     };
   }, [onCode]);
 
-  return <div className="space-y-2 rounded-xl border border-current/25 p-3">
-    <video ref={videoRef} muted playsInline autoPlay hidden={failed} aria-label="Loyalty QR camera preview"
-      className="aspect-video w-full max-w-md rounded-lg bg-black object-contain" />
-    <p role="status" className="text-sm">{message}</p>
-    <button type="button" className={loyaltyButton} onClick={onClose}>Close scanner</button>
-  </div>;
+  return <dialog ref={dialogRef} aria-labelledby={titleId} aria-describedby={hintId}
+    onCancel={event => { event.preventDefault(); dismissDialog(); onClose(); }}
+    className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full max-w-none overflow-hidden border-none bg-[#152e2b] p-0 text-white backdrop:bg-black/60 [@media(min-width:640px)_and_(not_(pointer:coarse))]:m-auto [@media(min-width:640px)_and_(not_(pointer:coarse))]:h-[min(46rem,90dvh)] [@media(min-width:640px)_and_(not_(pointer:coarse))]:max-w-lg [@media(min-width:640px)_and_(not_(pointer:coarse))]:rounded-2xl">
+    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))]">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h2 id={titleId} className="text-lg font-bold">Scan loyalty QR</h2>
+          <p id={hintId} className="text-sm text-white/80">Ask the customer to show their Stamp or Reward QR.</p>
+        </div>
+        <button ref={closeRef} type="button"
+          className="min-h-11 shrink-0 rounded-lg border border-white/60 px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c66a]"
+          onClick={() => { dismissDialog(); onClose(); }}>Close scanner</button>
+      </div>
+      <div className="relative min-h-28 flex-1 overflow-hidden rounded-xl bg-black" hidden={failed}>
+        <video ref={videoRef} muted playsInline autoPlay aria-label="Loyalty QR camera preview"
+          className="absolute inset-0 h-full w-full object-contain" />
+        <span aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[60%] max-h-48 max-w-[68%] -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 border-[#f6c66a] shadow-[0_0_0_1px_black]" />
+      </div>
+      <div className="shrink-0 space-y-2">
+        <p role="status" className="text-sm">{message}</p>
+        <button type="button"
+          className="min-h-11 w-full rounded-lg bg-[#f6c66a] px-3 text-sm font-bold text-[#152e2b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          onClick={() => { dismissDialog(); onClose(); }}>Enter code manually</button>
+      </div>
+    </div>
+  </dialog>;
 }

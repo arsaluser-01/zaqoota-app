@@ -1,3 +1,4 @@
+import OwnerBillSettings from "./OwnerBillSettings";
 import React, { useEffect, useRef, useState } from 'react';
 import { LoyaltyCardView } from '../MenuLoyalty';
 import { LoyaltyOperator } from '../LoyaltyOperator';
@@ -189,6 +190,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
 
   return <section className="min-w-0 space-y-4">
     <h2 className="font-heading text-2xl font-extrabold">Loyalty</h2>
+    <OwnerBillSettings key={restaurant.id} restaurant={restaurant.id} />
     {initial && <ProgramSettings restaurant={restaurant} initial={initial} onSaved={update} />}
     {initial && <LoyaltyOperator restaurant={restaurant.id} currency={restaurant.currency} onConfirmed={update} />}
     <section className={loyaltyPanel}>

@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · wire the paid-visit loyalty candidate
+
+- Added opt-in owner tax and waiter permissions, item price snapshots, request or issue bill, POS mismatch hold, explicit outside-app payment attestation and closure, and one stamp per paid eligible session. No manually supplied amount for adopted venues.
+- Disposable SQL, connected React with generated migration and phone-sized Chromium scanner checks passed locally. Exact CI, signed-in staging and updated physical phone scan remain separate gates. No hosted changes made.
+
 ## 9 December 2026 · add a readable QR rewards card and staff scanner
 
 - Keep long text behind manual entry and copy; the temporary stamp/reward code is the sole QR payload. Camera starts only on explicit Scan loyalty QR, stops on close, failure, backgrounding or scan, and does not upload frames or confirm actions. Existing receipt and single-use checks are unchanged.

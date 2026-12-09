@@ -1,3 +1,4 @@
+import StaffVisitBill from './StaffVisitBill';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
@@ -8,7 +9,7 @@ import { button } from './service';
 import StaffAssistedOrder from './StaffAssistedOrder';
 import { staffOrderStatus, staffSessionGroups } from './staffWorkspace';
 
-type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number };
+type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
 
 type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string };
@@ -21,6 +22,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '' }: QueueProps
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
   const [notice, setNotice] = useState('');
+  const [openBill, setOpenBill] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [refreshGate] = useState(createOrderQueueRefreshGate);
@@ -42,7 +44,8 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '' }: QueueProps
     if (!supabase || document.hidden || !active.current) return;
     const acceptResult = refreshGate.begin();
     try {
-      const { data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant });
+      let { data, error } = await supabase.rpc('foodlantern_staff_order_queue', { p_restaurant: restaurant });
+      if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant }));
       if (!active.current || !acceptResult()) return;
       if (error) {
         if (error.code === '42501') {
@@ -165,6 +168,14 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '' }: QueueProps
             {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
           </button>}
         </header>
+        {session.bill_state && <div className="space-y-2">
+          <button type="button" className={button} aria-expanded={openBill===session.id}
+            onClick={()=>setOpenBill(openBill===session.id?null:session.id)}>
+            {session.bill_state==='requested'?'Bill requested':session.bill_state==='needs_review'?'Bill needs review':session.bill_state==='paid'?'Payment recorded':'Visit bill'}
+          </button>
+          {openBill===session.id&&<StaffVisitBill key={session.id} restaurant={restaurant} session={session.id}
+            attest={canClose} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
+        </div>}
         {orders.length === 0 && <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">No order batches in this session yet.</p>}
         {orders.map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {staffOrderStatus[order.status]}</h3>

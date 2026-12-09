@@ -58,6 +58,7 @@ export function LoyaltyEntrySummary({ program, memberBalance }: { program: Progr
 
 export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
   const key = 'zaqoota-loyalty:' + code;
+  const disclosure = useRef<HTMLDetailsElement>(null);
   const credential = useRef<string | null>(null);
   const pendingJoin = useRef<string | null>(null);
   // A confirmed card refresh replaces the activity feed, including in-flight pages.
@@ -152,9 +153,24 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     setPresented({ ...result, action });
   }
 
+  useEffect(() => {
+    if (!available) return;
+    const onRequest = (event: Event) => {
+      if (!(event instanceof CustomEvent) || event.detail?.code !== code) return;
+      const panel = disclosure.current;
+      if (!panel) return;
+      panel.open = true;
+      panel.focus();
+      panel.scrollIntoView?.({ block: 'nearest' });
+      if (card?.member && !busy) void run(() => generate('award'), 'Could not create a stamp code.');
+    };
+    window.addEventListener('foodlantern:show-visit-stamp', onRequest);
+    return () => window.removeEventListener('foodlantern:show-visit-stamp', onRequest);
+  }, [available, code, card?.member, busy]);
+
   if (!card || !available) return null;
   const member = card.member;
-  return <details id="restaurant-loyalty" tabIndex={-1} className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
+  return <details ref={disclosure} id="restaurant-loyalty" tabIndex={-1} className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
     <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} />
     <div className="space-y-3 border-t border-[#D9C99F] px-3 pb-3 pt-3 dark:border-[#455145]">
     <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} joined={!!member} />

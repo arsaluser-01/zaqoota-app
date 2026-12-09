@@ -7,7 +7,7 @@ export type Card = Program & {
 };
 export type Code = { code: string; expires_at: string };
 export type Operation = {
-  status: 'disabled' | 'invalid_code' | 'valid' | 'invalid_purchase' | 'insufficient' | 'duplicate_purchase' | 'confirmed';
+  status: 'disabled' | 'invalid_code' | 'valid' | 'invalid_purchase' | 'insufficient' | 'duplicate_purchase' | 'visit_award_required' | 'confirmed';
   action?: LoyaltyAction; balance?: number; minimum_minor?: number; target?: number; reward?: string; transaction_id?: string;
 };
 export type Entry = {

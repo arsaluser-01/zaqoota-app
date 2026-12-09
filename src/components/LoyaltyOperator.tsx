@@ -11,6 +11,7 @@ const failure = {
   invalid_code: 'This code is expired, already used, or invalid for this restaurant.',
   invalid_purchase: 'Confirm a unique receipt reference and a purchase amount that meets the minimum.',
   insufficient: 'This card has too few stamps for this reward.',
+  visit_award_required: 'Open the paid table visit in Orders to award this stamp.',
   duplicate_purchase: 'A stamp was already issued for this receipt. Ask the customer to present a fresh code before another transaction.',
 };
 
@@ -61,7 +62,7 @@ export function LoyaltyOperator({ restaurant, currency, onConfirmed }: { restaur
         setAmount('');
         onConfirmed?.();
       } else {
-        if (result.status === 'disabled' || result.status === 'invalid_code' || result.status === 'insufficient' || result.status === 'duplicate_purchase') setChecked(undefined);
+        if (result.status === 'disabled' || result.status === 'invalid_code' || result.status === 'insufficient' || result.status === 'duplicate_purchase' || result.status === 'visit_award_required') setChecked(undefined);
         if (result.status === 'duplicate_purchase') {
           setCode('');
           setReference('');

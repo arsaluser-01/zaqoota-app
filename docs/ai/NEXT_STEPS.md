@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · validate paid visits before enabling
+
+Run exact app and handoff CI, verify private staging migration parity, then use a disposable approved restaurant and card for signed-in owner, waiter and diner acceptance. Exercise both bill entry paths, POS mismatch and review, tax, paid confirmation, same-guest closure, QR award and duplicate-card rejection. Real phone testing is separate. Never use production or mark real bills paid for QA.
+
 ## 9 December · verify the physical loyalty QR handoff
 
 Use approved disposable cards only. On a real diner phone show a generated one-time code, then scan it from a real staff device over HTTPS. Confirm Check code remains manual; check camera denial or fallback, expiry, and both reward types. Do not use a real receipt or card and do not count synthetic raster or camera tests as physical proof.

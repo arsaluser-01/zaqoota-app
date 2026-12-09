@@ -1,3 +1,4 @@
+import type { GuestBill } from '../components/service/CustomerVisitBill';
 import { customerSupabase, supabase } from './supabase';
 import type { CartItem } from '../types/cart';
 import { tableOrderLimitNotice } from './tableOrderLimits';
@@ -129,6 +130,16 @@ export async function getCustomerTableOrder(code: string, table: string, signal?
   const { data, error } = await (signal ? request.abortSignal(signal) : request);
   if (error) throw new Error('Could not refresh your table order.');
   return data as CustomerTableOrder | null;
+}
+
+export async function getGuestVisitBill(code: string, table: string, request: boolean, signal: AbortSignal): Promise<GuestBill> {
+  if (!supabase) return { status: 'unavailable' };
+  const { data, error } = await supabase.rpc('foodlantern_guest_bill', {
+    p_code: code, p_table: table, p_access_token: orderAccessToken(code, table), p_request: request,
+  }).abortSignal(signal);
+  if (error?.code === 'PGRST202') return { status: 'unavailable' }; // app-before-migration safety
+  if (error) throw new Error('Could not check your bill.');
+  return data as GuestBill;
 }
 
 export async function submitTableOrder(

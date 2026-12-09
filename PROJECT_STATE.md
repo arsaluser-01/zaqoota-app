@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: visit bills, staff payment confirmation and one loyalty stamp
+
+For opted-in restaurants, capture server-priced line snapshots and pin explicit owner tax settings per visit. Staff may issue a bill without a diner request, flag POS mismatches, and attest full payment recorded at the restaurant. Diner and staff see matching visit state; the official receipt and money stay in the POS. A paid eligible visit maps to at most one QR stamp on one card. The mobile scanner opens at full height with manual fallback. Existing restaurants are not enabled by migration.
+
 ## 9 December · scan one-time loyalty codes in Staff → Loyalty
 
 Customers get a dark-green rewards card with a high-contrast stamp or reward QR, expiry countdown and manual copy fallback. The QR contains only the temporary action code. The staff scanner decodes on-device, fills the existing input and leaves Check code and confirmation separate. It does not access the recovery key or transmit camera frames.

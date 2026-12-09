@@ -1,3 +1,4 @@
+import CustomerVisitBill from './CustomerVisitBill';
 import { useEffect, useId, useRef, useState } from 'react';
 import { ChevronDown, ClipboardList } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
@@ -137,6 +138,8 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
         feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} />}
+      {expanded && (status.kind === 'ready' || status.kind === 'closed-visit') &&
+        <CustomerVisitBill code={code} table={table} loyaltyAvailable={Boolean(loyaltyAvailable)} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
         className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
         onClick={() => { if (!refreshing) refreshNow.current?.(); }}>Refresh order status</button>}
