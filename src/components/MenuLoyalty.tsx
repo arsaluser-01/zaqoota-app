@@ -5,14 +5,16 @@ import {
   type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
 } from '../lib/loyalty';
 
+import LoyaltyCodeCard from './LoyaltyCodeCard';
+
 export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
   program: Program; restaurant: string; balance: number; currency: string; joined?: boolean;
 }) {
   const rewards = Math.floor(balance / program.target);
-  return <div className="space-y-2 text-start [overflow-wrap:anywhere]">
-    <p className="text-sm">{restaurant}</p>
-    <h3 className="text-lg font-bold">{program.name}</h3>
-    <p>{program.reward}</p>
+  return <div className="space-y-2 rounded-xl border border-[#D9C99F] bg-[#F8F3E8] p-4 text-start text-[#152E2B] [overflow-wrap:anywhere]">
+    <p className="text-xs font-semibold uppercase tracking-wide">{restaurant}</p>
+    <h3 className="text-xl font-bold">{program.name}</h3>
+    <p className="font-semibold">{program.reward}</p>
     {joined ? <>
     <progress aria-label="Progress toward a reward" value={Math.min(balance, program.target)} max={program.target}
       className="h-3 w-full accent-[#88621E] dark:accent-[#C5A059]" />
@@ -61,7 +63,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
   // A confirmed card refresh replaces the activity feed, including in-flight pages.
   const activityRevision = useRef(0);
   const [card, setCard] = useState<Card | null>(null);
-  const [presented, setPresented] = useState<Code | null>(null);
+  const [presented, setPresented] = useState<(Code & { action: LoyaltyAction }) | null>(null);
   const [restore, setRestore] = useState('');
   const [showBackup, setShowBackup] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -147,7 +149,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     if (!credential.current) return;
     const result = await presentCard(code, credential.current, action);
     if (!result) throw new Error('Code unavailable');
-    setPresented(result);
+    setPresented({ ...result, action });
   }
 
   if (!card || !available) return null;
@@ -166,10 +168,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
         <button type="button" className={loyaltyButton} disabled={busy}
           onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>Refresh card</button>
       </div>
-      {presented && <div role="status" className="space-y-2">
-        <output className="block rounded-lg bg-[#F3EFEA] p-2 font-mono text-sm [overflow-wrap:anywhere] dark:bg-[#242D26]">{presented.code}</output>
-        <p className="text-sm">Expires at {new Date(presented.expires_at).toLocaleTimeString()}. Generating another code replaces this one.</p>
-      </div>}
+      {presented && <LoyaltyCodeCard key={presented.code} code={presented} action={presented.action} />}
       {member.last_redemption_at && <p className="text-sm">Last reward redeemed {new Date(member.last_redemption_at).toLocaleString()}.</p>}
       <section className="space-y-2" aria-labelledby="loyalty-activity-title">
         <h4 id="loyalty-activity-title" className="font-bold">Stamp and reward activity</h4>

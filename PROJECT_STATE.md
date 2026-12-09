@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · scan one-time loyalty codes in Staff → Loyalty
+
+Customers get a dark-green rewards card with a high-contrast stamp or reward QR, expiry countdown and manual copy fallback. The QR contains only the temporary action code. The staff scanner decodes on-device, fills the existing input and leaves Check code and confirmation separate. It does not access the recovery key or transmit camera frames.
+
 ## 9 December · clarify rewards after confirmed visit closure
 
 A verified closed visit now links to the restaurant’s Loyalty Card if a published program is already loaded. Closing is not payment or a stamp award; the card explains the required staff verification of an eligible paid purchase. No new write, backend rule, data or billing change.

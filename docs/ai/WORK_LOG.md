@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · add a readable QR rewards card and staff scanner
+
+- Keep long text behind manual entry and copy; the temporary stamp/reward code is the sole QR payload. Camera starts only on explicit Scan loyalty QR, stops on close, failure, backgrounding or scan, and does not upload frames or confirm actions. Existing receipt and single-use checks are unchanged.
+- Frozen Bun install passed with one pinned decoder; local typecheck, 15 focused tests, real raster decode and mocked camera handoff, and disposable customer-to-staff earn/redeem passed. A physical device scan remains a separate acceptance gate. No hosted card, balance, payment, schema or production data changed.
+
 ## 9 December 2026 · make the loyalty path clear after closing
 
 - Signed-in QA confirmed the actual waiter and owner lifecycle and restored the staging Table 1 assignment. Its original diner tab missed the notice but served an older JS entry than the current alias. This remains an inconclusive current-build hosted closure test, not a pass or a proven current-code regression.

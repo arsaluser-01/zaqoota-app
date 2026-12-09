@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   findLoyaltyRestaurant, isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, operate, toMinorUnits,
   type Operation,
 } from '../lib/loyalty';
+
+import LoyaltyQrScanner from './LoyaltyQrScanner';
 
 const failure = {
   disabled: 'Loyalty is disabled for this restaurant.',
@@ -19,10 +21,26 @@ export function LoyaltyOperator({ restaurant, currency, onConfirmed }: { restaur
   const [checked, setChecked] = useState<Operation>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [scanning, setScanning] = useState(false);
+  const codeInput = useRef<HTMLInputElement>(null);
+
+  const replaceCode = useCallback((value: string) => {
+    setCode(value);
+    setChecked(undefined);
+    setMessage('');
+    setReference('');
+    setAmount('');
+  }, []);
+  const acceptScannedCode = useCallback((value: string) => {
+    replaceCode(value);
+    setScanning(false);
+    setMessage('Code scanned. Check the code to continue.');
+    codeInput.current?.focus();
+  }, [replaceCode]);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || scanning || !isLoyaltyCredential(code.trim())) return;
     const action = checked?.action ?? 'check';
     const minor = amount.trim() ? toMinorUnits(amount) : null;
     if (action === 'award' && amount.trim() && minor === null) {
@@ -64,10 +82,14 @@ export function LoyaltyOperator({ restaurant, currency, onConfirmed }: { restaur
       <fieldset className="space-y-3" disabled={busy}>
         <legend className="sr-only">Loyalty transaction</legend>
         <label className="block text-sm">Customer’s one-time code
-          <input className={loyaltyField} value={code} maxLength={36} autoComplete="off" spellCheck={false} onChange={event => {
-            setCode(event.target.value); setChecked(undefined); setMessage(''); setReference(''); setAmount('');
+          <input ref={codeInput} className={loyaltyField} value={code} maxLength={36} autoComplete="off" spellCheck={false} onChange={event => {
+            setScanning(false);
+            replaceCode(event.target.value);
           }} />
         </label>
+        {scanning ? <LoyaltyQrScanner onCode={acceptScannedCode} onClose={() => { setScanning(false); codeInput.current?.focus(); }} />
+          : <button type="button" className={loyaltyButton} disabled={busy}
+          onClick={() => { replaceCode(''); setScanning(true); }}>Scan loyalty QR</button>}
         {checked && <p className="text-sm">Card balance: {checked.balance} stamps.</p>}
         {checked?.action === 'award' && <>
           <label className="block text-sm">Unique receipt or order reference
@@ -81,7 +103,7 @@ export function LoyaltyOperator({ restaurant, currency, onConfirmed }: { restaur
           <p className="text-sm">Confirm the receipt and eligible purchase before awarding the stamp.</p>
         </>}
         {checked?.action === 'redeem' && <p className="text-sm">Confirm to deduct {checked.target} stamps and fulfill {checked.reward}.</p>}
-        <button className={loyaltyButton} disabled={!isLoyaltyCredential(code.trim()) || busy} type="submit">
+        <button className={loyaltyButton} disabled={!isLoyaltyCredential(code.trim()) || busy || scanning} type="submit">
           {busy ? 'Checking…' : checked?.action === 'award' ? 'Confirm stamp' : checked?.action === 'redeem' ? 'Confirm redemption' : 'Check code'}
         </button>
       </fieldset>

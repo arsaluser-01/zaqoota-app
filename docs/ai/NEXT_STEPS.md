@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify the physical loyalty QR handoff
+
+Use approved disposable cards only. On a real diner phone show a generated one-time code, then scan it from a real staff device over HTTPS. Confirm Check code remains manual; check camera denial or fallback, expiry, and both reward types. Do not use a real receipt or card and do not count synthetic raster or camera tests as physical proof.
+
 ## 9 December · verify loyalty guidance and the current-build guest closure separately
 
 Use a newly loaded approved staging diner tab for any future disposable order: the previous unrefreshed tab loaded an older app bundle and cannot accept the current fix. Check that Table order offers the loyalty shortcut only on verified closure with rewards enabled. Do not award, redeem, record payment, join a real card, or submit feedback. The last approved Table 1 order has been served and closed; do not repeat it.
