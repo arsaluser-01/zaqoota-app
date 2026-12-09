@@ -1,5 +1,11 @@
 # Work log
 
+## 9 December 2026 · bound the guest service acknowledgement
+
+- Reproduced an indefinitely disabled Sending control when a waiter-request acknowledgement never returned. The candidate uses the existing transport deadline, checks the saved receipt and allows only a manual retry with the same request key when still unconfirmed.
+- Tested successful receipt recovery with just one send attempt, manual retry with the exact original key, and tab navigation keeping a pending receipt scoped to its original table. The isolated service SQL confirmed a single stored waiter request on equivalent replay.
+- Ten focused checks and fixture TypeScript passed. No new staging or production request, order, assignment, payment, or database change. Managed transport and physical-phone acceptance remain separate.
+
 ## 9 December 2026 · prevent stalled guest service receipts from freezing other statuses
 
 - With two disposable table-service receipts visible, a single nonresponsive status read held the entire refresh indefinitely. The completed bill request remained shown as waiting, reconnect kept skipping the refresh, and no stage write was needed to reproduce it.

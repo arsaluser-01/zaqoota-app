@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · recover when a guest service request does not acknowledge
+
+A guest can now recover from a stalled waiter-request acknowledgement without a new automatic send. The existing receipt check confirms arrival; if the request remains unconfirmed, the same request can be retried manually. Leaving a table ends the old wait without discarding its pending receipt.
+
 ## 9 December · bound guest service-status reads
 
 A stalled receipt read could prevent all table-service statuses from refreshing. Status reads now use the existing table-connection deadline. A failed status keeps its last confirmed value and can recover on the next refresh; leaving the table ends the old status read. This is read-only and does not send another waiter request.

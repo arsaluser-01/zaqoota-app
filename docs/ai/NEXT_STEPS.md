@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify receipt lookup during a separately approved service rehearsal
+
+If a physical device or independent hosted test later has an approved disposable service request, check that an interrupted acknowledgement produces a clear result and manual retry cannot create a duplicate. Do not send a service request merely to verify that the deployment is live. Do not reuse the Table 1 order approval.
+
 ## 9 December · reconcile guest service status after reconnect
 
 When a separately authorized staging or native-phone check already has test service requests, preserve the same tab and verify receipt updates after reconnect without sending new requests. Isolated tests covered a stuck read and leaving a table. They do not verify background phone notifications.

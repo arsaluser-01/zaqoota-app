@@ -46,6 +46,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   const retryAvailability = useRef<(() => Promise<void>) | null>(null);
   const [statusIssue, setStatusIssue] = useState(false);
   const [open, setOpen] = useState(false);
+  const submitScope = useRef<AbortController | null>(null);
   const busyKindsRef = useRef<Set<ServiceKind>>(new Set());
   const [busyKinds, setBusyKinds] = useState<Set<ServiceKind>>(() => new Set());
   const [message, setMessage] = useState(() => Object.keys(initialPending).length ? checkingSend : '');
@@ -57,6 +58,15 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
       else sessionStorage.removeItem(pendingKey);
     } catch { /* The open tab still remembers pending attempts without storage. */ }
   }, [pendingKey]);
+
+  useEffect(() => {
+    const scope = new AbortController();
+    submitScope.current = scope;
+    return () => {
+      submitScope.current = null;
+      scope.abort();
+    };
+  }, [key]);
 
   useEffect(() => {
     const client = supabase;
@@ -191,7 +201,9 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   }
 
   async function submit(kind: ServiceKind) {
-    if (!supabase || busyKindsRef.current.has(kind) || (kind === 'water' && !canRequestWater)) return;
+    const client = supabase;
+    const scope = submitScope.current;
+    if (!client || !scope || scope.signal.aborted || busyKindsRef.current.has(kind) || (kind === 'water' && !canRequestWater)) return;
     if (openRequests.some(row => row.receipt?.kind === kind)) {
       setMessage('Staff already have this request for your table. You can choose another type of help.');
       return;
@@ -205,9 +217,13 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
       requestToken = retryTokens.current[kind] ?? crypto.randomUUID();
       retryTokens.current[kind] = requestToken;
       storePending();
-      const { data, error } = await supabase.rpc('service_submit', {
-        p_code: code, p_table: table, p_kind: kind, p_token: requestToken,
-      });
+      const { data, error } = await withTableConnectionDeadline(
+        async signal => await client.rpc('service_submit', {
+          p_code: code, p_table: table, p_kind: kind, p_token: requestToken,
+        }).abortSignal(signal),
+        scope.signal,
+      );
+      if (scope.signal.aborted) return;
       if (error || !data || !['sent', 'unavailable', 'duplicate', 'limited'].includes(data.status) ||
           (data.status === 'sent' && (!isReceipt(data.receipt) || data.receipt.kind !== kind))) {
         rememberToken(requestToken);
@@ -234,15 +250,18 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
           : kind === 'water' ? 'Complimentary water is no longer available for this table.' : 'Service requests are unavailable for this table.');
       }
     } catch {
+      if (scope.signal.aborted) return;
       if (requestToken) {
         rememberToken(requestToken);
         setMessage(checkingSend);
       } else setMessage('Service requests could not start on this device.');
     } finally {
-      const remaining = new Set(busyKindsRef.current);
-      remaining.delete(kind);
-      busyKindsRef.current = remaining;
-      setBusyKinds(remaining);
+      if (!scope.signal.aborted) {
+        const remaining = new Set(busyKindsRef.current);
+        remaining.delete(kind);
+        busyKindsRef.current = remaining;
+        setBusyKinds(remaining);
+      }
     }
   }
 
