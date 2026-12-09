@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify guest photo recovery on a phone
+
+During the read-only physical-phone menu check, use an approved fixture whose dish or deal has a photo. Keep the menu open as the connection returns; verify that an already-visible placeholder can recover without reloading the menu. Report browser/OS, not a speed estimate. Do not alter the catalog, price, cart or orders.
+
 ## 9 December · verify first-open guest closure
 
 Use the disposable dining rehearsal before promotion. The one approved Table 1 hosted order is complete and that authority is used. To verify this candidate with another hosted visit, use a separately approved test fixture. No historic visit, payment, loyalty or feedback submission is needed. Continue physical-phone acceptance separately.

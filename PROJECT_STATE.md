@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · recover guest menu photos when connectivity returns
+
+An open menu card could keep its placeholder indefinitely if the photo request failed while offline. The card now retries that same photo once after reconnecting. Unavailable or failing photos retain the fallback; offer price and selection are unchanged.
+
 ## 9 December · recognize closure when the diner first opens Table order after checkout
 
 The staging Table 1 rehearsal confirmed order submission, service and manager closure. The guest tracker missed closure if it was first opened after checkout and the visit had already closed. This candidate keeps the acknowledged batch in the same tab and asks the existing status read to confirm it was served and the visit closed. The private feedback link still depends on restaurant availability.

@@ -1,5 +1,11 @@
 # Work log
 
+## 9 December 2026 · recover menu and offer photos after reconnect
+
+- Reproduced the stuck placeholder on the exact #205 guest offer component: offline image error preserved the readable title and price, but reconnect did not restore the same lazy image. No staging device or CDN failure was forced.
+- Candidate retries once per mounted photo when an explicitly offline error is followed by reconnect. Kept existing timeout/cache, lazy loading and async decoding; a second failure remains a placeholder and the connectivity listener is cleaned up.
+- 15 focused tests and fixture TypeScript passed, including the mounted menu, late/offline reconnect, listener cleanup, and no cart changes. Native phone and real network timing remain unverified.
+
 ## 9 December 2026 · receipt handoff to the guest order tracker
 
 - One authorized protected-staging Table 1 test order was submitted, confirmed, served and closed; manager saw the single matching closed visit. The original guest tab first opened Table order after closure and saw the empty state. No additional order, payment, loyalty change or feedback submission was performed.

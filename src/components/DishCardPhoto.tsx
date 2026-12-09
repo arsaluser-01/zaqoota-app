@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Utensils } from 'lucide-react';
 import { getPosterUrl } from '../lib/supabase';
 import { createDishPosterFailures } from '../lib/dishPosterFailures';
@@ -16,7 +16,8 @@ function PhotoPlaceholder() {
 
 function PosterImage({ url }: { url: string }) {
   const [delay] = useState(() => recentFailures.remaining(url));
-  const [state, setState] = useState<'deferred' | 'image' | 'failed'>(delay > 0 ? 'deferred' : 'image');
+  const reconnected = useRef(false);
+  const [state, setState] = useState<'deferred' | 'image' | 'offline' | 'failed'>(delay > 0 ? 'deferred' : 'image');
   useEffect(() => {
     if (delay <= 0) return;
     // If the card stays mounted, allow one attempt after its initial cooldown.
@@ -24,6 +25,18 @@ function PosterImage({ url }: { url: string }) {
     const timer = setTimeout(() => setState('image'), delay);
     return () => clearTimeout(timer);
   }, [delay]);
+  useEffect(() => {
+    if (state !== 'offline') return;
+    const retry = () => {
+      if (navigator.onLine === false || reconnected.current) return;
+      reconnected.current = true;
+      setState('image');
+    };
+    window.addEventListener('online', retry);
+    // The browser may have reconnected between the error and this effect.
+    retry();
+    return () => window.removeEventListener('online', retry);
+  }, [state]);
   if (state !== 'image') return <PhotoPlaceholder />;
 
   // The adjoining title identifies this dish. Native lazy load and async
@@ -31,8 +44,9 @@ function PosterImage({ url }: { url: string }) {
   return <img src={url} alt="" loading="lazy" decoding="async"
     onLoad={() => recentFailures.clear(url)}
     onError={() => {
-      recentFailures.record(url, typeof navigator !== 'undefined' && navigator.onLine === false);
-      setState('failed');
+      const offline = navigator.onLine === false;
+      recentFailures.record(url, offline);
+      setState(offline && !reconnected.current ? 'offline' : 'failed');
     }}
     className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-105" />;
 }
