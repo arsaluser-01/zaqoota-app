@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify PDF and photo save recovery
+
+Use an explicitly authorized disposable staged menu with extraction enabled to verify the commit step. Preserve the reviewed screen while confirming the original request, and do not repeat extraction or update a real menu just to check rollout. Demo sample rows remain non-importable.
+
 ## 9 December · verify the structured menu receipt with a disposable fixture
 
 With an authorized staging owner and disposable JSON menu, keep the review open if Save cannot be confirmed, then use “Check the same import” to verify the existing receipt. Do not start a new import or change an existing restaurant’s menu. Physical-device checks and PDF/photo extraction are separate.

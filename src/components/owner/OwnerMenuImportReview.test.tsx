@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
@@ -25,4 +26,13 @@ describe('owner import entry points', () => {
     expect(html).not.toContain('Extract menu');
     expect(html).not.toContain('Import approved dishes');
   });
+});
+
+it('keeps the PDF and photo import review locked until the existing receipt can be confirmed', () => {
+  const source = readFileSync(new URL('./OwnerMenuImport.tsx', import.meta.url), 'utf8');
+  expect(source).toContain('withTableConnectionDeadline(');
+  expect(source).toContain('p_request: confirmation.id, p_rows: confirmation.rows');
+  expect(source).toContain('structuredImportRejection(error, needsReceipt)');
+  expect(source).toContain('disabled={Boolean(progress) || needsReceipt}');
+  expect(source).toContain("needsReceipt ? 'Check the same import'");
 });

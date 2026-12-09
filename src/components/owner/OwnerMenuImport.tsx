@@ -5,13 +5,15 @@ import { matchingDishNames, menuImportLimits, normalizedDishName, type Extracted
 
 import { formatPrice } from '../../lib/currency';
 import { extractionReviewDemo, extractionReviewFlags, parseOwnerExtraction } from '../../lib/ownerMenuImportReview';
-import { parseStructuredImportReceipt, structuredImportAttempt, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
+import { parseStructuredImportReceipt, structuredImportAttempt, structuredImportRejection, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
+import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 
 type Row = Omit<ExtractedDish, 'price'> & { id: string; group: string; price: string; selected: boolean };
 type Approved = { category: string; name: string; description: string | null; price: number; currency: 'PKR'; dietary: string | null };
 type Summary = { imported: number; skipped: number };
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
+const importReceiptTimeoutMs = 25_000;
 const blank = { category: null, name: '', description: null, price: '', currency: 'PKR', dietary: null, warning: null };
 const errors: Record<string, string> = {
   invalid_upload: 'The menu exceeds the page, image, or text limits.',
@@ -49,10 +51,12 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   const [progress, setProgress] = useState('');
   const [notice, setNotice] = useState('');
   const [confirmation, setConfirmation] = useState<{ id: string; rows: Approved[] } | null>(null);
+  const [needsReceipt, setNeedsReceipt] = useState(false);
   const [summary, setSummary] = useState<Summary | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<StructuredImportAttempt | null>(null);
   const saving = useRef(false);
+  const saveWait = useRef<AbortController | null>(null);
   const mounted = useRef(false);
   const fileSelection = useRef(0);
   const matching = useMemo(() => matchingDishNames(rows ?? [], existing), [rows, existing]);
@@ -68,7 +72,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
     void api.functions.invoke('menu-import', { body: { action: 'status', restaurant: restaurantId } }).then(({ data }) => {
       if (active) { setEnabled(data?.enabled === true); setMocked(data?.mocked === true); }
     }).catch(() => { if (active) setEnabled(false); });
-    return () => { active = false; mounted.current = false; };
+    return () => { active = false; mounted.current = false; saveWait.current?.abort(); };
   }, [restaurantId]);
 
   async function choose(candidate: File[]) {
@@ -130,25 +134,50 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   }
 
   async function save() {
-    if (!supabase || mocked || sample || !confirmation || !sourceChecked || progress || saving.current) return;
+    const client = supabase;
+    if (!client || mocked || sample || !confirmation || !sourceChecked || progress || saving.current) return;
     saving.current = true;
+    const request = new AbortController();
+    saveWait.current = request;
     setNotice('');
     setProgress('Saving approved dishes…');
     try {
-      const { data, error } = await supabase.rpc('commit_menu_import', {
-        p_restaurant: restaurantId, p_request: confirmation.id, p_rows: confirmation.rows,
-      });
+      const { data, error } = await withTableConnectionDeadline(
+        async signal => await client.rpc('commit_menu_import', {
+          p_restaurant: restaurantId, p_request: confirmation.id, p_rows: confirmation.rows,
+        }).abortSignal(signal),
+        request.signal,
+        importReceiptTimeoutMs,
+      );
+      if (!mounted.current || request.signal.aborted) return;
       if (error) throw error;
       const receipt = parseStructuredImportReceipt(data, confirmation.rows.length);
       if (!receipt) throw new Error('Invalid import receipt');
       pending.current = null;
+      setNeedsReceipt(false);
       setRows(null);
       setConfirmation(null);
       setSummary(receipt);
-      if (mounted.current) onImported();
-    } catch {
-      setNotice('The import could not be confirmed. Retry to check the same import safely.');
-    } finally { saving.current = false; setProgress(''); }
+      onImported();
+    } catch (error) {
+      if (!mounted.current || request.signal.aborted) return;
+      const rejection = structuredImportRejection(error, needsReceipt);
+      if (rejection) {
+        pending.current = null;
+        setConfirmation(null);
+        setSourceChecked(false);
+        setNotice(rejection === 'access'
+          ? 'The import was rejected. Sign in as this restaurant’s owner before trying again.'
+          : 'The import was rejected. Your selection was kept. Review the dishes before trying again.');
+      } else {
+        setNeedsReceipt(true);
+        setNotice('The save was not confirmed. Keep this page open and check the same import before starting another.');
+      }
+    } finally {
+      saving.current = false;
+      saveWait.current = null;
+      if (mounted.current && !request.signal.aborted) setProgress('');
+    }
   }
 
   const groups = new Map<string, Row[]>();
@@ -237,11 +266,11 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
         <ul className="max-h-48 space-y-1 overflow-auto rounded-xl border border-current/20 p-3 text-sm">
           {confirmation.rows.map((row, index) => <li key={index} className="break-words">{row.name} · {row.category} · {formatPrice(row.price)}</li>)}
         </ul>
-        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={Boolean(progress)} onChange={event => setSourceChecked(event.target.checked)} />I checked the selected dishes and prices against the original menu.</label>
+        <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={Boolean(progress) || needsReceipt} onChange={event => setSourceChecked(event.target.checked)} />I checked the selected dishes and prices against the original menu.</label>
         <p className="text-sm">Approved dishes will be saved as unavailable until you enable them.</p>
         <div className="flex flex-wrap gap-2">
-          <button className={button} disabled={Boolean(progress) || !sourceChecked} onClick={() => void save()}>Import approved dishes</button>
-          <button className={button} disabled={Boolean(progress)} onClick={() => { setConfirmation(null); setNotice(''); }}>Back to review</button>
+          <button className={button} disabled={Boolean(progress) || !sourceChecked} onClick={() => void save()}>{needsReceipt ? 'Check the same import' : 'Import approved dishes'}</button>
+          <button className={button} disabled={Boolean(progress) || needsReceipt} onClick={() => { setConfirmation(null); setNotice(''); }}>Back to review</button>
         </div>
       </div>}
     </div>}

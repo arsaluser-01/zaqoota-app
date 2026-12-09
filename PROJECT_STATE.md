@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · recover uncertain PDF and photo menu saves
+
+PDF and photo import now preserves the approved rows while the save outcome is unknown. After a stalled save, “Check the same import” keeps the exact original request. Definitive first-attempt rejections let owners correct the reviewed rows. Mock extraction still cannot import real dishes. No extraction-provider or database changes.
+
 ## 9 December · recover a stalled structured menu save
 
 The owner’s structured JSON import now stops waiting after 25 seconds if a save is not acknowledged. Reviewed rows stay locked and “Check the same import” reuses the same request and approved rows. Leaving the view cancels the browser’s wait, not a server-side save. No new upload, backend or schema behavior; reload recovery and hosted import acceptance remain separate.

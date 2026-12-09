@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · prevent uncertain PDF/photo imports from becoming new saves
+
+- A lost save response previously left “Back to review” enabled; changing rows could create a new request before the first save was known. A stalled response could leave the screen waiting indefinitely. The candidate limits the wait, locks the reviewed selection while uncertain, and exposes a manual check using the exact id and payload. A definitive first rejection still permits editing; a rejected receipt check does not.
+- Fixture typecheck and 19 focused tests passed, including two failures reproduced on the baseline. No hosted extraction, menu write, new upload, database change or production action was performed.
+
 ## 9 December 2026 · bound the structured-menu save wait
 
 - Reproduced a stalled browser save that left the approved JSON review locked in “Saving”. The view now enters its existing receipt recovery after 25 seconds, without an automatic second send or any new request key. The user can check the same approved rows; late replies and an abandoned view cannot update the screen.
