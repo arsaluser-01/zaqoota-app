@@ -1,5 +1,11 @@
 # Work log
 
+## 9 December 2026 · receipt handoff to the guest order tracker
+
+- One authorized protected-staging Table 1 test order was submitted, confirmed, served and closed; manager saw the single matching closed visit. The original guest tab first opened Table order after closure and saw the empty state. No additional order, payment, loyalty change or feedback submission was performed.
+- The original component pair reproduced the empty result against disposable PostgreSQL. Passing the server-acknowledged batch to the tracker fixes the same sequence. The closure read must still match the visit and a served acknowledged batch. A new context with no receipt retained the empty state; the private feedback shortcut appeared only with feedback enabled in the rehearsal.
+- 18 focused checks passed, including five disposable dining and retry cases; the rehearsal TypeScript check passed. The hosted fix is not yet verified. No schema, storage, grants, order writes or production deployment are part of this candidate.
+
 ## 8 December 2026 · protected staging dining receipt retry
 
 - Exact normal dining journey passed in disposable PostgreSQL, including lost receipt, staff actions and manager closure. A late retry returned the original receipt but created an empty visit. The replacement returns the receipt before creating a visit while retaining the existing input, eligibility and duplicate handling. All four replacement cases passed locally.

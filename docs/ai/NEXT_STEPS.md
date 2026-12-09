@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify first-open guest closure
+
+Use the disposable dining rehearsal before promotion. The one approved Table 1 hosted order is complete and that authority is used. To verify this candidate with another hosted visit, use a separately approved test fixture. No historic visit, payment, loyalty or feedback submission is needed. Continue physical-phone acceptance separately.
+
 ## 8 December · dining receipt recovery
 
 The guarded migration is already registered on protected staging. Do not replay it there. Preserve the disposable SQL evidence; actual role-based dining still needs its separately authorized hosted visit. Do not use the existing Table 1 or 2 demos to place an order.

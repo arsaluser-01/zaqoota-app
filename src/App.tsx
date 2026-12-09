@@ -21,6 +21,8 @@ import { DishDetailsModal } from './components/DishDetailsModal';
 import { MenuNotFound } from './components/MenuNotFound';
 import { HomeScanner } from './components/HomeScanner';
 import { CartDrawer } from './components/CartDrawer';
+import type { AcknowledgedTableVisit } from './components/service/CustomerOrderStatus';
+import type { TableOrderBatch } from './lib/tableOrders';
 import { DishOptionsDialog } from './components/DishOptionsDialog';
 import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
@@ -93,6 +95,8 @@ function Application() {
   const cartScope = localCartScope(route.code, route.tableId);
   const cartScopeRef = useRef(cartScope);
   cartScopeRef.current = cartScope;
+  // In-memory only: a new scan has no checkout receipt from this tab.
+  const [acknowledgedVisit, setAcknowledgedVisit] = useState<(AcknowledgedTableVisit & { scope: string }) | null>(null);
   const [hasSavedBrowseDraft, setHasSavedBrowseDraft] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
     route.code ? getLocalCart(route.code, route.tableId) : []
@@ -230,9 +234,18 @@ function Application() {
   }, [route.code, route.tableId, cartScope]);
 
   // Acknowledge only the submitted quantities, even if the drawer was dismissed.
-  const handleAcknowledgeTableOrder = useCallback((submitted: readonly CartItem[]) => {
+  const handleAcknowledgeTableOrder = useCallback((submitted: readonly CartItem[], receipt: Pick<TableOrderBatch, 'session_id' | 'id'>) => {
     if (!route.code || !route.tableId) return;
     if (cartScopeRef.current !== cartScope) return;
+    if (typeof receipt.session_id === 'string' && receipt.session_id.trim()) {
+      const { session_id: sessionId, id } = receipt;
+      setAcknowledgedVisit(previous => {
+        if (previous?.scope !== cartScope || previous.sessionId !== sessionId) {
+          return { scope: cartScope, sessionId, batchIds: [id] };
+        }
+        return previous.batchIds.includes(id) ? previous : { ...previous, batchIds: [...previous.batchIds, id] };
+      });
+    }
     const current = cartItemsRef.current;
     const remaining = removeAcknowledgedCartItems(current, submitted);
     if (remaining !== current) {
@@ -754,7 +767,8 @@ function Application() {
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
               menuItems={translatedMenu.items} onOpenPaidWater={openDish}
               orderStatus={route.code.toLowerCase() !== 'demo'
-                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} feedbackAvailable={feedbackAvailable} /> : undefined}
+                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} feedbackAvailable={feedbackAvailable}
+                  acknowledgedVisit={acknowledgedVisit?.scope === cartScope ? acknowledgedVisit : null} /> : undefined}
             />
           </Suspense>
         )}

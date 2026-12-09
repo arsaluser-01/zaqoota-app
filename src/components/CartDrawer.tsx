@@ -11,7 +11,7 @@ import { availableCheckoutModes, checkoutChannel, type ActiveOrdering, type Orde
 import { CheckoutMethodPicker, WhatsAppCheckout } from './WhatsAppCheckout';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { tableOrderLimitNotice } from '../lib/tableOrderLimits';
-import { getCustomerTableOrder, connectTableOrderSession, submitTableOrder, type CustomerTableOrder } from '../lib/tableOrders';
+import { getCustomerTableOrder, connectTableOrderSession, submitTableOrder, type CustomerTableOrder, type TableOrderBatch } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -30,7 +30,7 @@ interface CartDrawerProps {
   tableId: string | null;
   onUpdateQuantity: (id: string | number, newQuantity: number) => void;
   onClearCart: () => void;
-  onAcknowledgeTableOrder: (submitted: readonly CartItem[]) => void;
+  onAcknowledgeTableOrder: (submitted: readonly CartItem[], receipt: Pick<TableOrderBatch, 'session_id' | 'id'>) => void;
   restaurant?: string;
   restaurantCode?: string;
   cartNotice?: string | null;
@@ -261,7 +261,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         ? `Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`
         : `Order batch ${result.batch.batch_no} · ${tableOrderStatus(result.batch.status)}.`;
       setSentBatch({ scope: scopeKey, notice });
-      onAcknowledgeTableOrder(submittedItemsRemaining.current);
+      onAcknowledgeTableOrder(submittedItemsRemaining.current, { session_id: result.batch.session_id, id: result.batch.id });
       result.releaseAttempt?.();
       submittedItemsRemaining.current = [];
       if (liveScope.current !== scopeKey) return;

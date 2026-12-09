@@ -8,10 +8,19 @@ type CurrentStatus =
   | { kind: 'loading' | 'empty' | 'error' | 'closed-visit' }
   | { kind: 'ready'; order: CustomerTableOrder };
 
+export type AcknowledgedTableVisit = { sessionId: string; batchIds: readonly string[] };
+
 /** The RPC can return the previous closed session; it is not a current table order. */
-export function currentCustomerOrderStatus(order: CustomerTableOrder | null, openedSession: string | null = null): CurrentStatus {
-  if (openedSession && order?.session_status === 'closed' && order.session_id === openedSession &&
-      order.batches.some(batch => batch.status === 'served')) return { kind: 'closed-visit' };
+export function currentCustomerOrderStatus(
+  order: CustomerTableOrder | null,
+  openedSession: string | null = null,
+  acknowledgedVisit: AcknowledgedTableVisit | null = null,
+): CurrentStatus {
+  if (order?.session_status === 'closed' && order.batches.some(batch => batch.status === 'served' &&
+      ((openedSession && order.session_id === openedSession) ||
+        (acknowledgedVisit && acknowledgedVisit.sessionId === order.session_id && acknowledgedVisit.batchIds.includes(batch.id))))) {
+    return { kind: 'closed-visit' };
+  }
   return order?.session_status === 'open' && order.batches.length
     ? { kind: 'ready', order }
     : { kind: 'empty' };
@@ -51,12 +60,13 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
 }
 
 /** An explicit read-only status view, available even after the local cart empties. */
-type Props = { code: string; table: string; feedbackAvailable?: boolean };
-export default function CustomerOrderStatus({ code, table, feedbackAvailable = false }: Props) {
-  return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table} feedbackAvailable={feedbackAvailable} />;
+type Props = { code: string; table: string; feedbackAvailable?: boolean; acknowledgedVisit?: AcknowledgedTableVisit | null };
+export default function CustomerOrderStatus({ code, table, feedbackAvailable = false, acknowledgedVisit = null }: Props) {
+  return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table}
+    feedbackAvailable={feedbackAvailable} acknowledgedVisit={acknowledgedVisit} />;
 }
 
-function ScopedCustomerOrderStatus({ code, table, feedbackAvailable }: Props) {
+function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, acknowledgedVisit }: Props) {
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -85,7 +95,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable }: Props) {
             observedSession.current = {code,table,id:order.session_id};
           }
           const previous = observedSession.current;
-          const next = currentCustomerOrderStatus(order, previous?.code === code && previous.table === table ? previous.id : null);
+          const next = currentCustomerOrderStatus(order, previous?.code === code && previous.table === table ? previous.id : null, acknowledgedVisit);
           if (retryButton.current && retryButton.current === document.activeElement) disclosure.current?.focus();
           setStatus(next);
           setReadError(false);
@@ -113,7 +123,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable }: Props) {
       document.removeEventListener('visibilitychange', onVisible);
       window.removeEventListener('online', onVisible);
     };
-  }, [expanded, code, table]);
+  }, [expanded, code, table, acknowledgedVisit]);
   return <section aria-labelledby={headingId} className={expanded ? 'basis-full min-w-0' : 'min-w-0'}>
     <h2 id={headingId} className="sr-only">Table {table} order status</h2>
     <button type="button" ref={disclosure} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"

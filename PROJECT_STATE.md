@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · recognize closure when the diner first opens Table order after checkout
+
+The staging Table 1 rehearsal confirmed order submission, service and manager closure. The guest tracker missed closure if it was first opened after checkout and the visit had already closed. This candidate keeps the acknowledged batch in the same tab and asks the existing status read to confirm it was served and the visit closed. The private feedback link still depends on restaurant availability.
+
 ## 8 December · do not create a new visit while replaying a closed-table receipt
 
 A matching order retry returns the saved receipt before a new table visit can be created. Applied and verified on protected staging as migration `20261208111646_reuse_closed_table_order_receipt`; production is unchanged. Hosted role and phone acceptance remain separate.

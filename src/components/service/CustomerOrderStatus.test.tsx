@@ -71,6 +71,16 @@ describe('post-dining feedback handoff',()=>{
     expect(html).not.toContain('Private previous dish');
     expect(html).not.toContain('450');
   });
+  it('recognizes a served receipt in the same visit even when the tracker was never opened', () => {
+    const receipt = { sessionId: 'same', batchIds: ['earlier-batch', 'batch'] };
+    expect(currentCustomerOrderStatus(closed, null, receipt)).toEqual({ kind: 'closed-visit' });
+    expect(currentCustomerOrderStatus(closed, null, { ...receipt, sessionId: 'different' })).toEqual({ kind: 'empty' });
+    expect(currentCustomerOrderStatus(closed, null, { ...receipt, batchIds: ['unrelated'] })).toEqual({ kind: 'empty' });
+    const cancelled = { ...closed.batches[0], id: 'earlier-batch', status: 'cancelled' as const };
+    expect(currentCustomerOrderStatus({ ...closed, batches: [...closed.batches, cancelled] }, null,
+      { ...receipt, batchIds: ['earlier-batch'] })).toEqual({ kind: 'empty' });
+    expect(currentCustomerOrderStatus(null, null, receipt)).toEqual({ kind: 'empty' });
+  });
   it('keeps earlier or unserved visits hidden and suppresses feedback links when disabled',()=>{
     expect(currentCustomerOrderStatus(closed,'different')).toEqual({kind:'empty'});
     expect(currentCustomerOrderStatus({...closed,batches:closed.batches.map(b=>({...b,status:'cancelled'}))},'same')).toEqual({kind:'empty'});
