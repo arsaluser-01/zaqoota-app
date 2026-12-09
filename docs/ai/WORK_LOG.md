@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · bound the structured-menu save wait
+
+- Reproduced a stalled browser save that left the approved JSON review locked in “Saving”. The view now enters its existing receipt recovery after 25 seconds, without an automatic second send or any new request key. The user can check the same approved rows; late replies and an abandoned view cannot update the screen.
+- Fixture typecheck and 13 focused checks passed, including the timed-out review, late receipt, safe retry, and restaurant switching. The disposable PostgreSQL replay returned the same receipt and kept one dish unavailable. No hosted menu was imported; there is no schema, payment, permission or production change.
+
 ## 9 December 2026 · bound the guest service acknowledgement
 
 - Reproduced an indefinitely disabled Sending control when a waiter-request acknowledgement never returned. The candidate uses the existing transport deadline, checks the saved receipt and allows only a manual retry with the same request key when still unconfirmed.

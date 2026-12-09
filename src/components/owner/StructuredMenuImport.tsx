@@ -2,11 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
 import { parseStructuredImportReceipt, structuredImportAttempt, structuredImportRejection, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
+import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { parseStructuredMenu, structuredMenuInstructions, structuredMenuTemplate, type StructuredDishRow } from '../../lib/structuredMenuImport';
 
 const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const normalized = (value: string) => value.normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+const importReceiptTimeoutMs = 25_000;
 
 export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   restaurantId: string; existing: { name: string }[]; onImported: () => void;
@@ -21,9 +23,10 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   const input = useRef<HTMLInputElement>(null);
   const pending = useRef<{ attempt: StructuredImportAttempt; payload: StructuredDishRow[] } | null>(null);
   const active = useRef(false);
+  const saveWait = useRef<AbortController | null>(null);
   useEffect(() => {
     active.current = true;
-    return () => { active.current = false; };
+    return () => { active.current = false; saveWait.current?.abort(); };
   }, []);
   const saving = useRef(false);
   const fileRead = useRef(0);
@@ -49,8 +52,11 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
   }
 
   async function save() {
-    if (!supabase || !rows || !selected.size || !sourceChecked || saving.current) return;
+    const client = supabase;
+    if (!client || !rows || !selected.size || !sourceChecked || saving.current) return;
     saving.current = true;
+    const request = new AbortController();
+    saveWait.current = request;
     setBusy(true); setNotice('Saving the approved menu…');
     const recovering = pending.current !== null;
     try {
@@ -59,10 +65,14 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
         pending.current = { attempt: structuredImportAttempt(null, restaurantId, payload), payload };
       }
       const { attempt, payload } = pending.current;
-      const { data, error } = await supabase.rpc('commit_menu_import', {
-        p_restaurant: restaurantId, p_request: attempt.id, p_rows: payload,
-      });
-      if (!active.current) return;
+      const { data, error } = await withTableConnectionDeadline(
+        async signal => await client.rpc('commit_menu_import', {
+          p_restaurant: restaurantId, p_request: attempt.id, p_rows: payload,
+        }).abortSignal(signal),
+        request.signal,
+        importReceiptTimeoutMs,
+      );
+      if (!active.current || request.signal.aborted) return;
       if (error) throw error;
       const result = parseStructuredImportReceipt(data, payload.length);
       if (!result) throw new Error('No valid import receipt');
@@ -73,7 +83,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       if (input.current) input.current.value = '';
       onImported();
     } catch (error) {
-      if (!active.current) return;
+      if (!active.current || request.signal.aborted) return;
       const rejection = structuredImportRejection(error, recovering);
       if (rejection || !pending.current) {
         pending.current = null;
@@ -89,7 +99,8 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       }
     } finally {
       saving.current = false;
-      if (active.current) setBusy(false);
+      saveWait.current = null;
+      if (active.current && !request.signal.aborted) setBusy(false);
     }
   }
 

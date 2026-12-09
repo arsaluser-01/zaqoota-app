@@ -8,3 +8,11 @@ it('keeps the unresolved import editable only after an authoritative receipt or 
   expect(source).toContain('disabled={busy || needsReceipt} onClick={() => { if (!pending.current)');
   expect(source).toContain("needsReceipt ? 'Check the same import'");
 });
+
+it('bounds the existing import receipt wait and stops listening when the view is left',()=>{
+  const source = readFileSync(new URL('./StructuredMenuImport.tsx',import.meta.url),'utf8');
+  expect(source).toContain('withTableConnectionDeadline(');
+  expect(source).toContain('}).abortSignal(signal)');
+  expect(source).toContain('saveWait.current?.abort()');
+  expect(source).toContain('if (!active.current || request.signal.aborted) return;');
+});

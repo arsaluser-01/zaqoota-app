@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · recover a stalled structured menu save
+
+The owner’s structured JSON import now stops waiting after 25 seconds if a save is not acknowledged. Reviewed rows stay locked and “Check the same import” reuses the same request and approved rows. Leaving the view cancels the browser’s wait, not a server-side save. No new upload, backend or schema behavior; reload recovery and hosted import acceptance remain separate.
+
 ## 9 December · recover when a guest service request does not acknowledge
 
 A guest can now recover from a stalled waiter-request acknowledgement without a new automatic send. The existing receipt check confirms arrival; if the request remains unconfirmed, the same request can be retried manually. Leaving a table ends the old wait without discarding its pending receipt.

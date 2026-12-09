@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify the structured menu receipt with a disposable fixture
+
+With an authorized staging owner and disposable JSON menu, keep the review open if Save cannot be confirmed, then use “Check the same import” to verify the existing receipt. Do not start a new import or change an existing restaurant’s menu. Physical-device checks and PDF/photo extraction are separate.
+
 ## 9 December · verify receipt lookup during a separately approved service rehearsal
 
 If a physical device or independent hosted test later has an approved disposable service request, check that an interrupted acknowledgement produces a clear result and manual retry cannot create a duplicate. Do not send a service request merely to verify that the deployment is live. Do not reuse the Table 1 order approval.
