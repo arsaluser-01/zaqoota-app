@@ -97,6 +97,7 @@ function Application() {
   cartScopeRef.current = cartScope;
   // In-memory only: a new scan has no checkout receipt from this tab.
   const [acknowledgedVisit, setAcknowledgedVisit] = useState<(AcknowledgedTableVisit & { scope: string }) | null>(null);
+  const [loyaltyAvailability, setLoyaltyAvailability] = useState<{ code: string; available: boolean } | null>(null);
   const [hasSavedBrowseDraft, setHasSavedBrowseDraft] = useState(false);
   const [cartItems, setCartItems] = useState<CartItem[]>(() =>
     route.code ? getLocalCart(route.code, route.tableId) : []
@@ -768,6 +769,7 @@ function Application() {
               menuItems={translatedMenu.items} onOpenPaidWater={openDish}
               orderStatus={route.code.toLowerCase() !== 'demo'
                 ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} feedbackAvailable={feedbackAvailable}
+                  loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
                   acknowledgedVisit={acknowledgedVisit?.scope === cartScope ? acknowledgedVisit : null} /> : undefined}
             />
           </Suspense>
@@ -909,7 +911,7 @@ function Application() {
         )}
         </>}
 
-        <MenuLoyalty key={route.code} code={route.code} />
+        <MenuLoyalty key={route.code} code={route.code} onAvailabilityChange={setLoyaltyAvailability} />
 
         {/* Quiet heritage footer */}
         <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">

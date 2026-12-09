@@ -20,6 +20,7 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
     <p className="text-sm">Rewards available: {rewards}</p>
     </> : <p className="text-sm">Earn {program.target} {program.target === 1 ? 'stamp' : 'stamps'} from eligible purchases for a reward.</p>}
     {program.minimum_minor > 0 && <p className="text-sm">Minimum purchase: {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
+    <p className="text-sm">Staff must verify an eligible paid purchase before adding a stamp.</p>
     {program.terms && <p className="whitespace-pre-wrap text-sm">{program.terms}</p>}
   </div>;
 }
@@ -53,7 +54,7 @@ export function LoyaltyEntrySummary({ program, memberBalance }: { program: Progr
   </summary>;
 }
 
-export function MenuLoyalty({ code }: { code: string }) {
+export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
   const key = 'zaqoota-loyalty:' + code;
   const credential = useRef<string | null>(null);
   const pendingJoin = useRef<string | null>(null);
@@ -69,6 +70,11 @@ export function MenuLoyalty({ code }: { code: string }) {
   const [activityPage, setActivityPage] = useState(0);
   const [activityBusy, setActivityBusy] = useState(false);
   const [activityError, setActivityError] = useState(false);
+  const available = card?.enabled === true;
+
+  useEffect(() => {
+    onAvailabilityChange?.({ code, available });
+  }, [available, code, onAvailabilityChange]);
 
   useEffect(() => {
     let mounted = true;
@@ -144,9 +150,9 @@ export function MenuLoyalty({ code }: { code: string }) {
     setPresented(result);
   }
 
-  if (!card) return null;
+  if (!card || !available) return null;
   const member = card.member;
-  return <details className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
+  return <details id="restaurant-loyalty" tabIndex={-1} className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
     <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} />
     <div className="space-y-3 border-t border-[#D9C99F] px-3 pb-3 pt-3 dark:border-[#455145]">
     <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} joined={!!member} />

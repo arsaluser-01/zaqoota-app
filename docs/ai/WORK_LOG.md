@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · make the loyalty path clear after closing
+
+- Signed-in QA confirmed the actual waiter and owner lifecycle and restored the staging Table 1 assignment. Its original diner tab missed the notice but served an older JS entry than the current alias. This remains an inconclusive current-build hosted closure test, not a pass or a proven current-code regression.
+- Verified closure now offers a loyalty-card shortcut only for the same restaurant’s enabled program. Staff verification copy applies to guests and cardholders. Seventeen UI and disposable dining tests plus the isolated database exercise passed: close creates no stamp, purchase minimum and staff award are enforced, replay and duplicates cannot add extra stamps, and redemption needs sufficient balance. No new hosted order, payment, stamp, reward or database change was made.
+
 ## 9 December 2026 · stabilize advanced recommendation rule labels
 
 - Signed-in QA found that a temporary Top Dishes add/reorder/remove changed an unrelated advanced rule’s label because the label used the underlying mixed-array index. Advanced labels now use a visible ordinal while edits and removal retain the original index. No priority or persistence behavior changed.

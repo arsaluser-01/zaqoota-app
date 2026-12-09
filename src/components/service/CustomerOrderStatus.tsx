@@ -30,7 +30,7 @@ const labels: Record<string, string> = {
   submitted: 'Waiting for restaurant', confirmed: 'Confirmed', served: 'Served', cancelled: 'Cancelled',
 };
 
-export function CustomerOrderStatusContent({ status, feedbackAvailable = false, refreshing = false, refreshFailed = false }: { status: CurrentStatus; feedbackAvailable?: boolean; refreshing?: boolean; refreshFailed?: boolean }) {
+export function CustomerOrderStatusContent({ status, feedbackAvailable = false, loyaltyAvailable = false, refreshing = false, refreshFailed = false }: { status: CurrentStatus; feedbackAvailable?: boolean; loyaltyAvailable?: boolean; refreshing?: boolean; refreshFailed?: boolean }) {
   if (status.kind === 'loading') return <p role="status">Checking your table order…</p>;
   if (status.kind === 'error') return <p role="status">{refreshing ? 'Checking your table order…' : 'Couldn’t check your table order. Try refreshing.'}</p>;
   if (status.kind === 'empty') return <p role="status">No current order is visible in this browser for this table.</p>;
@@ -41,6 +41,7 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
     {refreshNotice && <p>{refreshNotice}</p>}
     <p className="font-semibold">Your table visit has closed.</p>
     <p>Closing the table does not verify payment or award loyalty stamps.</p>
+    {loyaltyAvailable && <a className="block font-semibold underline underline-offset-2" href="#restaurant-loyalty">Find your loyalty card</a>}
     {feedbackAvailable && <a className="inline-flex min-h-11 items-center rounded-lg border border-current/30 px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2"
       href="#restaurant-feedback">Find private visit feedback</a>}
   </div>;
@@ -60,13 +61,13 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
 }
 
 /** An explicit read-only status view, available even after the local cart empties. */
-type Props = { code: string; table: string; feedbackAvailable?: boolean; acknowledgedVisit?: AcknowledgedTableVisit | null };
-export default function CustomerOrderStatus({ code, table, feedbackAvailable = false, acknowledgedVisit = null }: Props) {
+type Props = { code: string; table: string; feedbackAvailable?: boolean; loyaltyAvailable?: boolean; acknowledgedVisit?: AcknowledgedTableVisit | null };
+export default function CustomerOrderStatus({ code, table, feedbackAvailable = false, loyaltyAvailable = false, acknowledgedVisit = null }: Props) {
   return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table}
-    feedbackAvailable={feedbackAvailable} acknowledgedVisit={acknowledgedVisit} />;
+    feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} acknowledgedVisit={acknowledgedVisit} />;
 }
 
-function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, acknowledgedVisit }: Props) {
+function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvailable, acknowledgedVisit }: Props) {
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -135,7 +136,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, acknowledge
     </button>
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
-        feedbackAvailable={feedbackAvailable} />}
+        feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
         className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
         onClick={() => { if (!refreshing) refreshNow.current?.(); }}>Refresh order status</button>}

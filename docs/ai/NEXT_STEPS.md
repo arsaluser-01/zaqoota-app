@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify loyalty guidance and the current-build guest closure separately
+
+Use a newly loaded approved staging diner tab for any future disposable order: the previous unrefreshed tab loaded an older app bundle and cannot accept the current fix. Check that Table order offers the loyalty shortcut only on verified closure with rewards enabled. Do not award, redeem, record payment, join a real card, or submit feedback. The last approved Table 1 order has been served and closed; do not repeat it.
+
 ## 9 December · verify advanced-rule labels in an unsaved owner draft
 
 Use the accepted Arsal Staging Recommendations session and leave saved settings untouched. Check that the existing advanced rule’s label and values remain the same through temporary Top Dishes changes. Discard the draft, never save.

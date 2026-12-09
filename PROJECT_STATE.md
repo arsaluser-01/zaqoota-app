@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · clarify rewards after confirmed visit closure
+
+A verified closed visit now links to the restaurant’s Loyalty Card if a published program is already loaded. Closing is not payment or a stamp award; the card explains the required staff verification of an eligible paid purchase. No new write, backend rule, data or billing change.
+
 ## 9 December · number advanced recommendation rules independently
 
 Advanced rules now use their own visible numbering, so draft Top Dishes edits no longer renumber an unrelated rule. Editing and removal still address the original rule; billing, priorities, saving, and tenant data are untouched.
