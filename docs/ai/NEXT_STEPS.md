@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify advanced-rule labels in an unsaved owner draft
+
+Use the accepted Arsal Staging Recommendations session and leave saved settings untouched. Check that the existing advanced rule’s label and values remain the same through temporary Top Dishes changes. Discard the draft, never save.
+
 ## 9 December · check the owner’s Top Dishes with a keyboard
 
 With a legitimate staging owner and a disposable recommendation draft, move a dish to each boundary and use Show more with over 20 eligible dishes. Focus should stay on the moving dish or start at the new result. Do not save a real recommendation configuration; native assistive technology is a separate check.

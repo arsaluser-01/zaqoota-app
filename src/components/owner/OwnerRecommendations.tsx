@@ -8,7 +8,7 @@ import type { OwnerMenuItem } from '../../types/owner';
 import type { Category, MenuItem } from '../../types/menu';
 import { Recommendations } from '../Recommendations';
 import { OwnerTopDishes } from './OwnerTopDishes';
-import { addTopDish, isTopDishRule, moveTopDish, removeTopDish } from '../../lib/ownerTopDishes';
+import { addTopDish, advancedRecommendationRules, moveTopDish, removeTopDish } from '../../lib/ownerTopDishes';
 
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
@@ -178,8 +178,8 @@ export function OwnerRecommendations({ restaurantId, menu, categories, onCreateD
             onCreateDish={onCreateDish} recentDishId={recentDishId} />
           <h3 className="font-semibold">Advanced recommendation rules</h3>
           <p className="text-sm">Recognizable categories suggest complementary dishes automatically. Add pairings, category fallbacks, or exclusions. Priority 1 is highest.</p>
-          {settings.rules.map((rule, index) => isTopDishRule(rule) ? null : <fieldset className="min-w-0 space-y-2 rounded-xl border border-current/25 px-3 pb-3" key={index}>
-            <legend className="px-1 text-sm font-semibold">Rule {index + 1}</legend>
+          {advancedRecommendationRules(settings.rules).map(({ rule, index }, advancedIndex) => <fieldset className="min-w-0 space-y-2 rounded-xl border border-current/25 px-3 pb-3" key={index}>
+            <legend className="px-1 text-sm font-semibold">Rule {advancedIndex + 1}</legend>
             <div className="grid gap-2 sm:grid-cols-2">
               <label className="min-w-0 text-sm">When viewing or selecting
                 <select className={control + ' owner-menu-select'} value={rule.excluded ? 'exclude' : rule.from ? valueOf(rule.from) : ''} onChange={e => {
@@ -203,7 +203,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories, onCreateD
             </div>
             <button className={button} type="button" onClick={() => setSettings(previous => ({
               ...previous, rules: previous.rules.filter((_, i) => i !== index),
-            }))}>Remove rule {index + 1}</button>
+            }))}>Remove rule {advancedIndex + 1}</button>
           </fieldset>)}
           <div className="flex flex-wrap gap-2">
             <button className={button} type="button" disabled={settings.rules.length >= ruleLimit}

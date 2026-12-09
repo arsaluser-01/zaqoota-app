@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ruleLimit, type RecommendationRule } from './recommendations';
-import { addTopDish, moveTopDish, orderedTopDishRules, removeTopDish, topDishSearch, type TopDishCandidate } from './ownerTopDishes';
+import { addTopDish, advancedRecommendationRules, moveTopDish, orderedTopDishRules, removeTopDish, topDishSearch, type TopDishCandidate } from './ownerTopDishes';
 
 const r = 'restaurant-A';
 const dish = (id: string | number, name = String(id), values: Partial<TopDishCandidate> = {}): TopDishCandidate =>
@@ -37,6 +37,14 @@ describe('restaurant-curated Top Dishes', () => {
     const full = Array.from({ length: ruleLimit }, (_, i) => fallback('old-' + i));
     expect(addTopDish(r, menu, full, '1')).toBe(full);
     expect(addTopDish(r, menu, full.slice(1), '1')).toHaveLength(ruleLimit);
+  });
+
+  it('enumerates advanced rules in their own list while retaining the source indices for edits', () => {
+    const advanced: RecommendationRule = { from: { kind: 'dish', id: '1' }, to: { kind: 'dish', id: 'tea' }, priority: 4 };
+    const excluded: RecommendationRule = { ...fallback('tea'), excluded: true };
+    const original = [fallback('1'), advanced, fallback('tea'), excluded];
+    expect(advancedRecommendationRules(original)).toEqual([{ rule: advanced, index: 1 }, { rule: excluded, index: 3 }]);
+    expect(advancedRecommendationRules(removeTopDish(original, '1'))).toEqual([{ rule: advanced, index: 0 }, { rule: excluded, index: 2 }]);
   });
 
   it('removes only the curated association and preserves all other rules and dish records', () => {

@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · stabilize advanced recommendation rule labels
+
+- Signed-in QA found that a temporary Top Dishes add/reorder/remove changed an unrelated advanced rule’s label because the label used the underlying mixed-array index. Advanced labels now use a visible ordinal while edits and removal retain the original index. No priority or persistence behavior changed.
+- One mounted regression reproduced the staging symptom; fixture typecheck and seven scoped tests passed. No new hosted changes, saves, payment, data or production actions.
+
 ## 9 December 2026 · keep Top Dishes keyboard navigation in place
 
 - Reproduced focus left on an unavailable move action and lost when the last “Show more dishes” control disappeared. Focus now follows the same dish or, during pagination, the first new result. The order and save semantics are unchanged.

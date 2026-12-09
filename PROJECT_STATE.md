@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · number advanced recommendation rules independently
+
+Advanced rules now use their own visible numbering, so draft Top Dishes edits no longer renumber an unrelated rule. Editing and removal still address the original rule; billing, priorities, saving, and tenant data are untouched.
+
 ## 9 December · retain keyboard focus in owner Top Dishes
 
 In the owner recommendations draft, focus stays on the moved dish when reordering reaches the first or last rank, and Show more places focus on the first newly revealed result. Ordering rules and save behavior are unchanged.

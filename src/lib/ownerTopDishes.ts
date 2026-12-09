@@ -13,6 +13,10 @@ export function isTopDishRule(rule: RecommendationRule): boolean {
   return rule.from === null && !rule.excluded && rule.to.kind === 'dish' && Boolean(rule.to.id);
 }
 
+export function advancedRecommendationRules(rules: readonly RecommendationRule[]) {
+  return rules.flatMap((rule, index) => isTopDishRule(rule) ? [] : [{ rule, index }]);
+}
+
 export function orderedTopDishRules(rules: readonly RecommendationRule[]) {
   return rules
     .map((rule, index) => ({ rule, index }))
