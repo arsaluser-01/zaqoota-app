@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · distinguish import availability from a connection failure
+
+The PDF/photo entry point now reports a failed or stalled availability check with a Retry action and points to Structured menu import. A confirmed disabled result stays distinct. The retry checks only status; demo mode remains sample-only. No extraction, provider, authorization, or schema change.
+
 ## 9 December · recover uncertain PDF and photo menu saves
 
 PDF and photo import now preserves the approved rows while the save outcome is unknown. After a stalled save, “Check the same import” keeps the exact original request. Definitive first-attempt rejections let owners correct the reviewed rows. Mock extraction still cannot import real dishes. No extraction-provider or database changes.

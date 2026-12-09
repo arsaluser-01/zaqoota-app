@@ -14,6 +14,21 @@ type Summary = { imported: number; skipped: number };
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
 const importReceiptTimeoutMs = 25_000;
+type ImportAvailability = 'checking' | 'ready' | 'demo' | 'disabled' | 'unknown';
+const availabilityCopy: Record<ImportAvailability, string> = {
+  checking: 'Checking availability…',
+  ready: 'PDF and photo import is available.',
+  demo: 'PDF and photo import is in demo mode.',
+  disabled: 'AI menu import is disabled for now. You can still use Structured menu import.',
+  unknown: 'Could not check PDF and photo import. Retry or use Structured menu import.',
+};
+
+export function readImportAvailability(data: unknown, error: unknown): Exclude<ImportAvailability, 'checking'> {
+  if (error || !data || typeof data !== 'object') return 'unknown';
+  const { enabled, mocked } = data as Record<string, unknown>;
+  if (typeof enabled !== 'boolean' || typeof mocked !== 'boolean') return 'unknown';
+  return enabled ? (mocked ? 'demo' : 'ready') : 'disabled';
+}
 const blank = { category: null, name: '', description: null, price: '', currency: 'PKR', dietary: null, warning: null };
 const errors: Record<string, string> = {
   invalid_upload: 'The menu exceeds the page, image, or text limits.',
@@ -41,8 +56,10 @@ function approved(row: Row): Approved | null {
 export function OwnerMenuImport({ restaurantId, existing, categories, onImported }: {
   restaurantId: string; existing: { name: string }[]; categories: { name: string }[]; onImported: () => void;
 }) {
-  const [enabled, setEnabled] = useState<boolean | null>(null);
-  const [mocked, setMocked] = useState(false);
+  const [availability, setAvailability] = useState<ImportAvailability>('checking');
+  const [availabilityAttempt, setAvailabilityAttempt] = useState(0);
+  const availabilityStatus = useRef<HTMLParagraphElement>(null);
+  const mocked = availability === 'demo';
   const [sample, setSample] = useState(false);
   const [sourceChecked, setSourceChecked] = useState(false);
   const categoryListId = useId();
@@ -63,17 +80,26 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
 
   useEffect(() => {
     mounted.current = true;
+    return () => { mounted.current = false; saveWait.current?.abort(); };
+  }, []);
+
+  useEffect(() => {
+    setAvailability('checking');
     const api = supabase;
     if (!api) {
-      setEnabled(false);
-      return () => { mounted.current = false; };
+      setAvailability('disabled');
+      return;
     }
-    let active = true;
-    void api.functions.invoke('menu-import', { body: { action: 'status', restaurant: restaurantId } }).then(({ data }) => {
-      if (active) { setEnabled(data?.enabled === true); setMocked(data?.mocked === true); }
-    }).catch(() => { if (active) setEnabled(false); });
-    return () => { active = false; mounted.current = false; saveWait.current?.abort(); };
-  }, [restaurantId]);
+    const request = new AbortController();
+    void withTableConnectionDeadline(signal =>
+      api.functions.invoke('menu-import', { body: { action: 'status', restaurant: restaurantId }, signal }),
+    request.signal).then(({ data, error }) => {
+      if (!request.signal.aborted) setAvailability(readImportAvailability(data, error));
+    }).catch(() => {
+      if (!request.signal.aborted) setAvailability('unknown');
+    });
+    return () => request.abort();
+  }, [restaurantId, availabilityAttempt]);
 
   async function choose(candidate: File[]) {
     const selection = ++fileSelection.current;
@@ -88,7 +114,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   }
 
   async function extract() {
-    if (!supabase || mocked || !files.length || progress) return;
+    if (!supabase || availability !== 'ready' || !files.length || progress) return;
     setNotice('');
     setProgress('Preparing menu…');
     try {
@@ -189,20 +215,24 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
     <h2 className="text-xl font-bold">PDF and photo menu import</h2>
     {mocked && <p className="rounded-xl border border-amber-500/50 p-3 text-sm font-semibold">Demo mode: file extraction is not active here. Try an unsavable sample to see the review workflow. To import a real menu without AI, use Structured menu import.</p>}
-    {enabled && mocked && !rows && <button type="button" className={button} onClick={() => {
+    <p ref={availabilityStatus} tabIndex={-1} role="status" className="text-sm">{availabilityCopy[availability]}</p>
+    {availability === 'unknown' && <button type="button" className={button} onClick={() => {
+      availabilityStatus.current?.focus();
+      setAvailability('checking');
+      setAvailabilityAttempt(value => value + 1);
+    }}>Retry availability check</button>}
+    {mocked && !rows && <button type="button" className={button} onClick={() => {
       setRows(extractionReviewDemo.map(dish => toRow(dish, new Set())));
       setSample(true);
       setNotice('');
     }}>Preview sample rows</button>}
-    {enabled === null && <p role="status">Checking availability…</p>}
-    {enabled === false && <p>AI menu import is disabled for now.</p>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {progress && <p role="status" aria-live="polite">{progress}</p>}
     {summary && <div className="space-y-2">
       <p role="status">{summary.imported} dishes saved as unavailable; {summary.skipped} duplicates skipped.</p>
       <button className={button} onClick={() => { setSummary(null); setNotice(''); }}>Import another menu</button>
     </div>}
-    {enabled && !mocked && !rows && !summary && <div className="space-y-3">
+    {availability === 'ready' && !rows && !summary && <div className="space-y-3">
       <p className="text-sm">Choose one PDF or up to four JPEG, PNG or WebP photos. PDFs can contain up to four pages. Limit 12 MB per file and 24 MB total.</p>
       <p className="text-sm">Extraction can miss or misread text, especially on scans or photos. Only basic dish fields are drafted; use structured JSON for bilingual fields, sizes and add-ons.</p>
       <div className="rounded-xl border border-dashed border-current/25 p-3" onDragOver={event => event.preventDefault()}

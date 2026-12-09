@@ -1,5 +1,10 @@
 # Work log
 
+## 9 December 2026 · make failed menu import availability retryable
+
+- A failed status request previously looked like a disabled feature, and a silent request could hang on “Checking availability”. The owner now gets a retryable unknown state distinct from confirmed disabled, demo and available states. A late response cannot affect another attempt or restaurant; keyboard focus stays on the status while it updates.
+- Four mounted regressions failed on the baseline and passed on the candidate. Fixture typecheck and 25 focused checks passed. Tested with synthetic status and file data only; no hosted upload, extraction, menu write, permission or production change.
+
 ## 9 December 2026 · prevent uncertain PDF/photo imports from becoming new saves
 
 - A lost save response previously left “Back to review” enabled; changing rows could create a new request before the first save was known. A stalled response could leave the screen waiting indefinitely. The candidate limits the wait, locks the reviewed selection while uncertain, and exposes a manual check using the exact id and payload. A definitive first rejection still permits editing; a rejected receipt check does not.

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · verify the PDF/photo availability control without uploading
+
+Use a permitted signed-in owner to verify the availability message. Check failure and retry with disposable browser fixtures rather than disrupting hosted services. A status check must not extract, upload or save a menu.
+
 ## 9 December · verify PDF and photo save recovery
 
 Use an explicitly authorized disposable staged menu with extraction enabled to verify the commit step. Preserve the reviewed screen while confirming the original request, and do not repeat extraction or update a real menu just to check rollout. Demo sample rows remain non-importable.

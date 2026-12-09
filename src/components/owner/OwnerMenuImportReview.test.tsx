@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { OwnerMenuImport } from './OwnerMenuImport';
+import { OwnerMenuImport, readImportAvailability } from './OwnerMenuImport';
 import { StructuredMenuImport } from './StructuredMenuImport';
 
 vi.mock('../../lib/supabase', () => ({ supabase: null }));
@@ -35,4 +35,17 @@ it('keeps the PDF and photo import review locked until the existing receipt can 
   expect(source).toContain('structuredImportRejection(error, needsReceipt)');
   expect(source).toContain('disabled={Boolean(progress) || needsReceipt}');
   expect(source).toContain("needsReceipt ? 'Check the same import'");
+});
+
+it('distinguishes confirmed disabled, demo and live import availability', () => {
+  expect(readImportAvailability({ enabled: false, mocked: true }, null)).toBe('disabled');
+  expect(readImportAvailability({ enabled: true, mocked: true }, null)).toBe('demo');
+  expect(readImportAvailability({ enabled: true, mocked: false }, null)).toBe('ready');
+});
+
+it('never treats a failed or malformed availability response as a valid status', () => {
+  expect(readImportAvailability({ enabled: false, mocked: true }, Error('offline'))).toBe('unknown');
+  expect(readImportAvailability({ enabled: true }, null)).toBe('unknown');
+  expect(readImportAvailability({ enabled: 'true', mocked: false }, null)).toBe('unknown');
+  expect(readImportAvailability(null, null)).toBe('unknown');
 });
