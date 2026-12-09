@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 9 December · reconcile guest service status after reconnect
+
+When a separately authorized staging or native-phone check already has test service requests, preserve the same tab and verify receipt updates after reconnect without sending new requests. Isolated tests covered a stuck read and leaving a table. They do not verify background phone notifications.
+
 ## 9 December · verify guest photo recovery on a phone
 
 During the read-only physical-phone menu check, use an approved fixture whose dish or deal has a photo. Keep the menu open as the connection returns; verify that an already-visible placeholder can recover without reloading the menu. Report browser/OS, not a speed estimate. Do not alter the catalog, price, cart or orders.

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 9 December · bound guest service-status reads
+
+A stalled receipt read could prevent all table-service statuses from refreshing. Status reads now use the existing table-connection deadline. A failed status keeps its last confirmed value and can recover on the next refresh; leaving the table ends the old status read. This is read-only and does not send another waiter request.
+
 ## 9 December · recover guest menu photos when connectivity returns
 
 An open menu card could keep its placeholder indefinitely if the photo request failed while offline. The card now retries that same photo once after reconnecting. Unavailable or failing photos retain the fallback; offer price and selection are unchanged.

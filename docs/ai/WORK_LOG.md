@@ -1,5 +1,11 @@
 # Work log
 
+## 9 December 2026 · prevent stalled guest service receipts from freezing other statuses
+
+- With two disposable table-service receipts visible, a single nonresponsive status read held the entire refresh indefinitely. The completed bill request remained shown as waiting, reconnect kept skipping the refresh, and no stage write was needed to reproduce it.
+- Existing table deadline now bounds each read and cancels old scope on cleanup. The healthy receipt updates by the deadline, the stale receipt remains labeled as last known when refresh fails, and reconnect can recover. A late response cannot overwrite a recovered value or enter another table.
+- Seven focused checks plus fixture TypeScript passed. Only status reads changed; no orders, staff requests, payment, settings, SQL policy or notification transport was changed or exercised.
+
 ## 9 December 2026 · recover menu and offer photos after reconnect
 
 - Reproduced the stuck placeholder on the exact #205 guest offer component: offline image error preserved the readable title and price, but reconnect did not restore the same lazy image. No staging device or CDN failure was forced.

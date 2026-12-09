@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '../../lib/supabase';
+import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
 
 import { bottledWaterItem, noTableWater, readTableWater, type TableWater } from '../../lib/tableWater';
@@ -127,22 +128,25 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   useEffect(() => {
     const client = supabase;
     if (!client || !tokenSignature) return;
-    let active = true;
+    const scope = new AbortController();
     let loading = false;
     const refresh = async () => {
-      if (!active || loading || document.hidden) return;
+      if (scope.signal.aborted || loading || document.hidden) return;
       loading = true;
       try {
         const activeTokens = tokensRef.current.filter(token => !['completed', 'expired'].includes(receiptsRef.current[token]?.status ?? ''));
         const results = await Promise.all(activeTokens.map(async token => {
           try {
-            const { data, error } = await client.rpc('service_status', { p_token: token });
+            const { data, error } = await withTableConnectionDeadline(
+              async signal => await client.rpc('service_status', { p_token: token }).abortSignal(signal),
+              scope.signal,
+            );
             return { token, receipt: !error && isReceipt(data) ? data : null, failed: Boolean(error) || (data != null && !isReceipt(data)) };
           } catch {
             return { token, receipt: null, failed: true };
           }
         }));
-        if (!active) return;
+        if (scope.signal.aborted) return;
         setStatusIssue(results.some(row => row.failed));
         const updates = results.flatMap(row => row.receipt ? [[row.token, row.receipt] as const] : []);
         let confirmedRetry = false;
@@ -172,7 +176,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
     window.addEventListener('online', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
-      active = false;
+      scope.abort();
       window.clearInterval(timer);
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
