@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: compact waiter order cards
+
+Each waiter table remains one card. New and ready-to-serve orders stay individually actionable in compact rows; cancellation reasons and past orders open on demand. Individual order IDs, application permissions, and backend transitions are unchanged.
+
 ## 10 December · candidate: waiter mobile ordering
 
 On phones, tapping a dish opens its options in a bottom sheet with quantity and Add to draft always within reach. Build order jumps past the queue. The desktop side panel stays in place, and Alerts remain visible on the mobile navigation. No schema, route, or permission changes.
