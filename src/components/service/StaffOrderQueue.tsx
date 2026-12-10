@@ -17,6 +17,18 @@ type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
 
 type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number };
 
+export function classifyWaiterOrderRows<T extends Pick<TableOrderBatch, 'status'>>(orders: readonly T[], sessionStatus: StaffSession['status']) {
+  const toConfirm: T[] = [];
+  const toServe: T[] = [];
+  const orderHistory: T[] = [];
+  for (const order of orders) {
+    if (sessionStatus === 'open' && order.status === 'submitted') toConfirm.push(order);
+    else if (sessionStatus === 'open' && order.status === 'confirmed') toServe.push(order);
+    else orderHistory.push(order);
+  }
+  return { toConfirm, toServe, orderHistory };
+}
+
 export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
@@ -171,8 +183,51 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   }, [coverageRevision, refresh]);
 
   const groups = queue ? staffSessionGroups(queue.sessions, queue.orders, tableScope) : null;
+  function renderWaiterOrder(order: TableOrderBatch, actionable: boolean) {
+    const pending = order.status === 'submitted';
+    const label = pending ? 'To confirm' : order.status === 'confirmed' ? 'To serve' : staffOrderStatus[order.status];
+    const tone = pending ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100' :
+      order.status === 'confirmed' ? 'bg-sky-100 text-sky-950 dark:bg-sky-950/60 dark:text-sky-100' :
+      'bg-[#F0F4F1] text-[#3D5346] dark:bg-[#2A342E] dark:text-[#D6E3D8]';
+    const primary = pending ? 'Confirm order' : 'Mark served';
+    return <li key={order.id} data-order-row={order.id} className="space-y-2 py-3">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <h4 className="text-sm font-extrabold">Order {order.batch_no}</h4>
+        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
+        <span className="ml-auto whitespace-nowrap text-sm font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
+      </div>
+      {order.submitted_by && <p className="break-words text-xs text-[#636D64] dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
+      <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
+        <div className="flex items-baseline justify-between gap-2"><span className="min-w-0 break-words">{line.quantity} × {line.name}</span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
+        {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
+      </li>)}</ul>
+      {actionable && <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <button type="button" className={button + ' shrink-0 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
+          aria-label={`${primary}, order ${order.batch_no}, table ${order.table_key}`}
+          disabled={busy !== null} onClick={() => void transition(order, pending ? 'accept' : 'serve')}>
+          {busy === order.id && !verifying ? 'Saving…' : primary}
+        </button>
+        <details name="waiter-order-cancellation" className="min-w-0 flex-1 open:basis-full">
+          <summary className="flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-sm font-semibold text-rose-700 focus-visible:outline focus-visible:outline-2 dark:text-rose-300">Cancel…<span className="sr-only"> order {order.batch_no}, table {order.table_key}</span></summary>
+          <div className="space-y-2 rounded-xl border border-rose-500/30 p-3">
+            <label className="block space-y-1 text-xs font-semibold"><span>Reason for cancelling order {order.batch_no}</span>
+              <input className="min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 text-sm" maxLength={240}
+                value={reasons[order.id] ?? ''} onChange={event => setReasons(previous => ({ ...previous, [order.id]: event.target.value }))}
+                placeholder="Required for cancellation" />
+            </label>
+            <button type="button" className={button + ' border-rose-500/40 text-rose-700 dark:text-rose-300'}
+              disabled={busy !== null || !reasons[order.id]?.trim()}
+              onClick={() => void transition(order, 'cancel')}>Cancel order {order.batch_no}</button>
+          </div>
+        </details>
+      </div>}
+      {order.cancellation_reason && <p className="break-words text-xs text-rose-700 dark:text-rose-300">Cancelled: {order.cancellation_reason}</p>}
+    </li>;
+  }
+
   const renderSession = ({ session, orders }: { session: StaffSession; orders: TableOrderBatch[] }) => {
-      const hasOpenOrders = orders.some(order => order.status === 'submitted' || order.status === 'confirmed');
+    const { toConfirm, toServe, orderHistory } = classifyWaiterOrderRows(orders, session.status);
+    const hasOpenOrders = orders.some(order => order.status === 'submitted' || order.status === 'confirmed');
       return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {session.table_key} · {session.status === 'open' ? 'Active session' : 'Closed session'}</p>
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time></p>
@@ -190,7 +245,21 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             attest={canClose} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
         </div>}
         {orders.length === 0 && <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">No order batches in this session yet.</p>}
-        {orders.map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
+        {role === 'waiter' && <>
+          {(toConfirm.length > 0 || toServe.length > 0) && <ul aria-label="Orders that need action" className="divide-y divide-current/15 border-y border-current/15">
+            {toConfirm.map(order => renderWaiterOrder(order, true))}
+            {toServe.map(order => renderWaiterOrder(order, true))}
+          </ul>}
+          {orderHistory.length > 0 && <details className="rounded-xl border border-current/15 px-3">
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">
+              Order history ({orderHistory.length})<span className="ml-2 text-xs font-normal">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</span>
+            </summary>
+            <ul aria-label="Order history" className="divide-y divide-current/15 border-t border-current/15">
+              {orderHistory.map(order => renderWaiterOrder(order, false))}
+            </ul>
+          </details>}
+        </>}
+        {role !== 'waiter' && orders.map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {staffOrderStatus[order.status]}</h3>
             <span className="text-sm font-extrabold">{formatPrice(order.estimated_total)}</span></div>
           {order.submitted_by && <p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
@@ -229,7 +298,3 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     {groups && groups.history.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3">
       <summary className="cursor-pointer font-bold">Recent closed sessions ({groups.history.length})</summary>
       {groups.history.map(renderSession)}
-    </details>}
-    <StaffAssistedOrder key={JSON.stringify([restaurant, tableScope])} restaurant={restaurant} tableScope={tableScope} onSubmitted={() => void refresh()} />
-  </section>;
-}
