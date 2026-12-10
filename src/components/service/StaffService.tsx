@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 16900)
+Total output lines: 878
+
 import MyWaiterRatings from './MyWaiterRatings';
 import SharedFloorQueue from './SharedFloorQueue';
 import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
@@ -76,8 +79,8 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
 
   return (
     <main className="min-h-screen bg-[#FAF8F5] px-3 py-4 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB] sm:px-6 sm:py-7">
-      <div className="mx-auto max-w-5xl space-y-5">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6E2D8] bg-white px-4 py-3 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:px-6">
+      <div className={`mx-auto max-w-5xl ${restaurant?.role === 'waiter' ? 'space-y-2 sm:space-y-5' : 'space-y-5'}`}>
+      <header className={`flex-wrap items-center justify-between gap-3 rounded-3xl border border-[#E6E2D8] bg-white px-4 py-3 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:px-6 ${restaurant?.role === 'waiter' ? 'hidden sm:flex' : 'flex'}`}>
         <div className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#283618] text-[#EADCB9] dark:bg-[#C5A059] dark:text-[#131714]"><Utensils aria-hidden="true" size={20} /></span>
           <div><p className="text-[10px] font-extrabold uppercase tracking-[.2em] text-[#636D64] dark:text-[#9BA69C]">Zaqoota · Team</p><h1 className="font-heading text-lg font-extrabold">Service workspace</h1></div>
@@ -87,11 +90,12 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
           {restaurant?.role !== 'waiter' && <button className={button} onClick={onLogout}>Sign out</button>}
         </div>
       </header>
-      {restaurant && <section className="rounded-3xl bg-[#283618] p-5 text-[#FAF8F5] shadow-sm dark:border dark:border-[#C5A059]/30 sm:p-7">
+      {restaurant?.role === 'waiter' && <h1 className="sr-only sm:hidden">Service workspace</h1>}
+      {restaurant && <section className={`rounded-3xl bg-[#283618] text-[#FAF8F5] shadow-sm dark:border dark:border-[#C5A059]/30 sm:p-7 ${restaurant.role === 'waiter' ? 'px-4 py-2' : 'p-5'}`}>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-widest text-[#EADCB9]">{restaurant.role === 'owner' ? 'Owner operations' : restaurant.role === 'manager' ? 'Manager operations' : 'Waiter shift'}</p>
             <h2 className="mt-1 font-heading text-2xl font-extrabold sm:text-3xl">{restaurant.name}</h2>
-            <p className="mt-2 max-w-xl text-sm text-[#FAF8F5]/80">{restaurant.role === 'owner' ? 'Monitor table requests and manage your service team.' : restaurant.role === 'manager' ? 'Oversee requests, table assignments and waiter activity.' : 'Your assigned tables and service queue, at a glance.'}</p>
+            <p className={`mt-2 max-w-xl text-sm text-[#FAF8F5]/80 ${restaurant.role === 'waiter' ? 'hidden sm:block' : ''}`}>{restaurant.role === 'owner' ? 'Monitor table requests and manage your service team.' : restaurant.role === 'manager' ? 'Oversee requests, table assignments and waiter activity.' : 'Your assigned tables and service queue, at a glance.'}</p>
           </div>
           {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-[#FAF8F5]/80"><span>Restaurant</span>
             <select className="min-h-[44px] w-full rounded-xl border border-[#E6E2D8] bg-white px-3 text-sm text-[#1C2520] dark:border-white/25 dark:bg-[#1B211C] dark:text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
@@ -459,7 +463,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
               </div>}
             </article>
   );
-  const alertPreferences=(<details className="w-full min-w-0 rounded-xl border border-current/20 p-2" open={restaurant.role !== 'waiter' || undefined}>
+  const alertPreferences=(<details className={`w-full min-w-0 rounded-xl border border-current/20 p-2 ${restaurant.role === 'waiter' && view !== 'requests' ? 'hidden sm:block' : ''}`} open={restaurant.role !== 'waiter' || undefined}>
           <summary className="cursor-pointer px-1 py-1 text-sm font-semibold">Alert settings</summary>
           <div className="mt-2 space-y-2">
           <div className="flex flex-wrap gap-2">
@@ -481,43 +485,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
               soundHealth === 'resumed' ? 'Audio resumed. Tap Test sound to verify.' :
               soundHealth === 'failed' ? 'Could not verify sound. Check the queue and test again.' : ''}
           </p>}
-          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{soundTest}</p>}
-          <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Keep this workspace open for sound. Background or locked-screen delivery is not guaranteed.</p>
-          {browserAlertTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{browserAlertTest}</p>}
-          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
-            {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
-              browserAlertResult === 'requested' ? 'The browser accepted the last alert request, but delivery is not confirmed. ' :
-              'Permission is granted; no live alert has been attempted on this page. '}
-            Browser alerts need this page open. The test is silent and does not verify locked-screen delivery.
-          </p>}
-          </div>
-          </details>);
-  return (
-    <section aria-labelledby="service-queue" className={`space-y-4 ${restaurant.role === 'waiter' ? 'pb-24 sm:pb-0' : ''}`}>
-      {view==='profile' ? null : restaurant.role === 'waiter' ? <div aria-label="Service requests at a glance" className="grid grid-cols-3 gap-1.5 sm:gap-3">
-        {([{ title:'Waiting',count:pendingCount,tone:'new' },{ title:'In hand',count:mineCount,tone:'active' },{ title:'Done',count:doneCount,tone:'quiet' }] as const).map(stat=>
-          <div key={stat.title} className={'min-w-0 rounded-xl border px-2 py-2 sm:px-4 '+attentionStyles[stat.tone].surface}>
-            <p className="text-xs font-semibold">{stat.title}</p>
-            <strong className="block text-xl tabular-nums">{requests === null ? '…' : stat.count}</strong>
-          </div>)}
-      </div> : <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <SummaryCard icon={<Clock3 size={18} />} label="Waiting" value={pendingCount} tone="amber" />
-        <SummaryCard icon={<Users size={18} />} label="Accepted by me" value={mineCount} tone="olive" />
-        <SummaryCard icon={<CheckCheck size={18} />} label="Recently completed" value={doneCount} tone="green" />
-      </div>}
-      <div className="overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 py-4 dark:border-[#2F3B32] sm:px-6">
-          <div><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view==='profile'?'Waiter profile':'Service requests'}</h2>
-            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
-          {restaurant.role==='waiter'
-            ? <button type="button" className={button+' inline-flex items-center gap-2'} aria-pressed={view==='profile'}
-              onClick={()=>navigateWorkspace(view==='profile'?'tables':'profile')}><UserRoundCog size={16} aria-hidden="true" />
-              {view==='profile'?'Back to floor':'Profile'}</button>
-            : null}
-          {view!=='profile' && alertPreferences}
-        </div>
-        {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
-        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} onChange={navigateWorkspace} />
+          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark…900 tokens truncated…view} pendingCount={attentionCount} onChange={navigateWorkspace} />
         {restaurant.role === 'waiter' && (view==='requests'||view==='tables'||view==='orders') &&
           <div className="px-4 empty:hidden sm:px-6">
             <SharedFloorQueue restaurant={restaurant.id} tableScope={selectedTable}
@@ -578,7 +546,7 @@ export function WorkspaceNavigation({ role, owner, view, pendingCount, onChange 
 
   if (role === 'waiter') return <>
     <nav aria-label="Waiter workspace" className="hidden gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:flex sm:px-6">{tabs(false)}</nav>
-    <nav aria-label="Waiter workspace" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-3 pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 sm:hidden">{tabs(true)}</nav>
+    <nav aria-label="Waiter workspace" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 sm:hidden">{tabs(true)}</nav>
   </>;
   return <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">{tabs(false)}</nav>;
 }
