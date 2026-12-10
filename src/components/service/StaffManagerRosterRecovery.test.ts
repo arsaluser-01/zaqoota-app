@@ -9,7 +9,7 @@ describe('manager roster recovery contract', () => {
     expect(panel).toContain('}>Refresh roster</button>');
     expect(panel).toContain('aria-disabled={busy || loadingRoster}');
     expect(panel).toContain('Showing the last confirmed roster. Refresh it before changing assignments.');
-    expect(panel).toContain("rosterNeedsReview ? 'Last confirmed responsibility' : 'Current responsibility'");
+    expect(panel).toContain("rosterNeedsReview ? 'Last confirmed fixed assignment' : 'Fixed assignment'");
   });
 
   it('pauses assignment actions until the roster has been read again', () => {
