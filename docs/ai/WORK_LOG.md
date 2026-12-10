@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · remove hidden mobile dish options
+
+- Reproduced off-screen customization in the signed-in waiter browser at 320 and 390 CSS px; no order was made. Added the compact modal, quantity footer, order shortcut, and room around the fixed mobile navigation.
+- Sixteen focused tests passed locally. Isolated Chromium exercised 320, 390, 430 and desktop 1024 CSS px. At the two narrowest widths the fixture verified table selection, customizable draft, submission, confirmation, service, waiter bill permission, alert handling, shift controls, profile and the scanner's manual fallback.
+
 ## 10 December 2026 · connect guest feedback to verified waiter and owner reports
 
 - Added same-visit eligibility, reliable QR table labels, separate optional waiter rating, owner summaries, and each waiter’s private self summary in Profile beside name editing. Alerts remain on the main workspace. No attribution from mixed serving actors; optional Google reviews remain independent of score.
