@@ -22,7 +22,7 @@ test('distinguishes disabled, not configured, unchecked and unavailable states',
  expect(guestSetupLabel(null,'unchecked')).toBe('Not checked');
  expect(guestSetupLabel(false,'unavailable')).toBe('Unavailable');
 });
-test('pairs each restaurant shortcut with a focusable tool region',()=>{
+test('pairs each restaurant tab with a focusable tool panel and defers unopened contents',()=>{
  const html=renderToStaticMarkup(<AdminRestaurantSections sections={{
   catalog:'C',orders:'O',reports:'R',guest:'G',support:'S',billing:'B',
  }} />);
@@ -30,5 +30,7 @@ test('pairs each restaurant shortcut with a focusable tool region',()=>{
  const ids=[...html.matchAll(/aria-controls="([^"]+)"/g)].map(match=>match[1]);
  expect(ids).toHaveLength(6);
  for(const id of ids) expect(html).toContain('id="'+id+'"');
- expect(html.match(/tabindex="-1"/g)).toHaveLength(6);
+ expect(html.match(/role="tabpanel"/g)).toHaveLength(6);
+ expect(html.match(/aria-selected="true"/g)).toHaveLength(1);
+ expect(html.match(/ hidden=""/g)).toHaveLength(5);
 });

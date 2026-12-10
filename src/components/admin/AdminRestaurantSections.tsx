@@ -1,33 +1,61 @@
-import React, { useId, useRef, type ReactNode } from 'react';
+import React, { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { ArrowRight, ClipboardList, Flag, Gift, ReceiptText, Store, Wrench } from 'lucide-react';
 
-const labels = {
-  catalog: 'Catalog',
-  orders: 'Order value',
-  reports: 'Listing reports',
-  guest: 'Rewards & feedback',
-  support: 'Support checks',
-  billing: 'Billing',
+const tools = {
+  catalog: { label:'Catalog', hint:'Published dishes and linked media', icon:Store },
+  orders: { label:'Order value', hint:'In-app amounts and order status', icon:ClipboardList },
+  reports: { label:'Listing reports', hint:'Review reports and listing holds', icon:Flag },
+  guest: { label:'Rewards & feedback', hint:'Guest program and review setup', icon:Gift },
+  support: { label:'Support checks', hint:'Menu, QR, staff and AR', icon:Wrench },
+  billing: { label:'Billing', hint:'Agreements, charges and history', icon:ReceiptText },
 } as const;
-type SectionKey = keyof typeof labels;
+type SectionKey = keyof typeof tools;
+const keys = Object.keys(tools) as SectionKey[];
+
 export function AdminRestaurantSections({ sections }: { sections: Record<SectionKey, ReactNode> }) {
   const id = useId();
-  const regions = useRef<Partial<Record<SectionKey, HTMLElement>>>({});
-  const keys = Object.keys(labels) as SectionKey[];
-  return <div className="min-w-0 space-y-4">
-    <nav aria-label="Restaurant tools" className="flex flex-wrap gap-2 rounded-2xl border border-[#D7DCCF] bg-white p-2 dark:border-[#44564A] dark:bg-[#1A201B]">
-      {keys.map(key => <button key={key} type="button" aria-controls={id + '-' + key}
-        className="min-h-11 rounded-xl border border-[#D7DCCF] px-3 py-2 text-sm font-semibold hover:bg-[#EEF1E9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6B36] dark:border-[#44564A] dark:hover:bg-[#2C3E33] dark:focus-visible:outline-[#E8C079]"
-        onClick={() => {
-          const region = regions.current[key];
-          region?.focus({ preventScroll: true });
-          region?.scrollIntoView({ block: 'start' });
-        }}>{labels[key]}</button>)}
-    </nav>
-    {keys.map(key => <section key={key} id={id + '-' + key} ref={node => {
-      if (node) regions.current[key] = node;
-      else delete regions.current[key];
-    }} aria-label={labels[key]} tabIndex={-1} className="min-w-0 scroll-mt-24 rounded-xl">
-      {sections[key]}
+  const [current,setCurrent] = useState<SectionKey>('catalog');
+  const [visited,setVisited] = useState<ReadonlySet<SectionKey>>(()=>new Set(['catalog']));
+  const tabs=useRef<Partial<Record<SectionKey,HTMLButtonElement>>>({});
+  function activate(key: SectionKey) {
+    setCurrent(key);
+    setVisited(previous=>previous.has(key)?previous:new Set([...previous,key]));
+  }
+  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, key: SectionKey) {
+    const index = keys.indexOf(key);
+    const next = event.key==='Home' ? keys[0] : event.key==='End' ? keys[keys.length-1]
+      : event.key==='ArrowLeft' ? keys[(index+keys.length-1)%keys.length]
+      : event.key==='ArrowRight' ? keys[(index+1)%keys.length] : null;
+    if (!next) return;
+    event.preventDefault();
+    activate(next);
+    tabs.current[next]?.focus();
+  }
+  return <div className="admin-tools min-w-0">
+    <div className="admin-surface admin-tool-index">
+      <div className="admin-section-lead">
+        <h3>Restaurant tools</h3>
+        <p>Choose one area to work in. Switching tools keeps your place in the others.</p>
+      </div>
+      <div role="tablist" aria-label="Restaurant tools" className="admin-tool-grid">
+        {keys.map(key=>{
+          const {label,hint,icon:Icon}=tools[key];
+          const tab = id + '-tab-' + key;
+          const region = id + '-panel-' + key;
+          return <button ref={node=>{if(node)tabs.current[key]=node;else delete tabs.current[key];}} key={key}
+            type="button" role="tab" id={tab} aria-label={label} aria-selected={current===key}
+            aria-controls={region} tabIndex={current===key?0:-1} className="admin-tool-choice"
+            onClick={()=>activate(key)} onKeyDown={event=>onKeyDown(event,key)}>
+            <span className="admin-tool-icon"><Icon aria-hidden="true" size={18}/></span>
+            <span className="min-w-0"><strong>{label}</strong><small>{hint}</small></span>
+            <ArrowRight aria-hidden="true" size={15} className="admin-tool-arrow"/>
+          </button>;
+        })}
+      </div>
+    </div>
+    {keys.map(key => <section key={key} id={id + '-panel-' + key} role="tabpanel"
+      aria-labelledby={id + '-tab-' + key} tabIndex={0} hidden={current!==key} className="admin-tool-panel">
+      {visited.has(key) ? sections[key] : null}
     </section>)}
   </div>;
 }

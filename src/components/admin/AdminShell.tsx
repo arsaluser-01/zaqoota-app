@@ -73,9 +73,9 @@ export default function AdminShell({
           ref={sidebar}
         >
           <div className="admin-wordmark">
-            <span className="admin-symbol">Z</span>
+            <span className="admin-symbol" aria-hidden="true">F</span>
             <div>
-              <strong>Zaqoota</strong>
+              <strong>FoodLantern</strong>
               <small>OPERATIONS CONSOLE</small>
             </div>
           </div>
@@ -162,16 +162,16 @@ export default function AdminShell({
         </header>
         <div className="admin-content">
           {allowed && (
-            <div className="admin-page-heading">
+            <div className="admin-page-heading" data-restaurant-detail={selected || undefined}>
               <div>
-                <p className="admin-eyebrow">RESTAURANT OPERATIONS</p>
+                <p className="admin-eyebrow">FOODLANTERN ADMIN</p>
                 <h1 ref={heading} tabIndex={-1}>{title}</h1>
                 <p>
                   {selected
-                    ? 'Manage the agreement, access and financial records in one place.'
+                    ? 'Review catalog, guest tools, operations and billing for this restaurant.'
                     : view === 'overview'
-                      ? 'A clear view of your restaurants, agreements and payments.'
-                      : 'Find a restaurant and manage its service with confidence.'}
+                      ? 'Spot issues, review agreements and open a restaurant workspace.'
+                      : 'Search, filter and open a restaurant’s tools in one click.'}
                 </p>
               </div>
               <span className="admin-secure">
@@ -180,10 +180,18 @@ export default function AdminShell({
               </span>
             </div>
           )}
+          {allowed && <nav className="admin-mobile-workspace" aria-label="Quick workspace navigation">
+            <button type="button" onClick={()=>navigate('overview')} aria-current={view==='overview'&&!selected?'page':undefined}>
+              <LayoutDashboard aria-hidden="true" size={17}/> Overview
+            </button>
+            <button type="button" onClick={()=>navigate('restaurants')} aria-current={selected||view==='restaurants'?'page':undefined}>
+              <Store aria-hidden="true" size={17}/> Restaurants
+            </button>
+          </nav>}
           {children}
         </div>
         <footer className="admin-footer">
-          Zaqoota internal workspace
+          FoodLantern internal workspace
           <span>Dates shown in Pakistan time · PKR</span>
         </footer>
       </div>

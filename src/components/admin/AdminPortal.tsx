@@ -23,10 +23,10 @@ import AdminGuestActivity from './AdminGuestActivity';
 import AdminArDiagnostics from './AdminArDiagnostics';
 import AdminGuestDiagnostics from './AdminGuestDiagnostics';
 import { AdminRestaurantSections } from './AdminRestaurantSections';
+import { AdminDirectoryFilters } from './AdminDirectoryFilters';
 import {
   adminDirectoryPageOffset,
   adminLocation,
-  adminSubscriptionStatuses,
   readAdminControls,
   adminOverviewFilter,
   readAdminLocation,
@@ -529,72 +529,14 @@ export default function AdminPortal() {
         <>
           {selected ? (
             <button
-              className="min-h-11 underline"
+              className="admin-quiet-action admin-back-link"
               onClick={() => changeControls(adminOverviewFilter('all'))}
             >
               ← All restaurants
             </button>
           ) : view === 'restaurants' ? (
-            <div
-              className={
-                panel +
-                ' admin-filter-panel grid gap-4 sm:grid-cols-2 xl:grid-cols-4'
-              }
-            >
-              <label className="block max-w-md text-sm">
-                Search name or menu code
-                <input
-                  className={input + ' mt-1'}
-                  maxLength={100}
-                  value={search}
-                  onChange={(e) => {
-                    navigate(null, true, e.target.value, 0);
-                  }}
-                />
-              </label>
-              <label className="text-sm">
-                Publication
-                <select
-                  className={input + ' mt-1'}
-                  value={publication}
-                  onChange={(e) =>
-                    changeControls({ publication: e.target.value })
-                  }
-                >
-                  <option value="all">All publication states</option>
-                  <option value="published">Published</option>
-                  <option value="draft">Draft</option>
-                </select>
-              </label>
-              <label className="text-sm">
-                Subscription
-                <select
-                  className={input + ' mt-1'}
-                  value={status}
-                  onChange={(e) => changeControls({ status: e.target.value })}
-                >
-                  {adminSubscriptionStatuses.map((s) => (
-                    <option key={s} value={s}>
-                      {s === 'all'
-                        ? 'All subscription states'
-                        : s[0].toUpperCase() + s.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="text-sm">
-                Sort by
-                <select
-                  className={input + ' mt-1'}
-                  value={sort}
-                  onChange={(e) => changeControls({ sort: e.target.value })}
-                >
-                  <option value="newest">Newest restaurant</option>
-                  <option value="name">Restaurant name</option>
-                  <option value="renewal">Renewal date</option>
-                </select>
-              </label>
-            </div>
+            <AdminDirectoryFilters search={search} publication={publication} status={status} sort={sort}
+              onSearch={value=>navigate(null,true,value,0)} onChange={changeControls} />
           ) : null}
           {loading ? (
             <div
@@ -625,10 +567,9 @@ export default function AdminPortal() {
           ) : selected ? (
             detail && (
               <>
-                <section className={panel + ' admin-detail-intro'}>
-                  <h3 className="text-xl font-bold">
-                    {detail.restaurant.name}
-                  </h3>
+                <section className="admin-surface admin-detail-intro">
+                  <h3 className="text-base font-bold">Restaurant profile</h3>
+                  <p className="admin-profile-note">Publication, agreement and renewal at a glance.</p>
                   <a
                     className="mt-2 inline-flex min-h-11 items-center text-sm underline"
                     href={
@@ -718,6 +659,10 @@ export default function AdminPortal() {
                 </section>
               ) : (
                 <div className="admin-list">
+                  <div className="admin-directory-heading">
+                    <h2>Restaurants</h2>
+                    <p>{total === 1 ? '1 matching restaurant' : `${total} matching restaurants`}</p>
+                  </div>
                   <div className="admin-list-heading" aria-hidden="true">
                     <span>Restaurant</span>
                     <span>Agreement</span>
