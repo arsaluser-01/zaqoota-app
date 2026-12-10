@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: owner analytics workspace
+
+A single 7/30-day UTC workspace organizes Overview, Menu, Orders, Service, Feedback and Loyalty. Owners can inspect actual recorded activity, order states and response samples, and sort qualified results. Report errors stay separate; missing data is not shown as zero. No new data collection, POS revenue, conversion or profit claims.
+
 ## 10 December · candidate: fair workload recommendations and recoverable guest bills
 
 The supervisor suggests a waiter only from comparable, verified current data and asks for review if the latest roster changes who it would recommend. Manual assignment remains available. Diner bill lookups show a visible, read-only retry after the first failure and preserve the last confirmed bill. A retry never sends another bill request.

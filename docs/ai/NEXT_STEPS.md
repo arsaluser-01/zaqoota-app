@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify owner reporting views on protected staging
+
+After exact CI, confirm protected Pages reports the candidate. Use an existing legitimate owner session if available, validate both dates and real restaurant source totals, and don't assume privileged sign-in. Keep native phone, attached real media, supported locked-screen delivery and timed restore gates separate from design/data acceptance.
+
 ## 10 December · verify bill recovery and workload scope
 
 Verify role-specific Live Operations when the legitimate roles are available, and retry guest bill reads on isolated fixtures. A protected rollout does not close physical phones, independent locked-screen alert delivery, a real timed restore, or external POS evidence. Continue the authorized checklist before the owner analytics phase.

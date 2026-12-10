@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · structure owner analytics around decisions
+
+- Added distinct sections for demand and service, order distributions, feedback and rewards, with overview drill-downs, exact rankings, filter/sort and interpretable data coverage. Retained owner-scoped reports, independent retries and shared date controls; switching sections makes no network request.
+- Retained UTC reporting and evidence boundaries for POS revenue, unique diners and attributed conversion. Exact browser fixture and source verification precede protected staging.
+
 ## 10 December 2026 · pause unreliable assignments and expose bill recovery
 
 - Fixed the manager recommendation treating missing or invalid work as zero. Compared effective coverage with the fixed-source counts, validated identities and covered-table state, and declined to silently substitute a different recommended waiter after refresh.

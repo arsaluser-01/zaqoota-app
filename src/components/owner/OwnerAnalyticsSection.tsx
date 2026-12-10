@@ -1,8 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { BarChart3, Box, Eye, Info, RefreshCw, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { AnalyticsDays, AnalyticsError, AnalyticsMetric, OwnerAnalytics, analyticsMetrics } from '../../lib/ownerAnalytics';
 import { useOwnerAnalytics } from '../../lib/useOwnerAnalytics';
-import { OwnerOperationsAnalytics } from './OwnerOperationsAnalytics';
+import { OwnerOperationsAnalyticsPanel, type OperationsSection } from './OwnerOperationsAnalytics';
+import { useOwnerOperationsReport } from '../../lib/useOwnerOperationsReport';
+import { activityPeak, sortNamesAndValues } from '../../lib/ownerAnalyticsPresentation';
 
 const card = 'bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl sm:rounded-3xl shadow-xs';
 const muted = 'text-[#636D64] dark:text-[#9BA69C]';
@@ -33,6 +35,7 @@ function ActivityChart({ report, metric }: { report: OwnerAnalytics; metric: Ana
     const observer = new ResizeObserver(update); observer.observe(ref.current!); return () => observer.disconnect();
   }, []);
   const height = 220, left = 44, right = 8, top = 15, bottom = 35;
+  const peak = activityPeak(report.daily, metric);
   const plotWidth = width - left - right, plotHeight = height - top - bottom;
   const maximum = Math.max(4, Math.ceil(Math.max(...report.daily.map(day => day[metric])) / 4) * 4);
   const step = plotWidth / report.daily.length;
@@ -54,9 +57,10 @@ function ActivityChart({ report, metric }: { report: OwnerAnalytics; metric: Ana
       </rect>)}
       {tickIndices.map((index, position) => <text key={index} x={left + (index + 0.5) * step} y={height - 10} textAnchor={position === 0 ? 'start' : position === 2 ? 'end' : 'middle'} className="fill-[#636D64] dark:fill-[#9BA69C] text-xs">{analyticsDate(report.daily[index].date, false)}</text>)}
     </svg>
-    <p className={`text-xs mt-2 ${muted}`}>Recorded events · UTC · Includes today</p>
+    <p className={'text-xs mt-2 '+muted}>Recorded events · UTC · Includes today</p>
+    {peak&&<p className={'mt-1 text-xs '+muted}>Highest recorded day: <strong>{fullCount(peak.count)}</strong> on {analyticsDate(peak.dates[0],false)}{peak.dates.length>1?' (tied with '+(peak.dates.length-1)+' more '+(peak.dates.length===2?'day':'days')+')':''}.</p>}
     <details className={`text-xs mt-3 ${muted}`}>
-      <summary className="cursor-pointer min-h-9 content-center focus-visible:outline-2 focus-visible:outline-[#C5A059]">View daily values</summary>
+      <summary className="cursor-pointer min-h-11 content-center focus-visible:outline-2 focus-visible:outline-[#C5A059]">View daily values</summary>
       <div className="max-h-60 overflow-auto mt-2">
         <table className="w-full text-left"><caption className="sr-only">Daily {metricInfo[metric].label.toLowerCase()} in UTC</caption>
           <thead><tr className="border-b border-[#E6E2D8] dark:border-[#2F3B32]"><th scope="col" className="py-2">Date</th><th scope="col" className="py-2 text-right">Events</th></tr></thead>
@@ -74,31 +78,34 @@ export interface AnalyticsPanelProps {
   loading: boolean;
   report: OwnerAnalytics | null;
   error: AnalyticsError | null;
+  embedded?: boolean;
+  outerRangeButton?: RefObject<HTMLButtonElement | null>;
 }
-export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error }: AnalyticsPanelProps) {
+export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error, embedded=false, outerRangeButton }: AnalyticsPanelProps) {
   const [metric, setMetric] = useState<AnalyticsMetric>('menu_open');
+  const [dishSort,setDishSort]=useState<'volume'|'name'>('volume');
   const wideRangeButton = useRef<HTMLButtonElement>(null);
   const focusRangeAfterShortcut = useRef(false);
   useEffect(() => {
     if (days !== 30 || !focusRangeAfterShortcut.current) return;
     focusRangeAfterShortcut.current = false;
-    const target = wideRangeButton.current;
+    const target = outerRangeButton?.current ?? wideRangeButton.current;
     // The shortcut unmounts on range change. Do not interrupt focus moved elsewhere.
     if (target && target.ownerDocument.activeElement === target.ownerDocument.body) target.focus();
-  }, [days]);
+  }, [days, outerRangeButton]);
   const trendId = useId();
   const titleId = useId();
   const available = !loading && !error ? report : null;
   const empty = available && analyticsMetrics.every(key => available.totals[key] === 0);
-  return <section className="space-y-4 sm:space-y-5 text-[#1C2520] dark:text-[#F5F2EB]" aria-labelledby={titleId}>
-    <div className="flex flex-wrap items-start justify-between gap-4">
+  return <section className="space-y-4 sm:space-y-5 text-[#1C2520] dark:text-[#F5F2EB]" aria-labelledby={embedded?undefined:titleId}>
+    {!embedded&&<div className="flex flex-wrap items-start justify-between gap-4">
       <div><h2 id={titleId} className="text-2xl font-extrabold font-heading">Analytics</h2>
         <p className={`text-xs mt-1 ${muted}`}>{available ? `${analyticsDate(available.start_date)} – ${analyticsDate(available.end_date)} · UTC` : `Last ${days} UTC calendar days · Includes today`}</p>
       </div>
       <div role="group" aria-label="Analytics date range" className={`${card} flex gap-1 p-1 rounded-2xl`}>
         {([7, 30] as const).map(value => <button key={value} ref={value === 30 ? wideRangeButton : undefined} type="button" aria-pressed={days === value} onClick={() => onDaysChange(value)} className={`${button} ${days === value ? activeButton : muted}`}>Last {value} days</button>)}
       </div>
-    </div>
+    </div>}
     <div className="flex items-start gap-2 p-3 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32]">
       <Info className="w-4 h-4 mt-0.5 shrink-0 text-[#9E7B35] dark:text-[#C5A059]" /><p className={`text-xs leading-relaxed ${muted}`}>Recorded activity, not unique customers, placements or sales. Tracking gaps and recording limits can omit activity.</p>
     </div>
@@ -132,7 +139,13 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
           <p className={`text-xs mt-1 mb-2 ${muted}`}>Up to 10 dishes · detail opens, not orders · last {days} days</p>
           {available.popular_dishes.length ? <>
             <p className={`text-xs ${muted}`}>Share is out of all {fullCount(available.totals.item_view)} recorded dish views, including unlisted and unattributed views.</p>
-            <ol className="mt-2">{available.popular_dishes.map((dish, index) => {
+            <label className={'mt-3 flex flex-col gap-1 text-xs sm:flex-row sm:items-center sm:justify-between '+muted}>Sort viewed dishes
+              <select value={dishSort} onChange={event=>setDishSort(event.target.value==='name'?'name':'volume')}
+                className="min-h-11 rounded-lg border border-[#D7D0C2] bg-white px-2.5 text-sm text-[#1C2520] focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#435145] dark:bg-[#242D26] dark:text-[#F5F2EB] dark:focus-visible:outline-[#EBCB81]">
+                <option value="volume">Views (high to low)</option><option value="name">Dish name (A to Z)</option>
+              </select>
+            </label>
+            <ol aria-label="Most-viewed dishes" className="mt-2">{sortNamesAndValues(available.popular_dishes,dishSort,dish=>dish.views).map((dish, index) => {
               const share = dish.views / available.totals.item_view;
               return <li key={dish.item_id ?? 'unattributed'} className="grid grid-cols-[20px_minmax(0,1fr)_auto] gap-2 items-center py-3 border-b last:border-0 border-[#E6E2D8] dark:border-[#2F3B32]">
                 <span aria-hidden="true" className={`text-xs tabular-nums ${muted}`}>{String(index + 1).padStart(2, '0')}</span>
@@ -156,13 +169,128 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
   </section>;
 }
 
+const reportSections=[
+ {key:'overview',label:'Overview'},
+ {key:'menu',label:'Menu performance'},
+ {key:'orders',label:'Orders'},
+ {key:'service',label:'Service'},
+ {key:'feedback',label:'Feedback'},
+ {key:'loyalty',label:'Loyalty'},
+] as const;
+type ReportSection=typeof reportSections[number]['key'];
+
+const workplaceFocus='focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
+
 export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }) {
-  const [days, setDays] = useState<AnalyticsDays>(7);
-  const [revision, setRevision] = useState(0);
-  const state = useOwnerAnalytics(restaurantId, days, revision);
-  const result = state.status === 'settled' ? state.result : null;
-  return <div className="space-y-7">
-    <AnalyticsPanel days={days} onDaysChange={setDays} onRetry={() => setRevision(value => value + 1)} loading={state.status === 'loading'} report={result?.data ?? null} error={result?.error ?? null} />
-    <OwnerOperationsAnalytics restaurantId={restaurantId} days={days} />
-  </div>;
+  const [days,setDays]=useState<AnalyticsDays>(7);
+  const [area,setArea]=useState<ReportSection>('overview');
+  const [metricRevision,setMetricRevision]=useState(0);
+  const [opsRevision,setOpsRevision]=useState(0);
+  const activityState=useOwnerAnalytics(restaurantId,days,metricRevision);
+  const operationsState=useOwnerOperationsReport(restaurantId,days,opsRevision);
+  const activity=activityState.status==='settled'?activityState.result.data:null;
+  const activityError=activityState.status==='settled'?activityState.result.error:null;
+  const operations=operationsState.report;
+  const title=useId(),sectionTitle=useId(),sectionId=useId();
+  const range30=useRef<HTMLButtonElement>(null);
+  const reportHeading=useRef<HTMLHeadingElement>(null);
+  const navigateByCard=useRef(false);
+  useEffect(()=>{
+    if(navigateByCard.current){navigateByCard.current=false;reportHeading.current?.focus();}
+  },[area]);
+
+  // Both report families are fetched independently; selecting a view doesn't refetch either.
+  const matchingPeriods=!activity||!operations||(activity.start_date===operations.start_date&&activity.end_date===operations.end_date);
+  const summaryPeriod=matchingPeriods?(activity??operations):null;
+  const activePeriod=area==='overview'?summaryPeriod:area==='menu'?activity:operations;
+  const retryActivity=()=>{
+    reportHeading.current?.focus({preventScroll:true});
+    setMetricRevision(value=>value+1);
+  };
+  const retryOperations=()=>{
+    reportHeading.current?.focus({preventScroll:true});
+    setOpsRevision(value=>value+1);
+  };
+  const summaryRows: {area:ReportSection;label:string;value:string;detail:string}[]=[
+    {area:'menu',label:'Dish views',value:activity?fullCount(activity.totals.item_view):'—',detail:activity?'Recorded detail opens, not orders.':activityError?'Activity report unavailable.':'Loading menu activity…'},
+    {area:'orders',label:'Order batches',value:operations?fullCount(operations.orders.batches):'—',detail:operations?fullCount(operations.orders.served)+' marked served · not sales.':operationsState.error?'Operations report unavailable.':'Loading order activity…'},
+    {area:'service',label:'Guest requests',value:operations?fullCount(operations.service.total):'—',detail:operations?fullCount(operations.service.awaiting_acceptance)+' awaiting among this period’s requests.':operationsState.error?'Operations report unavailable.':'Loading service activity…'},
+    {area:'feedback',label:'Private feedback',value:operations?.feedback.average_rating!=null?operations.feedback.average_rating.toFixed(2)+' / 5':'—',detail:operations?fullCount(operations.feedback.responses)+' recorded responses.':operationsState.error?'Operations report unavailable.':'Loading feedback…'},
+    {area:'loyalty',label:'Loyalty activity',value:operations?fullCount(operations.loyalty.awards+operations.loyalty.redemptions):'—',detail:operations?fullCount(operations.loyalty.awards)+' awards · '+fullCount(operations.loyalty.redemptions)+' redemptions.':operationsState.error?'Operations report unavailable.':'Loading loyalty activity…'},
+  ];
+
+  return <section aria-labelledby={title} className="min-w-0 space-y-4 text-[#1C2520] dark:text-[#F5F2EB] sm:space-y-5">
+    <header className={'flex flex-wrap items-start justify-between gap-4 p-4 sm:p-6 '+card}>
+      <div className="min-w-0">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#52654F] dark:text-[#A6BEA6]">Restaurant reporting</p>
+        <h2 id={title} className="mt-1 font-heading text-2xl font-extrabold sm:text-3xl">Analytics</h2>
+        <p className={'mt-1 text-sm '+muted}>{activePeriod
+          ? analyticsDate(activePeriod.start_date)+' – '+analyticsDate(activePeriod.end_date)
+          : 'Last '+days+' calendar days'} · UTC · Includes today</p>
+      </div>
+      <div role="group" aria-label="Analytics date range" className="inline-flex max-w-full items-center gap-1 rounded-xl border border-[#E1DED3] bg-[#F6F5EE] p-1 dark:border-[#354337] dark:bg-[#202920]">
+        {([7,30] as const).map(value=><button key={value} type="button" ref={value===30?range30:undefined}
+          aria-pressed={days===value} onClick={()=>setDays(value)} className={button+' '+workplaceFocus+' '+(days===value?activeButton:muted)}>Last {value} days</button>)}
+      </div>
+    </header>
+
+    <div role="group" aria-label="Analytics reports" className="grid grid-cols-2 gap-1 rounded-xl border border-[#E1DED3] bg-white p-1.5 dark:border-[#354337] dark:bg-[#1A201B] sm:flex sm:flex-wrap">
+      {reportSections.map(section=><button key={section.key} type="button" aria-pressed={area===section.key} aria-controls={sectionId}
+        onClick={()=>setArea(section.key)}
+        className={'min-h-11 rounded-lg px-3 text-sm font-semibold '+workplaceFocus+' '+(area===section.key
+          ?'bg-[#E9EFE4] text-[#283618] dark:bg-[#334136] dark:text-[#E8F0E6]'
+          :'text-[#536158] hover:bg-[#F5F5EF] dark:text-[#BBC9BE] dark:hover:bg-[#273229]')}>{section.label}</button>)}
+    </div>
+
+    <section id={sectionId} aria-labelledby={sectionTitle} className="min-w-0 space-y-3">
+      <h3 ref={reportHeading} id={sectionTitle} tabIndex={-1} className={'font-heading text-lg font-bold '+workplaceFocus}>
+        {area==='overview'?'Period overview':reportSections.find(section=>section.key===area)?.label}
+      </h3>
+      {area==='overview'?<>
+        {!matchingPeriods&&<p role="status" className={card+' p-3 text-sm'}>The two reports returned different UTC dates. Check the exact dates in each report rather than comparing these totals.</p>}
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
+          {summaryRows.map(row=><button key={row.area} type="button" onClick={()=>{navigateByCard.current=true;setArea(row.area);}}
+            className={card+' min-h-28 min-w-0 p-3 text-left hover:border-[#9DB197] dark:hover:border-[#7F9B83] '+workplaceFocus}>
+            <span className={'block text-xs font-semibold '+muted}>{row.label}</span>
+            <span className="my-1 block font-heading text-2xl font-extrabold tabular-nums [overflow-wrap:anywhere]">{row.value}</span>
+            <span className={'block text-xs leading-relaxed '+muted}>{row.detail}</span>
+          </button>)}
+        </div>
+        {(activityError||operationsState.error)&&<div role="alert" className={card+' space-y-2 p-3 text-sm'}>
+          <p>Part of this report could not be verified. Missing data is not shown as zero.</p>
+          <div className="flex flex-wrap gap-2">
+            {activityError&&<button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryActivity}>Retry menu activity</button>}
+            {operationsState.error&&<button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryOperations}>Retry operations</button>}
+          </div>
+        </div>}
+        {operations&&<section className={card+' p-4 sm:p-5'} aria-label="What to review">
+          <h4 className="font-heading text-base font-bold">What to review</h4>
+          <ul className="mt-2 space-y-2 text-sm">
+            {operations.orders.submitted>0&&<li>{fullCount(operations.orders.submitted)} batches created in this period are still submitted. Check the live Orders queue for current action.</li>}
+            {!!operations.service.awaiting_acceptance&&<li>{fullCount(operations.service.awaiting_acceptance)} requests in this period are still awaiting acceptance. Compare request types and sample sizes in Service.</li>}
+            {!!operations.feedback.low_ratings&&<li>{fullCount(operations.feedback.low_ratings)} of {fullCount(operations.feedback.responses)} private ratings were 1–2 stars. Read the relevant feedback before changing service.</li>}
+            {!operations.orders.submitted&&!operations.service.awaiting_acceptance&&!operations.feedback.low_ratings&&<li>No submitted batches, waiting requests or low ratings were recorded for the checks above.</li>}
+          </ul>
+        </section>}
+        <details className={card+' px-3 py-1 sm:px-4'}>
+          <summary className={'min-h-11 cursor-pointer content-center text-sm font-semibold '+workplaceFocus}>What these reports count</summary>
+          <div className={'space-y-2 pb-3 text-sm '+muted}>
+            <p>Menu events include repeat opens. Dish views, quantities ordered and loyalty events are separate totals; they do not establish conversion or unique diners.</p>
+            <p>Order statuses apply to batches created in the selected period. FoodLantern does not report POS revenue, profit or hour-of-day activity here. An order marked served is not proof of money collected.</p>
+            <p>7 days and 30 days overlap and are not a growth comparison. The current UTC day may be incomplete. Acceptance time excludes unanswered requests. Historical loyalty records do not all represent verified paid visits.</p>
+          </div>
+        </details>
+      </>:area==='menu'?
+        <AnalyticsPanel embedded outerRangeButton={range30} days={days} onDaysChange={setDays} onRetry={retryActivity}
+          loading={activityState.status==='loading'} report={activity} error={activityError} />
+        :operationsState.loading?<p role="status" className={card+' p-4 text-sm '+muted}>Loading operational activity…</p>
+        :operationsState.error?<div role="alert" className={card+' space-y-3 p-4'}>
+          <p className="font-semibold">Operational activity could not be verified</p>
+          <p className={'text-sm '+muted}>Missing data is not shown as zero.</p>
+          <button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryOperations}>Try again</button>
+        </div>
+        :operations?<OwnerOperationsAnalyticsPanel report={operations} days={days} embedded
+          selection={{value:area,onChange:(value:OperationsSection)=>setArea(value)}} />:null}
+    </section>
+  </section>;
 }
