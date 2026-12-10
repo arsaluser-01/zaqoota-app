@@ -298,3 +298,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     {groups && groups.history.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3">
       <summary className="cursor-pointer font-bold">Recent closed sessions ({groups.history.length})</summary>
       {groups.history.map(renderSession)}
+    </details>}
+    <StaffAssistedOrder key={JSON.stringify([restaurant, tableScope])} restaurant={restaurant} tableScope={tableScope} onSubmitted={() => void refresh()} />
+  </section>;
+}
