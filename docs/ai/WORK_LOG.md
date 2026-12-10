@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · close manual stamp route and improve diner table tools
+
+- Read-only staging review confirmed the reported stamps were not tied to paid visits. Closed the old server award path even with app billing off. Preserved paid checkout, single-stamp eligibility, rewards redemption and audit history.
+- Kept the diner actions in stable slots with direct Feedback and Rewards actions, scoped private visit feedback, and compact request history. Staff are directed to a real paid visit rather than entered receipt data.
+
 ## 10 December 2026 · surface placed orders and delegate routine visit closure
 
 - Kept one scoped order poller active across waiter tabs; highlighted unconfirmed orders without counting served history or service requests.

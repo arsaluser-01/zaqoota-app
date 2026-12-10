@@ -45,8 +45,8 @@ export const readCustomerLoyaltyHistory = (code: string, credential: string, pag
 export const presentCard = (code: string, credential: string, action: LoyaltyAction) =>
   rpc<Code | null>('loyalty_present', { p_code: code, p_credential: credential, p_action: action });
 export const findLoyaltyRestaurant = (code: string) => rpc<string | null>('loyalty_operator_restaurant', { p_code: code });
-export const operate = (restaurant: string, code: string, action: LoyaltyAction | 'check', reference = '', amount: number | null = null) =>
-  rpc<Operation>('loyalty_operate', { p_restaurant: restaurant, p_code: code, p_action: action, p_purchase_reference: reference, p_purchase_minor: amount });
+export const operate = (restaurant: string, code: string, action: 'check' | 'redeem') =>
+  rpc<Operation>('loyalty_operate', { p_restaurant: restaurant, p_code: code, p_action: action, p_purchase_reference: null, p_purchase_minor: null });
 export const readReport = (restaurant: string, page: number, members: boolean) =>
   rpc<Report>('loyalty_owner_report', { p_restaurant: restaurant, p_page: page, p_members: members });
 export const saveProgram = (restaurant: string, program: Program) => rpc<void>('loyalty_save_program', {

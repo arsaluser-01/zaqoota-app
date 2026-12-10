@@ -570,7 +570,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             <MyWaiterRatings key={restaurant.id} restaurant={restaurant.id} />
             <button type="button" className={button} onClick={onLogout}>Sign out</button>
           </section>
-          : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} /></div>}
+          : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} onOpenOrders={() => navigateWorkspace('orders')} /></div>}
         {(isWaiter || showOrders) && <div ref={ordersFocus} tabIndex={showOrders ? -1 : undefined} aria-label={showOrders ? 'Table orders' : undefined} role={showOrders ? 'region' : undefined} hidden={!showOrders} className="space-y-3 p-4 sm:p-6">
           {showOrders && scopedControls}
           <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders} onNewOrders={isWaiter ? setNewOrderTables : undefined} />

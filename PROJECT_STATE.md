@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: stable table tools and paid-visit stamps only
+
+Diners get stable Order and Request service controls, with separate Feedback and Rewards shortcuts when enabled. Completed requests are grouped. Staff no longer enter a receipt number or price to earn a stamp. Only an eligible paid visit can issue one stamp. Existing redemption, audited adjustments, tax settings, historical records and permissions are preserved.
+
 ## 10 December · candidate: waiter order alerts and visit close
 
 The waiter’s Orders tab shows a red count of placed orders waiting for confirmation. Alerts has a separate shortcut using the same authorized queue; service-request totals stay unchanged. An available waiter can close a settled visit they currently cover when app billing is off. App billing, payment permissions, mismatch review and loyalty remain separate.

@@ -1,5 +1,5 @@
 import CustomerVisitBill from './CustomerVisitBill';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, ClipboardList } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
@@ -62,13 +62,13 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
 }
 
 /** An explicit read-only status view, available even after the local cart empties. */
-type Props = { code: string; table: string; feedbackAvailable?: boolean; loyaltyAvailable?: boolean; acknowledgedVisit?: AcknowledgedTableVisit | null };
-export default function CustomerOrderStatus({ code, table, feedbackAvailable = false, loyaltyAvailable = false, acknowledgedVisit = null }: Props) {
+type Props = { code: string; table: string; feedbackAvailable?: boolean; loyaltyAvailable?: boolean; acknowledgedVisit?: AcknowledgedTableVisit | null; renderToolbar?: (orderButton: ReactNode) => ReactNode };
+export default function CustomerOrderStatus({ code, table, feedbackAvailable = false, loyaltyAvailable = false, acknowledgedVisit = null, renderToolbar }: Props) {
   return <ScopedCustomerOrderStatus key={JSON.stringify([code, table])} code={code} table={table}
-    feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} acknowledgedVisit={acknowledgedVisit} />;
+    feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} acknowledgedVisit={acknowledgedVisit} renderToolbar={renderToolbar} />;
 }
 
-function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvailable, acknowledgedVisit }: Props) {
+function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvailable, acknowledgedVisit, renderToolbar }: Props) {
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -126,18 +126,19 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
       window.removeEventListener('online', onVisible);
     };
   }, [expanded, code, table, acknowledgedVisit]);
-  return <section aria-labelledby={headingId} className={expanded ? 'basis-full min-w-0' : 'min-w-0'}>
-    <h2 id={headingId} className="sr-only">Table {table} order status</h2>
-    <button type="button" ref={disclosure} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
+  const orderButton = <button type="button" ref={disclosure} className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
       aria-label={expanded ? 'Hide table order status' : 'View table order status'} aria-expanded={expanded} aria-controls={contentId}
       onClick={() => setExpanded(value => !value)}>
       <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
       <span>{expanded ? 'Hide order' : 'Table order'}</span>
       <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`} />
-    </button>
+    </button>;
+  return <section aria-labelledby={headingId} className="min-w-0">
+    <h2 id={headingId} className="sr-only">Table {table} order status</h2>
+    {renderToolbar ? renderToolbar(orderButton) : orderButton}
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
-        feedbackAvailable={feedbackAvailable} loyaltyAvailable={loyaltyAvailable} />}
+        feedbackAvailable={!renderToolbar && feedbackAvailable} loyaltyAvailable={!renderToolbar && loyaltyAvailable} />}
       {expanded && (status.kind === 'ready' || status.kind === 'closed-visit') &&
         <CustomerVisitBill code={code} table={table} loyaltyAvailable={Boolean(loyaltyAvailable)} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}

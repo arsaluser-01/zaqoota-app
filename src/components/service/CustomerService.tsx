@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Bell, Gift, MessageSquare } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
@@ -16,12 +17,24 @@ function isReceipt(value: unknown): value is Receipt {
     typeof row.status === 'string' && Object.prototype.hasOwnProperty.call(statuses, row.status);
 }
 
-export default function CustomerService({ code, table, orderStatus, menuItems = [], onOpenPaidWater }: {
-  code: string; table: string; orderStatus?: ReactNode;
+const requestSent = 'Request sent. You can ask for another kind of help while it is being handled.';
+const tableShortcut = 'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
+const secondaryTableShortcut = tableShortcut + ' border-[#D9C99F] text-[#253B31] hover:bg-[#F6E8C3] dark:border-[#59634B] dark:text-[#F5E5B9] dark:hover:bg-[#323E33]';
+export function completedServiceCounts(receipts: readonly Receipt[]) {
+  const counts = new Map<ServiceKind, number>();
+  for (const row of receipts) if (row.status === 'completed') counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1);
+  return [...counts];
+}
+const requestName = (kind: ServiceKind) => kind === 'water' ? 'Complimentary water' : actions[kind];
+
+export default function CustomerService({ code, table, orderStatus, feedbackAvailable = false, loyaltyAvailable = false, menuItems = [], onOpenPaidWater }: {
+  code: string; table: string; orderStatus?: ReactNode | ((renderToolbar: (orderButton: ReactNode) => ReactNode) => ReactNode);
+  feedbackAvailable?: boolean; loyaltyAvailable?: boolean;
   menuItems?: MenuItem[]; onOpenPaidWater?: (id: MenuItem['id']) => void;
 }) {
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const pendingKey = `${key}:pending`;
+  const requestsId = useId();
   const [initialPending] = useState(() => {
     try { return parsePendingServiceTokens(sessionStorage.getItem(pendingKey)); } catch { return {}; }
   });
@@ -237,7 +250,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
           receiptsRef.current = next;
           return next;
         });
-        setMessage('Request sent. You can ask for another kind of help while it is being handled.');
+        setMessage(requestSent);
       } else {
         delete retryTokens.current[kind];
         storePending();
@@ -269,23 +282,61 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
     .filter((row): row is { token: string; receipt: Receipt } => Boolean(row.receipt) &&
       (row.receipt!.status === 'pending' || row.receipt!.status === 'accepted'));
   const history = tokens.map(token => ({ token, receipt: receipts[token] })).filter(row => Boolean(row.receipt));
-  if (!available && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return orderStatus ?? null;
+  const expired = history.filter(({ receipt }) => receipt?.status === 'expired').length;
+  const finished = completedServiceCounts(history.flatMap(({ receipt }) => receipt ? [receipt] : []));
+  if (!orderStatus && !available && !feedbackAvailable && !loyaltyAvailable && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
+
+  const renderToolbar = (orderButton?: ReactNode) => <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    {orderButton}
+    {available && <button type="button" className={tableShortcut + ' border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
+      aria-expanded={open} aria-controls={requestsId} onClick={() => setOpen(!open)}>
+      <Bell aria-hidden="true" className="size-4 shrink-0" />
+      <span className="grid text-xs sm:text-sm">
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">Request service</span>
+        <span className="col-start-1 row-start-1">{open ? 'Hide requests' : 'Request service'}</span>
+      </span>
+    </button>}
+    {feedbackAvailable && <a className={secondaryTableShortcut} href="#restaurant-feedback"
+      onClick={() => {
+        window.dispatchEvent(new Event('foodlantern:open-visit-feedback'));
+        document.getElementById('restaurant-feedback')?.focus({ preventScroll: true });
+      }}>
+      <MessageSquare aria-hidden="true" className="size-4 shrink-0" /> <span>Feedback</span>
+    </a>}
+    {loyaltyAvailable && <a className={secondaryTableShortcut} href="#restaurant-loyalty"
+      onClick={() => {
+        // Open the card without automatically creating a loyalty credential.
+        const panel = document.querySelector<HTMLDetailsElement>('details#restaurant-loyalty');
+        if (panel) { panel.open = true; panel.focus({ preventScroll: true }); }
+      }}>
+      <Gift aria-hidden="true" className="size-4 shrink-0" /> <span>Rewards</span>
+    </a>}
+  </div>;
+
   return (
-    <section aria-label="Table tools" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 shadow-2xs dark:bg-[#1A201B]">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Table {table}</p>
-          {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{openRequests.length} request{openRequests.length === 1 ? '' : 's'} in progress</p>}</div>
-        {available && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? 'Close requests' : openRequests.length ? 'Request more help' : 'Request service'}
-        </button>}
-        {orderStatus}
+    <section aria-label="Table tools" className="space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">Table {table}</p>
+        {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{openRequests.length} request{openRequests.length === 1 ? '' : 's'} in progress</p>}
       </div>
-      {history.length > 0 && <ul aria-label="Your service request status" className="flex flex-wrap gap-2">
-        {history.slice(-6).map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full items-center gap-2 rounded-full border border-[#E6E2D8] bg-[#F3EFEA] px-3 py-1.5 text-xs dark:border-[#2F3B32] dark:bg-[#242D26]">
-          <span className="truncate font-semibold">{receipt!.kind === 'water' ? 'Complimentary water' : actions[receipt!.kind]}</span><span className="shrink-0 text-[#636D64] dark:text-[#C5A059]">{statuses[receipt!.status]}</span>
+      {typeof orderStatus === 'function' ? orderStatus(renderToolbar) : renderToolbar(orderStatus)}
+      {openRequests.length > 0 && <ul aria-label="Active service requests" className="flex flex-wrap gap-2">
+        {openRequests.map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-lg border border-current/15 bg-[#FAF8F3] px-2.5 py-1.5 text-xs dark:bg-[#242D26]">
+          <span className="font-semibold">{requestName(receipt.kind)}</span><span className="text-[#636D64] dark:text-[#EBCB81]">{statuses[receipt.status]}</span>
         </li>)}
       </ul>}
-      {available && open && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {(finished.length > 0 || expired > 0) && <details className="border-t border-current/10 pt-1 text-xs">
+        <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]">
+          {finished.length ? `Completed requests (${finished.reduce((sum, [, count]) => sum + count, 0)})` : 'Request history'}
+          {expired > 0 && <span className="ml-2 font-normal text-[#636D64] dark:text-[#9BA69C]">{expired} expired</span>}
+        </summary>
+        <ul className="space-y-1 pb-2">
+          {finished.map(([kind, count]) => <li key={kind}>{requestName(kind)} <span className="font-semibold">× {count}</span></li>)}
+          {expired > 0 && <li>Expired requests can be sent again from Request service.</li>}
+        </ul>
+      </details>}
+      <div id={requestsId} hidden={!available || !open}>
+        {available && open && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Object.entries(actions).map(([kind, label]) => {
           const serviceKind = kind as ServiceKind;
           if (serviceKind === 'water' && !canRequestWater) return null;
@@ -294,7 +345,8 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
           return <button key={kind} className={button + ' w-full'} type="button" disabled={isServiceActionDisabled(serviceKind, busyKinds, alreadyOpen)}
             onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? serviceKind === 'water' ? 'Complimentary water requested' : `${label} requested` : actionLabel}</button>;
         })}
-      </div>}
+        </div>}
+      </div>
       {available && open && canRequestWater && <p className="text-xs">Complimentary water is a staff request, not a purchase.</p>}
       {paidWater && onOpenPaidWater && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-current/20 p-3">
         <button type="button" className={button} onClick={() => onOpenPaidWater(paidWater.id)}>View bottled water (paid)</button>
@@ -310,7 +362,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
       {statusIssue && !availabilityIssue && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
         Some service statuses could not refresh. The last known statuses are shown.
       </p>}
-      {message && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}
+      {message && (message !== requestSent || openRequests.length > 0) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}
     </section>
   );
 }

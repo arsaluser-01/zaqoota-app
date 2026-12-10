@@ -767,8 +767,10 @@ function Application() {
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
               menuItems={translatedMenu.items} onOpenPaidWater={openDish}
+              feedbackAvailable={feedbackAvailable}
+              loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
               orderStatus={route.code.toLowerCase() !== 'demo'
-                ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} feedbackAvailable={feedbackAvailable}
+                ? renderToolbar => <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} renderToolbar={renderToolbar}
                   loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
                   acknowledgedVisit={acknowledgedVisit?.scope === cartScope ? acknowledgedVisit : null} /> : undefined}
             />
