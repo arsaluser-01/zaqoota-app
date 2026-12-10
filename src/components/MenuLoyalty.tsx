@@ -1,11 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Gift } from 'lucide-react';
 import {
-  isLoyaltyCredential, loyaltyButton, loyaltyField, loyaltyPanel, presentCard, readCard, readCustomerLoyaltyHistory,
+  isLoyaltyCredential, loyaltyButton, loyaltyField, presentCard, readCard, readCustomerLoyaltyHistory,
   type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
 } from '../lib/loyalty';
 
 import LoyaltyCodeCard from './LoyaltyCodeCard';
+import { primaryAction, quietAction, visitBody, visitIcon, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
 
 export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
   program: Program; restaurant: string; balance: number; currency: string; joined?: boolean;
@@ -42,15 +43,14 @@ export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }
 }
 
 export function LoyaltyEntrySummary({ program, memberBalance }: { program: Program; memberBalance: number | null }) {
-  const label = memberBalance === null ? 'See rewards and how to join'
+  const label = memberBalance === null ? program.reward
     : memberBalance >= program.target ? 'You have a reward to claim'
-    : `${memberBalance} of ${program.target} stamps toward a reward`;
-  return <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-xl px-3 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A] [&::-webkit-details-marker]:hidden">
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#F6C66A]/45 text-[#253B31] dark:bg-[#F6C66A]/20 dark:text-[#F6C66A]"><Gift aria-hidden="true" className="size-5" /></span>
+    : `${memberBalance} of ${program.target} stamps`;
+  return <summary className={visitTrigger}>
+    <span className={visitIcon}><Gift aria-hidden="true" className="size-5" /></span>
     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-      <span className="block text-[10px] font-bold uppercase tracking-widest text-[#4d6252] dark:text-[#b6c4b6]">Restaurant rewards</span>
-      <strong className="block text-base"><bdi>{program.name}</bdi></strong>
-      <span className="block text-sm">{label}</span>
+      <strong className="block text-base">Restaurant rewards</strong>
+      <span className={'block ' + visitSubtext}><bdi>{label}</bdi></span>
     </span>
     <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
   </summary>;
@@ -170,14 +170,14 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
 
   if (!card || !available) return null;
   const member = card.member;
-  return <details ref={disclosure} id="restaurant-loyalty" tabIndex={-1} className={loyaltyPanel + ' group mx-auto w-full max-w-xl text-start text-[#253B31] dark:text-[#F8F3E8]'}>
+  return <details ref={disclosure} id="restaurant-loyalty" tabIndex={-1} className={visitPanel + ' group text-start'}>
     <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} />
-    <div className="space-y-3 border-t border-[#D9C99F] px-3 pb-3 pt-3 dark:border-[#455145]">
-    <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member?.balance ?? 0} currency={card.currency} joined={!!member} />
+    <div className={visitBody}>
+    {member && <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member.balance} currency={card.currency} />}
     {member ? <>
       <p className="text-sm">Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={loyaltyButton} disabled={busy}
+        <button type="button" className={primaryAction} disabled={busy}
           onClick={() => run(() => generate('award'), 'Could not create a stamp code.')}>Stamp code</button>
         <button type="button" className={loyaltyButton} disabled={busy || member.balance < card.target}
           onClick={() => run(() => generate('redeem'), 'Could not create a reward code. Refresh your card and try again.')}>Reward code</button>
@@ -202,20 +202,37 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
         <code className="block select-all [overflow-wrap:anywhere]">{credential.current}</code>
       </div>}
     </> : <>
-      <button type="button" className={loyaltyButton} disabled={busy} onClick={() => run(async () => {
+      <div className="rounded-xl border border-[#DDD0AD] bg-[#F8F3E8] p-3 text-[#253B31] dark:border-[#635636] dark:bg-[#2A291D] dark:text-[#F5EBCE] [overflow-wrap:anywhere]">
+        <p className="text-xs font-semibold"><bdi>{card.name}</bdi></p>
+        <p className="mt-0.5 text-base font-bold"><bdi>{card.reward}</bdi></p>
+        <p className="mt-1 text-sm">Earn {card.target} {card.target === 1 ? 'stamp' : 'stamps'} on eligible paid visits to unlock this reward.</p>
+      </div>
+      <button type="button" className={primaryAction} disabled={busy} onClick={() => run(async () => {
         pendingJoin.current ||= crypto.randomUUID();
         await load(pendingJoin.current, true);
-      }, 'Could not join the loyalty program.')}>Join rewards</button>
-      <form className="space-y-2" onSubmit={event => {
-        event.preventDefault();
-        void run(() => load(restore.trim()), 'No card was found for that recovery key.');
-      }}>
-        <label className="block text-sm">Already a member? Enter your recovery key
-          <input className={loyaltyField} autoComplete="off" spellCheck={false} value={restore}
-            maxLength={36} onChange={event => setRestore(event.target.value)} />
-        </label>
-        <button type="submit" className={loyaltyButton} disabled={busy || !isLoyaltyCredential(restore.trim())}>Open card</button>
-      </form>
+      }, 'Could not join the loyalty program.')}>{busy ? 'Working…' : 'Join rewards'}</button>
+      <details className="rounded-xl">
+        <summary className={quietAction + ' cursor-pointer content-center'}>Already a member? Open your card</summary>
+        <form className="mt-2 space-y-2" onSubmit={event => {
+          event.preventDefault();
+          const secret = restore.trim();
+          if (!isLoyaltyCredential(secret)) return;
+          void run(() => load(secret), 'No card was found for that recovery key.');
+        }}>
+          <label className="block space-y-1 text-sm font-semibold">Recovery key
+            <input type="password" className={loyaltyField} autoComplete="off" spellCheck={false} value={restore}
+              maxLength={36} onChange={event => setRestore(event.target.value)} />
+          </label>
+          <button type="submit" className={loyaltyButton} disabled={busy || !isLoyaltyCredential(restore.trim())}>Open card</button>
+        </form>
+      </details>
+      {(card.minimum_minor > 0 || card.terms) && <details>
+        <summary className={quietAction + ' cursor-pointer content-center'}>Reward terms</summary>
+        <div className={'space-y-1 p-2 [overflow-wrap:anywhere] ' + visitSubtext}>
+          {card.minimum_minor > 0 && <p>Minimum purchase: {card.currency} {(card.minimum_minor / 100).toFixed(2)}</p>}
+          {card.terms && <p className="whitespace-pre-wrap">{card.terms}</p>}
+        </div>
+      </details>}
     </>}
     {message && <p className="text-sm" role="status">{message}</p>}
     </div>

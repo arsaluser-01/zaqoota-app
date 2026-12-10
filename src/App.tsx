@@ -31,6 +31,7 @@ import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './lib/r
 import { hasUrduMenuText, localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback, useMenuFeedbackAvailability } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
+import { MenuVisitShortcuts } from './components/MenuVisitShortcuts';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, removeAcknowledgedCartItems, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
@@ -813,6 +814,8 @@ function Application() {
             />
           </Suspense>
         )}
+        {!route.tableId && <MenuVisitShortcuts feedback={feedbackAvailable}
+          rewards={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code} />}
         {hasSavedBrowseDraft && (
           <p className="rounded-xl border border-[#D9C99F] p-3 text-sm">
             A saved menu draft is kept separately from this table.{' '}
@@ -919,7 +922,10 @@ function Application() {
         )}
         </>}
 
-        <MenuLoyalty key={route.code} code={route.code} onAvailabilityChange={setLoyaltyAvailability} />
+        <div className="mx-auto grid max-w-3xl gap-2 empty:hidden sm:has-[>:nth-child(2)]:grid-cols-2">
+          <MenuLoyalty key={route.code} code={route.code} onAvailabilityChange={setLoyaltyAvailability} />
+          <MenuFeedback key={route.code} code={route.code} table={route.tableId} available={feedbackAvailable} />
+        </div>
 
         {/* Quiet heritage footer */}
         <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">
@@ -928,7 +934,6 @@ function Application() {
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>Tap any dish to preview in 3D and Augmented Reality</p>
-          <MenuFeedback key={route.code} code={route.code} table={route.tableId} available={feedbackAvailable} />
         </footer>
       </main>
 

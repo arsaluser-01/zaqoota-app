@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify diner rewards and feedback on protected staging
+
+Confirm exact candidate CI and Pages deployment, then open both cards on a narrow guest menu without submitting feedback or joining. Keep physical phone, scanner and signed-in acceptance distinct. Production untouched.
+
 ## 10 December · verify owner reporting views on protected staging
 
 After exact CI, confirm protected Pages reports the candidate. Use an existing legitimate owner session if available, validate both dates and real restaurant source totals, and don't assume privileged sign-in. Keep native phone, attached real media, supported locked-screen delivery and timed restore gates separate from design/data acceptance.

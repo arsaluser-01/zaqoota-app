@@ -1,7 +1,8 @@
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { getExistingTableOrderAccessToken } from '../lib/tableOrderAccess';
-import React, { useEffect, useRef, useState } from 'react';
-import { MessageSquare, Star } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, MessageSquare, Star } from 'lucide-react';
+import { feedbackIcon, primaryAction, quietAction, visitBody, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
 import {
   feedbackCategories, feedbackRatings, getFeedbackVisit, googleReviewUrl, isFeedbackAvailable, submitFeedback,
   getVerifiedFeedbackContext, submitVerifiedFeedback,
@@ -9,18 +10,17 @@ import {
 } from '../lib/feedback';
 
 const emptyRatings: FeedbackRatings = { overall: null, food: null, service: null, cleanliness: null, value: null };
-const submitClass = 'min-h-11 rounded-xl bg-[#283618] px-4 py-2 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714] disabled:opacity-50';
 
 function StarRating({ label, value, required, onChange }: {
   label: string; value: FeedbackRating | null; required?: boolean; onChange: (value: FeedbackRating | null) => void;
 }) {
   return <fieldset className="min-w-0">
     <legend className="text-sm font-semibold">{label}{required ? ' (required)' : ''}</legend>
-    <div className="flex flex-wrap">
+    <div className="mt-1 flex max-w-xs flex-wrap gap-y-1">
       {feedbackRatings.map(rating => <button
         key={rating} type="button" aria-label={label + ': ' + rating + ' out of 5 stars'}
         aria-pressed={value === rating} onClick={() => onChange(!required && value === rating ? null : rating)}
-        className="grid min-h-11 min-w-11 place-content-center rounded-xl focus-visible:outline-2 focus-visible:outline-[#C5A059]"
+        className="grid min-h-11 min-w-11 flex-1 place-content-center rounded-xl hover:bg-[#F5F2E9] focus-visible:outline-2 focus-visible:outline-[#735524] dark:hover:bg-[#26342A] dark:focus-visible:outline-[#F6C66A]"
       >
         <Star aria-hidden="true" className={'h-6 w-6 ' + (value && rating <= value
           ? 'fill-[#C5A059] text-[#88621E] dark:text-[#EADCB9]'
@@ -90,13 +90,13 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
   </div>;
 
   return <form onSubmit={submit} className="space-y-3 text-start">
-    <p className="text-sm">Send private, anonymous feedback to the restaurant.</p>
+    <p className={visitSubtext}>Your feedback is private and goes to the restaurant.</p>
     <fieldset disabled={busy} className="min-w-0 space-y-3">
       <legend className="sr-only">Rate your visit</legend>
       <StarRating label="Overall experience" value={ratings.overall} required
         onChange={overall => setRatings(previous => ({ ...previous, overall }))} />
-      <details className="space-y-3">
-        <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">Add detailed ratings (optional)</summary>
+      <details className="space-y-2">
+        <summary className={quietAction + ' cursor-pointer content-center'}>Add detailed ratings (optional)</summary>
         {(Object.keys(feedbackCategories) as FeedbackCategory[]).map(category => <StarRating key={category}
           label={feedbackCategories[category]} value={ratings[category]}
           onChange={value => setRatings(previous => ({ ...previous, [category]: value }))} />)}
@@ -107,12 +107,12 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
       </div>}
       <label className="block space-y-1 text-sm font-semibold">
         <span>Comment (optional)</span>
-        <textarea rows={3} maxLength={1000} value={comment} onChange={event => setComment(event.target.value)}
-          className="block w-full rounded-xl border border-[#E6E2D8] bg-transparent p-3 text-base font-normal dark:border-[#2F3B32]" />
+        <textarea rows={2} maxLength={1000} value={comment} onChange={event => setComment(event.target.value)}
+          className="block w-full rounded-xl border border-[#D9D6C9] bg-[#FAF8F5] p-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#586A5B] dark:bg-[#141A16] dark:focus-visible:outline-[#F6C66A]" />
       </label>
     </fieldset>
     {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p>}
-    <button type="submit" disabled={!ratings.overall || busy || checking} className={submitClass}>
+    <button type="submit" disabled={!ratings.overall || busy || checking} className={primaryAction}>
       {busy ? 'Sending…' : checking ? 'Checking your visit…' : preview ? 'Preview confirmation' : 'Send feedback'}
     </button>
   </form>;
@@ -153,6 +153,7 @@ export function useMenuFeedbackAvailability(code: string | null) {
 }
 
 export function MenuFeedback({ code, table, available }: { code: string; table: string | null; available: boolean }) {
+  const panelId = useId();
   const [open, setOpen] = useState(false);
   const [probe, setProbe] = useState(0);
   const [context, setContext] = useState<{scope:string;value:VerifiedFeedbackContext}|null>(null);
@@ -191,13 +192,17 @@ export function MenuFeedback({ code, table, available }: { code: string; table: 
   const verified=context?.scope===scope&&context.value.status==='ready'?context.value:null;
   const formKey=verified?`visit:${verified.visit_key}`:`menu:${code}:${table}`;
 
-  return <section id="restaurant-feedback" tabIndex={-1} className="mx-auto mt-3 max-w-md scroll-mt-32 rounded-2xl border border-[#E6E2D8] p-3 text-start dark:border-[#2F3B32]">
-    <button type="button" aria-expanded={open} onClick={() => { if(open)setChecking(false);setOpen(value => !value); }}
-      className="flex min-h-11 w-full items-center gap-2 px-1 font-semibold focus-visible:outline-2 focus-visible:outline-[#C5A059]">
-      <MessageSquare aria-hidden="true" className="h-4 w-4" />
-      <span>{open ? 'Hide feedback form' : 'Leave feedback'}</span>
+  return <section id="restaurant-feedback" tabIndex={-1} className={visitPanel + ' text-start'}>
+    <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => { if(open)setChecking(false);setOpen(value => !value); }}
+      className={visitTrigger}>
+      <span className={feedbackIcon}><MessageSquare aria-hidden="true" className="size-5" /></span>
+      <span className="min-w-0 flex-1">
+        <strong className="block text-base">Leave feedback</strong>
+        <span className={'block ' + visitSubtext}>Rate your visit privately</span>
+      </span>
+      <ChevronDown aria-hidden="true" className={'size-5 shrink-0' + (open ? ' rotate-180' : '')} />
     </button>
-    <div hidden={!open} className="pt-2">
+    <div id={panelId} hidden={!open} className={visitBody}>
       {visitCheckError && <p role="status" className="text-sm">Couldn’t verify your order for waiter feedback. <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>Check again</button></p>}
       {verified?.already_sent
         ? <p role="status">Feedback for this visit was already sent.</p>

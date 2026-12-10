@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · make guest rewards and feedback easier to find
+
+- Paired Rewards and Feedback before the footer, added availability-gated browse shortcuts, and preserved table and closure shortcuts. Component changes do not touch payments, loyalty eligibility or feedback attribution.
+- Rewards highlights the configured reward and separates join, recovery and terms. Feedback offers a stable expanded label, five visible touch targets and a clear send button. Local Chromium fixtures passed at 320, 390, 430 and desktop widths in dark and light; hosted writes were not performed.
+
 ## 10 December 2026 · structure owner analytics around decisions
 
 - Added distinct sections for demand and service, order distributions, feedback and rewards, with overview drill-downs, exact rankings, filter/sort and interpretable data coverage. Retained owner-scoped reports, independent retries and shared date controls; switching sections makes no network request.

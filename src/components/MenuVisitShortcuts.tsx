@@ -1,0 +1,27 @@
+import React from 'react';
+import { Gift, MessageSquare } from 'lucide-react';
+
+const shortcut = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#D9D6C9] bg-white px-3 py-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#465446] dark:bg-[#1B231D] dark:focus-visible:outline-[#F6C66A]';
+
+export function openMenuRewards() {
+  const panel = document.querySelector<HTMLDetailsElement>('details#restaurant-loyalty');
+  if (panel) {
+    panel.open = true;
+    panel.querySelector('summary')?.focus({ preventScroll: true });
+  }
+}
+
+export function MenuVisitShortcuts({ rewards, feedback }: { rewards: boolean; feedback: boolean }) {
+  if (!rewards && !feedback) return null;
+  return <div role="group" aria-label="Restaurant rewards and feedback" className="flex flex-wrap gap-2">
+    {rewards && <a className={shortcut} href="#restaurant-loyalty" onClick={openMenuRewards}>
+      <Gift aria-hidden="true" className="size-4" /> Rewards
+    </a>}
+    {feedback && <a className={shortcut} href="#restaurant-feedback" onClick={() => {
+      window.dispatchEvent(new Event('foodlantern:open-visit-feedback'));
+      document.querySelector<HTMLButtonElement>('#restaurant-feedback button')?.focus({ preventScroll: true });
+    }}>
+      <MessageSquare aria-hidden="true" className="size-4" /> Feedback
+    </a>}
+  </div>;
+}

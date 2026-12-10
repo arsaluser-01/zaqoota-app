@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: clearer diner rewards and feedback
+
+The diner menu gives Rewards and Leave feedback equally visible cards, with quick links on non-table menus and existing table shortcuts preserved. Rewards previews the real benefit or stamp progress; joining, recovery, and terms have distinct controls. Feedback has a clearer rating and submit flow. No permissions, payment or stamp eligibility change.
+
 ## 10 December · candidate: owner analytics workspace
 
 A single 7/30-day UTC workspace organizes Overview, Menu, Orders, Service, Feedback and Loyalty. Owners can inspect actual recorded activity, order states and response samples, and sort qualified results. Report errors stay separate; missing data is not shown as zero. No new data collection, POS revenue, conversion or profit claims.
