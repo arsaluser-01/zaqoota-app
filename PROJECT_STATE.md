@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: waiter mobile ordering
+
+On phones, tapping a dish opens its options in a bottom sheet with quantity and Add to draft always within reach. Build order jumps past the queue. The desktop side panel stays in place, and Alerts remain visible on the mobile navigation. No schema, route, or permission changes.
+
 ## 10 December · candidate: verified private visit and waiter feedback
 
 The closure shortcut opens the private form, QR table labels are retained, and an optional waiter rating is offered only when one recorded waiter served all served batches for a verified closed visit. Owner Feedback separates restaurant scores and per-waiter scores; Waiter Profile shows only the signed-in waiter's aggregate and editable display name. Alerts remain on the floor screen. Mixed service keeps general feedback. No restaurant is opted in by migration.
