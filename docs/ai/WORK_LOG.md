@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · make waiter work states visible
+
+- Color plus text separates new work, active service, acknowledged orders, checkout and manager review. Kept original backend status claims and manager layout; corrected the missing handheld completion action for an accepted request assigned to a replacement.
+- Focused tests, contrast checks, and local 320px/390px Chromium QA passed. No deployment, activation, new order, or routing policy limits.
+
 ## 10 December 2026 · build optional Shared floor without replacing fixed schedules
 
 - Introduced manager-selected shared routing, serialized one-waiter claims, minimal waiter discovery, preserved fixed tables, and separate service handover and paid-visit custody. Changing to Fixed is blocked while temporary coverage still has active work.

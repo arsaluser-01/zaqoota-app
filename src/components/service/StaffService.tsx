@@ -1,3 +1,7 @@
+import SharedFloorQueue from './SharedFloorQueue';
+import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
+import AttentionLane from './AttentionLane';
+import {acceptsWaiterAction,attentionStyles,laneForRequest,requestLanes,waiterOwnsRequest} from './waiterAttention';
 import FloorModeSettings from './FloorModeSettings';
 import { forStaffTable, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
@@ -173,7 +177,9 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
   const navigateWorkspace = (nextView: WorkspaceView, table = '') => setWorkspace({ view: nextView, table });
 
   const audio = useRef<AudioContext | null>(null);
+  const [coverageRevision,setCoverageRevision]=useState(0);
   const refresh = useRef<() => void>(() => {});
+  const {root:requestRoot,remember:rememberRequest}=usePreserveWaiterCardFocus<HTMLDivElement>();
 
   useEffect(() => {
     let active = true;
@@ -245,6 +251,7 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
           setBrowserAlertResult(alertAttempts.every(Boolean) ? 'requested' : 'failed');
         }
         knownUrgency = urgency;
+        rememberRequest();
         setRequests(rows);
         queueHealth = 'ready';
         showConnection();
@@ -416,7 +423,7 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
   const selectedTableAvailable = !selectedTable || restaurant.tables.includes(selectedTable);
   const visibleRequests = selectedTableAvailable ? forStaffTable(rows, selectedTable) : [];
   const pendingCount = visibleRequests.filter(row => row.status === 'pending').length;
-  const mineCount = visibleRequests.filter(row => row.accepted_by === userId && row.status === 'accepted').length;
+  const mineCount = visibleRequests.filter(row => waiterOwnsRequest(row,userId) && row.status === 'accepted').length;
   const doneCount = visibleRequests.filter(row => row.status === 'completed').length;
   const attentionCount = countServiceRequestsNeedingAttention(rows);
 
@@ -428,13 +435,13 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
     {selectedTableAvailable && <button type="button" className={button} onClick={() => navigateWorkspace(view === 'orders' ? 'requests' : 'orders', selectedTable)}>{view === 'orders' ? 'Table service requests' : 'Table orders'}</button>}
   </nav>;
   const renderRequest = (row: ServiceRequest) => (
-            <article id={'request-' + row.id} key={row.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] sm:flex sm:items-center sm:justify-between sm:gap-4">
+            <article id={'request-' + row.id} key={row.id} data-waiter-card={row.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] sm:flex sm:items-center sm:justify-between sm:gap-4">
               <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {staffRequestStatus[row.status]}{isOpenServiceRequest(row) && serviceRequestUrgency(row) !== 'normal' && <span className={`rounded-full px-2 py-1 ${serviceRequestUrgency(row) === 'reminder' ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100' : 'bg-rose-100 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100'}`}>{serviceRequestUrgency(row) === 'critical' ? 'Critical' : serviceRequestUrgency(row) === 'overdue' ? 'Overdue' : 'Reminder'}</span>}</p>
                 <h3 className="mt-1 break-words font-heading text-lg font-extrabold">{actions[row.kind]}</h3>
                 <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">{row.status === 'pending' && `Waiting ${requestAgeMinutes(row.created_at)} min · `}Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.accepted_by && <> by {row.accepted_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.accepted_by)?.display_name || managerData?.staff.find(member => member.id === row.accepted_by)?.email || 'team member'}</>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}{row.completed_by && <> by {row.completed_by === userId ? 'you' : managerData?.staff.find(member => member.id === row.completed_by)?.display_name || managerData?.staff.find(member => member.id === row.completed_by)?.email || 'team member'}</>}</p>
                 {row.escalated_at && <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">Escalated to manager</p>}
                 {row.assigned_to && <p className="mt-1 text-sm">Dispatched to {row.assigned_to === userId ? 'you' : managerData?.staff.find(member => member.id === row.assigned_to)?.display_name || managerData?.staff.find(member => member.id === row.assigned_to)?.email || 'assigned waiter'}</p>}</div>
-              {(row.status === 'pending' || (row.status === 'accepted' && (restaurant.role !== 'waiter' || row.accepted_by === userId))) && (
+              {(restaurant.role === 'waiter' ? acceptsWaiterAction(row,userId) : isOpenServiceRequest(row)) && (
                 <button className={`${button} min-w-[124px] bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]`} disabled={busyIds.has(row.id)} onClick={() => void update(row)}>
                   {busyIds.has(row.id) ? 'Saving…' : row.status === 'pending' ? 'Accept request' : 'Mark completed'}
                 </button>
@@ -451,15 +458,24 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
   );
   return (
     <section aria-labelledby="service-queue" className={`space-y-4 ${restaurant.role === 'waiter' ? 'pb-24 sm:pb-0' : ''}`}>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      {restaurant.role === 'waiter' ? <div aria-label="Service requests at a glance" className="grid grid-cols-3 gap-1.5 sm:gap-3">
+        {([{ title:'Waiting',count:pendingCount,tone:'new' },{ title:'In hand',count:mineCount,tone:'active' },{ title:'Done',count:doneCount,tone:'quiet' }] as const).map(stat=>
+          <div key={stat.title} className={'min-w-0 rounded-xl border px-2 py-2 sm:px-4 '+attentionStyles[stat.tone].surface}>
+            <p className="text-xs font-semibold">{stat.title}</p>
+            <strong className="block text-xl tabular-nums">{requests === null ? '…' : stat.count}</strong>
+          </div>)}
+      </div> : <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <SummaryCard icon={<Clock3 size={18} />} label="Waiting" value={pendingCount} tone="amber" />
         <SummaryCard icon={<Users size={18} />} label="Accepted by me" value={mineCount} tone="olive" />
         <SummaryCard icon={<CheckCheck size={18} />} label="Recently completed" value={doneCount} tone="green" />
-      </div>
+      </div>}
       <div className="overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 py-4 dark:border-[#2F3B32] sm:px-6">
           <div><h2 id="service-queue" className="font-heading text-lg font-extrabold">Service requests</h2>
             <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
+          <details className="w-full min-w-0 rounded-xl border border-current/20 p-2" open={restaurant.role!=='waiter'||undefined}>
+          <summary className="cursor-pointer px-1 py-1 text-sm font-semibold">Alert settings</summary>
+          <div className="mt-2 space-y-2">
           <div className="flex flex-wrap gap-2">
             <button type="button" className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={sound ? muteSound : () => void enableOrTestSound()}>
               {sound ? 'Mute sound' : 'Enable sound'}
@@ -488,22 +504,34 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
               'Permission is granted; no live alert has been attempted on this page. '}
             Browser alerts need this page open. The test is silent and does not verify locked-screen delivery.
           </p>}
+          </div>
+          </details>
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
         <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} onChange={navigateWorkspace} />
+        {restaurant.role === 'waiter' && (view==='requests'||view==='tables'||view==='orders') &&
+          <div className="px-4 empty:hidden sm:px-6">
+            <SharedFloorQueue restaurant={restaurant.id} tableScope={selectedTable}
+              onClaimed={()=>{setCoverageRevision(x=>x+1);refresh.current();void onCoverageChanged();}}/>
+          </div>}
         {!selectedTableAvailable ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<p role="status">Table {selectedTable} is no longer available in this workspace.</p></div>
-          : view === 'requests' ? <div className="space-y-3 p-4 sm:p-6">
+          : view === 'requests' ? <div ref={requestRoot} className="space-y-3 p-4 sm:p-6">
           {scopedControls}
-          <h2 className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
+          <h2 data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
           {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
           {requests && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
-          {openRequests.length > 0 && <section aria-label="Open service requests" className="space-y-3">{openRequests.map(renderRequest)}</section>}
+          {openRequests.length > 0 && <section aria-label="Open service requests" className="space-y-3">
+            {restaurant.role === 'waiter' ? requestLanes.map(lane=>{
+              const entries=openRequests.filter(row=>laneForRequest(row)===lane.id);
+              return entries.length>0 && <AttentionLane key={lane.id} title={lane.title} description={lane.description} tone={lane.tone} count={entries.length}>{entries.map(renderRequest)}</AttentionLane>;
+            }) : openRequests.map(renderRequest)}
+          </section>}
           {closedRequests.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3"><summary className="cursor-pointer font-bold">Recent closed requests ({closedRequests.length})</summary>{closedRequests.map(renderRequest)}</details>}
-        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={selectedTable} onCoverageChanged={onCoverageChanged} /></div>
+        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={selectedTable} coverageRevision={coverageRevision} /></div>
           : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
           : view === 'settings' && restaurant.owner ? <div className="space-y-4 p-4 sm:p-6"><Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} /></div>
-          : view === 'shift' && restaurant.role === 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ShiftSummary requests={rows} userId={userId} restaurant={restaurant} /></div>
+          : view === 'shift' && restaurant.role === 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ShiftSummary requests={rows} userId={userId} restaurant={restaurant} onCoverageChanged={onCoverageChanged} /></div>
           : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} /></div>}
       </div>
     </section>
@@ -546,7 +574,7 @@ function WorkspaceTab({ active, onClick, icon, label, badge, compact = false }: 
   </button>;
 }
 
-function ShiftSummary({ requests, userId, restaurant }: { requests: ServiceRequest[]; userId: string; restaurant: ServiceRestaurant }) {
+function ShiftSummary({ requests, userId, restaurant, onCoverageChanged }: { requests: ServiceRequest[]; userId: string; restaurant: ServiceRestaurant; onCoverageChanged: () => Promise<void> }) {
   const [availability, setAvailability] = useState<'available' | 'break' | 'off_shift'>(restaurant.availability ?? 'available');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -564,6 +592,7 @@ function ShiftSummary({ requests, userId, restaurant }: { requests: ServiceReque
         return;
       }
       setAvailability(next);
+      void onCoverageChanged();
       setMessage(`Status set to ${next === 'off_shift' ? 'off shift' : next}.`);
     } catch {
       setMessage('Could not confirm your shift status. The last confirmed status is still shown.');

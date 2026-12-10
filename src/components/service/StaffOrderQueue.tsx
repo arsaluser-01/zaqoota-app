@@ -1,4 +1,6 @@
-import SharedFloorQueue from './SharedFloorQueue';
+import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
+import AttentionLane from './AttentionLane';
+import {laneForOrder,orderLanes} from './waiterAttention';
 import StaffVisitBill from './StaffVisitBill';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -13,17 +15,18 @@ import { staffOrderStatus, staffSessionGroups } from './staffWorkspace';
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
 
-type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; onCoverageChanged?: () => Promise<void> };
+type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number };
 
 export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
 
-function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageChanged }: QueueProps) {
+function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision }: QueueProps) {
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
   const [notice, setNotice] = useState('');
   const [openBill, setOpenBill] = useState<string | null>(null);
+  const seenCoverageRevision=useRef(coverageRevision);
   const [busy, setBusy] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [refreshGate] = useState(createOrderQueueRefreshGate);
@@ -40,6 +43,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageCh
     setCanRetry(false);
   }, []);
   const canClose = role === 'owner' || role === 'manager';
+  const {root:queueRoot,remember:rememberCard}=usePreserveWaiterCardFocus();
 
   const refresh = useCallback(async () => {
     if (!supabase || document.hidden || !active.current) return;
@@ -64,6 +68,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageCh
         setConnection('Could not refresh orders. Retrying…');
         return;
       }
+      rememberCard();
       setQueue(data as StaffQueue);
       setConnection('Refreshing automatically');
       finishRetry();
@@ -78,7 +83,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageCh
         setConnection('Could not refresh orders. Retrying…');
       }
     }
-  }, [finishRetry, refreshGate, restaurant]);
+  }, [rememberCard, finishRetry, refreshGate, restaurant]);
 
   useLayoutEffect(() => {
     active.current = true;
@@ -158,10 +163,17 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageCh
     }
   }
 
+  useEffect(() => {
+    if (seenCoverageRevision.current!==coverageRevision) {
+      seenCoverageRevision.current=coverageRevision;
+      void refresh();
+    }
+  }, [coverageRevision, refresh]);
+
   const groups = queue ? staffSessionGroups(queue.sessions, queue.orders, tableScope) : null;
   const renderSession = ({ session, orders }: { session: StaffSession; orders: TableOrderBatch[] }) => {
       const hasOpenOrders = orders.some(order => order.status === 'submitted' || order.status === 'confirmed');
-      return <article key={session.id} className="space-y-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+      return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {session.table_key} · {session.status === 'open' ? 'Active session' : 'Closed session'}</p>
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time></p>
           <p className="text-sm font-bold">{session.status === 'open' ? 'Running estimate' : 'Recorded estimate'}: {formatPrice(session.estimated_total)}</p></div>
@@ -193,17 +205,21 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageCh
         </section>)}
       </article>;
   };
-  return <section aria-labelledby="staff-order-queue-title" className="space-y-4">
-    <div><h2 id="staff-order-queue-title" className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
+  return <section ref={queueRoot} aria-labelledby="staff-order-queue-title" className="space-y-4">
+    <div><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
       <p role="status" ref={refreshStatus} tabIndex={-1} className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection} · Updates check every 15 seconds</p>
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
       <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
     {notice && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm">{notice}</p>}
-    {role === 'waiter' && <SharedFloorQueue restaurant={restaurant} tableScope={tableScope} onClaimed={()=>{void refresh();void onCoverageChanged?.();}}/>}
     {groups && <section className="space-y-3" aria-labelledby="staff-active-sessions">
       <h3 id="staff-active-sessions" className="font-heading font-extrabold">Active sessions</h3>
       {groups.active.length === 0 && <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">{tableScope ? 'No active session for this table.' : 'No active table sessions.'}</p>}
-      {groups.active.map(renderSession)}
+      {role === 'waiter' ? orderLanes.map(lane => {
+        const entries=groups.active.filter(entry=>laneForOrder(entry)===lane.id);
+        return entries.length>0 && <AttentionLane key={lane.id} title={lane.title} description={lane.description} tone={lane.tone} count={entries.length}>
+          {entries.map(renderSession)}
+        </AttentionLane>;
+      }) : groups.active.map(renderSession)}
     </section>}
     {groups && groups.history.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3">
       <summary className="cursor-pointer font-bold">Recent closed sessions ({groups.history.length})</summary>

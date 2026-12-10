@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify the waiter workboard
+
+Use signed-in isolated waiter and manager fixtures to check unacknowledged and mixed orders, pending versus accepted service, reassigned completion, billing mismatch and the short shared-floor action. Test phone keyboard focus and narrow light/dark layouts. The broader workload-policy scenarios are in docs/ai/WAITER_WORKBOARD_SCENARIOS.md; don't enable or claim those ranking rules in this slice.
+
 ## 10 December · exercise Shared floor on protected staging
 
 Confirm exact App/Handoff green and the installed source guards before applying the candidate. Check that Fixed tables remains default. Then use approved disposable data for a waiter claim on an uncovered table, handover of accepted service, a break with work in progress, and the paid visit separation. Phone and hosted request alert timing remain separate checks. Do not opt in an existing restaurant without authorization.

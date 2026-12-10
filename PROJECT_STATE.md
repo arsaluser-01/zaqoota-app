@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: separate waiter work by next action
+
+The waiter view gives distinct labels and colors to new work, active service, acknowledged orders, billing and manager review. A table with new and acknowledged batches stays visible under new orders only. Accepted handoffs show completion to the replacement waiter. No workload routing or capacity restriction is being enabled yet.
+
 ## 10 December · candidate: Shared floor waiter routing
 
 Fixed tables remain the default. In Shared floor, an available waiter can claim uncovered orders or service from a minimal queue. Existing assigned tables stay intact. Break or shift end releases temporary coverage; an already accepted service request goes to the manager for handover. Waiter payment confirmation still requires its own permission, and a new claimant does not inherit the previous visit's bill or stamp.

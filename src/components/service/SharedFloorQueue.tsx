@@ -1,3 +1,4 @@
+import {attentionStyles} from './waiterAttention';
 import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import {withTableConnectionDeadline} from '../../lib/tableConnectionDeadline';
@@ -10,6 +11,12 @@ const label:Record<string,string>={
  no_work:'This table no longer has unattended work.',
  unavailable:'Shared floor is unavailable for your current shift.',
 };
+function ageLabel(since:string){
+ const elapsed=Date.now()-Date.parse(since);
+ if(!Number.isFinite(elapsed)||elapsed<0)return null;
+ const minutes=Math.floor(elapsed/60000);
+ return minutes===0?'Just arrived':minutes+' min since first work';
+}
 export default function SharedFloorQueue({restaurant,tableScope='',onClaimed}:{
  restaurant:string;tableScope?:string;onClaimed:()=>void;
 }){
@@ -79,15 +86,17 @@ export default function SharedFloorQueue({restaurant,tableScope='',onClaimed}:{
  }
  if(!enabled)return null;
  const visible=tableScope?waiting.filter(row=>row.table===tableScope):waiting;
- return <section className="space-y-2 rounded-xl border border-current/20 p-3" aria-label="Shared floor">
+ return <section className={'space-y-2 rounded-xl border p-3 '+attentionStyles.new.surface} aria-label="Shared floor">
    <h3 ref={heading} tabIndex={-1} className="text-sm font-bold">Needs a waiter</h3>
+   <p className="text-xs">Uncovered work. Take a table to see its orders and requests. A manager may need to hand over an accepted request.</p>
    {note&&<p role="status" className="text-sm">{note}</p>}
    {stale&&<p role="status" className="text-sm">Couldn’t refresh the floor. Wait for an updated list before claiming.</p>}
    {stale&&<button type="button" className={button} onClick={()=>void refresh.current()}>Refresh Shared floor</button>}
    {visible.length===0?<p className="text-sm">No uncovered tables need attention.</p>:<ul className="space-y-2">
    {visible.map(row=><li key={row.table} className="flex flex-wrap items-center justify-between gap-2">
      <div><p className="font-semibold">Table {row.table}</p><p className="text-sm">
-       {row.waiting_orders} {row.waiting_orders===1?'order':'orders'} · {row.waiting_requests} {row.waiting_requests===1?'request':'requests'}</p></div>
+       {row.waiting_orders} {row.waiting_orders===1?'batch':'batches'} · {row.waiting_requests} open {row.waiting_requests===1?'request':'requests'}</p>
+       {ageLabel(row.since)&&<p className="text-xs">{ageLabel(row.since)}</p>}</div>
      <button type="button" className={button} aria-label={'Take Table '+row.table} disabled={busy!==null||stale}
        onClick={()=>void claim(row.table)}>{busy===row.table?'Taking table…':'Take table'}</button>
    </li>)}</ul>}
