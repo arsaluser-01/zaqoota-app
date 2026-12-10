@@ -10,12 +10,13 @@ import type { TableOrderBatch } from '../../lib/tableOrders';
 import type { ServiceRole } from './service';
 import { button } from './service';
 import StaffAssistedOrder from './StaffAssistedOrder';
+import { summarizeStaffNewOrders, type NewOrderTable } from './staffNewOrders';
 import { staffOrderStatus, staffSessionGroups } from './staffWorkspace';
 
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
-type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
+type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[]; waiter_can_close_visits?: boolean };
 
-type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number };
+type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number; showQueue?: boolean; onNewOrders?: (tables: NewOrderTable[]) => void };
 
 export function classifyWaiterOrderRows<T extends Pick<TableOrderBatch, 'status'>>(orders: readonly T[], sessionStatus: StaffSession['status']) {
   const toConfirm: T[] = [];
@@ -33,12 +34,14 @@ export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
 
-function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision }: QueueProps) {
+function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders }: QueueProps) {
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
   const [notice, setNotice] = useState('');
   const [openBill, setOpenBill] = useState<string | null>(null);
+  const [confirmClose, setConfirmClose] = useState<string | null>(null);
   const seenCoverageRevision=useRef(coverageRevision);
+  const wasShowingQueue = useRef(showQueue);
   const [busy, setBusy] = useState<string | null>(null);
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [refreshGate] = useState(createOrderQueueRefreshGate);
@@ -54,7 +57,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     if (retryButton.current && document.activeElement === retryButton.current) refreshStatus.current?.focus();
     setCanRetry(false);
   }, []);
-  const canClose = role === 'owner' || role === 'manager';
+  const isSupervisor = role === 'owner' || role === 'manager';
   const {root:queueRoot,remember:rememberCard}=usePreserveWaiterCardFocus();
 
   const refresh = useCallback(async () => {
@@ -67,6 +70,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       if (error) {
         if (error.code === '42501') {
           setQueue(null);
+          onNewOrders?.([]);
           setConnection('Restaurant access unavailable');
           finishRetry();
         } else {
@@ -82,6 +86,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       }
       rememberCard();
       setQueue(data as StaffQueue);
+      if (onNewOrders) onNewOrders(summarizeStaffNewOrders(data.sessions, data.orders));
       setConnection('Refreshing automatically');
       finishRetry();
       if (actionPhase.current === 'verifying') {
@@ -95,7 +100,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         setConnection('Could not refresh orders. Retrying…');
       }
     }
-  }, [rememberCard, finishRetry, refreshGate, restaurant]);
+  }, [rememberCard, finishRetry, refreshGate, restaurant, onNewOrders]);
 
   useLayoutEffect(() => {
     active.current = true;
@@ -166,8 +171,16 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     if (!supabase || actionPhase.current || !active.current) return;
     startAction(session.id);
     try {
-      const { data, error } = await supabase.rpc('close_table_order_session', { p_restaurant: restaurant, p_session: session.id });
-      if (active.current && (error || !data)) setNotice(/open orders/i.test(error?.message ?? '') ? 'Serve or cancel open orders before closing this table.' : 'Could not close this table session.');
+      const { data, error } = await supabase.rpc(isSupervisor ? 'close_table_order_session' : 'foodlantern_waiter_close_visit', { p_restaurant: restaurant, p_session: session.id });
+      if (active.current) {
+        if (error || !data) setNotice(
+          error?.code === '42501' ? 'You no longer have access to close this table.' :
+          error?.code === '55P03' ? 'Table coverage is changing. Check the latest status before retrying.' :
+          /visit bill/i.test(error?.message ?? '') ? 'Use the visit bill to close this table.' :
+          /open orders/i.test(error?.message ?? '') ? 'Serve or cancel open orders before closing this table.' :
+          'The visit changed or could not be closed. Checking the latest status…');
+        setConfirmClose(null);
+      }
     } catch {
       if (active.current) setNotice('Could not confirm the table closure. Check the latest session status before retrying.');
     } finally {
@@ -182,7 +195,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     }
   }, [coverageRevision, refresh]);
 
-  const groups = queue ? staffSessionGroups(queue.sessions, queue.orders, tableScope) : null;
+  useEffect(() => {
+    if (showQueue && !wasShowingQueue.current) void refresh();
+    wasShowingQueue.current = showQueue;
+  }, [showQueue, refresh]);
+
+  const groups = showQueue && queue ? staffSessionGroups(queue.sessions, queue.orders, tableScope) : null;
   function renderWaiterOrder(order: TableOrderBatch, actionable: boolean) {
     const pending = order.status === 'submitted';
     const label = pending ? 'To confirm' : order.status === 'confirmed' ? 'To serve' : staffOrderStatus[order.status];
@@ -228,11 +246,13 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   const renderSession = ({ session, orders }: { session: StaffSession; orders: TableOrderBatch[] }) => {
     const { toConfirm, toServe, orderHistory } = classifyWaiterOrderRows(orders, session.status);
     const hasOpenOrders = orders.some(order => order.status === 'submitted' || order.status === 'confirmed');
+    const waiterCanClose = role === 'waiter' && queue?.waiter_can_close_visits === true &&
+      session.status === 'open' && session.bill_state === null && orders.length > 0 && !hasOpenOrders;
       return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {session.table_key} · {session.status === 'open' ? 'Active session' : 'Closed session'}</p>
           <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time></p>
           <p className="text-sm font-bold">{session.status === 'open' ? 'Running estimate' : 'Recorded estimate'}: {formatPrice(session.estimated_total)}</p></div>
-          {canClose && session.status === 'open' && <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
+          {isSupervisor && session.status === 'open' && <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
             {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
           </button>}
         </header>
@@ -242,7 +262,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             {session.bill_state==='requested'?'Bill requested':session.bill_state==='needs_review'?'Bill needs review':session.bill_state==='paid'?'Payment recorded':'Visit bill'}
           </button>
           {openBill===session.id&&<StaffVisitBill key={session.id} restaurant={restaurant} session={session.id}
-            attest={canClose} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
+            attest={isSupervisor} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
         </div>}
         {orders.length === 0 && <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">No order batches in this session yet.</p>}
         {role === 'waiter' && <>
@@ -258,6 +278,22 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
               {orderHistory.map(order => renderWaiterOrder(order, false))}
             </ul>
           </details>}
+          {waiterCanClose && <div className="space-y-2">
+            <button type="button" className={button} disabled={busy !== null}
+              aria-expanded={confirmClose === session.id} aria-controls={`waiter-close-${session.id}`} data-waiter-close-opener
+              aria-label={`Close visit for Table ${session.table_key}`} onClick={() => setConfirmClose(confirmClose === session.id ? null : session.id)}>Close visit…</button>
+            <div id={`waiter-close-${session.id}`} className="space-y-2" hidden={confirmClose !== session.id}>
+              <p className="text-xs">Close Table {session.table_key} after the guests are finished. This does not record payment or award a stamp.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className={button} disabled={busy !== null} onClick={event => {
+                  event.currentTarget.closest('[data-waiter-card]')?.querySelector<HTMLButtonElement>('[data-waiter-close-opener]')?.focus();
+                  setConfirmClose(null);
+                }}>Keep visit open</button>
+                <button type="button" className={button} disabled={busy !== null}
+                  onClick={() => void closeSession(session)}>{busy === session.id ? 'Checking closure…' : `Confirm close Table ${session.table_key}`}</button>
+              </div>
+            </div>
+          </div>}
         </>}
         {role !== 'waiter' && orders.map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {staffOrderStatus[order.status]}</h3>
@@ -274,6 +310,8 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         </section>)}
       </article>;
   };
+  if (!showQueue) return null;
+
   return <section ref={queueRoot} aria-labelledby="staff-order-queue-title" className="space-y-4">
     <div><div className="flex items-center justify-between gap-2"><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
       <button type="button" className={button + ' shrink-0 md:hidden'} onClick={() => {

@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · surface placed orders and delegate routine visit closure
+
+- Kept one scoped order poller active across waiter tabs; highlighted unconfirmed orders without counting served history or service requests.
+- Added an auditable visit-close action scoped to current coverage, terminal batches and no in-app bill. Browser fixtures passed at 320, 390 and 1024 px; disposable PostgreSQL checks covered scoped closure, loss of coverage, stale visit, payment gates and diner closure receipt.
+
 ## 10 December 2026 · simplify repeated orders on a waiter table
 
 - Kept separate submissions and prep notes, sorted active work by action, reduced repeated controls, and kept completed/cancelled records in table history. Required a reason inside a deliberate cancellation disclosure.

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify waiter order alerts and close on protected staging
+
+After exact Application/Handoff checks and the additive staging database migration, verify signed-in Orders count and Alerts shortcut without touching existing orders. A hosted state-change test needs separate fixture approval. Confirm paid and mismatch edge cases stay in the existing bill flow; physical-device alerts remain a separate check.
+
 ## 10 December · verify compact waiter cards on protected staging
 
 After exact checks, retest with an already signed-in waiter and existing rows at 320 and 390 CSS px. Each table should have one card, status pills per order, collapsed cancellation and expandable history. Do not change existing staged orders for this check. A staff action timing test on a real phone remains separate.

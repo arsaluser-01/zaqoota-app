@@ -13,6 +13,7 @@ import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffN
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
+import type { NewOrderTable } from './staffNewOrders';
 import StaffTableOverview from './StaffTableOverview';
 import { recommendLightestAvailableWaiter } from '../../lib/staffWorkloadBalance';
 
@@ -176,6 +177,15 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const managerRead = useRef(0);
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [{ view, table: selectedTable }, setWorkspace] = useState<{ view: WorkspaceView; table: string }>({ view: 'tables', table: '' });
+  const [newOrderTables, setNewOrderTables] = useState<NewOrderTable[]>([]);
+  const ordersFocus = useRef<HTMLDivElement>(null);
+  const focusOrdersOnOpen = useRef(false);
+  useEffect(() => {
+    if (view === 'orders' && focusOrdersOnOpen.current) {
+      focusOrdersOnOpen.current = false;
+      ordersFocus.current?.focus();
+    }
+  }, [view]);
   const navigateWorkspace = (nextView: WorkspaceView, table = '') => setWorkspace({ view: nextView, table });
   const profileHeading=useRef<HTMLHeadingElement|null>(null);
   useEffect(()=>{if(view==='profile')profileHeading.current?.focus();},[view]);
@@ -425,6 +435,10 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
 
   const rows = requests ?? [];
   const selectedTableAvailable = !selectedTable || restaurant.tables.includes(selectedTable);
+  const isWaiter = restaurant.role === 'waiter';
+  const showOrders = selectedTableAvailable && view === 'orders';
+  const newOrderCount = newOrderTables.reduce((total, table) => total + table.count, 0);
+  const newOrdersInView = selectedTable ? newOrderTables.find(row => row.table === selectedTable)?.count ?? 0 : newOrderCount;
   const visibleRequests = selectedTableAvailable ? forStaffTable(rows, selectedTable) : [];
   const pendingCount = visibleRequests.filter(row => row.status === 'pending').length;
   const mineCount = visibleRequests.filter(row => waiterOwnsRequest(row,userId) && row.status === 'accepted').length;
@@ -518,7 +532,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           {view!=='profile' && alertPreferences}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
-        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} onChange={navigateWorkspace} />
+        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
         {restaurant.role === 'waiter' && (view==='requests'||view==='tables'||view==='orders') &&
           <div className="px-4 empty:hidden sm:px-6">
             <SharedFloorQueue restaurant={restaurant.id} tableScope={selectedTable}
@@ -527,6 +541,13 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         {!selectedTableAvailable ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<p role="status">Table {selectedTable} is no longer available in this workspace.</p></div>
           : view === 'requests' ? <div ref={requestRoot} className="space-y-3 p-4 sm:p-6">
           {scopedControls}
+          {isWaiter && newOrdersInView > 0 && <section aria-label="New table orders" className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100">
+            <button type="button" className="flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+              onClick={() => { focusOrdersOnOpen.current = true; navigateWorkspace('orders', selectedTable); }}>
+              <span className="flex items-center gap-2 font-extrabold"><ClipboardList size={18} aria-hidden="true" /> {newOrdersInView} new {newOrdersInView === 1 ? 'order' : 'orders'} to confirm</span>
+              <span className="text-sm font-bold underline underline-offset-2">Open orders</span>
+            </button>
+          </section>}
           <h2 data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
           {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
           {requests && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
@@ -537,7 +558,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             }) : openRequests.map(renderRequest)}
           </section>}
           {closedRequests.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3"><summary className="cursor-pointer font-bold">Recent closed requests ({closedRequests.length})</summary>{closedRequests.map(renderRequest)}</details>}
-        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={selectedTable} coverageRevision={coverageRevision} /></div>
+        </div> : view === 'orders' ? null
           : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
           : view === 'settings' && restaurant.owner ? <div className="space-y-4 p-4 sm:p-6"><Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} /></div>
@@ -550,6 +571,10 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             <button type="button" className={button} onClick={onLogout}>Sign out</button>
           </section>
           : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} /></div>}
+        {(isWaiter || showOrders) && <div ref={ordersFocus} tabIndex={showOrders ? -1 : undefined} aria-label={showOrders ? 'Table orders' : undefined} role={showOrders ? 'region' : undefined} hidden={!showOrders} className="space-y-3 p-4 sm:p-6">
+          {showOrders && scopedControls}
+          <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders} onNewOrders={isWaiter ? setNewOrderTables : undefined} />
+        </div>}
       </div>
     </section>
   );
@@ -566,16 +591,16 @@ function Timestamp({ value }: { value: string }) {
 
 type WorkspaceView = 'requests' | 'orders' | 'tables' | 'loyalty' | 'team' | 'settings' | 'shift' | 'profile';
 
-export function WorkspaceNavigation({ role, owner, view, pendingCount, onChange }: { role: ServiceRestaurant['role']; owner: boolean; view: WorkspaceView; pendingCount: number; onChange: (view: WorkspaceView) => void }) {
+export function WorkspaceNavigation({ role, owner, view, pendingCount, newOrderCount = 0, onChange }: { role: ServiceRestaurant['role']; owner: boolean; view: WorkspaceView; pendingCount: number; newOrderCount?: number; onChange: (view: WorkspaceView) => void }) {
   const items: { key: WorkspaceView; label: string; icon: ReactNode; badge?: number }[] = [
     { key: 'tables', label: role === 'waiter' ? 'My tables' : 'Overview', icon: <LayoutGrid size={16} /> },
     { key: 'requests', label: 'Alerts', icon: <Bell size={16} />, badge: pendingCount },
-    { key: 'orders', label: 'Orders', icon: <ClipboardList size={16} /> },
+    { key: 'orders', label: 'Orders', icon: <ClipboardList size={16} />, badge: role === 'waiter' ? newOrderCount : undefined },
     ...(role === 'waiter' ? [{ key: 'shift' as const, label: 'My shift', icon: <Clock3 size={16} /> }] : [{ key: 'team' as const, label: 'Team', icon: <Users size={16} /> }]),
     { key: 'loyalty', label: 'Loyalty', icon: <UserRoundCog size={16} /> },
     ...(owner ? [{ key: 'settings' as const, label: 'Settings', icon: <Settings2 size={16} /> }] : []),
   ];
-  const tabs = (compact: boolean) => items.map(item => <WorkspaceTab key={`${compact ? 'mobile' : 'wide'}-${item.key}`} compact={compact} active={view === item.key} onClick={() => onChange(item.key)} icon={item.icon} label={item.label} badge={item.badge} />);
+  const tabs = (compact: boolean) => items.map(item => <WorkspaceTab key={`${compact ? 'mobile' : 'wide'}-${item.key}`} compact={compact} active={view === item.key} onClick={() => onChange(item.key)} icon={item.icon} label={item.label} badge={item.badge} orderBadge={item.key === 'orders'} />);
 
   if (role === 'waiter') return <>
     <nav aria-label="Waiter workspace" className="hidden gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:flex sm:px-6">{tabs(false)}</nav>
@@ -584,10 +609,12 @@ export function WorkspaceNavigation({ role, owner, view, pendingCount, onChange 
   return <nav aria-label="Staff workspace" className="flex gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:px-6">{tabs(false)}</nav>;
 }
 
-function WorkspaceTab({ active, onClick, icon, label, badge, compact = false }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number; compact?: boolean }) {
+function WorkspaceTab({ active, onClick, icon, label, badge, orderBadge, compact = false }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number; orderBadge?: boolean; compact?: boolean }) {
   const shape = compact ? 'flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] leading-tight' : `${button} inline-flex shrink-0 items-center gap-2`;
-  return <button type="button" className={`${shape} ${active ? 'border-[#283618] bg-[#283618] text-white dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]' : 'border-transparent hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`} aria-pressed={active} onClick={onClick}>
-    {icon}<span>{label}</span>{badge !== undefined && badge > 0 && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${active ? 'bg-white/20' : 'bg-amber-100 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100'}`}>{badge}</span>}
+  const orderCountBadge = orderBadge && !!badge && <span aria-hidden="true" className={`inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-rose-700 px-1 text-[10px] font-extrabold leading-none tabular-nums text-white dark:bg-rose-300 dark:text-rose-950 ${compact ? 'absolute -right-3.5 -top-1' : ''}`}>{badge > 99 ? '99+' : badge}</span>;
+  return <button type="button" className={`${shape} ${active ? 'border-[#283618] bg-[#283618] text-white dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]' : 'border-transparent hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`} aria-label={orderBadge && badge ? `${label}, ${badge} new ${badge === 1 ? 'order' : 'orders'} to confirm` : undefined} aria-pressed={active} onClick={onClick}>
+    {orderBadge ? <span aria-hidden="true" className="relative">{icon}{compact && orderCountBadge}</span> : icon}<span>{label}</span>
+    {orderBadge ? !compact && orderCountBadge : badge !== undefined && badge > 0 && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${active ? 'bg-white/20' : 'bg-amber-100 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100'}`}>{badge}</span>}
   </button>;
 }
 

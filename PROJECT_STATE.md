@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: waiter order alerts and visit close
+
+The waiter’s Orders tab shows a red count of placed orders waiting for confirmation. Alerts has a separate shortcut using the same authorized queue; service-request totals stay unchanged. An available waiter can close a settled visit they currently cover when app billing is off. App billing, payment permissions, mismatch review and loyalty remain separate.
+
 ## 10 December · candidate: compact waiter order cards
 
 Each waiter table remains one card. New and ready-to-serve orders stay individually actionable in compact rows; cancellation reasons and past orders open on demand. Individual order IDs, application permissions, and backend transitions are unchanged.
