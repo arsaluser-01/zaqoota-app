@@ -920,7 +920,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               />
             )}
 
-            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />}
+            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />}
 
             {activeOwnerTab === 'feedback' && activeRestaurant && (
               <OwnerFeedbackSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />

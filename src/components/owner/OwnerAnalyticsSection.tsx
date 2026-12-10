@@ -1,10 +1,12 @@
 import React, { useEffect, useId, useRef, useState, type RefObject } from 'react';
-import { BarChart3, Box, Eye, Info, RefreshCw, TriangleAlert, UtensilsCrossed } from 'lucide-react';
+import { ArrowUpRight, BarChart3, Box, CalendarDays, Download, Eye, Info, MapPin, RefreshCw, TriangleAlert, UtensilsCrossed } from 'lucide-react';
 import { AnalyticsDays, AnalyticsError, AnalyticsMetric, OwnerAnalytics, analyticsMetrics } from '../../lib/ownerAnalytics';
 import { useOwnerAnalytics } from '../../lib/useOwnerAnalytics';
 import { OwnerOperationsAnalyticsPanel, type OperationsSection } from './OwnerOperationsAnalytics';
 import { useOwnerOperationsReport } from '../../lib/useOwnerOperationsReport';
 import { activityPeak, sortNamesAndValues } from '../../lib/ownerAnalyticsPresentation';
+import { makeOwnerReportCsv } from '../../lib/ownerReportCsv';
+import { ReportOrdersMix, ReportVolumeTrend } from './OwnerReportOverview';
 
 const card = 'bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl sm:rounded-3xl shadow-xs';
 const muted = 'text-[#636D64] dark:text-[#9BA69C]';
@@ -80,9 +82,10 @@ export interface AnalyticsPanelProps {
   error: AnalyticsError | null;
   embedded?: boolean;
   outerRangeButton?: RefObject<HTMLButtonElement | null>;
+  initialMetric?: AnalyticsMetric;
 }
-export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error, embedded=false, outerRangeButton }: AnalyticsPanelProps) {
-  const [metric, setMetric] = useState<AnalyticsMetric>('menu_open');
+export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, error, embedded=false, outerRangeButton, initialMetric='menu_open' }: AnalyticsPanelProps) {
+  const [metric, setMetric] = useState<AnalyticsMetric>(initialMetric);
   const [dishSort,setDishSort]=useState<'volume'|'name'>('volume');
   const wideRangeButton = useRef<HTMLButtonElement>(null);
   const focusRangeAfterShortcut = useRef(false);
@@ -181,9 +184,10 @@ type ReportSection=typeof reportSections[number]['key'];
 
 const workplaceFocus='focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
 
-export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }) {
+export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected restaurant' }: { restaurantId: string; restaurantName?: string }) {
   const [days,setDays]=useState<AnalyticsDays>(7);
   const [area,setArea]=useState<ReportSection>('overview');
+  const [menuMetric,setMenuMetric]=useState<AnalyticsMetric>('menu_open');
   const [metricRevision,setMetricRevision]=useState(0);
   const [opsRevision,setOpsRevision]=useState(0);
   const activityState=useOwnerAnalytics(restaurantId,days,metricRevision);
@@ -195,6 +199,7 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
   const range30=useRef<HTMLButtonElement>(null);
   const reportHeading=useRef<HTMLHeadingElement>(null);
   const navigateByCard=useRef(false);
+  const [downloadStatus,setDownloadStatus]=useState('');
   useEffect(()=>{
     if(navigateByCard.current){navigateByCard.current=false;reportHeading.current?.focus();}
   },[area]);
@@ -203,6 +208,27 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
   const matchingPeriods=!activity||!operations||(activity.start_date===operations.start_date&&activity.end_date===operations.end_date);
   const summaryPeriod=matchingPeriods?(activity??operations):null;
   const activePeriod=area==='overview'?summaryPeriod:area==='menu'?activity:operations;
+  const selectedLabel=reportSections.find(section=>section.key===area)?.label;
+  const allowExport=area==='overview'?!!activity&&!!operations&&matchingPeriods
+    :area==='menu'?!!activity:!!operations;
+  useEffect(()=>setDownloadStatus(''),[area,days,restaurantId]);
+  const download=()=>{
+    if(!allowExport)return;
+    const csv=makeOwnerReportCsv(area,restaurantName,activity,operations);
+    if(!csv)return;
+    const address=URL.createObjectURL(new Blob([csv.contents],{type:'text/csv;charset=utf-8'}));
+    const anchor=document.createElement('a');
+    anchor.href=address;
+    anchor.download=csv.filename;
+    document.body.append(anchor);
+    try { anchor.click(); setDownloadStatus('CSV download started.'); }
+    finally { anchor.remove(); window.setTimeout(()=>URL.revokeObjectURL(address),1000); }
+  };
+  const openReport=(key:ReportSection, metric?:AnalyticsMetric)=>{
+    if(metric)setMenuMetric(metric);
+    navigateByCard.current=true;
+    setArea(key);
+  };
   const retryActivity=()=>{
     reportHeading.current?.focus({preventScroll:true});
     setMetricRevision(value=>value+1);
@@ -211,8 +237,9 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
     reportHeading.current?.focus({preventScroll:true});
     setOpsRevision(value=>value+1);
   };
-  const summaryRows: {area:ReportSection;label:string;value:string;detail:string}[]=[
-    {area:'menu',label:'Dish views',value:activity?fullCount(activity.totals.item_view):'—',detail:activity?'Recorded detail opens, not orders.':activityError?'Activity report unavailable.':'Loading menu activity…'},
+  const summaryRows: {area:ReportSection;label:string;value:string;detail:string;metric?:AnalyticsMetric}[]=[
+    {area:'menu',label:'Menu opens',metric:'menu_open',value:activity?fullCount(activity.totals.menu_open):'—',detail:activity?'Includes repeat openings.':activityError?'Activity report unavailable.':'Loading menu activity…'},
+    {area:'menu',label:'Dish views',metric:'item_view',value:activity?fullCount(activity.totals.item_view):'—',detail:activity?'Recorded detail opens, not orders.':activityError?'Activity report unavailable.':'Loading menu activity…'},
     {area:'orders',label:'Order batches',value:operations?fullCount(operations.orders.batches):'—',detail:operations?fullCount(operations.orders.served)+' marked served · not sales.':operationsState.error?'Operations report unavailable.':'Loading order activity…'},
     {area:'service',label:'Guest requests',value:operations?fullCount(operations.service.total):'—',detail:operations?fullCount(operations.service.awaiting_acceptance)+' awaiting among this period’s requests.':operationsState.error?'Operations report unavailable.':'Loading service activity…'},
     {area:'feedback',label:'Private feedback',value:operations?.feedback.average_rating!=null?operations.feedback.average_rating.toFixed(2)+' / 5':'—',detail:operations?fullCount(operations.feedback.responses)+' recorded responses.':operationsState.error?'Operations report unavailable.':'Loading feedback…'},
@@ -220,21 +247,45 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
   ];
 
   return <section aria-labelledby={title} className="min-w-0 space-y-4 text-[#1C2520] dark:text-[#F5F2EB] sm:space-y-5">
-    <header className={'flex flex-wrap items-start justify-between gap-4 p-4 sm:p-6 '+card}>
-      <div className="min-w-0">
-        <p className="text-xs font-bold uppercase tracking-wider text-[#52654F] dark:text-[#A6BEA6]">Restaurant reporting</p>
-        <h2 id={title} className="mt-1 font-heading text-2xl font-extrabold sm:text-3xl">Analytics</h2>
-        <p className={'mt-1 text-sm '+muted}>{activePeriod
-          ? analyticsDate(activePeriod.start_date)+' – '+analyticsDate(activePeriod.end_date)
-          : 'Last '+days+' calendar days'} · UTC · Includes today</p>
+    <header className="overflow-hidden rounded-2xl border border-[#D9DED0] bg-[#EEF1E6] dark:border-[#3C5145] dark:bg-[#24352B]">
+      <div className="flex flex-wrap items-start justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5">
+        <div className="min-w-0 flex-1 self-center">
+          <p className="hidden text-xs font-bold uppercase tracking-wider text-[#52654F] dark:text-[#B4CEB7] sm:block">Owner workspace</p>
+          <h2 id={title} className="font-heading text-xl font-extrabold sm:mt-1 sm:text-3xl">Reports &amp; analytics</h2>
+          <p className="mt-1 hidden text-sm text-[#405644] dark:text-[#CFDBCD] sm:block">See what guests browse, order and ask for.</p>
+        </div>
+        <button type="button" disabled={!allowExport} onClick={download} aria-label={`Export ${selectedLabel} CSV`}
+          className={'inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#ADBEAB] bg-white px-3 text-sm font-bold text-[#253B31] enabled:hover:bg-[#F6FAF2] disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#677D6D] dark:bg-[#18251E] dark:text-[#F5F2EB] dark:enabled:hover:bg-[#304337] '+workplaceFocus}>
+          <Download aria-hidden="true" className="size-4" /> Export CSV
+        </button>
+        <span role="status" className="sr-only">{downloadStatus}</span>
       </div>
-      <div role="group" aria-label="Analytics date range" className="inline-flex max-w-full items-center gap-1 rounded-xl border border-[#E1DED3] bg-[#F6F5EE] p-1 dark:border-[#354337] dark:bg-[#202920]">
-        {([7,30] as const).map(value=><button key={value} type="button" ref={value===30?range30:undefined}
-          aria-pressed={days===value} onClick={()=>setDays(value)} className={button+' '+workplaceFocus+' '+(days===value?activeButton:muted)}>Last {value} days</button>)}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-[#D9DED0] bg-white/80 px-3 py-2.5 dark:border-[#3C5145] dark:bg-[#1A231D] sm:px-5">
+        <div className="min-w-0 space-y-1">
+          <p className="flex min-w-0 items-center gap-2 text-sm font-bold"><MapPin aria-hidden="true" className="size-4 shrink-0 text-[#557055] dark:text-[#B4CEB7]"/><bdi className="[overflow-wrap:anywhere]">{restaurantName}</bdi></p>
+          <p className={'flex items-center gap-2 text-xs '+muted}><CalendarDays aria-hidden="true" className="size-4 shrink-0"/><span>{activePeriod
+            ? analyticsDate(activePeriod.start_date)+' – '+analyticsDate(activePeriod.end_date)
+            : 'Last '+days+' calendar days'} · UTC · Includes today</span></p>
+        </div>
+        <div role="group" aria-label="Analytics date range" className="inline-flex max-w-full items-center gap-1 rounded-xl border border-[#E1DED3] bg-[#F6F5EE] p-1 dark:border-[#354337] dark:bg-[#202920]">
+          {([7,30] as const).map(value=><button key={value} type="button" ref={value===30?range30:undefined}
+            aria-pressed={days===value} onClick={()=>setDays(value)} className={button+' '+workplaceFocus+' '+(days===value?activeButton:muted)}>Last {value} days</button>)}
+        </div>
       </div>
     </header>
 
-    <div role="group" aria-label="Analytics reports" className="grid grid-cols-2 gap-1 rounded-xl border border-[#E1DED3] bg-white p-1.5 dark:border-[#354337] dark:bg-[#1A201B] sm:flex sm:flex-wrap">
+    <label className="flex items-center gap-3 rounded-xl border border-[#E1DED3] bg-white px-3 py-1 text-sm font-bold dark:border-[#354337] dark:bg-[#1A201B] sm:hidden">
+      Report
+      <select aria-controls={sectionId} value={area}
+        onChange={event=>{
+          const choice=reportSections.find(section=>section.key===event.currentTarget.value);
+          if(choice)setArea(choice.key);
+        }}
+        className={'min-h-11 min-w-0 flex-1 rounded-lg border border-[#D7D0C2] bg-[#F7F7F0] px-2 text-sm dark:border-[#435145] dark:bg-[#242D26] '+workplaceFocus}>
+        {reportSections.map(section=><option key={section.key} value={section.key}>{section.label}</option>)}
+      </select>
+    </label>
+    <div role="group" aria-label="Analytics reports" className="hidden gap-1 rounded-xl border border-[#E1DED3] bg-white p-1 dark:border-[#354337] dark:bg-[#1A201B] sm:grid sm:grid-cols-3 xl:grid-cols-6">
       {reportSections.map(section=><button key={section.key} type="button" aria-pressed={area===section.key} aria-controls={sectionId}
         onClick={()=>setArea(section.key)}
         className={'min-h-11 rounded-lg px-3 text-sm font-semibold '+workplaceFocus+' '+(area===section.key
@@ -244,14 +295,14 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
 
     <section id={sectionId} aria-labelledby={sectionTitle} className="min-w-0 space-y-3">
       <h3 ref={reportHeading} id={sectionTitle} tabIndex={-1} className={'font-heading text-lg font-bold '+workplaceFocus}>
-        {area==='overview'?'Period overview':reportSections.find(section=>section.key===area)?.label}
+        {area==='overview'?'Period overview':selectedLabel}
       </h3>
       {area==='overview'?<>
         {!matchingPeriods&&<p role="status" className={card+' p-3 text-sm'}>The two reports returned different UTC dates. Check the exact dates in each report rather than comparing these totals.</p>}
-        <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-5">
-          {summaryRows.map(row=><button key={row.area} type="button" onClick={()=>{navigateByCard.current=true;setArea(row.area);}}
-            className={card+' min-h-28 min-w-0 p-3 text-left hover:border-[#9DB197] dark:hover:border-[#7F9B83] '+workplaceFocus}>
-            <span className={'block text-xs font-semibold '+muted}>{row.label}</span>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 2xl:grid-cols-6">
+          {summaryRows.map(row=><button key={row.label} type="button" onClick={()=>openReport(row.area,row.metric)}
+            className={card+' min-h-24 min-w-0 p-3 text-left hover:border-[#9DB197] dark:hover:border-[#7F9B83] '+workplaceFocus}>
+            <span className={'flex items-start justify-between gap-1 text-xs font-semibold '+muted}>{row.label}<ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" /></span>
             <span className="my-1 block font-heading text-2xl font-extrabold tabular-nums [overflow-wrap:anywhere]">{row.value}</span>
             <span className={'block text-xs leading-relaxed '+muted}>{row.detail}</span>
           </button>)}
@@ -262,6 +313,10 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
             {activityError&&<button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryActivity}>Retry menu activity</button>}
             {operationsState.error&&<button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryOperations}>Retry operations</button>}
           </div>
+        </div>}
+        {(activity||operations)&&<div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+          {activity&&<ReportVolumeTrend report={activity}/>}
+          {operations&&<ReportOrdersMix report={operations} onOpen={()=>openReport('orders')}/>}
         </div>}
         {operations&&<section className={card+' p-4 sm:p-5'} aria-label="What to review">
           <h4 className="font-heading text-base font-bold">What to review</h4>
@@ -281,7 +336,7 @@ export function OwnerAnalyticsSection({ restaurantId }: { restaurantId: string }
           </div>
         </details>
       </>:area==='menu'?
-        <AnalyticsPanel embedded outerRangeButton={range30} days={days} onDaysChange={setDays} onRetry={retryActivity}
+        <AnalyticsPanel embedded initialMetric={menuMetric} outerRangeButton={range30} days={days} onDaysChange={setDays} onRetry={retryActivity}
           loading={activityState.status==='loading'} report={activity} error={activityError} />
         :operationsState.loading?<p role="status" className={card+' p-4 text-sm '+muted}>Loading operational activity…</p>
         :operationsState.error?<div role="alert" className={card+' space-y-3 p-4'}>
