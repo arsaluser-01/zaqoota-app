@@ -206,7 +206,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       </article>;
   };
   return <section ref={queueRoot} aria-labelledby="staff-order-queue-title" className="space-y-4">
-    <div><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
+    <div><div className="flex items-center justify-between gap-2"><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
+      <button type="button" className={button + ' shrink-0 md:hidden'} onClick={() => {
+        const heading = queueRoot.current?.querySelector<HTMLElement>('#assisted-order-title');
+        heading?.focus({ preventScroll: true });
+        heading?.scrollIntoView({ block: 'start' });
+      }}>Build order</button></div>
       <p role="status" ref={refreshStatus} tabIndex={-1} className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection} · Updates check every 15 seconds</p>
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
       <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
