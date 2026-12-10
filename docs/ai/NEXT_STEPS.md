@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify compact waiter cards on protected staging
+
+After exact checks, retest with an already signed-in waiter and existing rows at 320 and 390 CSS px. Each table should have one card, status pills per order, collapsed cancellation and expandable history. Do not change existing staged orders for this check. A staff action timing test on a real phone remains separate.
+
 ## 10 December · verify the mobile waiter ordering candidate
 
 After exact Application and Handoff checks pass, promote only to protected staging and retest the signed-in waiter at 320 and 390 CSS px through open options, change quantity, check alerts and dismiss without sending. Any hosted order needs an approved disposable visit. Physical QR scanning, locked-screen alerts, and other roles are separate gates.
