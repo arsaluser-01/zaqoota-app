@@ -1,3 +1,4 @@
+import SharedFloorQueue from './SharedFloorQueue';
 import StaffVisitBill from './StaffVisitBill';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
@@ -12,13 +13,13 @@ import { staffOrderStatus, staffSessionGroups } from './staffWorkspace';
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[] };
 
-type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string };
+type QueueProps = { restaurant: string; role: ServiceRole; tableScope?: string; onCoverageChanged?: () => Promise<void> };
 
 export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
 
-function ScopedStaffOrderQueue({ restaurant, role, tableScope = '' }: QueueProps) {
+function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', onCoverageChanged }: QueueProps) {
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
   const [notice, setNotice] = useState('');
@@ -198,6 +199,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '' }: QueueProps
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
       <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
     {notice && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm">{notice}</p>}
+    {role === 'waiter' && <SharedFloorQueue restaurant={restaurant} tableScope={tableScope} onClaimed={()=>{void refresh();void onCoverageChanged?.();}}/>}
     {groups && <section className="space-y-3" aria-labelledby="staff-active-sessions">
       <h3 id="staff-active-sessions" className="font-heading font-extrabold">Active sessions</h3>
       {groups.active.length === 0 && <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">{tableScope ? 'No active session for this table.' : 'No active table sessions.'}</p>}

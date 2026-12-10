@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · exercise Shared floor on protected staging
+
+Confirm exact App/Handoff green and the installed source guards before applying the candidate. Check that Fixed tables remains default. Then use approved disposable data for a waiter claim on an uncovered table, handover of accepted service, a break with work in progress, and the paid visit separation. Phone and hosted request alert timing remain separate checks. Do not opt in an existing restaurant without authorization.
+
 ## 10 December · validate paid visits before enabling
 
 Run exact app and handoff CI, verify private staging migration parity, then use a disposable approved restaurant and card for signed-in owner, waiter and diner acceptance. Exercise both bill entry paths, POS mismatch and review, tax, paid confirmation, same-guest closure, QR award and duplicate-card rejection. Real phone testing is separate. Never use production or mark real bills paid for QA.

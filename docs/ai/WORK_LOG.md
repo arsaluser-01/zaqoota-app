@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · build optional Shared floor without replacing fixed schedules
+
+- Introduced manager-selected shared routing, serialized one-waiter claims, minimal waiter discovery, preserved fixed tables, and separate service handover and paid-visit custody. Changing to Fixed is blocked while temporary coverage still has active work.
+- 22 disposable PostgreSQL fixture checks, 3 connected React component checks, focused typecheck and two real PostgreSQL connection race checks passed locally. Hosted deployment, activation and signed-in acceptance remain separate. No hosted data changed.
+
 ## 10 December 2026 · wire the paid-visit loyalty candidate
 
 - Added opt-in owner tax and waiter permissions, item price snapshots, request or issue bill, POS mismatch hold, explicit outside-app payment attestation and closure, and one stamp per paid eligible session. No manually supplied amount for adopted venues.

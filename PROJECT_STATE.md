@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: Shared floor waiter routing
+
+Fixed tables remain the default. In Shared floor, an available waiter can claim uncovered orders or service from a minimal queue. Existing assigned tables stay intact. Break or shift end releases temporary coverage; an already accepted service request goes to the manager for handover. Waiter payment confirmation still requires its own permission, and a new claimant does not inherit the previous visit's bill or stamp.
+
 ## 10 December · candidate: visit bills, staff payment confirmation and one loyalty stamp
 
 For opted-in restaurants, capture server-priced line snapshots and pin explicit owner tax settings per visit. Staff may issue a bill without a diner request, flag POS mismatches, and attest full payment recorded at the restaurant. Diner and staff see matching visit state; the official receipt and money stay in the POS. A paid eligible visit maps to at most one QR stamp on one card. The mobile scanner opens at full height with manual fallback. Existing restaurants are not enabled by migration.

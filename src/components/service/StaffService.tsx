@@ -1,3 +1,4 @@
+import FloorModeSettings from './FloorModeSettings';
 import { forStaffTable, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
@@ -106,7 +107,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
       {restaurant && (
         <>
           {restaurant.role !== 'owner' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={loadRestaurants} />}
-          <Queue key={staffWorkspaceKey(restaurant)} restaurant={restaurant} userId={userId} />
+          <Queue key={staffWorkspaceKey(restaurant)} restaurant={restaurant} userId={userId} onCoverageChanged={loadRestaurants} />
         </>
       )}
       </div>
@@ -114,7 +115,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   );
 }
 
-type ManagerData = { tables: string[]; escalation?: { reminder_minutes: number; manager_minutes: number; critical_minutes: number }; staff: { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; open_requests: number; availability?: 'available' | 'break' | 'off_shift'; active_sessions?: number; overdue_requests?: number; completed_recent?: number }[] };
+type ManagerData = { tables: string[]; escalation?: { reminder_minutes: number; manager_minutes: number; critical_minutes: number }; staff: { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; coverage_tables?: string[]; open_requests: number; availability?: 'available' | 'break' | 'off_shift'; active_sessions?: number; overdue_requests?: number; completed_recent?: number }[] };
 
 function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant; onSaved: () => Promise<void> }) {
   const [name, setName] = useState(restaurant.display_name ?? '');
@@ -152,7 +153,7 @@ function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant;
   </section>;
 }
 
-function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: string }) {
+function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceRestaurant; userId: string; onCoverageChanged: () => Promise<void> }) {
   const [requests, setRequests] = useState<ServiceRequest[] | null>(null);
   const [connection, setConnection] = useState('Connecting…');
   const [message, setMessage] = useState('');
@@ -296,7 +297,8 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
     if (restaurant.role === 'waiter') return;
     const request = ++managerRead.current;
     try {
-      const { data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id });
+      let { data, error } = await supabase!.rpc('foodlantern_manager_floor_roster', { p_restaurant: restaurant.id });
+      if (error?.code==='PGRST202') ({data,error}=await supabase!.rpc('service_manager_settings',{p_restaurant:restaurant.id}));
       if (request === managerRead.current && !error && Array.isArray(data?.tables) && Array.isArray(data?.staff)) {
         setManagerData(data);
       }
@@ -441,9 +443,9 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
               {restaurant.role !== 'waiter' && isOpenServiceRequest(row) && <div className="flex flex-wrap gap-2">
                 <select className={input + ' min-w-[150px]'} aria-label={'Dispatch table ' + row.table_key + ' request'} value={dispatchTargets[row.id] ?? ''}
                   onChange={event => setDispatchTargets(current => ({ ...current, [row.id]: event.target.value }))}>
-                  <option value="">Choose waiter</option>{managerData?.staff.filter(member => member.tables.includes(row.table_key) && member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email}</option>)}
+                  <option value="">Choose waiter</option>{managerData?.staff.filter(member => (member.coverage_tables ?? member.tables).includes(row.table_key) && member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email}</option>)}
                 </select>
-                <button className={button} disabled={busyIds.has(row.id) || !managerData?.staff.some(member => member.tables.includes(row.table_key) && member.availability === 'available')} onClick={() => void dispatch(row)}>Dispatch / reassign</button>
+                <button className={button} disabled={busyIds.has(row.id) || !managerData?.staff.some(member => (member.coverage_tables ?? member.tables).includes(row.table_key) && member.availability === 'available')} onClick={() => void dispatch(row)}>Dispatch / reassign</button>
               </div>}
             </article>
   );
@@ -497,7 +499,7 @@ function Queue({ restaurant, userId }: { restaurant: ServiceRestaurant; userId: 
           {requests && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
           {openRequests.length > 0 && <section aria-label="Open service requests" className="space-y-3">{openRequests.map(renderRequest)}</section>}
           {closedRequests.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3"><summary className="cursor-pointer font-bold">Recent closed requests ({closedRequests.length})</summary>{closedRequests.map(renderRequest)}</details>}
-        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={selectedTable} /></div>
+        </div> : view === 'orders' ? <div className="space-y-3 p-4 sm:p-6">{scopedControls}<StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={selectedTable} onCoverageChanged={onCoverageChanged} /></div>
           : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
           : view === 'settings' && restaurant.owner ? <div className="space-y-4 p-4 sm:p-6"><Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} /></div>
@@ -703,6 +705,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
     <button type="button" className={button} aria-disabled={busy || loadingRoster} onClick={() => {
       if (!busy && !loadingRoster && !rosterLoading.current) void load(!data);
     }}>Refresh roster</button>
+    <FloorModeSettings key={restaurantId} restaurant={restaurantId} />
     {data && rosterNeedsReview && <p className="text-sm">Showing the last confirmed roster. Refresh it before changing assignments.</p>}
     {!data && !message && <p role="status" className="text-sm">Loading roster…</p>}
     {data?.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No waiter accounts yet. Invite a waiter from Settings.</p>}
