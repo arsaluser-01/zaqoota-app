@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify restaurant and waiter feedback on protected staging
+
+First verify exact CI and schema source guards. With approved disposable fixtures, exercise the closure link, general feedback, optional waiter rating, owner Feedback (averages and filters), both waiters' separate My shift ratings and no feedback leakage to a new guest. Do not enable feedback on an existing restaurant without explicit authorization. Existing Arsal Staging is configured off.
+
 ## 10 December · verify the waiter workboard
 
 Use signed-in isolated waiter and manager fixtures to check unacknowledged and mixed orders, pending versus accepted service, reassigned completion, billing mismatch and the short shared-floor action. Test phone keyboard focus and narrow light/dark layouts. The broader workload-policy scenarios are in docs/ai/WAITER_WORKBOARD_SCENARIOS.md; don't enable or claim those ranking rules in this slice.

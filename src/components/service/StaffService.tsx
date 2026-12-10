@@ -1,3 +1,4 @@
+import MyWaiterRatings from './MyWaiterRatings';
 import SharedFloorQueue from './SharedFloorQueue';
 import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
 import AttentionLane from './AttentionLane';
@@ -531,7 +532,7 @@ function Queue({ restaurant, userId, onCoverageChanged }: { restaurant: ServiceR
           : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
           : view === 'settings' && restaurant.owner ? <div className="space-y-4 p-4 sm:p-6"><Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} /></div>
-          : view === 'shift' && restaurant.role === 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ShiftSummary requests={rows} userId={userId} restaurant={restaurant} onCoverageChanged={onCoverageChanged} /></div>
+          : view === 'shift' && restaurant.role === 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ShiftSummary requests={rows} userId={userId} restaurant={restaurant} onCoverageChanged={onCoverageChanged} /><MyWaiterRatings key={restaurant.id} restaurant={restaurant.id} /></div>
           : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} /></div>}
       </div>
     </section>

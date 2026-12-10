@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: verified private visit and waiter feedback
+
+The closure shortcut opens the private form, QR table labels are retained, and an optional waiter rating is offered only when one recorded waiter served all served batches for a verified closed visit. Owner Feedback separates restaurant scores and per-waiter scores; My shift shows only the signed-in waiter's aggregate. Mixed service keeps general feedback. No restaurant is opted in by migration.
+
 ## 10 December · candidate: separate waiter work by next action
 
 The waiter view gives distinct labels and colors to new work, active service, acknowledged orders, billing and manager review. A table with new and acknowledged batches stays visible under new orders only. Accepted handoffs show completion to the replacement waiter. No workload routing or capacity restriction is being enabled yet.

@@ -44,7 +44,7 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
     <p>Closing the table does not verify payment or award loyalty stamps.</p>
     {loyaltyAvailable && <a className="block font-semibold underline underline-offset-2" href="#restaurant-loyalty">Find your loyalty card</a>}
     {feedbackAvailable && <a className="inline-flex min-h-11 items-center rounded-lg border border-current/30 px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2"
-      href="#restaurant-feedback">Find private visit feedback</a>}
+      href="#restaurant-feedback" onClick={()=>window.dispatchEvent(new Event('foodlantern:open-visit-feedback'))}>Leave private visit feedback</a>}
   </div>;
   if (status.kind !== 'ready') return null;
   const active = status.order.batches.filter(batch => batch.status !== 'cancelled');

@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · connect guest feedback to verified waiter and owner reports
+
+- Added same-visit eligibility, reliable QR table labels, separate optional waiter rating, owner summaries, and each waiter’s private self summary. No attribution from mixed serving actors; optional Google reviews remain independent of score.
+- Disposable database checks, focused UI checks and React-to-DB automation exercised the diner, owner and both waiter accounts. No venue setting, real feedback, order, billing or loyalty record was changed.
+
 ## 10 December 2026 · make waiter work states visible
 
 - Color plus text separates new work, active service, acknowledged orders, checkout and manager review. Kept original backend status claims and manager layout; corrected the missing handheld completion action for an accepted request assigned to a replacement.

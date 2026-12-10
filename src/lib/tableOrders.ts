@@ -1,3 +1,4 @@
+import { orderAccessToken } from './tableOrderAccess';
 import type { GuestBill } from '../components/service/CustomerVisitBill';
 import { customerSupabase, supabase } from './supabase';
 import type { CartItem } from '../types/cart';
@@ -43,30 +44,12 @@ export type CustomerTableOrder = {
   batches: TableOrderBatch[];
 };
 
-const memoryTokens = new Map<string, string>();
 const memoryKeys = new Map<string, Record<string, string>>();
 const contextKey = (code: string, table: string) => `${encodeURIComponent(code)}:${encodeURIComponent(table)}`;
 const uuid = () => {
   if (!globalThis.crypto?.randomUUID) throw new Error('Secure order tokens are unavailable in this browser.');
   return globalThis.crypto.randomUUID();
 };
-
-function orderAccessToken(code: string, table: string): string {
-  const context = contextKey(code, table);
-  const storageKey = `zaqoota.order.access:${context}`;
-  try {
-    const existing = sessionStorage.getItem(storageKey);
-    if (existing) return existing;
-    const token = memoryTokens.get(context) ?? uuid();
-    sessionStorage.setItem(storageKey, token);
-    memoryTokens.set(context, token);
-    return token;
-  } catch {
-    const token = memoryTokens.get(context) ?? uuid();
-    memoryTokens.set(context, token);
-    return token;
-  }
-}
 
 function loadOrderKeys(context: string): Record<string, string> {
   const inMemory = memoryKeys.get(context);

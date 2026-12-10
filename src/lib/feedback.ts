@@ -19,11 +19,14 @@ export type FeedbackRow = FeedbackRatings & {
   table_label: string | null;
   created_at: string;
   reviewed_at: string | null;
+  waiter_rating?: FeedbackRating | null;
+  waiter_display_name?: string | null;
 };
 export type FeedbackReport = Record<'overall' | FeedbackCategory, number | null> & {
   total: number;
   distribution: number[];
   rows: FeedbackRow[];
+  waiter_ratings?: {waiter_key:string;display_name:string;rating_count:number;average:number}[];
 };
 
 export function googleReviewUrl(value?: string | null): string | null {
@@ -33,15 +36,16 @@ export function googleReviewUrl(value?: string | null): string | null {
     ? trimmed : null;
 }
 
-async function feedbackRpc<T>(name: string, parameters: Record<string, unknown>): Promise<T> {
+async function feedbackRpc<T>(name: string, parameters: Record<string, unknown>, signal?:AbortSignal): Promise<T> {
   if (!supabase) throw new Error('Feedback is unavailable.');
-  const { data, error } = await supabase.rpc(name, parameters);
+  const request=supabase.rpc(name, parameters);
+  const { data, error } = await (signal?request.abortSignal(signal):request);
   if (error) throw new Error('Feedback could not be processed. Please try again.');
   return data as T;
 }
 
-export const isFeedbackAvailable = (code: string) =>
-  feedbackRpc<boolean>('feedback_available', { p_code: code });
+export const isFeedbackAvailable = (code: string, signal?:AbortSignal) =>
+  feedbackRpc<boolean>('feedback_available', { p_code: code },signal);
 
 export function submitFeedback(
   code: string, table: string | null, request: string, visit: string, ratings: FeedbackRatings, comment: string,
@@ -52,6 +56,28 @@ export function submitFeedback(
     p_cleanliness: ratings.cleanliness, p_value: ratings.value, p_comment: comment,
   });
 }
+
+export type VerifiedFeedbackContext={status:'unavailable'}|{status:'ready';visit_key:string;
+  waiter_rating_available:boolean;already_sent:boolean};
+export type VerifiedFeedbackResult={
+ status:'submitted'|'disabled'|'limited'|'already_sent'|'visit_unavailable'|'waiter_unavailable';
+ google_review_url?:string|null;
+};
+export async function getVerifiedFeedbackContext(code:string,table:string,orderToken:string,signal?:AbortSignal):Promise<VerifiedFeedbackContext>{
+ if(!supabase)return {status:'unavailable'};
+ const request=supabase.rpc('foodlantern_feedback_visit',{p_code:code,p_table:table,p_order_access:orderToken});
+ const {data,error}=await (signal?request.abortSignal(signal):request);
+ if(error?.code==='PGRST202')return {status:'unavailable'};
+ if(error)throw new Error('Feedback availability could not be checked.');
+ return data as VerifiedFeedbackContext;
+}
+export const submitVerifiedFeedback=(code:string,table:string,orderToken:string,request:string,
+  ratings:FeedbackRatings,comment:string,waiter:FeedbackRating|null)=>
+ feedbackRpc<VerifiedFeedbackResult>('foodlantern_submit_visit_feedback',{
+  p_code:code,p_table:table,p_order_access:orderToken,p_request:request,p_waiter_rating:waiter,
+  p_overall:ratings.overall,p_food:ratings.food,p_service:ratings.service,p_cleanliness:ratings.cleanliness,
+  p_value:ratings.value,p_comment:comment,
+ });
 
 export function getFeedbackVisit(code: string): string {
   const id = crypto.randomUUID();

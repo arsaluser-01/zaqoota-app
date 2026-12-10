@@ -91,7 +91,7 @@ export function FeedbackReportCards({ report, rating, onRating }: {
 
   return <div className="grid gap-3 sm:grid-cols-2">
     <section className={card + ' space-y-2'}>
-      <h3 className="font-bold">Ratings for this view</h3>
+      <h3 className="font-bold">Restaurant ratings</h3>
       <p className={muted}>Summary for the selected date range, rating and folder across all result pages.</p>
       <dl className="space-y-2 text-sm">
         <div className="flex justify-between gap-2 font-semibold"><dt>Overall average</dt><dd>{average(report.overall)}</dd></div>
@@ -121,16 +121,34 @@ export function FeedbackReportCards({ report, rating, onRating }: {
   </div>;
 }
 
+export function WaiterRatingSummary({report}:{report:FeedbackReport}){
+ if(!report.waiter_ratings)return null;
+ return <section className={card+' space-y-2'} aria-label="Waiter ratings">
+  <h3 className="font-bold">Waiter ratings</h3>
+  <p className={muted}>Ratings linked to one verified serving waiter, for the same date range and filters. Private to this restaurant’s owner.</p>
+  {report.waiter_ratings.length===0?<p className="text-sm">No waiter ratings match these filters.</p>:
+   <ul className="divide-y divide-current/15">
+    {report.waiter_ratings.map(row=><li key={row.waiter_key} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
+      <span className="font-semibold break-words">{row.display_name}</span>
+      <span className="tabular-nums"><strong>{row.average.toFixed(2)} / 5</strong> · {row.rating_count} {row.rating_count===1?'rating':'ratings'}</span>
+    </li>)}
+   </ul>}
+ </section>;
+}
+
 export function FeedbackRatingDetails({ row }: { row: FeedbackRow }) {
   const selected = categories.filter(category => row[category] !== null);
-  if (!selected.length) return null;
+  if (!selected.length && row.waiter_rating == null) return null;
   return <details>
     <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold">View category ratings</summary>
     <dl className="grid gap-2 rounded-lg bg-black/5 p-2 text-sm sm:grid-cols-2 dark:bg-white/5">
       {selected.map(category => <div className="flex justify-between gap-2" key={category}>
         <dt>{feedbackCategories[category]}</dt><dd>{row[category]} / 5</dd>
       </div>)}
-    </dl>
+      {row.waiter_rating != null && <div className="flex justify-between gap-2">
+        <dt>{row.waiter_display_name ? `Waiter service · ${row.waiter_display_name}` : 'Waiter service'}</dt><dd>{row.waiter_rating} / 5</dd>
+      </div>}
+      </dl>
   </details>;
 }
 
@@ -207,6 +225,7 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
     {actionError && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">Feedback could not be updated.</p>}
     {report ? <>
       <FeedbackReportCards report={report} rating={rating} onRating={value => { ratingFilter.current?.focus(); setRating(value); setPage(0); }} />
+      <WaiterRatingSummary report={report} />
       <section className={card + ' space-y-3'}>
         <h3 className="font-bold">Recent feedback and comments</h3>
         {report.rows.length === 0 && <p className={muted}>No feedback matches these filters.</p>}
