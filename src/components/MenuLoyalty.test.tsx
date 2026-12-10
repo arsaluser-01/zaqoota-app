@@ -40,13 +40,13 @@ describe('loyalty card and operator', () => {
     expect(html).not.toContain('actor_id');
     expect(html).not.toContain('purchase_reference');
   });
-  it('sends no enrollment balance or table context and keeps award input distinct', async () => {
+  it('sends no enrollment balance or receipt amount in the staff code check', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     await readCard('kitchen', 'credential', true);
     expect(rpc).toHaveBeenLastCalledWith('loyalty_card', { p_code: 'kitchen', p_credential: 'credential', p_join: true });
-    await operate('restaurant', 'one-time-key', 'award', 'receipt-001', 500);
+    await operate('restaurant', 'one-time-key', 'check');
     expect(rpc).toHaveBeenLastCalledWith('loyalty_operate', {
-      p_restaurant: 'restaurant', p_code: 'one-time-key', p_action: 'award', p_purchase_reference: 'receipt-001', p_purchase_minor: 500,
+      p_restaurant: 'restaurant', p_code: 'one-time-key', p_action: 'check', p_purchase_reference: null, p_purchase_minor: null,
     });
     rpc.mockResolvedValue({ data: { entries: [], has_more: false }, error: null });
     await readCustomerLoyaltyHistory('kitchen', 'credential', 2);

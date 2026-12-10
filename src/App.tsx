@@ -770,9 +770,9 @@ function Application() {
               feedbackAvailable={feedbackAvailable}
               loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
               orderStatus={route.code.toLowerCase() !== 'demo'
-                ? renderToolbar => <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} renderToolbar={renderToolbar}
+                ? renderToolbar => route.tableId ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} renderToolbar={renderToolbar}
                   loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
-                  acknowledgedVisit={acknowledgedVisit?.scope === cartScope ? acknowledgedVisit : null} /> : undefined}
+                  acknowledgedVisit={acknowledgedVisit?.scope === cartScope ? acknowledgedVisit : null} /> : null : undefined}
             />
           </Suspense>
         )}
