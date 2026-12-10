@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   LayoutDashboard,
   Store,
@@ -34,7 +34,28 @@ export default function AdminShell({
   signedIn: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const afterClose = useRef<'heading' | 'toggle' | null>(null);
+  useEffect(() => {
+    if (menuOpen) {
+      const current = sidebar.current?.querySelector<HTMLButtonElement>('nav button[aria-current]')
+        ?? sidebar.current?.querySelector<HTMLButtonElement>('nav button');
+      current?.focus();
+    }
+    else {
+      if (afterClose.current === 'heading') heading.current?.focus();
+      if (afterClose.current === 'toggle') toggle.current?.focus();
+      afterClose.current = null;
+    }
+  }, [menuOpen]);
+  const dismiss = () => {
+    afterClose.current = 'toggle';
+    setMenuOpen(false);
+  };
   const navigate = (next: string) => {
+    if (menuOpen) afterClose.current = 'heading';
     onNavigate(next);
     setMenuOpen(false);
   };
@@ -42,13 +63,14 @@ export default function AdminShell({
     <main
       className={'admin-workspace' + (allowed ? ' admin-authorized' : '')}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setMenuOpen(false);
+        if (event.key === 'Escape' && menuOpen) { event.preventDefault(); dismiss(); }
       }}
     >
       {allowed && (
         <aside
           className={'admin-sidebar' + (menuOpen ? ' is-open' : '')}
           id="admin-navigation"
+          ref={sidebar}
         >
           <div className="admin-wordmark">
             <span className="admin-symbol">Z</span>
@@ -97,11 +119,12 @@ export default function AdminShell({
           <div className="admin-breadcrumb">
             {allowed && (
               <button
+                ref={toggle}
                 className="admin-menu-button"
                 aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
                 aria-expanded={menuOpen}
                 aria-controls="admin-navigation"
-                onClick={() => setMenuOpen(!menuOpen)}
+                onClick={() => menuOpen ? dismiss() : setMenuOpen(true)}
               >
                 {menuOpen ? <X size={21} /> : <Menu size={21} />}
               </button>
@@ -142,7 +165,7 @@ export default function AdminShell({
             <div className="admin-page-heading">
               <div>
                 <p className="admin-eyebrow">RESTAURANT OPERATIONS</p>
-                <h1>{title}</h1>
+                <h1 ref={heading} tabIndex={-1}>{title}</h1>
                 <p>
                   {selected
                     ? 'Manage the agreement, access and financial records in one place.'

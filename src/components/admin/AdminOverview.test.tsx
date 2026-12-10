@@ -54,6 +54,13 @@ describe('Admin operations overview', () => {
     expect(html).toContain('No operator activity recorded');
     expect(html).not.toContain('Sales');
   });
+  it('puts the actionable queue above secondary publication and billing summaries', () => {
+    const html = renderToStaticMarkup(<AdminOverview data={data} onOpen={() => {}} onFilter={() => {}} />);
+    const queue = html.indexOf('Needs attention');
+    expect(queue).toBeGreaterThan(-1);
+    expect(queue).toBeLessThan(html.indexOf('Publication &amp; access'));
+    expect(queue).toBeLessThan(html.indexOf('Billing position'));
+  });
   it('does not expose a placeholder dashboard before data arrives', () => {
     expect(
       renderToStaticMarkup(

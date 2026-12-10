@@ -57,6 +57,15 @@ export default function AdminOverview({
           </button>
         ))}
       </div>
+      <AdminAttentionQueue client={attentionClient} onOpen={onOpen} onViewAll={() => onFilter('all')}>
+        {(c.expired > 0 || c.unassigned > 0 || c.over_capacity > 0) && (
+          <div className="mt-3 flex flex-wrap gap-x-4 text-sm" aria-label="Portfolio totals">
+            {c.expired > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('expired')}>{c.expired} expired agreements</button>}
+            {c.unassigned > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('unassigned')}>{c.unassigned} restaurants without an agreement</button>}
+            {c.over_capacity > 0 && <span className="self-center">{c.over_capacity} restaurants over recorded capacity</span>}
+          </div>
+        )}
+      </AdminAttentionQueue>
       <div className="grid gap-5 lg:grid-cols-3">
         <section className={panel}>
           <h3 className="font-bold">Publication & access</h3>
@@ -106,15 +115,6 @@ export default function AdminOverview({
           </p>
         </section>
       </div>
-      <AdminAttentionQueue client={attentionClient} onOpen={onOpen} onViewAll={() => onFilter('all')}>
-        {(c.expired > 0 || c.unassigned > 0 || c.over_capacity > 0) && (
-          <div className="mt-3 flex flex-wrap gap-x-4 text-sm" aria-label="Portfolio totals">
-            {c.expired > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('expired')}>{c.expired} expired agreements</button>}
-            {c.unassigned > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('unassigned')}>{c.unassigned} restaurants without an agreement</button>}
-            {c.over_capacity > 0 && <span className="self-center">{c.over_capacity} restaurants over recorded capacity</span>}
-          </div>
-        )}
-      </AdminAttentionQueue>
       <div className="grid gap-5 lg:grid-cols-2">
         <section className={panel}>
           <h3 className="font-bold">Renewals in the next 7 days</h3>

@@ -697,3 +697,20 @@
     padding: 12px !important;
   }
 }
+
+@media (max-width: 767px) {
+  .admin-content {
+    padding-top: 18px;
+    gap: 16px;
+  }
+  .admin-kpi {
+    padding: 12px;
+  }
+  .admin-kpi-link {
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+  .admin-menu-button {
+    min-width: 44px;
+  }
+}
