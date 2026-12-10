@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · simplify repeated orders on a waiter table
+
+- Kept separate submissions and prep notes, sorted active work by action, reduced repeated controls, and kept completed/cancelled records in table history. Required a reason inside a deliberate cancellation disclosure.
+- Isolated Chromium at 320, 390 and 1024 CSS px tested multiple orders for one table, exact-order confirm/serve and reason-gated cancel, and untouched neighbouring orders. Eight focused tests passed locally. No hosted records changed.
+
 ## 10 December 2026 · remove hidden mobile dish options
 
 - Reproduced off-screen customization in the signed-in waiter browser at 320 and 390 CSS px; no order was made. Added the compact modal, quantity footer, order shortcut, and room around the fixed mobile navigation.
