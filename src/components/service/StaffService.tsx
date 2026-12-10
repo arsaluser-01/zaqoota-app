@@ -15,7 +15,7 @@ import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue from './StaffOrderQueue';
 import type { NewOrderTable } from './staffNewOrders';
 import StaffTableOverview from './StaffTableOverview';
-import { recommendLightestAvailableWaiter } from '../../lib/staffWorkloadBalance';
+import { confirmedActiveSessions, evaluateWaiterRecommendation, isWorkloadCount } from '../../lib/staffWorkloadBalance';
 
 export default function StaffService({ userId, onLogout }: { userId: string; onLogout: () => void }) {
   const params = new URLSearchParams(location.search);
@@ -679,12 +679,19 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   const [table, setTable] = useState('');
   const [waiter, setWaiter] = useState('');
   const [rules, setRules] = useState({ reminder: 5, manager: 10, critical: 15 });
+  const getRoster = useCallback(async () => {
+    const args = { p_restaurant: restaurantId };
+    const result = await supabase!.rpc('foodlantern_manager_floor_roster', args);
+    // Older backends still support manual assignment, but their fixed roster
+    // alone cannot verify effective table coverage for recommendations.
+    return result.error?.code === 'PGRST202' ? supabase!.rpc('service_manager_settings', args) : result;
+  }, [restaurantId]);
   const load = useCallback(async (syncTiming = true) => {
     if (rosterLoading.current) return false;
     rosterLoading.current = true;
     setLoadingRoster(true);
     try {
-      const { data: result, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurantId });
+      const { data: result, error } = await getRoster();
       if (error || !Array.isArray(result?.tables) || !Array.isArray(result?.staff)) {
         setRosterNeedsReview(true);
         setMessage('Manager controls could not refresh.');
@@ -709,11 +716,24 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       rosterLoading.current = false;
       setLoadingRoster(false);
     }
-  }, [restaurantId]);
+  }, [getRoster]);
   useEffect(() => { void load(); }, [load]);
 
-  const tableMembers = data?.staff.filter(member => member.tables.includes(table)) ?? [];
-  const recommendation = data && !rosterNeedsReview ? recommendLightestAvailableWaiter(data.staff, table) : null;
+  const staff = data?.staff ?? [];
+  const seenIds = new Set<string>();
+  const duplicateIds = new Set<string>();
+  for (const member of staff) {
+    if (!member || typeof member.id !== 'string') continue;
+    if (seenIds.has(member.id)) duplicateIds.add(member.id);
+    seenIds.add(member.id);
+  }
+  const manualStaff = staff.filter(member => member && typeof member.id === 'string' && member.id.trim() &&
+    member.id === member.id.trim() && !duplicateIds.has(member.id) && Array.isArray(member.tables));
+  const tableMembers = manualStaff.filter(member => member.tables.includes(table));
+  const temporaryCover = manualStaff.filter(member => Array.isArray(member.coverage_tables) &&
+    member.coverage_tables.includes(table) && !member.tables.includes(table));
+  const recommendation = data && !rosterNeedsReview ? evaluateWaiterRecommendation(data.staff, table) : null;
+  const recommendedWaiter = recommendation?.status === 'ready' ? recommendation.waiter : null;
   const assignmentsDisabled = busy || loadingRoster || rosterNeedsReview;
 
   async function reassign(target: string | null) {
@@ -736,19 +756,32 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   }
 
   async function assignLightest() {
-    if (!table || !supabase || assignmentsDisabled || rosterLoading.current) return;
+    if (!table || !supabase || assignmentsDisabled || rosterLoading.current || !recommendedWaiter) return;
+    const confirmedTarget = recommendedWaiter.id;
     setBusy(true); setMessage('');
     try {
-      const { data: latest, error: readError } = await supabase.rpc('service_manager_settings', { p_restaurant: restaurantId });
+      const { data: latest, error: readError } = await getRoster();
       if (readError || !Array.isArray(latest?.tables) || !Array.isArray(latest?.staff)) { setRosterNeedsReview(true); setMessage('Could not check the current waiter workload. Refresh the roster and try again.'); return; }
       const snapshot = latest as ManagerData;
       setData(snapshot);
-      if (!snapshot.tables.includes(table) || snapshot.staff.some(member => member.tables.includes(table))) {
-        setMessage('This table changed or was already assigned. Review the updated roster.');
+      if (!snapshot.tables.includes(table)) {
+        setMessage('This table is no longer available. Review the updated roster.');
         return;
       }
-      const target = recommendLightestAvailableWaiter(snapshot.staff, table);
-      if (!target) { setMessage('No available waiter is ready for a new assignment.'); return; }
+      const latestRecommendation = evaluateWaiterRecommendation(snapshot.staff, table);
+      if (latestRecommendation.status === 'already_covered') {
+        setMessage('This table is now assigned or covered. No assignment was made.');
+        return;
+      }
+      if (latestRecommendation.status !== 'ready') {
+        setMessage('The previous recommendation is no longer verified. No assignment was made. You can still choose a waiter manually.');
+        return;
+      }
+      const target = latestRecommendation.waiter;
+      if (target.id !== confirmedTarget) {
+        setMessage('The recommendation changed. Review the new waiter before assigning. No assignment was made.');
+        return;
+      }
       const { data: assigned, error } = await supabase.rpc('service_assign_unoccupied_table', { p_restaurant: restaurantId, p_table: table, p_user: target.id });
       if (error) {
         setRosterNeedsReview(true);
@@ -800,12 +833,23 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       <section className="rounded-3xl border border-[#E2E4DC] bg-white p-4 dark:border-[#354037] dark:bg-[#1A201B] sm:p-5" aria-labelledby="escalation-rules-title"><div><h3 id="escalation-rules-title" className="font-heading text-lg font-extrabold">Service escalation timing</h3><p className="mt-1 text-sm text-[#687368] dark:text-[#AAB4AA]">Reminder, manager escalation and critical attention use these restaurant-specific minute thresholds. Defaults are 5, 10 and 15 minutes.</p></div><div className="mt-3 grid gap-3 sm:grid-cols-3"><label className="space-y-1 text-xs font-bold"><span>Waiter reminder · min</span><input className={input} type="number" min={1} max={60} value={rules.reminder} onChange={event => setRules(current => ({ ...current, reminder: Number(event.target.value) }))} /></label><label className="space-y-1 text-xs font-bold"><span>Manager escalation · min</span><input className={input} type="number" min={2} max={120} value={rules.manager} onChange={event => setRules(current => ({ ...current, manager: Number(event.target.value) }))} /></label><label className="space-y-1 text-xs font-bold"><span>Critical attention · min</span><input className={input} type="number" min={3} max={240} value={rules.critical} onChange={event => setRules(current => ({ ...current, critical: Number(event.target.value) }))} /></label></div><button type="button" className={button + ' mt-3'} disabled={busy || loadingRoster} onClick={() => void saveRules()}>Save timing</button></section>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(280px,.75fr)]">
       <section className="space-y-3 rounded-3xl border border-[#E2E4DC] bg-white p-4 dark:border-[#354037] dark:bg-[#1A201B] sm:p-5"><div><h3 className="font-heading text-lg font-extrabold">Transfer table responsibility</h3><p className="mt-1 text-sm text-[#687368] dark:text-[#AAB4AA]">A waiter can hold multiple tables. Each table has one primary assignment.</p></div>
-        <label className="block space-y-1 text-xs font-bold"><span>Table</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={table} onChange={event => { setTable(event.target.value); setWaiter(''); }}><option value="">Choose a table</option>{data.tables.map(value => <option key={value} value={value}>Table {value}</option>)}</select></label>
-        <p className="rounded-xl bg-[#F5F5F0] p-3 text-sm dark:bg-[#202720]">{rosterNeedsReview ? 'Last confirmed responsibility' : 'Current responsibility'}: <strong>{tableMembers.length ? tableMembers.map(member => member.display_name || member.email).join(', ') : 'Unassigned'}</strong></p>
-        <label className="block space-y-1 text-xs font-bold"><span>Available waiter</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={waiter} onChange={event => setWaiter(event.target.value)}><option value="">Choose a waiter</option>{data.staff.filter(member => member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email} · {member.open_requests} open tasks</option>)}</select></label>
-        {table && tableMembers.length === 0 && recommendation && <aside className="rounded-2xl border border-[#C5A059]/40 bg-[#F8F4E7] p-3 dark:bg-[#29271F]"><p className="text-xs font-extrabold uppercase tracking-wide text-[#735A25] dark:text-[#D6B96D]">Lightest current workload</p><p className="mt-1 text-sm"><strong>{recommendation.display_name || recommendation.email}</strong> · {recommendation.active_sessions ?? 0} active tables · {recommendation.open_requests} open tasks · {recommendation.tables.length} assigned tables</p><p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">Sorted by active sessions + open tasks; assigned table count breaks ties. Counts refresh before assignment.</p><button type="button" className={button + ' mt-3 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={assignmentsDisabled} onClick={() => void assignLightest()}>Assign to recommended waiter</button></aside>}{table && tableMembers.length === 0 && data.staff.length > 0 && !recommendation && !rosterNeedsReview && <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">No available waiter is ready for a new assignment.</p>}<div className="flex flex-wrap gap-2"><button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={assignmentsDisabled || !table || !waiter} onClick={() => void reassign(waiter)}>{busy ? 'Saving…' : tableMembers.length ? 'Transfer table' : 'Assign table'}</button>{tableMembers.length > 0 && <button type="button" className={button} disabled={assignmentsDisabled} onClick={() => void reassign(null)}>Release assignment</button>}</div>
+        <label className="block space-y-1 text-xs font-bold"><span>Table</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={table} disabled={busy || loadingRoster} onChange={event => { setTable(event.target.value); setWaiter(''); }}><option value="">Choose a table</option>{data.tables.map(value => <option key={value} value={value}>Table {value}</option>)}</select></label>
+        <p className="rounded-xl bg-[#F5F5F0] p-3 text-sm dark:bg-[#202720]">{rosterNeedsReview ? 'Last confirmed fixed assignment' : 'Fixed assignment'}: <strong>{tableMembers.length ? tableMembers.map(member => member.display_name || member.email).join(', ') : 'Unassigned'}</strong></p>
+        {temporaryCover.length > 0 && <p className="text-sm">Current coverage: <strong>{temporaryCover.map(member => member.display_name || member.email).join(', ')}</strong></p>}
+        <label className="block space-y-1 text-xs font-bold"><span>Available waiter</span><select className={input + ' bg-white dark:bg-[#1A201B]'} value={waiter} disabled={busy || loadingRoster} onChange={event => setWaiter(event.target.value)}><option value="">Choose a waiter</option>{manualStaff.filter(member => member.availability === 'available').map(member => <option key={member.id} value={member.id}>{member.display_name || member.email} · {isWorkloadCount(member.open_requests) ? member.open_requests : '—'} open tasks</option>)}</select></label>
+        {recommendedWaiter && <aside className="rounded-2xl border border-[#C5A059]/40 bg-[#F8F4E7] p-3 dark:bg-[#29271F]">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-[#735A25] dark:text-[#D6B96D]">Lightest current workload</p>
+          <p className="mt-1 text-sm"><strong>{recommendedWaiter.display_name || recommendedWaiter.email}</strong> · {recommendedWaiter.active_sessions} active tables · {recommendedWaiter.open_requests} open tasks · {recommendedWaiter.tables.length} assigned tables</p>
+          <p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">Sorted by active sessions + open tasks; assigned table count breaks ties. Counts refresh before assignment.</p>
+          <button type="button" className={button + ' mt-3 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={assignmentsDisabled} onClick={() => void assignLightest()}>Assign to recommended waiter</button>
+        </aside>}
+        {data.staff.length > 0 && (recommendation?.status === 'unverified' || recommendation?.status === 'no_available') &&
+          <p role="status" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
+            {recommendation.status === 'unverified' ? 'Recommendation paused: current workload or coverage could not be verified for all available waiters. Refresh the roster or choose a waiter manually.' : 'No available waiter is ready for a new assignment.'}
+          </p>}
+        <div className="flex flex-wrap gap-2"><button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={assignmentsDisabled || !table || !waiter} onClick={() => void reassign(waiter)}>{busy ? 'Saving…' : tableMembers.length ? 'Transfer table' : 'Assign table'}</button>{tableMembers.length > 0 && <button type="button" className={button} disabled={assignmentsDisabled} onClick={() => void reassign(null)}>Release assignment</button>}</div>
       </section>
-      <section className="space-y-2"><h3 className="font-heading font-extrabold">Waiter workload</h3>{data.staff.map(member => <article key={member.id} className="rounded-2xl border border-[#E2E4DC] bg-white p-3 dark:border-[#354037] dark:bg-[#1A201B]"><div className="flex items-center justify-between gap-2"><strong className="truncate">{member.display_name || member.email}</strong><span className={`rounded-full px-2 py-1 text-xs font-bold capitalize ${member.availability === 'available' ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100' : 'bg-[#ECEDE8] text-[#424C43] dark:bg-[#303A32] dark:text-[#D8DFD6]'}`}>{member.availability ?? 'available'}</span></div><p className="mt-2 text-sm">{member.active_sessions ?? 0} active sessions · {member.open_requests} open tasks · {member.tables.length} assigned tables</p><p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">{member.overdue_requests ?? 0} overdue · {member.completed_recent ?? 0} completed in last hour</p></article>)}
+      <section className="space-y-2"><h3 className="font-heading font-extrabold">Waiter workload</h3>{manualStaff.map(member => <article key={member.id} className="rounded-2xl border border-[#E2E4DC] bg-white p-3 dark:border-[#354037] dark:bg-[#1A201B]"><div className="flex items-center justify-between gap-2"><strong className="truncate">{member.display_name || member.email}</strong><span className={`rounded-full px-2 py-1 text-xs font-bold capitalize ${member.availability === 'available' ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100' : 'bg-[#ECEDE8] text-[#424C43] dark:bg-[#303A32] dark:text-[#D8DFD6]'}`}>{member.availability ?? 'Unknown'}</span></div><p className="mt-2 text-sm">{confirmedActiveSessions(member) ?? '—'} active sessions · {isWorkloadCount(member.open_requests) ? member.open_requests : '—'} open tasks · {member.tables.length} assigned tables</p><p className="mt-1 text-xs text-[#687368] dark:text-[#AAB4AA]">{isWorkloadCount(member.overdue_requests) ? member.overdue_requests : '—'} overdue · {isWorkloadCount(member.completed_recent) ? member.completed_recent : '—'} completed in last hour</p></article>)}
         {data.staff.length === 0 && <p className="rounded-2xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">Invite staff from Settings to assign a section.</p>}</section>
       </div>
     </>}

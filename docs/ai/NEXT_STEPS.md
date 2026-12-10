@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify bill recovery and workload scope
+
+Verify role-specific Live Operations when the legitimate roles are available, and retry guest bill reads on isolated fixtures. A protected rollout does not close physical phones, independent locked-screen alert delivery, a real timed restore, or external POS evidence. Continue the authorized checklist before the owner analytics phase.
+
 ## 10 December · check compact operations and diner navigation on staging
 
 Retest manager and Owner Live Operations read-only when the legitimate roles are available. Verify mobile categories, touch-width controls, search and menu state in light/dark and RTL. Record scope of browser fixture vs real stage vs physical acceptance. Continue the original remediation checklist before broad analytics work; production and actual transactions are excluded.

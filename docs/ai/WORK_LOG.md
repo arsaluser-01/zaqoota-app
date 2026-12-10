@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · pause unreliable assignments and expose bill recovery
+
+- Fixed the manager recommendation treating missing or invalid work as zero. Compared effective coverage with the fixed-source counts, validated identities and covered-table state, and declined to silently substitute a different recommended waiter after refresh.
+- Fixed the first guest bill read disappearing on error. Added bounded read recovery, accessible retry and last confirmed bill preservation. No additional hosted orders, assignments, payments, or requests were made.
+
 ## 10 December 2026 · align supervisor operations and simplify the mobile menu
 
 - Brought compact per-table order rows, actionable statuses, collapsed history, orders awareness and phone navigation to the manager and owner Live Operations. No changes to database permissions or payment rules.
