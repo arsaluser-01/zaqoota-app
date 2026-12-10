@@ -2,7 +2,7 @@
 
 ## 10 December 2026 · connect guest feedback to verified waiter and owner reports
 
-- Added same-visit eligibility, reliable QR table labels, separate optional waiter rating, owner summaries, and each waiter’s private self summary. No attribution from mixed serving actors; optional Google reviews remain independent of score.
+- Added same-visit eligibility, reliable QR table labels, separate optional waiter rating, owner summaries, and each waiter’s private self summary in Profile beside name editing. Alerts remain on the main workspace. No attribution from mixed serving actors; optional Google reviews remain independent of score.
 - Disposable database checks, focused UI checks and React-to-DB automation exercised the diner, owner and both waiter accounts. No venue setting, real feedback, order, billing or loyalty record was changed.
 
 ## 10 December 2026 · make waiter work states visible

@@ -2,7 +2,7 @@
 
 ## 10 December · verify restaurant and waiter feedback on protected staging
 
-First verify exact CI and schema source guards. With approved disposable fixtures, exercise the closure link, general feedback, optional waiter rating, owner Feedback (averages and filters), both waiters' separate My shift ratings and no feedback leakage to a new guest. Do not enable feedback on an existing restaurant without explicit authorization. Existing Arsal Staging is configured off.
+First verify exact CI and schema source guards. With approved disposable fixtures, exercise the closure link, general feedback, optional waiter rating, owner Feedback (averages and filters), both waiters' separate Profile ratings and editable name, with alerts still on the floor and no feedback leakage to a new guest. Do not enable feedback on an existing restaurant without explicit authorization. Existing Arsal Staging is configured off.
 
 ## 10 December · verify the waiter workboard
 
