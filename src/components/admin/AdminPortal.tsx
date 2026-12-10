@@ -22,6 +22,7 @@ import AdminSupportChecks from './AdminSupportChecks';
 import AdminGuestActivity from './AdminGuestActivity';
 import AdminArDiagnostics from './AdminArDiagnostics';
 import AdminGuestDiagnostics from './AdminGuestDiagnostics';
+import { AdminRestaurantSections } from './AdminRestaurantSections';
 import {
   adminDirectoryPageOffset,
   adminLocation,
@@ -671,25 +672,26 @@ export default function AdminPortal() {
                     </div>
                   </dl>
                 </section>
-                <AdminCatalogReview key={`catalog-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
-                <AdminOrderValue key={`order-value-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
-                <AdminListingReports key={`listing-reports-${selected}`} restaurant={selected} client={supabase} onAccessLost={check} />
-                <AdminSupportChecks key={`support-${selected}`} sections={[
-                  { id: 'menu', title: 'Menu, QR & imports', content: <AdminMenuDiagnostics restaurant={selected} onAccessLost={check} /> },
-                  { id: 'operations', title: 'Orders, service & staff', content: <AdminOperationsDiagnostics restaurant={selected} onAccessLost={check} /> },
-                  { id: 'guest', title: 'Guest features', content: <AdminGuestDiagnostics restaurant={selected} onAccessLost={check} /> },
-                  { id: 'ar', title: 'AR models', content: <AdminArDiagnostics restaurant={selected} onAccessLost={check} /> },
-                  { id: 'activity', title: 'Guest activity', content: <AdminGuestActivity restaurant={selected} onAccessLost={check} /> },
-                ]} />
-                <AdminBilling
-                  key={selected}
-                  restaurant={selected}
-                  membershipCount={detail.membership_count}
-                  published={detail.restaurant.is_published}
-                  plans={plans}
-                  onChanged={() => setRetry((x) => x + 1)}
-                  onAccessLost={check}
-                />
+                <AdminRestaurantSections key={selected} sections={{
+                  catalog: <AdminCatalogReview restaurant={selected} client={supabase} onAccessLost={check} />,
+                  orders: <AdminOrderValue restaurant={selected} client={supabase} onAccessLost={check} />,
+                  reports: <AdminListingReports restaurant={selected} client={supabase} onAccessLost={check} />,
+                  guest: <AdminGuestDiagnostics restaurant={selected} onAccessLost={check} />,
+                  support: <AdminSupportChecks sections={[
+                    { id: 'menu', title: 'Menu, QR & imports', content: <AdminMenuDiagnostics restaurant={selected} onAccessLost={check} /> },
+                    { id: 'operations', title: 'Orders, service & staff', content: <AdminOperationsDiagnostics restaurant={selected} onAccessLost={check} /> },
+                    { id: 'ar', title: 'AR models', content: <AdminArDiagnostics restaurant={selected} onAccessLost={check} /> },
+                    { id: 'activity', title: 'Guest activity', content: <AdminGuestActivity restaurant={selected} onAccessLost={check} /> },
+                  ]} />,
+                  billing: <AdminBilling
+                    restaurant={selected}
+                    membershipCount={detail.membership_count}
+                    published={detail.restaurant.is_published}
+                    plans={plans}
+                    onChanged={() => setRetry((x) => x + 1)}
+                    onAccessLost={check}
+                  />,
+                }} />
               </>
             )
           ) : (
