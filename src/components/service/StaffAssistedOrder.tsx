@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Plus, Search, UtensilsCrossed } from 'lucide-react';
+import { Minus, Plus, Search, UtensilsCrossed, X } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
 import { resolveDishOptionPrice } from '../../lib/dishOptions';
 import { submitStaffTableOrder } from '../../lib/tableOrders';
@@ -32,6 +32,9 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
   const [search, setSearch] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches === true);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetRef = useRef<HTMLDialogElement>(null);
   const draftRef = useRef<HTMLDivElement>(null);
   const catalogRetryRef = useRef<HTMLButtonElement>(null);
   const catalogSearchRef = useRef<HTMLInputElement>(null);
@@ -89,6 +92,24 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
     setTable(current => preferredStaffDraftTable(catalog.tables, current, preferredTable, tableLocked));
   }, [catalog, preferredTable, tableLocked]);
 
+  useEffect(() => {
+    const media = window.matchMedia?.('(max-width: 767px)');
+    if (!media) return;
+    function onChange() {
+      setCompact(media.matches);
+      if (!media.matches) setSheetOpen(false);
+    }
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const dialog = sheetRef.current;
+    if (!dialog) return;
+    if (sheetOpen && !dialog.open) dialog.showModal();
+    if (!sheetOpen && dialog.open) dialog.close();
+  }, [compact, sheetOpen]);
+
   const [kind, id] = choice.split(':');
   const dish = kind === 'dish' ? catalog?.items.find(item => item.id === id) : undefined;
   const bundle = kind === 'bundle' ? catalog?.bundles.find(item => item.id === id) : undefined;
@@ -101,7 +122,17 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
   }, [catalog?.items, category, search]);
   const draftSummary = summarizeStaffDraft(lines);
 
-  function choose(value: string) { setChoice(value); setSelections({}); setMessage(''); setQuantity(1); }
+  function choose(value: string) {
+    setChoice(value);
+    setSelections({});
+    setMessage('');
+    setQuantity(1);
+    if (compact) setSheetOpen(true);
+  }
+  function closeSheet() {
+    sheetRef.current?.close();
+    setSheetOpen(false);
+  }
   function updateChoice(group: DishOptionGroup, choiceId: string, checked: boolean) {
     setSelections(current => {
       const prior = current[group.id] ?? [];
@@ -128,6 +159,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
     const next = mergeStaffDraftLine(lines, line);
     if (!next) { setMessage('This addition would exceed 20 for this item and options. Reduce the quantity.'); return; }
     setLines(next);
+    if (compact) closeSheet();
     // Start customizations for the next addition unchecked, without disturbing existing draft rows.
     setSelections({});
     setQuantity(1);
@@ -164,9 +196,36 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
     setLines([]); onSubmitted();
   }
 
+  const itemOptions = <>
+    <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
+          {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
+            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">
+            {group.max_select === 1 && group.min_select === 0 && <label className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
+              <input type="radio" name={`staff-${group.id}`} checked={!selections[group.id]?.length}
+                onChange={event => { if (event.target.checked) updateChoice(group, '', false); }} />
+              <span>None</span>
+            </label>}
+            {group.choices.filter(option => option.is_available).map(option => {
+              const selected = selections[group.id]?.includes(option.id) ?? false;
+              const controlId = `staff-option-${group.id}-${option.id}`;
+              return <label key={option.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
+                <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`} checked={selected}
+                  disabled={staffOptionChoiceDisabled(group.max_select, selections[group.id]?.length ?? 0, selected)} onChange={event => updateChoice(group, option.id, event.target.checked)} />
+                <span>{option.name}</span>{group.kind === 'size' && option.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(option.price_override)}</span>}
+                {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(option.price_adjustment ?? 0)}</span>}
+              </label>;
+            })}</div>
+          </fieldset>)}
+          {bundle && <p className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]">Includes {bundle.contents.map(item => `${item.quantity} × ${item.name}`).join(' · ')}.</p>}
+  </>;
+  const itemActions = <>
+    {(dish || bundle) && <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Quantity</span><div className="flex items-center gap-2"><button type="button" aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}><Minus size={16} /></button><span className="min-w-8 text-center font-extrabold" aria-live="polite">{quantity}</span><button type="button" aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity >= 20} onClick={() => setQuantity(value => Math.min(20, value + 1))}><Plus size={16} /></button></div></div>}
+          <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !choice || (dish !== undefined && !optionsValid)} onClick={addLine}>{compact ? 'Add to draft' : 'Add selected item'}</button>
+  </>;
+
   return <section className="rounded-3xl border border-[#D9C99F] bg-white shadow-sm dark:border-[#3A463D] dark:bg-[#1A201B]" aria-labelledby="assisted-order-title">
     <header className="rounded-t-3xl border-b border-[#E6E2D8] bg-[#F7F3E9] px-4 py-4 dark:border-[#2F3B32] dark:bg-[#202720] sm:px-5">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Table-side service</p><h3 id="assisted-order-title" className="mt-1 font-heading text-xl font-extrabold">Build an order</h3>
+      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Table-side service</p><h3 id="assisted-order-title" tabIndex={-1} className="mt-1 scroll-mt-4 font-heading text-xl font-extrabold">Build an order</h3>
         <p className="mt-1 text-sm text-[#636D64] dark:text-[#AAB4AA]">Choose dishes, review options, and submit to the existing table session.</p></div>
         {tableScope ? <p className="font-bold">Table {tableScope}</p> : <label className="min-w-[150px] space-y-1 text-xs font-bold"><span>Table</span><select aria-label="Order table" className={input + ' bg-white dark:bg-[#1A201B]'} value={table} disabled={tableLocked} onChange={event => { if (!tableLocked && !submittedRef.current) setTable(event.target.value); }}>
           {catalog?.tables.map(value => <option key={value} value={value}>Table {value}</option>)}
@@ -198,7 +257,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
                   <span className="absolute bottom-2 right-2 rounded-full bg-[#151B16]/90 px-3 py-1 text-sm font-extrabold text-white">{formatPrice(item.price)}</span>
                 </div>
                 <span className="block p-3"><span className="block text-xs font-semibold text-[#788178] dark:text-[#AAB4AA]">{item.category_name}</span><span className="mt-1 block font-heading font-extrabold">{item.name}</span>{item.description && <span className="mt-1 line-clamp-2 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{item.description}</span>}
-                  {item.order_options?.some(group => group.required && group.is_available) && <span className="mt-2 inline-flex rounded-full bg-[#F6F0DF] px-2 py-1 text-[11px] font-bold text-[#72551C] dark:bg-[#383221] dark:text-[#E4CB8B]">Choose options</span>}
+                  {item.order_options?.some(group => group.is_available) && <span className="mt-2 inline-flex rounded-full bg-[#F6F0DF] px-2 py-1 text-[11px] font-bold text-[#72551C] dark:bg-[#383221] dark:text-[#E4CB8B]">Choose options</span>}
                 </span>
               </button>;
             })}
@@ -207,36 +266,32 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
           {catalog.bundles.length > 0 && <div className="space-y-2"><h4 className="font-heading font-extrabold">Meal bundles</h4><div className="grid gap-2 sm:grid-cols-2">{catalog.bundles.map(item => <button key={item.id} type="button" aria-pressed={choice === `bundle:${item.id}`} onClick={() => choose(`bundle:${item.id}`)} className={`min-h-16 rounded-2xl border p-3 text-left ${choice === `bundle:${item.id}` ? 'border-[#A67C2F] bg-[#FBF6E9] dark:bg-[#292B20]' : 'border-[#E6E2D8] dark:border-[#354037]'}`}><span className="flex items-start justify-between gap-3"><span className="font-bold">{item.title}<span className="mt-1 block text-xs font-normal text-[#69736A] dark:text-[#AAB4AA]">{item.contents.map(part => `${part.quantity} × ${part.name}`).join(' · ')}</span></span><span className="whitespace-nowrap font-extrabold">{formatPrice(item.price)}</span></span></button>)}</div></div>}
         </div>
         <aside className="space-y-4 rounded-2xl border border-[#E6E2D8] bg-[#FBFAF7] p-4 dark:border-[#354037] dark:bg-[#202720] md:sticky md:top-4 md:self-start">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-[#788178] dark:text-[#AAB4AA]">Selected item</p>{dish ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{dish.name}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Base {formatPrice(dish.price)}</p></> : bundle ? <><h4 className="mt-1 font-heading text-lg font-extrabold">{bundle.title}</h4><p className="text-sm text-[#636D64] dark:text-[#AAB4AA]">Bundle {formatPrice(bundle.price)}</p></> : <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Tap a dish to see its sizes and extras.</p>}</div>
-          {dish && optionGroups.map(group => <fieldset key={group.id} className="space-y-2 rounded-xl border border-current/15 p-3">
-            <legend className="px-1 text-sm font-bold">{group.name}{group.required ? ' · Required' : ' · Optional'}</legend><div className="flex flex-wrap gap-2">
-            {group.max_select === 1 && group.min_select === 0 && <label className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
-              <input type="radio" name={`staff-${group.id}`} checked={!selections[group.id]?.length}
-                onChange={event => { if (event.target.checked) updateChoice(group, '', false); }} />
-              <span>None</span>
-            </label>}
-            {group.choices.filter(option => option.is_available).map(option => {
-              const selected = selections[group.id]?.includes(option.id) ?? false;
-              const controlId = `staff-option-${group.id}-${option.id}`;
-              return <label key={option.id} htmlFor={controlId} className="flex min-h-11 items-center gap-2 rounded-xl border border-current/15 px-3 text-sm">
-                <input id={controlId} type={group.max_select === 1 ? 'radio' : 'checkbox'} name={`staff-${group.id}`} checked={selected}
-                  disabled={staffOptionChoiceDisabled(group.max_select, selections[group.id]?.length ?? 0, selected)} onChange={event => updateChoice(group, option.id, event.target.checked)} />
-                <span>{option.name}</span>{group.kind === 'size' && option.price_override != null && <span className="text-xs text-[#636D64]">{formatPrice(option.price_override)}</span>}
-                {group.kind === 'modifier' && <span className="text-xs text-[#636D64]">+{formatPrice(option.price_adjustment ?? 0)}</span>}
-              </label>;
-            })}</div>
-          </fieldset>)}
-          {bundle && <p className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]">Includes {bundle.contents.map(item => `${item.quantity} × ${item.name}`).join(' · ')}.</p>}
-          {(dish || bundle) && <div className="flex items-center justify-between gap-2"><span className="text-sm font-semibold">Quantity</span><div className="flex items-center gap-2"><button type="button" aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity <= 1} onClick={() => setQuantity(value => Math.max(1, value - 1))}><Minus size={16} /></button><span className="min-w-8 text-center font-extrabold" aria-live="polite">{quantity}</span><button type="button" aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-xl border border-current/20" disabled={quantity >= 20} onClick={() => setQuantity(value => Math.min(20, value + 1))}><Plus size={16} /></button></div></div>}
-          <button type="button" className={button + ' w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy || !table || !choice || (dish !== undefined && !optionsValid)} onClick={addLine}>Add selected item</button>
+          {!compact && <>{itemOptions}{itemActions}</>}
           <div ref={draftRef} className="scroll-mt-24 border-t border-[#E6E2D8] pt-3 dark:border-[#354037]"><div className="flex items-center justify-between gap-2"><h4 className="font-heading font-extrabold">Draft order</h4><span className="text-xs font-semibold text-[#788178]">{draftSummary.itemCount} items</span></div>
             {lines.length === 0 ? <p className="mt-2 text-sm text-[#636D64] dark:text-[#AAB4AA]">Added items will appear here.</p> : <ul className="mt-2 max-h-64 space-y-2 overflow-y-auto">{lines.map((line, index) => <li key={`${line.id}-${line.type}-${index}`} className="rounded-xl bg-white p-3 text-sm dark:bg-[#1A201B]"><div className="flex items-start justify-between gap-2"><span className="min-w-0"><strong>{line.quantity} × {line.name}</strong>{line.optionLabel && <span className="block text-xs text-[#636D64] dark:text-[#AAB4AA]">{line.optionLabel}</span>}<span className="mt-1 block text-xs text-[#636D64] dark:text-[#AAB4AA]">{formatPrice(line.price)} each · before promotions</span></span><button type="button" className="min-h-9 shrink-0 px-2 text-xs font-bold text-rose-700 dark:text-rose-300" disabled={busy} onClick={() => { if (!submittedRef.current) setLines(current => current.filter((_, i) => i !== index)); }}>Remove</button></div><label className="mt-2 block space-y-1 text-xs font-semibold"><span>Preparation notes <span className="font-normal text-[#788178]">(optional, visible to restaurant staff)</span></span><textarea className={input + ' min-h-16 resize-y'} maxLength={240} disabled={busy} value={line.preparationNote} onChange={event => { if (!submittedRef.current) { const preparationNote = event.target.value; setLines(current => current.map((entry, lineIndex) => lineIndex === index ? { ...entry, preparationNote } : entry)); } }} placeholder="Example: no chilli, sauce on the side" /></label></li>)}</ul>}
             {lines.length > 0 && <><p className="mt-2 text-xs text-[#636D64] dark:text-[#AAB4AA]">The server rechecks availability, modifiers, offers and bundle pricing. This is not a final bill.</p><p id="staff-draft-limit" role="status" className={limitNotice ? 'mt-2 text-sm font-semibold text-rose-700 dark:text-rose-300' : 'sr-only'}>{limitNotice}</p><button type="button" className={button + ' mt-3 w-full bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={!canSubmit} aria-describedby={limitNotice ? 'staff-draft-limit' : undefined} onClick={() => void submit()}>{busy ? 'Submitting…' : `Submit for Table ${table}`}</button></>}
           </div>
         </aside>
       </div>}
+    {compact && <dialog ref={sheetRef} onCancel={event => { event.preventDefault(); closeSheet(); }}
+      aria-labelledby="staff-item-sheet-title"
+      className="fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[min(88dvh,42rem)] w-full max-w-xl overflow-hidden rounded-t-3xl border border-[#E6E2D8] bg-[#FBFAF7] p-0 text-[#1C2520] shadow-xl backdrop:bg-black/50 dark:border-[#354037] dark:bg-[#202720] dark:text-[#FAF8F5]">
+      <div className="flex max-h-[min(88dvh,42rem)] flex-col">
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-current/15 px-4 py-2">
+          <div className="min-w-0"><h4 id="staff-item-sheet-title" className="font-heading font-extrabold">Customize item</h4>
+            {table && <p className="text-xs text-[#586458] dark:text-[#B2BDB2]">Draft for Table {table}</p>}
+          </div>
+          <button type="button" aria-label="Close item options" onClick={closeSheet} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-current/20"><X size={18} aria-hidden="true" /></button>
+        </header>
+        <div key={choice} className="min-h-0 space-y-3 overflow-y-auto overscroll-contain px-4 py-3">{itemOptions}</div>
+        <footer className="shrink-0 space-y-2 border-t border-current/15 px-4 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          {message && <p role="status" className="text-sm">{message}</p>}
+          {itemActions}
+        </footer>
+      </div>
+    </dialog>}
     {message && <p role="status" aria-live="polite" className="border-t border-[#E6E2D8] px-4 py-3 text-sm dark:border-[#354037]">{message}</p>}
-    {lines.length > 0 && table && <div className="fixed inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[#C5A059] bg-[#172019]/95 p-2 pl-4 text-white shadow-xl backdrop-blur sm:bottom-4 md:hidden" aria-label="Current order draft">
+    {lines.length > 0 && table && <div className="fixed inset-x-3 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[#C5A059] bg-[#172019]/95 p-2 pl-4 text-white shadow-xl backdrop-blur sm:bottom-4 md:hidden" aria-label="Current order draft">
       <button type="button" className="min-w-0 flex-1 text-left" onClick={() => draftRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>
         <span className="block text-xs font-semibold text-[#D8C89E]">Draft · {draftSummary.itemCount} {draftSummary.itemCount === 1 ? 'item' : 'items'}</span>
         <span className="block truncate text-sm font-extrabold">{limitNotice ? 'Review draft limits' : `Estimate ${formatPrice(draftSummary.subtotal)} · before offers`}</span>
