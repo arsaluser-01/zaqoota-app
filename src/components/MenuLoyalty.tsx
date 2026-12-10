@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Gift } from 'lucide-react';
 import {
@@ -11,30 +12,32 @@ import { primaryAction, quietAction, visitBody, visitIcon, visitPanel, visitSubt
 export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
   program: Program; restaurant: string; balance: number; currency: string; joined?: boolean;
 }) {
+  const tr = useMenuCopy();
   const rewards = Math.floor(balance / program.target);
   return <div className="space-y-2 rounded-xl border border-[#D9C99F] bg-[#F8F3E8] p-4 text-start text-[#152E2B] [overflow-wrap:anywhere]">
     <p className="text-xs font-semibold uppercase tracking-wide">{restaurant}</p>
     <h3 className="text-xl font-bold">{program.name}</h3>
     <p className="font-semibold">{program.reward}</p>
     {joined ? <>
-    <progress aria-label="Progress toward a reward" value={Math.min(balance, program.target)} max={program.target}
+    <progress aria-label={tr("Progress toward a reward")} value={Math.min(balance, program.target)} max={program.target}
       className="h-3 w-full accent-[#88621E] dark:accent-[#C5A059]" />
-    <p className="text-sm">{balance} earned stamps · {Math.max(program.target - balance, 0)} more for a reward</p>
-    <p className="text-sm">Rewards available: {rewards}</p>
-    </> : <p className="text-sm">Earn {program.target} {program.target === 1 ? 'stamp' : 'stamps'} from eligible purchases for a reward.</p>}
-    {program.minimum_minor > 0 && <p className="text-sm">Minimum purchase: {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
-    <p className="text-sm">Staff must verify an eligible paid purchase before adding a stamp.</p>
+    <p className="text-sm">{tr('{balance} earned stamps · {remaining} more for a reward', {balance, remaining: Math.max(program.target - balance, 0)})}</p>
+    <p className="text-sm">{tr("Rewards available:")} {rewards}</p>
+    </> : <p className="text-sm">{tr('Earn {count} {stamp} from eligible purchases for a reward.', {count: program.target, stamp: program.target === 1 ? 'stamp' : 'stamps'})}</p>}
+    {program.minimum_minor > 0 && <p className="text-sm">{tr("Minimum purchase:")} {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
+    <p className="text-sm">{tr("Staff must verify an eligible paid purchase before adding a stamp.")}</p>
     {program.terms && <p className="whitespace-pre-wrap text-sm">{program.terms}</p>}
   </div>;
 }
 
 export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }) {
-  if (!entries.length) return <p className="text-sm">No stamp or reward activity yet.</p>;
+  const tr = useMenuCopy();
+  if (!entries.length) return <p className="text-sm">{tr("No stamp or reward activity yet.")}</p>;
   return <ol className="space-y-2">
     {entries.map(entry => <li key={entry.id} className="rounded-xl border border-[#E6E2D8] p-3 text-sm dark:border-[#2F3B32]">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <strong>{entry.kind === 'award' ? 'Stamp earned' : entry.kind === 'redeem' ? 'Reward redeemed' : 'Balance adjustment'}</strong>
-        <span>{entry.delta > 0 ? '+' : ''}{entry.delta} · Balance {entry.balance_after}</span>
+        <strong>{entry.kind === 'award' ? tr("Stamp earned") : entry.kind === 'redeem' ? tr("Reward redeemed") : tr("Balance adjustment")}</strong>
+        <span>{entry.delta > 0 ? '+' : ''}{entry.delta} · {tr('Balance {balance}', {balance: entry.balance_after})}</span>
       </div>
       {entry.reward && <p>{entry.reward}</p>}
       <time className="text-xs text-[#636D64] dark:text-[#9BA69C]" dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
@@ -43,13 +46,14 @@ export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }
 }
 
 export function LoyaltyEntrySummary({ program, memberBalance }: { program: Program; memberBalance: number | null }) {
+  const tr = useMenuCopy();
   const label = memberBalance === null ? program.reward
-    : memberBalance >= program.target ? 'You have a reward to claim'
-    : `${memberBalance} of ${program.target} stamps`;
+    : memberBalance >= program.target ? tr('You have a reward to claim')
+    : tr('{balance} of {target} stamps', {balance: memberBalance, target: program.target});
   return <summary className={visitTrigger}>
     <span className={visitIcon}><Gift aria-hidden="true" className="size-5" /></span>
     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-      <strong className="block text-base">Restaurant rewards</strong>
+      <strong className="block text-base">{tr("Restaurant rewards")}</strong>
       <span className={'block ' + visitSubtext}><bdi>{label}</bdi></span>
     </span>
     <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
@@ -57,6 +61,7 @@ export function LoyaltyEntrySummary({ program, memberBalance }: { program: Progr
 }
 
 export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
+  const tr = useMenuCopy();
   const key = 'zaqoota-loyalty:' + code;
   const disclosure = useRef<HTMLDetailsElement>(null);
   const credential = useRef<string | null>(null);
@@ -175,66 +180,66 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     <div className={visitBody}>
     {member && <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member.balance} currency={card.currency} />}
     {member ? <>
-      <p className="text-sm">Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.</p>
+      <p className="text-sm">{tr("Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.")}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={primaryAction} disabled={busy}
-          onClick={() => run(() => generate('award'), 'Could not create a stamp code.')}>Stamp code</button>
+          onClick={() => run(() => generate('award'), 'Could not create a stamp code.')}>{tr("Stamp code")}</button>
         <button type="button" className={loyaltyButton} disabled={busy || member.balance < card.target}
-          onClick={() => run(() => generate('redeem'), 'Could not create a reward code. Refresh your card and try again.')}>Reward code</button>
+          onClick={() => run(() => generate('redeem'), 'Could not create a reward code. Refresh your card and try again.')}>{tr("Reward code")}</button>
         <button type="button" className={loyaltyButton} disabled={busy}
-          onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>Refresh card</button>
+          onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>{tr("Refresh card")}</button>
       </div>
       {presented && <LoyaltyCodeCard key={presented.code} code={presented} action={presented.action} />}
-      {member.last_redemption_at && <p className="text-sm">Last reward redeemed {new Date(member.last_redemption_at).toLocaleString()}.</p>}
+      {member.last_redemption_at && <p className="text-sm">{tr('Last reward redeemed {date}.', {date: new Date(member.last_redemption_at).toLocaleString()})}</p>}
       <section className="space-y-2" aria-labelledby="loyalty-activity-title">
-        <h4 id="loyalty-activity-title" className="font-bold">Stamp and reward activity</h4>
-        {activityError && <p role="status" className="text-sm">Activity could not load. Refresh your card to try again.</p>}
+        <h4 id="loyalty-activity-title" className="font-bold">{tr("Stamp and reward activity")}</h4>
+        {activityError && <p role="status" className="text-sm">{tr("Activity could not load. Refresh your card to try again.")}</p>}
         {activity && <LoyaltyActivity entries={activity.entries} />}
         {activity?.has_more && <button type="button" className={loyaltyButton} disabled={activityBusy} onClick={() => void loadMoreActivity()}>
-          {activityBusy ? 'Loading…' : 'Load older activity'}
+          {activityBusy ? tr("Loading…") : tr("Load older activity")}
         </button>}
       </section>
       <button type="button" className={loyaltyButton} onClick={() => setShowBackup(value => !value)} aria-expanded={showBackup}>
-        {showBackup ? 'Hide recovery key' : 'Show recovery key'}
+        {showBackup ? tr("Hide recovery key") : tr("Show recovery key")}
       </button>
       {showBackup && <div className="text-sm">
-        <p>Keep this key private and save it somewhere safe. It opens your card on this restaurant’s menu from another device. If you lose the key and this browser’s data, the card cannot be recovered.</p>
+        <p>{tr("Keep this key private and save it somewhere safe. It opens your card on this restaurant’s menu from another device. If you lose the key and this browser’s data, the card cannot be recovered.")}</p>
         <code className="block select-all [overflow-wrap:anywhere]">{credential.current}</code>
       </div>}
     </> : <>
       <div className="rounded-xl border border-[#DDD0AD] bg-[#F8F3E8] p-3 text-[#253B31] dark:border-[#635636] dark:bg-[#2A291D] dark:text-[#F5EBCE] [overflow-wrap:anywhere]">
         <p className="text-xs font-semibold"><bdi>{card.name}</bdi></p>
         <p className="mt-0.5 text-base font-bold"><bdi>{card.reward}</bdi></p>
-        <p className="mt-1 text-sm">Earn {card.target} {card.target === 1 ? 'stamp' : 'stamps'} on eligible paid visits to unlock this reward.</p>
+        <p className="mt-1 text-sm">{tr('Earn {count} {stamp} on eligible paid visits to unlock this reward.', {count: card.target, stamp: card.target === 1 ? 'stamp' : 'stamps'})}</p>
       </div>
       <button type="button" className={primaryAction} disabled={busy} onClick={() => run(async () => {
         pendingJoin.current ||= crypto.randomUUID();
         await load(pendingJoin.current, true);
-      }, 'Could not join the loyalty program.')}>{busy ? 'Working…' : 'Join rewards'}</button>
+      }, 'Could not join the loyalty program.')}>{busy ? tr("Working…") : tr("Join rewards")}</button>
       <details className="rounded-xl">
-        <summary className={quietAction + ' cursor-pointer content-center'}>Already a member? Open your card</summary>
+        <summary className={quietAction + ' cursor-pointer content-center'}>{tr("Already a member? Open your card")}</summary>
         <form className="mt-2 space-y-2" onSubmit={event => {
           event.preventDefault();
           const secret = restore.trim();
           if (!isLoyaltyCredential(secret)) return;
           void run(() => load(secret), 'No card was found for that recovery key.');
         }}>
-          <label className="block space-y-1 text-sm font-semibold">Recovery key
+          <label className="block space-y-1 text-sm font-semibold">{tr("Recovery key")}
             <input type="password" className={loyaltyField} autoComplete="off" spellCheck={false} value={restore}
               maxLength={36} onChange={event => setRestore(event.target.value)} />
           </label>
-          <button type="submit" className={loyaltyButton} disabled={busy || !isLoyaltyCredential(restore.trim())}>Open card</button>
+          <button type="submit" className={loyaltyButton} disabled={busy || !isLoyaltyCredential(restore.trim())}>{tr("Open card")}</button>
         </form>
       </details>
       {(card.minimum_minor > 0 || card.terms) && <details>
-        <summary className={quietAction + ' cursor-pointer content-center'}>Reward terms</summary>
+        <summary className={quietAction + ' cursor-pointer content-center'}>{tr("Reward terms")}</summary>
         <div className={'space-y-1 p-2 [overflow-wrap:anywhere] ' + visitSubtext}>
-          {card.minimum_minor > 0 && <p>Minimum purchase: {card.currency} {(card.minimum_minor / 100).toFixed(2)}</p>}
+          {card.minimum_minor > 0 && <p>{tr("Minimum purchase:")} {card.currency} {(card.minimum_minor / 100).toFixed(2)}</p>}
           {card.terms && <p className="whitespace-pre-wrap">{card.terms}</p>}
         </div>
       </details>}
     </>}
-    {message && <p className="text-sm" role="status">{message}</p>}
+    {message && <p className="text-sm" role="status">{tr(message)}</p>}
     </div>
   </details>;
 }

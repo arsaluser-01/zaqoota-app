@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../../lib/menuCopy';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Bell, Gift, MessageSquare } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -32,6 +33,7 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
   feedbackAvailable?: boolean; loyaltyAvailable?: boolean;
   menuItems?: MenuItem[]; onOpenPaidWater?: (id: MenuItem['id']) => void;
 }) {
+  const tr = useMenuCopy();
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const pendingKey = `${key}:pending`;
   const requestsId = useId();
@@ -292,8 +294,8 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
       aria-expanded={open} aria-controls={requestsId} onClick={() => setOpen(!open)}>
       <Bell aria-hidden="true" className="size-4 shrink-0" />
       <span className="grid text-xs sm:text-sm">
-        <span aria-hidden="true" className="invisible col-start-1 row-start-1">Request service</span>
-        <span className="col-start-1 row-start-1">{open ? 'Hide requests' : 'Request service'}</span>
+        <span aria-hidden="true" className="invisible col-start-1 row-start-1">{tr("Request service")}</span>
+        <span className="col-start-1 row-start-1">{open ? tr("Hide requests") : tr("Request service")}</span>
       </span>
     </button>}
     {feedbackAvailable && <a className={secondaryTableShortcut} href="#restaurant-feedback"
@@ -301,7 +303,7 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
         window.dispatchEvent(new Event('foodlantern:open-visit-feedback'));
         document.getElementById('restaurant-feedback')?.focus({ preventScroll: true });
       }}>
-      <MessageSquare aria-hidden="true" className="size-4 shrink-0" /> <span>Feedback</span>
+      <MessageSquare aria-hidden="true" className="size-4 shrink-0" /> <span>{tr("Feedback")}</span>
     </a>}
     {loyaltyAvailable && <a className={secondaryTableShortcut} href="#restaurant-loyalty"
       onClick={() => {
@@ -309,30 +311,30 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
         const panel = document.querySelector<HTMLDetailsElement>('details#restaurant-loyalty');
         if (panel) { panel.open = true; panel.focus({ preventScroll: true }); }
       }}>
-      <Gift aria-hidden="true" className="size-4 shrink-0" /> <span>Rewards</span>
+      <Gift aria-hidden="true" className="size-4 shrink-0" /> <span>{tr("Rewards")}</span>
     </a>}
   </div>;
 
   return (
-    <section aria-label="Table tools" className="space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
+    <section aria-label={tr("Table tools")} className="space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">Table {table}</p>
-        {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{openRequests.length} request{openRequests.length === 1 ? '' : 's'} in progress</p>}
+        <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">{tr('Table {table}', {table})}</p>
+        {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(openRequests.length === 1 ? '{count} request in progress' : '{count} requests in progress', {count: openRequests.length})}</p>}
       </div>
       {typeof orderStatus === 'function' ? orderStatus(renderToolbar) : renderToolbar(orderStatus)}
-      {openRequests.length > 0 && <ul aria-label="Active service requests" className="flex flex-wrap gap-2">
+      {openRequests.length > 0 && <ul aria-label={tr("Active service requests")} className="flex flex-wrap gap-2">
         {openRequests.map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-lg border border-current/15 bg-[#FAF8F3] px-2.5 py-1.5 text-xs dark:bg-[#242D26]">
-          <span className="font-semibold">{requestName(receipt.kind)}</span><span className="text-[#636D64] dark:text-[#EBCB81]">{statuses[receipt.status]}</span>
+          <span className="font-semibold">{tr(requestName(receipt.kind))}</span><span className="text-[#636D64] dark:text-[#EBCB81]">{tr(statuses[receipt.status])}</span>
         </li>)}
       </ul>}
       {(finished.length > 0 || expired > 0) && <details className="border-t border-current/10 pt-1 text-xs">
         <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]">
-          {finished.length ? `Completed requests (${finished.reduce((sum, [, count]) => sum + count, 0)})` : 'Request history'}
-          {expired > 0 && <span className="ml-2 font-normal text-[#636D64] dark:text-[#9BA69C]">{expired} expired</span>}
+          {finished.length ? tr('Completed requests ({count})', {count: finished.reduce((sum, [, count]) => sum + count, 0)}) : tr("Request history")}
+          {expired > 0 && <span className="ml-2 font-normal text-[#636D64] dark:text-[#9BA69C]">{tr('{count} expired', {count: expired})}</span>}
         </summary>
         <ul className="space-y-1 pb-2">
-          {finished.map(([kind, count]) => <li key={kind}>{requestName(kind)} <span className="font-semibold">× {count}</span></li>)}
-          {expired > 0 && <li>Expired requests can be sent again from Request service.</li>}
+          {finished.map(([kind, count]) => <li key={kind}>{tr(requestName(kind))} <span className="font-semibold">× {count}</span></li>)}
+          {expired > 0 && <li>{tr("Expired requests can be sent again from Request service.")}</li>}
         </ul>
       </details>}
       <div id={requestsId} hidden={!available || !open}>
@@ -343,26 +345,26 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
           const actionLabel = serviceKind === 'water' ? 'Request complimentary water' : label;
           const alreadyOpen = openRequests.some(row => row.receipt.kind === serviceKind);
           return <button key={kind} className={button + ' w-full'} type="button" disabled={isServiceActionDisabled(serviceKind, busyKinds, alreadyOpen)}
-            onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? 'Sending…' : alreadyOpen ? serviceKind === 'water' ? 'Complimentary water requested' : `${label} requested` : actionLabel}</button>;
+            onClick={() => void submit(serviceKind)}>{busyKinds.has(serviceKind) ? tr("Sending…") : alreadyOpen ? serviceKind === 'water' ? tr("Complimentary water requested") : tr('{request} requested', {request: tr(label)}) : tr(actionLabel)}</button>;
         })}
         </div>}
       </div>
-      {available && open && canRequestWater && <p className="text-xs">Complimentary water is a staff request, not a purchase.</p>}
+      {available && open && canRequestWater && <p className="text-xs">{tr("Complimentary water is a staff request, not a purchase.")}</p>}
       {paidWater && onOpenPaidWater && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-current/20 p-3">
-        <button type="button" className={button} onClick={() => onOpenPaidWater(paidWater.id)}>View bottled water (paid)</button>
-        <p className="text-xs">Choose size and quantity from the menu and review your cart before ordering.</p>
+        <button type="button" className={button} onClick={() => onOpenPaidWater(paidWater.id)}>{tr("View bottled water (paid)")}</button>
+        <p className="text-xs">{tr("Choose size and quantity from the menu and review your cart before ordering.")}</p>
       </div>}
-      {waterIssue && <p role="status" className="text-xs">Water options could not refresh. Other table tools still work.{' '}
-        <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>Retry water options</button></p>}
+      {waterIssue && <p role="status" className="text-xs">{tr("Water options could not refresh. Other table tools still work.")}{' '}
+        <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>{tr("Retry water options")}</button></p>}
       {availabilityIssue && <div className="flex flex-wrap items-center gap-2">
-        <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">Table service could not refresh.</p>
+        <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Table service could not refresh.")}</p>
         <button type="button" className={button} aria-disabled={checkingAvailability}
-          onClick={() => void retryAvailability.current?.()}>{checkingAvailability ? 'Checking table service…' : 'Retry table service'}</button>
+          onClick={() => void retryAvailability.current?.()}>{checkingAvailability ? tr("Checking table service…") : tr("Retry table service")}</button>
       </div>}
       {statusIssue && !availabilityIssue && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-        Some service statuses could not refresh. The last known statuses are shown.
+        {tr("{tr('Some service statuses could not refresh. The last known statuses are shown.')}")}
       </p>}
-      {message && (message !== requestSent || openRequests.length > 0) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{message}</p>}
+      {message && (message !== requestSent || openRequests.length > 0) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(message)}</p>}
     </section>
   );
 }

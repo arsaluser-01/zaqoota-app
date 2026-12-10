@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import React from 'react';
 import { useTheme } from '../lib/theme';
 import { Sun, Moon } from 'lucide-react';
@@ -7,6 +8,7 @@ interface ThemeToggleProps {
 }
 
 export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
+  const tr = useMenuCopy();
   const { theme, toggleTheme } = useTheme();
   const isDark = theme === 'dark';
 
@@ -19,8 +21,8 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({ className = '' }) => {
           ? 'bg-[#1B211C] border-[#C5A059]/40 text-[#EADCB9] hover:border-[#C5A059] hover:bg-[#242D26]'
           : 'bg-[#FAF8F5] border-[#E6E2D8] text-[#283618] hover:border-[#C5A059] hover:bg-[#FFFFFF]'
       } ${className}`}
-      aria-label={`Switch to ${isDark ? 'light' : 'dark'} theme`}
-      title={`Switch to ${isDark ? 'light' : 'dark'} theme`}
+      aria-label={tr(isDark ? 'Switch to light theme' : 'Switch to dark theme')}
+      title={tr(isDark ? 'Switch to light theme' : 'Switch to dark theme')}
     >
       {isDark ? (
         <Sun className="w-4 h-4 text-[#C5A059] transition-transform rotate-0" />

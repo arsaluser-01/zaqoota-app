@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../../lib/menuCopy';
 import { openMenuRewards } from '../MenuVisitShortcuts';
 import CustomerVisitBill from './CustomerVisitBill';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -33,30 +34,31 @@ const labels: Record<string, string> = {
 };
 
 export function CustomerOrderStatusContent({ status, feedbackAvailable = false, loyaltyAvailable = false, refreshing = false, refreshFailed = false }: { status: CurrentStatus; feedbackAvailable?: boolean; loyaltyAvailable?: boolean; refreshing?: boolean; refreshFailed?: boolean }) {
-  if (status.kind === 'loading') return <p role="status">Checking your table order…</p>;
-  if (status.kind === 'error') return <p role="status">{refreshing ? 'Checking your table order…' : 'Couldn’t check your table order. Try refreshing.'}</p>;
-  if (status.kind === 'empty') return <p role="status">No current order is visible in this browser for this table.</p>;
+  const tr = useMenuCopy();
+  if (status.kind === 'loading') return <p role="status">{tr("Checking your table order…")}</p>;
+  if (status.kind === 'error') return <p role="status">{refreshing ? tr("Checking your table order…") : tr("Couldn’t check your table order. Try refreshing.")}</p>;
+  if (status.kind === 'empty') return <p role="status">{tr("No current order is visible in this browser for this table.")}</p>;
   const refreshNotice = refreshFailed
     ? refreshing ? 'Refreshing your table order. Showing the last confirmed status.' : 'Couldn’t refresh your table order. Showing the last confirmed status.'
     : '';
   if (status.kind === 'closed-visit') return <div role="status" className="space-y-2">
-    {refreshNotice && <p>{refreshNotice}</p>}
-    <p className="font-semibold">Your table visit has closed.</p>
-    <p>Closing the table does not verify payment or award loyalty stamps.</p>
-    {loyaltyAvailable && <a className="block font-semibold underline underline-offset-2" href="#restaurant-loyalty" onClick={openMenuRewards}>Find your loyalty card</a>}
+    {refreshNotice && <p>{tr(refreshNotice)}</p>}
+    <p className="font-semibold">{tr("Your table visit has closed.")}</p>
+    <p>{tr("Closing the table does not verify payment or award loyalty stamps.")}</p>
+    {loyaltyAvailable && <a className="block font-semibold underline underline-offset-2" href="#restaurant-loyalty" onClick={openMenuRewards}>{tr("Find your loyalty card")}</a>}
     {feedbackAvailable && <a className="inline-flex min-h-11 items-center rounded-lg border border-current/30 px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2"
-      href="#restaurant-feedback" onClick={()=>window.dispatchEvent(new Event('foodlantern:open-visit-feedback'))}>Leave private visit feedback</a>}
+      href="#restaurant-feedback" onClick={()=>window.dispatchEvent(new Event('foodlantern:open-visit-feedback'))}>{tr("Leave private visit feedback")}</a>}
   </div>;
   if (status.kind !== 'ready') return null;
   const active = status.order.batches.filter(batch => batch.status !== 'cancelled');
   const itemCount = active.reduce((sum, batch) => sum + batch.lines.reduce((n, line) => n + line.quantity, 0), 0);
   const pending = active.filter(batch => batch.status === 'submitted').length;
   return <>
-    {refreshNotice && <p role="status">{refreshNotice}</p>}
-    <p className="font-semibold">{itemCount} {itemCount === 1 ? 'item' : 'items'} across {active.length} active {active.length === 1 ? 'batch' : 'batches'}{pending > 0 ? ` · ${pending} awaiting confirmation` : ''}</p>
-    <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">Estimated total, not your final bill: <strong>{formatPrice(status.order.estimated_total)}</strong></p>
+    {refreshNotice && <p role="status">{tr(refreshNotice)}</p>}
+    <p className="font-semibold">{tr('{items} {item} across {batches} active {batch}', {items: itemCount, item: itemCount === 1 ? 'item' : 'items', batches: active.length, batch: active.length === 1 ? 'batch' : 'batches'})}{pending > 0 ? ' · '+tr('{count} awaiting confirmation', {count: pending}) : ''}</p>
+    <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">{tr("Estimated total, not your final bill:")} <strong>{formatPrice(status.order.estimated_total)}</strong></p>
     <ul className="space-y-2">{status.order.batches.map(batch => <li key={batch.id} className="rounded-xl border border-current/20 p-3">
-      <p className="font-semibold">Batch {batch.batch_no} · {labels[batch.status] ?? 'Status unavailable'} <span className="font-normal">· {formatPrice(batch.estimated_total)}</span></p>
+      <p className="font-semibold">{tr('Batch {count}', {count: batch.batch_no})} · {tr(labels[batch.status] ?? "Status unavailable")} <span className="font-normal">· {formatPrice(batch.estimated_total)}</span></p>
       <ul className="mt-1 list-inside list-disc">{batch.lines.map(line => <li key={line.id}>{line.quantity} × {line.name}</li>)}</ul>
     </li>)}</ul>
   </>;
@@ -70,6 +72,7 @@ export default function CustomerOrderStatus({ code, table, feedbackAvailable = f
 }
 
 function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvailable, acknowledgedVisit, renderToolbar }: Props) {
+  const tr = useMenuCopy();
   const headingId = useId();
   const contentId = useId();
   const [expanded, setExpanded] = useState(false);
@@ -128,14 +131,14 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
     };
   }, [expanded, code, table, acknowledgedVisit]);
   const orderButton = <button type="button" ref={disclosure} className="inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
-      aria-label={expanded ? 'Hide table order status' : 'View table order status'} aria-expanded={expanded} aria-controls={contentId}
+      aria-label={expanded ? tr("Hide table order status") : tr("View table order status")} aria-expanded={expanded} aria-controls={contentId}
       onClick={() => setExpanded(value => !value)}>
       <ClipboardList aria-hidden="true" className="size-4 shrink-0" />
-      <span>{expanded ? 'Hide order' : 'Table order'}</span>
+      <span>{expanded ? tr("Hide order") : tr("Table order")}</span>
       <ChevronDown aria-hidden="true" className={`size-4 shrink-0 ${expanded ? 'rotate-180' : ''}`} />
     </button>;
   return <section aria-labelledby={headingId} className="min-w-0">
-    <h2 id={headingId} className="sr-only">Table {table} order status</h2>
+    <h2 id={headingId} className="sr-only">{tr('Table {table} order status', {table})}</h2>
     {renderToolbar ? renderToolbar(orderButton) : orderButton}
     <div id={contentId} hidden={!expanded} className="mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
@@ -144,7 +147,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
         <CustomerVisitBill code={code} table={table} loyaltyAvailable={Boolean(loyaltyAvailable)} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
         className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
-        onClick={() => { if (!refreshing) refreshNow.current?.(); }}>Refresh order status</button>}
+        onClick={() => { if (!refreshing) refreshNow.current?.(); }}>{tr("Refresh order status")}</button>}
     </div>
   </section>;
 }

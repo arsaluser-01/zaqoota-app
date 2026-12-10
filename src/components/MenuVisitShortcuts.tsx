@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import React from 'react';
 import { Gift, MessageSquare } from 'lucide-react';
 
@@ -12,16 +13,17 @@ export function openMenuRewards() {
 }
 
 export function MenuVisitShortcuts({ rewards, feedback }: { rewards: boolean; feedback: boolean }) {
+  const tr = useMenuCopy();
   if (!rewards && !feedback) return null;
-  return <div role="group" aria-label="Restaurant rewards and feedback" className="flex flex-wrap gap-2">
+  return <div role="group" aria-label={tr("Restaurant rewards and feedback")} className="flex flex-wrap gap-2">
     {rewards && <a className={shortcut} href="#restaurant-loyalty" onClick={openMenuRewards}>
-      <Gift aria-hidden="true" className="size-4" /> Rewards
+      <Gift aria-hidden="true" className="size-4" /> {tr("Rewards")}
     </a>}
     {feedback && <a className={shortcut} href="#restaurant-feedback" onClick={() => {
       window.dispatchEvent(new Event('foodlantern:open-visit-feedback'));
       document.querySelector<HTMLButtonElement>('#restaurant-feedback button')?.focus({ preventScroll: true });
     }}>
-      <MessageSquare aria-hidden="true" className="size-4" /> Feedback
+      <MessageSquare aria-hidden="true" className="size-4" /> {tr("Feedback")}
     </a>}
   </div>;
 }

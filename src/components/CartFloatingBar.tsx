@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import { formatPrice } from '../lib/currency';
 import React from 'react';
 import { ShoppingBag, ArrowRight } from 'lucide-react';
@@ -15,11 +16,12 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
   currency,
   onOpenCart,
 }) => {
+  const tr = useMenuCopy();
   if (totalCount <= 0) return null;
 
   return (
     <aside
-      aria-label="Order selection summary"
+      aria-label={tr("Order selection summary")}
       className="fixed bottom-4 left-4 right-4 max-w-md mx-auto lg:left-auto lg:right-8 lg:w-96 lg:mx-0 z-40 animate-fade-in"
     >
       <button
@@ -34,10 +36,10 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
               {totalCount}
             </span>
           </div>
-          <div className="text-left">
-            <p className="text-xs font-bold leading-tight">Order Preview</p>
+          <div className="text-start">
+            <p className="text-xs font-bold leading-tight">{tr("Order Preview")}</p>
             <p className="text-[11px] opacity-80 leading-tight">
-              {totalCount} {totalCount === 1 ? 'item' : 'items'} selected
+              {tr(totalCount === 1 ? '{count} item selected' : '{count} items selected', {count: totalCount})}
             </p>
           </div>
         </div>
@@ -46,7 +48,7 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
           <span className="text-sm font-extrabold font-heading">
             {formatPrice(totalAmount)}
           </span>
-          <ArrowRight className="w-4 h-4" />
+          <ArrowRight className="w-4 h-4 rtl:rotate-180" />
         </div>
       </button>
     </aside>

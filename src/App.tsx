@@ -1,3 +1,4 @@
+import { getMenuCopy, MenuLanguageProvider } from './lib/menuCopy';
 import { CURRENCY_CODE } from './lib/currency';
 import { parseRoute, type RouteInfo } from './lib/routes';
 /**
@@ -28,7 +29,7 @@ import { DishOptionsDialog } from './components/DishOptionsDialog';
 import { Recommendations } from './components/Recommendations';
 import { recommend, type RecommendationPlan } from './lib/recommendations';
 import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './lib/recommendationApi';
-import { hasUrduMenuText, localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
+import { localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback, useMenuFeedbackAvailability } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
 import { MenuVisitShortcuts } from './components/MenuVisitShortcuts';
@@ -82,7 +83,7 @@ function Application() {
   const [languageSelection, setLanguageSelection] = useState<{ code: string; language: MenuLanguage }>();
   const menuLanguage = languageSelection?.code === route.code ? languageSelection.language : 'original';
   const translatedMenu = useMemo(() => menuData && localizeMenu(menuData, menuLanguage), [menuData, menuLanguage]);
-  const hasUrdu = menuData ? hasUrduMenuText(menuData) : false;
+  const tr = getMenuCopy(menuLanguage);
   const [offersSelected, setOffersSelected] = useState(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [menuResultScope, setMenuResultScope] = useState<string | null>(null);
@@ -683,7 +684,7 @@ function Application() {
     return (
       <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
         <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" aria-hidden="true" />
-        <p role="status" className="text-sm font-semibold tracking-wide">Loading menu...</p>
+        <p role="status" className="text-sm font-semibold tracking-wide">{tr("Loading menu...")}</p>
       </div>
     );
   }
@@ -738,11 +739,11 @@ function Application() {
   }
 
   const layoutControls = (
-    <div role="group" aria-label="Menu layout switch" className="flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
+    <div role="group" aria-label={tr("Menu layout switch")} className="flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
       {(['list', 'grid'] as const).map(mode => {
         const Icon = mode === 'list' ? List : LayoutGrid;
         return <button key={mode} type="button" onClick={() => setLayoutMode(mode)}
-          aria-label={`Switch to ${mode} view`} aria-pressed={layoutMode === mode}
+          aria-label={tr(mode === 'grid' ? 'Switch to grid view' : 'Switch to list view')} aria-pressed={layoutMode === mode}
           className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] ${layoutMode === mode
             ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]'
             : 'text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB]'}`}>
@@ -754,7 +755,7 @@ function Application() {
 
   const nextLayout = layoutMode === 'list' ? 'grid' : 'list';
   const mobileLayoutControl = !offersSelected && <button type="button"
-    aria-label={`Switch to ${nextLayout} view`}
+    aria-label={tr(nextLayout === 'grid' ? 'Switch to grid view' : 'Switch to list view')}
     onClick={() => setLayoutMode(nextLayout)}
     className="grid size-11 place-items-center rounded-xl border border-[#E1DED3] bg-[#FAF8F5] text-[#435345] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#354337] dark:bg-[#191F1A] dark:text-[#E4D7B6] dark:focus-visible:outline-[#EBCB81]">
     {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
@@ -762,12 +763,14 @@ function Application() {
 
   // 7. Main Customer Menu View (/m/:code)
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
+    <MenuLanguageProvider language={menuLanguage}>
+    <div lang={menuLanguage === 'ur' ? 'ur' : 'en'} dir={menuLanguage === 'ur' ? 'rtl' : 'ltr'}
+      className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
       {/* Sticky Branding Header with Overlaid Identity & Top-Right Theme Toggle */}
       <Header
         restaurant={menuData.restaurant}
         tableId={route.tableId}
-        hasUrdu={hasUrdu}
+        hasUrdu
         language={menuLanguage}
         onToggleLanguage={() => {
           setLanguageSelection({ code: route.code, language: menuLanguage === 'ur' ? 'original' : 'ur' });
@@ -818,9 +821,9 @@ function Application() {
           rewards={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code} />}
         {hasSavedBrowseDraft && (
           <p className="rounded-xl border border-[#D9C99F] p-3 text-sm">
-            A saved menu draft is kept separately from this table.{' '}
+            {tr("A saved menu draft is kept separately from this table.")}{' '}
             <a href={`/m/${encodeURIComponent(route.code)}`} className="font-semibold underline underline-offset-2">
-              View saved menu draft
+              {tr("View saved menu draft")}
             </a>
           </p>
         )}
@@ -836,30 +839,30 @@ function Application() {
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="hidden items-center justify-between border-b border-[#E6E2D8]/70 pb-1 text-xs dark:border-[#2F3B32]/70 sm:flex">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
-            {customerSearchQuery ? 'Search results' : favoritesSelected ? 'Saved dishes' : 'Menu selection'}
+            {customerSearchQuery ? tr("Search results") : favoritesSelected ? tr("Saved dishes") : tr("Menu selection")}
           </span>
 
           {layoutControls}
         </div>
-        {customerSearchQuery && <p className="text-sm font-semibold text-[#526455] dark:text-[#A7B0A7] sm:hidden">Search results</p>}
+        {customerSearchQuery && <p className="text-sm font-semibold text-[#526455] dark:text-[#A7B0A7] sm:hidden">{tr("Search results")}</p>}
 
         {favoritesSelected && categorizedItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
-            <p className="font-bold">No saved dishes yet</p>
-            <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Tap the heart on a dish to save it on this device.</p>
+            <p className="font-bold">{tr("No saved dishes yet")}</p>
+            <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Tap the heart on a dish to save it on this device.")}</p>
           </div>
         ) : customerSearchQuery && categorizedItems.length === 0 ? (
           <div className="text-center py-12 px-4 bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs">
-            <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">No dishes found</p>
+            <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">{tr("No dishes found")}</p>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5 max-w-xs mx-auto leading-relaxed">
-              No menu items match &ldquo;{customerSearchQuery}&rdquo;. Try another term or clear your search.
+              {tr('No menu items match “{query}”. Try another term or clear your search.', { query: "\u2068"+customerSearchQuery+"\u2069" })}
             </p>
             <button
               type="button"
               onClick={() => setCustomerSearchQuery('')}
               className="mt-4 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all shadow-xs"
             >
-              Clear Search
+              {tr("Clear Search")}
             </button>
           </div>
         ) : (
@@ -882,7 +885,7 @@ function Application() {
 
               {items.length === 0 ? (
                 <p className="text-xs text-[#636D64] dark:text-[#9BA69C] italic py-2">
-                  No items in this section.
+                  {tr("No items in this section.")}
                 </p>
               ) : layoutMode === 'list' ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
@@ -933,7 +936,7 @@ function Application() {
             <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
-          <p>Tap any dish to preview in 3D and Augmented Reality</p>
+          <p>{tr("Tap any dish to preview in 3D and Augmented Reality")}</p>
         </footer>
       </main>
 
@@ -992,5 +995,6 @@ function Application() {
         recommendations={isCartOpen ? recommendationSection('Complete your meal', cartItems.map(item => item.id)) : null}
       />
     </div>
+    </MenuLanguageProvider>
   );
 }

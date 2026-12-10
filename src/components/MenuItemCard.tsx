@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
@@ -28,13 +29,14 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
 }) => {
+  const tr = useMenuCopy();
   const has3D = Boolean(item.glb_path && item.glb_path.trim() !== '');
 
   return (
     <article
       className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-3.5 flex items-center justify-between gap-3.5 transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs min-h-[96px] text-start select-none group"
     >
-      <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
+      <button type="button" onClick={onClick} aria-label={tr('View details for {dish}', {dish: item.name})} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
       {/* Details */}
       <div className="pointer-events-none flex-1 min-w-0 flex flex-col justify-between self-stretch py-0.5">
         <div>
@@ -76,9 +78,9 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
         <DishCardPhoto posterPath={item.poster_path} />
 
         {has3D && (
-          <div title="Interactive 3D model available" className="absolute bottom-1 end-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-1 rounded-md backdrop-blur-xs">
+          <div title={tr("Interactive 3D model available")} className="absolute bottom-1 end-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-1 rounded-md backdrop-blur-xs">
             <Box aria-hidden="true" className="w-3.5 h-3.5 text-[#C5A059]" />
-            <span className="sr-only">Interactive 3D model available</span>
+            <span className="sr-only">{tr("Interactive 3D model available")}</span>
           </div>
         )}
       </div>

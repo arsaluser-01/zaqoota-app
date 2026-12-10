@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { getExistingTableOrderAccessToken } from '../lib/tableOrderAccess';
 import React, { useEffect, useId, useRef, useState } from 'react';
@@ -14,11 +15,12 @@ const emptyRatings: FeedbackRatings = { overall: null, food: null, service: null
 function StarRating({ label, value, required, onChange }: {
   label: string; value: FeedbackRating | null; required?: boolean; onChange: (value: FeedbackRating | null) => void;
 }) {
+  const tr = useMenuCopy();
   return <fieldset className="min-w-0">
-    <legend className="text-sm font-semibold">{label}{required ? ' (required)' : ''}</legend>
+    <legend className="text-sm font-semibold">{tr(label)}{required ? ' '+tr('(required)') : ''}</legend>
     <div className="mt-1 flex max-w-xs flex-wrap gap-y-1">
       {feedbackRatings.map(rating => <button
-        key={rating} type="button" aria-label={label + ': ' + rating + ' out of 5 stars'}
+        key={rating} type="button" aria-label={tr('{label}: {rating} out of 5 stars', {label: tr(label), rating})}
         aria-pressed={value === rating} onClick={() => onChange(!required && value === rating ? null : rating)}
         className="grid min-h-11 min-w-11 flex-1 place-content-center rounded-xl hover:bg-[#F5F2E9] focus-visible:outline-2 focus-visible:outline-[#735524] dark:hover:bg-[#26342A] dark:focus-visible:outline-[#F6C66A]"
       >
@@ -31,10 +33,11 @@ function StarRating({ label, value, required, onChange }: {
 }
 
 export function GoogleReviewInvitation({ url }: { url?: string | null }) {
+  const tr = useMenuCopy();
   const link = googleReviewUrl(url);
   return link && <p className="mt-2 text-sm">
     <a href={link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">
-      Leave a public review on Google (optional)
+      {tr("Leave a public review on Google (optional)")}
     </a>
   </p>;
 }
@@ -45,6 +48,7 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
   onSubmit: (ratings: FeedbackRatings, comment: string, waiter: FeedbackRating | null) => Promise<SubmissionResult>;
   preview?: boolean; canRateWaiter?: boolean; checking?: boolean;
 }) {
+  const tr = useMenuCopy();
   const [ratings, setRatings] = useState(emptyRatings);
   const [waiterRating, setWaiterRating] = useState<FeedbackRating|null>(null);
   const [comment, setComment] = useState('');
@@ -85,35 +89,35 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
   }
 
   if (result?.status === 'submitted' || result?.status === 'already_sent') return <div ref={confirmation} tabIndex={-1} role="status">
-    <p className="font-semibold">{preview ? 'Preview complete. No feedback was saved.' : result.status==='already_sent' ? 'Feedback for this visit was already sent.' : 'Thanks for sharing your feedback.'}</p>
+    <p className="font-semibold">{preview ? tr("Preview complete. No feedback was saved.") : result.status==='already_sent' ? tr("Feedback for this visit was already sent.") : tr("Thanks for sharing your feedback.")}</p>
     <GoogleReviewInvitation url={result.google_review_url} />
   </div>;
 
   return <form onSubmit={submit} className="space-y-3 text-start">
-    <p className={visitSubtext}>Your feedback is private and goes to the restaurant.</p>
+    <p className={visitSubtext}>{tr("Your feedback is private and goes to the restaurant.")}</p>
     <fieldset disabled={busy} className="min-w-0 space-y-3">
-      <legend className="sr-only">Rate your visit</legend>
-      <StarRating label="Overall experience" value={ratings.overall} required
+      <legend className="sr-only">{tr("Rate your visit")}</legend>
+      <StarRating label={tr("Overall experience")} value={ratings.overall} required
         onChange={overall => setRatings(previous => ({ ...previous, overall }))} />
       <details className="space-y-2">
-        <summary className={quietAction + ' cursor-pointer content-center'}>Add detailed ratings (optional)</summary>
+        <summary className={quietAction + ' cursor-pointer content-center'}>{tr("Add detailed ratings (optional)")}</summary>
         {(Object.keys(feedbackCategories) as FeedbackCategory[]).map(category => <StarRating key={category}
           label={feedbackCategories[category]} value={ratings[category]}
           onChange={value => setRatings(previous => ({ ...previous, [category]: value }))} />)}
       </details>
       {canRateWaiter && <div className="rounded-xl border border-current/20 p-3">
-        <StarRating label="Waiter service (optional)" value={waiterRating} onChange={setWaiterRating} />
-        <p className="mt-1 text-xs">This rating goes privately to the restaurant.</p>
+        <StarRating label={tr("Waiter service (optional)")} value={waiterRating} onChange={setWaiterRating} />
+        <p className="mt-1 text-xs">{tr("This rating goes privately to the restaurant.")}</p>
       </div>}
       <label className="block space-y-1 text-sm font-semibold">
-        <span>Comment (optional)</span>
+        <span>{tr("Comment (optional)")}</span>
         <textarea rows={2} maxLength={1000} value={comment} onChange={event => setComment(event.target.value)}
           className="block w-full rounded-xl border border-[#D9D6C9] bg-[#FAF8F5] p-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#586A5B] dark:bg-[#141A16] dark:focus-visible:outline-[#F6C66A]" />
       </label>
     </fieldset>
-    {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{error}</p>}
+    {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{tr(error)}</p>}
     <button type="submit" disabled={!ratings.overall || busy || checking} className={primaryAction}>
-      {busy ? 'Sending…' : checking ? 'Checking your visit…' : preview ? 'Preview confirmation' : 'Send feedback'}
+      {busy ? tr("Sending…") : checking ? tr("Checking your visit…") : preview ? tr("Preview confirmation") : tr("Send feedback")}
     </button>
   </form>;
 }
@@ -153,6 +157,7 @@ export function useMenuFeedbackAvailability(code: string | null) {
 }
 
 export function MenuFeedback({ code, table, available }: { code: string; table: string | null; available: boolean }) {
+  const tr = useMenuCopy();
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [probe, setProbe] = useState(0);
@@ -197,15 +202,15 @@ export function MenuFeedback({ code, table, available }: { code: string; table: 
       className={visitTrigger}>
       <span className={feedbackIcon}><MessageSquare aria-hidden="true" className="size-5" /></span>
       <span className="min-w-0 flex-1">
-        <strong className="block text-base">Leave feedback</strong>
-        <span className={'block ' + visitSubtext}>Rate your visit privately</span>
+        <strong className="block text-base">{tr("Leave feedback")}</strong>
+        <span className={'block ' + visitSubtext}>{tr("Rate your visit privately")}</span>
       </span>
       <ChevronDown aria-hidden="true" className={'size-5 shrink-0' + (open ? ' rotate-180' : '')} />
     </button>
     <div id={panelId} hidden={!open} className={visitBody}>
-      {visitCheckError && <p role="status" className="text-sm">Couldn’t verify your order for waiter feedback. <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>Check again</button></p>}
+      {visitCheckError && <p role="status" className="text-sm">{tr("Couldn’t verify your order for waiter feedback.")} <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>{tr("Check again")}</button></p>}
       {verified?.already_sent
-        ? <p role="status">Feedback for this visit was already sent.</p>
+        ? <p role="status">{tr("Feedback for this visit was already sent.")}</p>
         : <MenuFeedbackForm key={formKey} canRateWaiter={verified?.waiter_rating_available===true&&!visitCheckError}
           checking={checking&&!!table&&!!orderToken}
           onSubmit={(ratings, comment, waiter) => {

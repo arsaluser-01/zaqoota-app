@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { DisplayOfferPrice, OfferBadge } from './MenuOffers';
@@ -28,13 +29,14 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
   isFavorite = false,
   onToggleFavorite,
 }) => {
+  const tr = useMenuCopy();
   const has3D = Boolean(item.glb_path && item.glb_path.trim() !== '');
 
   return (
     <article
       className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 sm:p-3 flex flex-col justify-between transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-start select-none group"
     >
-      <button type="button" onClick={onClick} aria-label={`View details for ${item.name}`} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
+      <button type="button" onClick={onClick} aria-label={tr('View details for {dish}', {dish: item.name})} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
       {onToggleFavorite && <div className="absolute end-2 top-2 z-10"><DishFavoriteButton name={item.name} pressed={isFavorite} onToggle={() => onToggleFavorite(item)} /></div>}
       <div className="pointer-events-none">
         {/* Top Dish Photo */}

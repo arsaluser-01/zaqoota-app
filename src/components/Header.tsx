@@ -1,3 +1,4 @@
+import { getMenuCopy } from '../lib/menuCopy';
 import React, { useEffect, useRef, useState } from 'react';
 import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
@@ -14,6 +15,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage, onOpenCustomerAccount }) => {
+  const tr = getMenuCopy(language);
   const [logoError, setLogoError] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<{ url: string; copied: boolean } | null>(null);
   const shareAttempt = useRef(0);
@@ -34,7 +36,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
     const url = window.location.href;
     setShareFeedback(null);
     const shareData = {
-      title: `${restaurant.name} | Menu`,
+      title: `$<bdi>{restaurant.name}</bdi> | Menu`,
       text: `Explore the digital menu and 3D dishes at ${restaurant.name}`,
       url,
     };
@@ -103,12 +105,12 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
             {tableId ? (
               <>
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">Table {tableId}</span>
+                <span className="truncate">{tr('Table {table}', {table: tableId})}</span>
               </>
             ) : (
               <>
                 <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{brandingMode === 'zaqoota_first' ? 'Zaqoota 3D Dining' : 'Explore our menu'}</span>
+                <span className="truncate">{brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
               </>
             )}
           </div>
@@ -119,21 +121,21 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
                 type="button"
                 onClick={onToggleLanguage}
                 className="flex h-11 min-w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] px-2.5 text-xs font-bold text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-                aria-label={language === 'ur' ? 'Switch menu language to English' : 'Switch menu language to Urdu'}
+                aria-label={language === 'ur' ? 'مینو انگریزی میں دیکھیں' : 'Switch menu language to Urdu'}
                 title={language === 'ur' ? 'English' : 'اردو'}
               >
-                {language === 'ur' ? 'English' : 'اردو'}
+                <span lang={language === 'ur' ? 'en' : 'ur'}>{language === 'ur' ? 'English' : 'اردو'}</span>
               </button>
             )}
             {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-              aria-label="Customer account" title="Customer account"><UserRound className="h-4 w-4" aria-hidden="true" /></button>}
+              aria-label={tr("Customer account")} title={tr("Customer account")}><UserRound className="h-4 w-4" aria-hidden="true" /></button>}
             <button
               type="button"
               onClick={handleShare}
               className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] cursor-pointer dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-              aria-label="Share menu"
-              title="Share menu"
+              aria-label={tr("Share menu")}
+              title={tr("Share menu")}
             >
               {shareResult?.copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
             </button>
@@ -163,9 +165,9 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
             {restaurant.name}
           </h1>
           <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words line-clamp-1">
-            {tableId && <span className="mr-2 inline-block font-semibold sm:hidden">Table {tableId}</span>}{' '}
+            {tableId && <span className="me-2 inline-block font-semibold sm:hidden">{tr('Table {table}', {table: tableId})}</span>}{' '}
             <span className={restaurant.slogan ? '' : tableId ? 'hidden sm:inline' : ''}>
-              {restaurant.slogan || (tableId ? 'Interactive 3D Table Menu' : 'Explore our menu')}
+              {restaurant.slogan || (tableId ? tr("Interactive 3D Table Menu") : tr("Explore our menu"))}
             </span>
           </p>
         </div>
@@ -178,9 +180,9 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
         >
           {shareResult.copied ? <>
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Menu link copied to clipboard</span>
+            <span>{tr("Menu link copied to clipboard")}</span>
           </> : <label className="min-w-0 space-y-1">
-            <span>Copy this menu link manually</span>
+            <span>{tr("Copy this menu link manually")}</span>
             <input type="text" readOnly value={shareResult.url} onFocus={event => event.currentTarget.select()}
               className="min-h-11 w-full rounded border border-current/30 bg-transparent px-2 font-normal" />
           </label>}

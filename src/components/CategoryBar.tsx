@@ -1,3 +1,4 @@
+import { getMenuCopy } from '../lib/menuCopy';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { menuScrollBehavior } from '../lib/useMenuCategoryNavigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -29,6 +30,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   hasOffers = false, offersSelected = false, onSelectOffers, favoriteCount = 0,
   favoritesSelected = false, onSelectFavorites, language = 'original', layoutControls,
 }) => {
+  const tr = getMenuCopy(language);
   const searchRef = useRef<HTMLInputElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -76,7 +78,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     if (!canMove && focusedArrow !== direction) return null;
     const Icon = direction === -1 ? ChevronLeft : ChevronRight;
     return <button type="button"
-      aria-label={direction === -1 ? 'Scroll categories left' : 'Scroll categories right'}
+      aria-label={direction === -1 ? tr("Scroll categories left") : tr("Scroll categories right")}
       aria-controls="menu-category-list" aria-disabled={!canMove} tabIndex={canMove ? undefined : -1}
       onFocus={() => setFocusedArrow(direction)} onBlur={() => setFocusedArrow(0)}
       onClick={() => {
@@ -92,31 +94,31 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     {(onSearchChange || onSelectFavorites || (hasOffers && onSelectOffers) || layoutControls) &&
       <div className="menu-container grid gap-1 pb-1 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:pb-2 sm:pt-2">
         {onSearchChange && <div className="relative min-w-0 md:max-w-lg">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#526455] dark:text-[#B2C2B1]" aria-hidden="true" />
-          <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label="Search dishes"
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#526455] dark:text-[#B2C2B1]" aria-hidden="true" />
+          <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label={tr("Search dishes")}
             onChange={event => onSearchChange(event.target.value)}
-            placeholder="Search dishes"
-            className="min-h-11 w-full rounded-xl border border-[#E0DBD0] bg-white pl-10 pr-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#354337] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#A7B0A7] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
-          {searchQuery && <button type="button" aria-label="Clear search"
+            placeholder={tr("Search dishes")}
+            className="min-h-11 w-full rounded-xl border border-[#E0DBD0] bg-white ps-10 pe-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#354337] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#A7B0A7] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
+          {searchQuery && <button type="button" aria-label={tr("Clear search")}
             onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
-            className={`absolute inset-y-0 right-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] dark:text-[#C4CFC3] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
+            className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] dark:text-[#C4CFC3] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
         </div>}
         {(onSelectFavorites || (hasOffers && onSelectOffers) || layoutControls) && <div className="flex min-w-0 flex-wrap items-center gap-1">
           {onSelectFavorites && <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
             className={`${secondary} ${favoritesSelected ? selectedControl : 'border-transparent '+inactiveControl}`}>
-            <Heart className="size-4" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
+            <Heart className="size-4" aria-hidden="true" /> {tr("Favorites")}{favoriteCount ? ` (${favoriteCount})` : ''}
           </button>}
           {hasOffers && onSelectOffers && <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
             className={`${secondary} ${offersSelected ? selectedControl : 'border-transparent '+inactiveControl}`}>
-            <Sparkles className="size-4" aria-hidden="true" /> Offers
+            <Sparkles className="size-4" aria-hidden="true" /> {tr("Offers")}
           </button>}
-          {layoutControls && <div className="ml-auto sm:hidden">{layoutControls}</div>}
+          {layoutControls && <div className="ms-auto sm:hidden">{layoutControls}</div>}
         </div>}
       </div>}
-    {categories.length > 0 && <nav id="menu-category-nav" aria-label="Menu categories"
+    {categories.length > 0 && <nav id="menu-category-nav" aria-label={tr("Menu categories")}
       className="sticky top-0 z-20 border-b border-[#E6E2D8] bg-[#FAF8F5] dark:border-[#2F3B32] dark:bg-[#131714] sm:static">
       <div className="menu-container py-1 sm:pb-2">
-        <div className="flex min-w-0 items-center gap-1" ref={railRef}>
+        <div dir="ltr" className="flex min-w-0 items-center gap-1" ref={railRef}>
           {arrow(-1)}
           <div id="menu-category-list" dir={language === 'ur' ? 'rtl' : 'ltr'} ref={viewportRef}
             onScroll={updateEdges}
