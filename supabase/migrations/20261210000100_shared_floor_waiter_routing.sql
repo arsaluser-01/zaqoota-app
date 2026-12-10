@@ -452,4 +452,94 @@ $override$;
 revoke all on function zaqoota_shared_floor.fixed_assignment_override() from public,anon,authenticated,service_role;
 create trigger manager_fixed_assignment_overrides_cover after insert or update of user_id on zaqoota_service.staff_table_assignments
  for each row execute function zaqoota_shared_floor.fixed_assignment_override();
+
+-- waiting-work
+-- Classify real work before making an uncovered table claimable.
+create function zaqoota_shared_floor.waiting_work(p_restaurant uuid,p_table text)
+returns table(new_orders bigint,confirmed_orders bigint,service_requests bigint,manager_handoffs bigint,bill_requests bigint,since timestamptz)
+language sql stable set search_path='' as $facts$
+ with orders as (
+  select count(*) filter(where b.status='submitted') as new_orders,
+         count(*) filter(where b.status='confirmed') as confirmed_orders,
+         min(b.created_at) as since
+  from zaqoota_orders.dining_sessions s
+  join zaqoota_orders.order_batches b on (b.session_id,b.restaurant_id)=(s.id,s.restaurant_id)
+  where s.restaurant_id=p_restaurant and s.table_key=p_table and s.status='open'
+    and b.status in ('submitted','confirmed')
+ ), service as (
+  select count(*) filter(where q.status='pending') as service_requests,
+         count(*) filter(where q.status='accepted') as manager_handoffs,
+         min(q.created_at) as since
+  from public.table_service_requests q
+  where q.restaurant_id=p_restaurant and q.table_key=p_table and q.status in ('pending','accepted')
+    and q.created_at>statement_timestamp()-interval '4 hours'
+ ), bills as (
+  select count(*) as bill_requests,min(coalesce(b.requested_at,b.issued_at)) as since
+  from zaqoota_orders.dining_sessions s join zaqoota_visit_billing.bill_requests b
+    on (b.session_id,b.restaurant_id)=(s.id,s.restaurant_id)
+  where s.restaurant_id=p_restaurant and s.table_key=p_table and s.status='open'
+ )
+ select o.new_orders,o.confirmed_orders,q.service_requests,q.manager_handoffs,b.bill_requests,
+   least(o.since,q.since,b.since)
+ from orders o cross join service q cross join bills b
+$facts$;
+revoke all on function zaqoota_shared_floor.waiting_work(uuid,text) from public,anon,authenticated,service_role;
+
+create or replace function zaqoota_shared_floor.waiting_tables(p_restaurant uuid)
+returns jsonb language plpgsql stable set search_path='' as $waiting$
+declare caller uuid:=auth.uid();
+begin
+ if caller is null then raise exception 'Signed-in waiter required' using errcode='42501'; end if;
+ if not exists(select 1 from zaqoota_shared_floor.policies p where p.restaurant_id=p_restaurant and p.mode='shared')
+   or not exists(select 1 from zaqoota_service.staff s where s.restaurant_id=p_restaurant
+       and s.user_id=caller and s.role='waiter' and s.availability='available') then
+   return '[]'::jsonb;
+ end if;
+ return coalesce((
+  select jsonb_agg(jsonb_build_object('table',t.table_key,
+    'waiting_orders',w.new_orders+w.confirmed_orders,'new_orders',w.new_orders,'confirmed_orders',w.confirmed_orders,
+    'waiting_requests',w.service_requests,'handover_requests',w.manager_handoffs,'bill_requests',w.bill_requests,'since',w.since)
+    order by (w.new_orders>0) desc,w.since,t.table_key)
+  from zaqoota_service.active_tables t
+  cross join lateral zaqoota_shared_floor.waiting_work(t.restaurant_id,t.table_key) w
+  where t.restaurant_id=p_restaurant and w.since is not null
+    and zaqoota_shared_floor.handling_waiter(p_restaurant,t.table_key) is null
+ ),'[]'::jsonb);
+end;
+$waiting$;
+
+create or replace function zaqoota_shared_floor.claim_table(p_restaurant uuid,p_table text)
+returns jsonb language plpgsql set search_path='' as $claim$
+declare caller uuid:=auth.uid();
+  current_waiter uuid;
+  mode text;
+  table_label text:=btrim(p_table);
+begin
+  if caller is null then raise exception 'Signed-in waiter required' using errcode='42501'; end if;
+  if table_label is null or length(table_label) not between 1 and 64 then
+    return jsonb_build_object('status','unavailable');
+  end if;
+  -- Keep policy, table and roster stable while resolving a claim.
+  select p.mode into mode from zaqoota_shared_floor.policies p
+    where p.restaurant_id=p_restaurant for share;
+  if mode is distinct from 'shared' then return jsonb_build_object('status','unavailable'); end if;
+  perform 1 from zaqoota_service.active_tables t
+    where t.restaurant_id=p_restaurant and t.table_key=table_label for update;
+  if not found then return jsonb_build_object('status','unavailable'); end if;
+  perform 1 from zaqoota_service.staff s
+    where s.restaurant_id=p_restaurant and s.user_id=caller and s.role='waiter' and s.availability='available' for share;
+  if not found then return jsonb_build_object('status','not_available'); end if;
+  -- Do not interrupt current valid coverage. A fixed assignment is the fallback when nobody has claimed.
+  current_waiter:=zaqoota_shared_floor.handling_waiter(p_restaurant,table_label);
+  if current_waiter=caller then return jsonb_build_object('status','claimed','replayed',true); end if;
+  if current_waiter is not null then return jsonb_build_object('status','already_covered'); end if;
+  if not exists (select 1 from zaqoota_shared_floor.waiting_work(p_restaurant,table_label) w where w.since is not null) then
+    return jsonb_build_object('status','no_work');
+  end if;
+  insert into zaqoota_shared_floor.claims(restaurant_id,table_key,waiter_id) values(p_restaurant,table_label,caller)
+    on conflict(restaurant_id,table_key) do update set waiter_id=excluded.waiter_id,claimed_at=excluded.claimed_at;
+  return jsonb_build_object('status','claimed','replayed',false);
+end;
+$claim$;
+
 commit;

@@ -16,6 +16,11 @@ describe('Shared floor rollout contract', () => {
     expect(migration).toContain("'waiting_orders',o.count");
     expect(migration).not.toContain("'line_items'");
   });
+  it('does not create waiting work from served batches alone', () => {
+    expect(migration).toContain("b.status in ('submitted','confirmed')");
+    expect(migration).toContain('zaqoota_visit_billing.bill_requests b');
+    expect(migration).toContain('order by (w.new_orders>0) desc,w.since,t.table_key');
+  });
   it('keeps staff and waiter RPCs off the anonymous role', () => {
     expect(migration).toContain('grant execute on function public.foodlantern_shared_floor(uuid,text) to authenticated;');
     expect(migration).toContain('grant execute on function public.foodlantern_floor_mode(uuid,text) to authenticated;');

@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react';
 import {supabase} from '../../lib/supabase';
 import {withTableConnectionDeadline} from '../../lib/tableConnectionDeadline';
 import {button} from './service';
-type Waiting={table:string;waiting_orders:number;waiting_requests:number;since:string};
+type Waiting={table:string;waiting_orders:number;waiting_requests:number;new_orders?:number;confirmed_orders?:number;handover_requests?:number;bill_requests?:number;since:string};
 type Result={status:string;waiting?:Waiting[]};
 const label:Record<string,string>={
  already_covered:'Another waiter is already covering that table.',
@@ -16,6 +16,17 @@ function ageLabel(since:string){
  if(!Number.isFinite(elapsed)||elapsed<0)return null;
  const minutes=Math.floor(elapsed/60000);
  return minutes===0?'Just arrived':minutes+' min since first work';
+}
+function workLabel(row:Waiting) {
+ const plural=(count:number|undefined,single:string,multiple:string)=>count ? count+' '+(count===1?single:multiple):null;
+ return [
+   plural(row.new_orders,'new order','new orders'),
+   plural(row.confirmed_orders,'confirmed order','confirmed orders'),
+   row.new_orders===undefined?plural(row.waiting_orders,'open batch','open batches'):null,
+   plural(row.waiting_requests,'new request','new requests'),
+   plural(row.bill_requests,'bill','bills'),
+   plural(row.handover_requests,'manager handover','manager handovers'),
+ ].filter(Boolean).join(' · ');
 }
 export default function SharedFloorQueue({restaurant,tableScope='',onClaimed}:{
  restaurant:string;tableScope?:string;onClaimed:()=>void;
@@ -95,7 +106,7 @@ export default function SharedFloorQueue({restaurant,tableScope='',onClaimed}:{
    {visible.length===0?<p className="text-sm">No uncovered tables need attention.</p>:<ul className="space-y-2">
    {visible.map(row=><li key={row.table} className="flex flex-wrap items-center justify-between gap-2">
      <div><p className="font-semibold">Table {row.table}</p><p className="text-sm">
-       {row.waiting_orders} {row.waiting_orders===1?'batch':'batches'} · {row.waiting_requests} open {row.waiting_requests===1?'request':'requests'}</p>
+       {workLabel(row)}</p>
        {ageLabel(row.since)&&<p className="text-xs">{ageLabel(row.since)}</p>}</div>
      <button type="button" className={button} aria-label={'Take Table '+row.table} disabled={busy!==null||stale}
        onClick={()=>void claim(row.table)}>{busy===row.table?'Taking table…':'Take table'}</button>
