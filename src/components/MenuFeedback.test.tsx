@@ -14,7 +14,8 @@ describe('menu feedback', () => {
   it('renders the shared form with mobile touch targets and no identifying fields', () => {
     const markup = renderToStaticMarkup(<MenuFeedbackForm onSubmit={async () => ({ status: 'submitted' })} />);
     expect(markup).toContain('min-h-11 min-w-11');
-    expect(markup).toContain('flex flex-wrap');
+    expect(markup).toContain('flex max-w-xs flex-wrap');
+    expect(markup.match(/aria-label="Overall experience: [1-5] out of 5 stars"/g)).toHaveLength(5);
     expect(markup).toContain('Overall experience: 5 out of 5 stars');
     expect(markup).toContain('maxLength="1000"');
     expect(markup).toContain('Add detailed ratings (optional)');

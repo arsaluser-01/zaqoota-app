@@ -59,7 +59,7 @@ describe('loyalty entry states', () => {
   it('offers details without inventing a guest balance or earned rewards', () => {
     const html = renderToStaticMarkup(<><LoyaltyEntrySummary program={program} memberBalance={null} />
       <LoyaltyCardView program={program} restaurant="Fixture" balance={0} joined={false} currency="PKR" /></>);
-    expect(html).toContain('See rewards and how to join');
+    expect(html).toMatch(/<summary[^>]*>[\s\S]*Restaurant rewards[\s\S]*Free dessert[\s\S]*<\/summary>/);
     expect(html).toContain('from eligible purchases');
     expect(html).not.toContain('<progress');
     expect(html).not.toContain('Rewards available');
