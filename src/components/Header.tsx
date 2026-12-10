@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
   return (
     <header className="relative w-full bg-[#FAF8F5] dark:bg-[#1A201B] border-b border-[#E6E2D8] dark:border-[#2F3B32] transition-colors">
       {/* A muted cover fades into the identity surface instead of ending abruptly. */}
-      <div className="relative h-20 sm:h-24 lg:h-28 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
+      <div className="relative h-14 sm:h-24 lg:h-28 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
         <div
           className="absolute inset-0 bg-cover bg-center opacity-45 saturate-75 dark:opacity-40"
           style={{ backgroundImage: `url("${heroBackground}")` }}
@@ -98,8 +98,8 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
           aria-hidden="true"
         />
 
-        <div className="menu-container relative flex items-center justify-between gap-2 pt-3 sm:pt-4">
-          <div className="inline-flex min-h-[36px] max-w-[42%] items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9] sm:max-w-[55%]">
+        <div className="menu-container relative flex items-center justify-end gap-2 pt-2 sm:justify-between sm:pt-4">
+          <div className="hidden min-h-[36px] max-w-[42%] items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9] sm:inline-flex sm:max-w-[55%]">
             {tableId ? (
               <>
                 <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -122,7 +122,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
                 aria-label={language === 'ur' ? 'Switch menu language to English' : 'Switch menu language to Urdu'}
                 title={language === 'ur' ? 'English' : 'اردو'}
               >
-                {language === 'ur' ? 'اردو' : 'English'}
+                {language === 'ur' ? 'English' : 'اردو'}
               </button>
             )}
             {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount}
@@ -142,17 +142,17 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
         </div>
       </div>
 
-      <div className="menu-container relative flex items-center gap-3 pb-3 pt-0 sm:gap-4 sm:pb-4">
+      <div className="menu-container relative flex items-center gap-3 pb-2.5 pt-0 sm:gap-4 sm:pb-4">
         <div className="relative shrink-0">
           {logoUrl && !logoError ? (
             <img
               src={logoUrl}
               alt={restaurant.name + ' logo'}
-              className="h-12 w-12 sm:h-14 sm:w-14 rounded-2xl bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
+              className="h-11 w-11 sm:h-14 sm:w-14 rounded-2xl bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
               onError={() => setLogoError(true)}
             />
           ) : (
-            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
+            <div className="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
               <UtensilsCrossed className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
             </div>
           )}
@@ -163,7 +163,10 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
             {restaurant.name}
           </h1>
           <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words line-clamp-1">
-            {restaurant.slogan || 'Interactive 3D Table Menu'}
+            {tableId && <span className="mr-2 inline-block font-semibold sm:hidden">Table {tableId}</span>}{' '}
+            <span className={restaurant.slogan ? '' : tableId ? 'hidden sm:inline' : ''}>
+              {restaurant.slogan || (tableId ? 'Interactive 3D Table Menu' : 'Explore our menu')}
+            </span>
           </p>
         </div>
       </div>
@@ -171,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
       {shareResult && (
         <div
           role="status"
-          className="absolute top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-[#283618] dark:bg-[#242D26] dark:text-[#F5F2EB] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
+          className="absolute top-14 sm:top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-[#283618] dark:bg-[#242D26] dark:text-[#F5F2EB] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
         >
           {shareResult.copied ? <>
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />

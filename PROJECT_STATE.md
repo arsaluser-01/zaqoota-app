@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 10 December · candidate: calmer diner menu and consistent staff operations
+
+The customer phone menu gives categories more room with clearer scroll controls, a compact introduction and preserved table tools. Manager and owner Live Operations use the compact waiter order layout and attention cues without losing their existing team, table, checkout and owner settings controls.
+
 ## 10 December · candidate: stable table tools and paid-visit stamps only
 
 Diners get stable Order and Request service controls, with separate Feedback and Rewards shortcuts when enabled. Completed requests are grouped. Staff no longer enter a receipt number or price to earn a stamp. Only an eligible paid visit can issue one stamp. Existing redemption, audited adjustments, tax settings, historical records and permissions are preserved.

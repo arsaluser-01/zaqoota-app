@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · check compact operations and diner navigation on staging
+
+Retest manager and Owner Live Operations read-only when the legitimate roles are available. Verify mobile categories, touch-width controls, search and menu state in light/dark and RTL. Record scope of browser fixture vs real stage vs physical acceptance. Continue the original remediation checklist before broad analytics work; production and actual transactions are excluded.
+
 ## 10 December · verify table tools and paid-visit-only loyalty
 
 Verify the protected staging diner toolbar at desktop and narrow widths, including both panel toggles and Feedback/Rewards with order hidden. Confirm the old award service remains disabled and signed-in staff no longer see receipt entry. An owner must configure actual billing terms to earn stamps; never guess tax, activate billing, change existing balances or create hosted orders without authorization.

@@ -1,9 +1,8 @@
 import { menuTextAttributes } from '../lib/menuLanguage';
-import React, { useRef, useEffect } from 'react';
-import { Category } from '../types/menu';
+import { menuScrollBehavior } from '../lib/useMenuCategoryNavigation';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { Category } from '../types/menu';
 import { ChevronLeft, ChevronRight, Heart, Search, Sparkles, X } from 'lucide-react';
-
-const scrollBehavior = () => window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'auto' : 'smooth';
 
 interface CategoryBarProps {
   categories: Category[];
@@ -17,170 +16,128 @@ interface CategoryBarProps {
   favoriteCount?: number;
   favoritesSelected?: boolean;
   onSelectFavorites?: () => void;
+  language?: 'original' | 'ur';
+  layoutControls?: React.ReactNode;
 }
 
+const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
+const inactiveControl = 'text-[#435345] hover:bg-[#F3EFEA] dark:text-[#D8E0D4] dark:hover:bg-[#242D26]';
+const selectedControl = 'border-[#B5C1A9] bg-[#E8EEE4] text-[#283618] dark:border-[#66755A] dark:bg-[#303D33] dark:text-[#F2E2BC]';
+
 export const CategoryBar: React.FC<CategoryBarProps> = ({
-  categories,
-  activeCategoryId,
-  onSelectCategory,
-  searchQuery = '',
-  onSearchChange,
-  hasOffers = false,
-  offersSelected = false,
-  onSelectOffers,
-  favoriteCount = 0,
-  favoritesSelected = false,
-  onSelectFavorites,
+  categories, activeCategoryId, onSelectCategory, searchQuery = '', onSearchChange,
+  hasOffers = false, offersSelected = false, onSelectOffers, favoriteCount = 0,
+  favoritesSelected = false, onSelectFavorites, language = 'original', layoutControls,
 }) => {
-  const hasFavoriteControl = Boolean(onSelectFavorites);
   const searchRef = useRef<HTMLInputElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hasOverflow, setHasOverflow] = React.useState(false);
-  const [arrowFocused, setArrowFocused] = React.useState(false);
-  const [canScrollLeft, setCanScrollLeft] = React.useState(false);
-  const [canScrollRight, setCanScrollRight] = React.useState(false);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ overflow: false, left: false, right: false });
+  const [focusedArrow, setFocusedArrow] = useState<-1 | 0 | 1>(0);
 
-  const updateScrollEdges = React.useCallback(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    // Measure against the whole rail so the buttons do not create their own overflow.
-    const overflow = container.scrollWidth > (railRef.current?.clientWidth || container.clientWidth) + 2;
-    setHasOverflow(overflow);
-    setCanScrollLeft(overflow && container.scrollLeft > 2);
-    setCanScrollRight(overflow && container.scrollLeft + container.clientWidth < container.scrollWidth - 2);
+  const updateEdges = useCallback(() => {
+    const rail = railRef.current, viewport = viewportRef.current, track = trackRef.current;
+    if (!rail || !viewport || !track) return;
+    const inner = track.getBoundingClientRect(), outer = viewport.getBoundingClientRect();
+    // Content geometry works in both LTR and RTL, independent of the scrollLeft convention.
+    const overflow = inner.width > rail.clientWidth + 2;
+    const left = overflow && inner.left < outer.left - 2;
+    const right = overflow && inner.right > outer.right + 2;
+    setEdges(previous => previous.overflow === overflow && previous.left === left && previous.right === right
+      ? previous : { overflow, left, right });
   }, []);
 
-  // Scroll active tab into view horizontally
   useEffect(() => {
-    if (!containerRef.current) return;
-    const activeEl = containerRef.current.querySelector(
-      `[data-category-id="${activeCategoryId}"]`
-    ) as HTMLElement;
-    if (activeEl) {
-      const container = containerRef.current;
-      const chipBounds = activeEl.getBoundingClientRect();
-      const railBounds = container.getBoundingClientRect();
-      const scrollLeft = container.scrollLeft + chipBounds.left - railBounds.left + (chipBounds.width - railBounds.width) / 2;
-      container.scrollTo({ left: scrollLeft, behavior: scrollBehavior() });
-    }
-  }, [activeCategoryId]);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-    updateScrollEdges();
-    const observer = new ResizeObserver(updateScrollEdges);
-    observer.observe(container);
-    if (railRef.current) observer.observe(railRef.current);
+    updateEdges();
+    const rail = railRef.current, track = trackRef.current, viewport = viewportRef.current;
+    if (!rail || !track || !viewport || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(rail);
+    observer.observe(track);
+    observer.observe(viewport);
     return () => observer.disconnect();
-  }, [categories, hasOffers, hasFavoriteControl, favoriteCount, updateScrollEdges]);
+  }, [categories.length, updateEdges]);
 
-  if ((!categories || categories.length === 0) && !hasOffers) return null;
+  const showActive = !searchQuery && !offersSelected && !favoritesSelected;
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport || !showActive) return;
+    const active = viewport.querySelector<HTMLElement>('[aria-current="location"]');
+    if (!active) return;
+    const outer = viewport.getBoundingClientRect(), inner = active.getBoundingClientRect();
+    const delta = inner.left < outer.left ? inner.left - outer.left - 4 :
+      inner.right > outer.right ? inner.right - outer.right + 4 : 0;
+    if (delta) viewport.scrollBy({ left: delta, behavior: menuScrollBehavior() });
+  }, [activeCategoryId, edges.overflow, showActive, language]);
 
-  const showArrows = hasOverflow || arrowFocused;
-
-  function scroll(direction: -1 | 1) {
-    if (direction === -1 ? !canScrollLeft : !canScrollRight) return;
-    containerRef.current?.scrollBy({ left: direction * Math.max(180, containerRef.current.clientWidth * 0.7), behavior: scrollBehavior() });
-  }
-
-  return (
-    <nav
-      aria-label="Menu navigation and search"
-      className="sticky top-0 z-20 bg-[#FAF8F5]/95 dark:bg-[#131714]/95 backdrop-blur-md border-b border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs transition-colors"
-    >
-      <div className="menu-container py-2 space-y-2">
-        {/* Sticky Customer Search Input */}
-        {onSearchChange && (
-          <div className="relative flex items-center md:max-w-lg">
-            <Search className="w-4 h-4 absolute left-3.5 text-[#283618]/60 dark:text-[#C5A059]/70 pointer-events-none" />
-            <input
-              ref={searchRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search dish names or descriptions…"
-              dir="auto"
-              aria-label="Search dishes"
-              className="w-full min-h-11 pl-10 pr-12 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] dark:focus:border-[#C5A059] shadow-2xs transition-colors"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
-                className="absolute inset-y-0 right-0 min-h-11 min-w-11 rounded-xl flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
-                aria-label="Clear search"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
+  const arrow = (direction: -1 | 1) => {
+    const canMove = direction === -1 ? edges.left : edges.right;
+    if (!canMove && focusedArrow !== direction) return null;
+    const Icon = direction === -1 ? ChevronLeft : ChevronRight;
+    return <button type="button"
+      aria-label={direction === -1 ? 'Scroll categories left' : 'Scroll categories right'}
+      aria-controls="menu-category-list" aria-disabled={!canMove} tabIndex={canMove ? undefined : -1}
+      onFocus={() => setFocusedArrow(direction)} onBlur={() => setFocusedArrow(0)}
+      onClick={() => {
+        const viewport = viewportRef.current;
+        if (canMove && viewport) viewport.scrollBy({ left: direction * Math.max(100, viewport.clientWidth * 0.75), behavior: menuScrollBehavior() });
+      }}
+      className={`min-h-11 min-w-11 shrink-0 rounded-full border border-[#E1DED3] bg-[#FAF8F5] text-[#435345] dark:border-[#354337] dark:bg-[#191F1A] dark:text-[#E4D7B6] aria-disabled:opacity-40 ${focusRing}`}>
+      <Icon className="mx-auto size-4" aria-hidden="true" />
+    </button>;
+  };
+  const secondary = 'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold whitespace-nowrap ' + focusRing;
+  return <div id="menu-navigation" className="contents sm:sticky sm:top-0 sm:z-20 sm:block sm:bg-[#FAF8F5] dark:sm:bg-[#131714]">
+    {(onSearchChange || onSelectFavorites || (hasOffers && onSelectOffers) || layoutControls) &&
+      <div className="menu-container grid gap-1 pb-1 pt-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-3 sm:pb-2 sm:pt-2">
+        {onSearchChange && <div className="relative min-w-0 md:max-w-lg">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#526455] dark:text-[#B2C2B1]" aria-hidden="true" />
+          <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label="Search dishes"
+            onChange={event => onSearchChange(event.target.value)}
+            placeholder="Search dishes"
+            className="min-h-11 w-full rounded-xl border border-[#E0DBD0] bg-white pl-10 pr-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#354337] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#A7B0A7] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
+          {searchQuery && <button type="button" aria-label="Clear search"
+            onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
+            className={`absolute inset-y-0 right-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] dark:text-[#C4CFC3] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
+        </div>}
+        {(onSelectFavorites || (hasOffers && onSelectOffers) || layoutControls) && <div className="flex min-w-0 flex-wrap items-center gap-1">
+          {onSelectFavorites && <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
+            className={`${secondary} ${favoritesSelected ? selectedControl : 'border-transparent '+inactiveControl}`}>
+            <Heart className="size-4" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
+          </button>}
+          {hasOffers && onSelectOffers && <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
+            className={`${secondary} ${offersSelected ? selectedControl : 'border-transparent '+inactiveControl}`}>
+            <Sparkles className="size-4" aria-hidden="true" /> Offers
+          </button>}
+          {layoutControls && <div className="ml-auto sm:hidden">{layoutControls}</div>}
+        </div>}
+      </div>}
+    {categories.length > 0 && <nav id="menu-category-nav" aria-label="Menu categories"
+      className="sticky top-0 z-20 border-b border-[#E6E2D8] bg-[#FAF8F5] dark:border-[#2F3B32] dark:bg-[#131714] sm:static">
+      <div className="menu-container py-1 sm:pb-2">
+        <div className="flex min-w-0 items-center gap-1" ref={railRef}>
+          {arrow(-1)}
+          <div id="menu-category-list" dir={language === 'ur' ? 'rtl' : 'ltr'} ref={viewportRef}
+            onScroll={updateEdges}
+            className="no-scrollbar min-w-0 flex-1 overflow-x-auto overscroll-x-contain py-[3px] motion-reduce:scroll-auto">
+            <div className="flex w-max items-center gap-2 px-1" ref={trackRef}>
+              {categories.map(category => {
+                const active = String(category.id) === String(activeCategoryId) && showActive;
+                return <button key={category.id} type="button" data-category-id={category.id} aria-current={active ? 'location' : undefined}
+                  onClick={() => {
+                    if (searchQuery) onSearchChange?.('');
+                    onSelectCategory(category.id);
+                  }}
+                  className={`min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${active ? selectedControl : 'border-[#E1DED3] bg-transparent dark:border-[#354337] '+inactiveControl}`}>
+                  <bdi className="block truncate" {...menuTextAttributes(category.name, category.name_ur)}>{category.name}</bdi>
+                </button>;
+              })}
+            </div>
           </div>
-        )}
-
-        {/* Sticky Horizontal Category Chips (No Dropdown in Customer View) */}
-        <div ref={railRef} className="flex items-center gap-1">
-          <button type="button" aria-label="Scroll categories left" aria-controls="menu-category-list"
-            aria-disabled={!canScrollLeft} tabIndex={canScrollLeft ? undefined : -1}
-            onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(-1)}
-            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
-            <ChevronLeft className="mx-auto h-4 w-4" aria-hidden="true" />
-          </button>
-          <div
-          id="menu-category-list"
-          ref={containerRef}
-          onScroll={updateScrollEdges}
-          className="flex min-w-0 flex-1 items-center gap-2 overflow-x-auto no-scrollbar scroll-smooth motion-reduce:scroll-auto py-0.5"
-        >
-          {onSelectFavorites && (
-            <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${favoritesSelected
-                ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
-                : 'bg-[#EEF3E9] text-[#283618] border-[#E6E2D8] dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#2F3B32]'}`}>
-              <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Favorites{favoriteCount ? ` (${favoriteCount})` : ''}
-            </button>
-          )}
-          {hasOffers && onSelectOffers && (
-            <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
-              className={`min-h-9 shrink-0 rounded-xl border px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] text-xs sm:text-sm font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${offersSelected
-                ? 'bg-[#C5A059] text-[#131714] border-[#C5A059]'
-                : 'bg-[#EEF3E9] text-[#283618] border-[#C5A059]/50 dark:bg-[#242D26] dark:text-[#EADCB9] dark:border-[#C5A059]/50'}`}>
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Offers
-            </button>
-          )}
-          {categories.map((cat) => {
-            const isActive = cat.id === activeCategoryId && !searchQuery && !offersSelected && !favoritesSelected;
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                data-category-id={cat.id}
-                aria-current={isActive ? 'location' : undefined}
-                onClick={() => {
-                  if (searchQuery && onSearchChange) {
-                    onSearchChange('');
-                  }
-                  onSelectCategory(cat.id);
-                }}
-                className={`min-h-9 px-3.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-150 flex items-center justify-center shrink-0 cursor-pointer select-none active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] ${
-                  isActive
-                    ? 'bg-[#283618] text-[#FAF8F5] border-[#C5A059]/50 shadow-xs dark:bg-[#C5A059] dark:text-[#131714] dark:border-[#C5A059]'
-                    : 'bg-[#F3EFEA] text-[#283618] border-[#E6E2D8] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:border-[#2F3B32] dark:hover:border-[#C5A059]/50'
-                }`}
-              >
-                <bdi {...menuTextAttributes(cat.name, cat.name_ur)}>{cat.name}</bdi>
-              </button>
-            );
-          })}
-        </div>
-          <button type="button" aria-label="Scroll categories right" aria-controls="menu-category-list"
-            aria-disabled={!canScrollRight} tabIndex={canScrollRight ? undefined : -1}
-            onFocus={() => setArrowFocused(true)} onBlur={() => setArrowFocused(false)} onClick={() => scroll(1)}
-            className={`${showArrows ? '' : 'hidden '}min-h-11 min-w-11 shrink-0 rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40`}>
-            <ChevronRight className="mx-auto h-4 w-4" aria-hidden="true" />
-          </button>
+          {arrow(1)}
         </div>
       </div>
-    </nav>
-  );
+    </nav>}
+  </div>;
 };

@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { readingCategory } from './useMenuCategoryNavigation';
+describe('reading position for the menu category rail', () => {
+ const sections=[{id:'starter',top:12},{id:'main',top:98},{id:'drinks',top:200}];
+ it('only highlights headings at or above the sticky reading line', () => {
+   expect(readingCategory(sections,97)).toBe('starter');
+   expect(readingCategory(sections,98)).toBe('main');
+   expect(readingCategory(sections,260)).toBe('drinks');
+ });
+ it('keeps the first category before scrolling and doesn’t select absent sections', () => {
+   expect(readingCategory(sections,-5)).toBe('starter');
+   expect(readingCategory([],98)).toBeUndefined();
+ });
+});

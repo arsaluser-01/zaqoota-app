@@ -1,5 +1,10 @@
 # Work log
 
+## 10 December 2026 · align supervisor operations and simplify the mobile menu
+
+- Brought compact per-table order rows, actionable statuses, collapsed history, orders awareness and phone navigation to the manager and owner Live Operations. No changes to database permissions or payment rules.
+- Audited the founder’s light/dark menu screenshots and reduced competing navigation and header chrome. Tested category scrolling, role surfaces and existing actions at phone and desktop widths in browser fixtures.
+
 ## 10 December 2026 · close manual stamp route and improve diner table tools
 
 - Read-only staging review confirmed the reported stamps were not tied to paid visits. Closed the old server award path even with app billing off. Preserved paid checkout, single-stamp eligibility, rewards redemption and audit history.

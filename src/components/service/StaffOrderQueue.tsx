@@ -201,7 +201,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   }, [showQueue, refresh]);
 
   const groups = showQueue && queue ? staffSessionGroups(queue.sessions, queue.orders, tableScope) : null;
-  function renderWaiterOrder(order: TableOrderBatch, actionable: boolean) {
+  function renderCompactOrder(order: TableOrderBatch, actionable: boolean) {
     const pending = order.status === 'submitted';
     const label = pending ? 'To confirm' : order.status === 'confirmed' ? 'To serve' : staffOrderStatus[order.status];
     const tone = pending ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100' :
@@ -225,7 +225,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           disabled={busy !== null} onClick={() => void transition(order, pending ? 'accept' : 'serve')}>
           {busy === order.id && !verifying ? 'Saving…' : primary}
         </button>
-        <details name="waiter-order-cancellation" className="min-w-0 flex-1 open:basis-full">
+        <details name="staff-order-cancellation" className="min-w-0 flex-1 open:basis-full">
           <summary className="flex min-h-11 cursor-pointer items-center rounded-lg px-2 text-sm font-semibold text-rose-700 focus-visible:outline focus-visible:outline-2 dark:text-rose-300">Cancel…<span className="sr-only"> order {order.batch_no}, table {order.table_key}</span></summary>
           <div className="space-y-2 rounded-xl border border-rose-500/30 p-3">
             <label className="block space-y-1 text-xs font-semibold"><span>Reason for cancelling order {order.batch_no}</span>
@@ -265,55 +265,40 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             attest={isSupervisor} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
         </div>}
         {orders.length === 0 && <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">No order batches in this session yet.</p>}
-        {role === 'waiter' && <>
-          {(toConfirm.length > 0 || toServe.length > 0) && <ul aria-label="Orders that need action" className="divide-y divide-current/15 border-y border-current/15">
-            {toConfirm.map(order => renderWaiterOrder(order, true))}
-            {toServe.map(order => renderWaiterOrder(order, true))}
-          </ul>}
-          {orderHistory.length > 0 && <details className="rounded-xl border border-current/15 px-3">
-            <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">
-              Order history ({orderHistory.length})<span className="ml-2 text-xs font-normal">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</span>
-            </summary>
-            <ul aria-label="Order history" className="divide-y divide-current/15 border-t border-current/15">
-              {orderHistory.map(order => renderWaiterOrder(order, false))}
-            </ul>
-          </details>}
-          {waiterCanClose && <div className="space-y-2">
-            <button type="button" className={button} disabled={busy !== null}
-              aria-expanded={confirmClose === session.id} aria-controls={`waiter-close-${session.id}`} data-waiter-close-opener
-              aria-label={`Close visit for Table ${session.table_key}`} onClick={() => setConfirmClose(confirmClose === session.id ? null : session.id)}>Close visit…</button>
-            <div id={`waiter-close-${session.id}`} className="space-y-2" hidden={confirmClose !== session.id}>
-              <p className="text-xs">Close Table {session.table_key} after the guests are finished. This does not record payment or award a stamp.</p>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className={button} disabled={busy !== null} onClick={event => {
-                  event.currentTarget.closest('[data-waiter-card]')?.querySelector<HTMLButtonElement>('[data-waiter-close-opener]')?.focus();
-                  setConfirmClose(null);
-                }}>Keep visit open</button>
-                <button type="button" className={button} disabled={busy !== null}
-                  onClick={() => void closeSession(session)}>{busy === session.id ? 'Checking closure…' : `Confirm close Table ${session.table_key}`}</button>
-              </div>
+        {(toConfirm.length > 0 || toServe.length > 0) && <ul aria-label="Orders that need action" className="divide-y divide-current/15 border-y border-current/15">
+          {toConfirm.map(order => renderCompactOrder(order, true))}
+          {toServe.map(order => renderCompactOrder(order, true))}
+        </ul>}
+        {orderHistory.length > 0 && <details className="rounded-xl border border-current/15 px-3">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">
+            Order history ({orderHistory.length})<span className="ml-2 text-xs font-normal">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</span>
+          </summary>
+          <ul aria-label="Order history" className="divide-y divide-current/15 border-t border-current/15">
+            {orderHistory.map(order => renderCompactOrder(order, false))}
+          </ul>
+        </details>}
+        {waiterCanClose && <div className="space-y-2">
+          <button type="button" className={button} disabled={busy !== null}
+            aria-expanded={confirmClose === session.id} aria-controls={`waiter-close-${session.id}`} data-waiter-close-opener
+            aria-label={`Close visit for Table ${session.table_key}`} onClick={() => setConfirmClose(confirmClose === session.id ? null : session.id)}>Close visit…</button>
+          <div id={`waiter-close-${session.id}`} className="space-y-2" hidden={confirmClose !== session.id}>
+            <p className="text-xs">Close Table {session.table_key} after the guests are finished. This does not record payment or award a stamp.</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={button} disabled={busy !== null} onClick={event => {
+                event.currentTarget.closest('[data-waiter-card]')?.querySelector<HTMLButtonElement>('[data-waiter-close-opener]')?.focus();
+                setConfirmClose(null);
+              }}>Keep visit open</button>
+              <button type="button" className={button} disabled={busy !== null}
+                onClick={() => void closeSession(session)}>{busy === session.id ? 'Checking closure…' : `Confirm close Table ${session.table_key}`}</button>
             </div>
-          </div>}
-        </>}
-        {role !== 'waiter' && orders.map(order => <section key={order.id} className="space-y-2 rounded-xl border border-current/15 p-3">
-          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-bold">Batch {order.batch_no} · {staffOrderStatus[order.status]}</h3>
-            <span className="text-sm font-extrabold">{formatPrice(order.estimated_total)}</span></div>
-          {order.submitted_by && <p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
-          <ul className="space-y-2 text-sm">{order.lines.map(line => <li key={line.id}><span>{line.quantity} × {line.name} · {formatPrice(line.line_total)}</span>{line.preparation_note && <span className="mt-0.5 block rounded-lg bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">Prep: {line.preparation_note}</span>}</li>)}</ul>
-          {session.status === 'open' && order.status === 'submitted' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'accept')}>{busy === order.id && !verifying ? 'Saving…' : 'Confirm order'}</button>}
-          {session.status === 'open' && order.status === 'confirmed' && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} disabled={busy !== null} onClick={() => void transition(order, 'serve')}>{busy === order.id && !verifying ? 'Saving…' : 'Mark served'}</button>}
-          {session.status === 'open' && (order.status === 'submitted' || order.status === 'confirmed') && <div className="grid gap-2 sm:grid-cols-[1fr_auto]">
-            <label className="space-y-1 text-xs font-semibold"><span>Cancellation reason</span><input className="min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 text-sm" maxLength={240} value={reasons[order.id] ?? ''} onChange={event => setReasons(previous => ({ ...previous, [order.id]: event.target.value }))} placeholder="Required for cancellation" /></label>
-            <button type="button" className={button + ' self-end border-rose-500/40 text-rose-700 dark:text-rose-300'} disabled={busy !== null} onClick={() => void transition(order, 'cancel')}>Cancel batch</button>
-          </div>}
-          {order.cancellation_reason && <p className="text-xs text-rose-700 dark:text-rose-300">Cancelled: {order.cancellation_reason}</p>}
-        </section>)}
+          </div>
+        </div>}
       </article>;
   };
   if (!showQueue) return null;
 
   return <section ref={queueRoot} aria-labelledby="staff-order-queue-title" className="space-y-4">
-    <div><div className="flex items-center justify-between gap-2"><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
+    <div><div className="flex flex-wrap items-center justify-between gap-2"><h2 id="staff-order-queue-title" data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{tableScope ? `Table ${tableScope} orders` : 'All table orders'}</h2>
       <button type="button" className={button + ' shrink-0 md:hidden'} onClick={() => {
         const heading = queueRoot.current?.querySelector<HTMLElement>('#assisted-order-title');
         heading?.focus({ preventScroll: true });
@@ -326,12 +311,13 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     {groups && <section className="space-y-3" aria-labelledby="staff-active-sessions">
       <h3 id="staff-active-sessions" className="font-heading font-extrabold">Active sessions</h3>
       {groups.active.length === 0 && <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">{tableScope ? 'No active session for this table.' : 'No active table sessions.'}</p>}
-      {role === 'waiter' ? orderLanes.map(lane => {
+      {orderLanes.map(lane => {
         const entries=groups.active.filter(entry=>laneForOrder(entry)===lane.id);
-        return entries.length>0 && <AttentionLane key={lane.id} title={lane.title} description={lane.description} tone={lane.tone} count={entries.length}>
+        return entries.length>0 && <AttentionLane key={lane.id} title={isSupervisor && lane.id === 'issue' ? 'Payment needs review' : lane.title}
+          description={isSupervisor && lane.id === 'issue' ? 'Review the POS mismatch in the visit bill before confirming payment.' : lane.description} tone={lane.tone} count={entries.length}>
           {entries.map(renderSession)}
         </AttentionLane>;
-      }) : groups.active.map(renderSession)}
+      })}
     </section>}
     {groups && groups.history.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3">
       <summary className="cursor-pointer font-bold">Recent closed sessions ({groups.history.length})</summary>

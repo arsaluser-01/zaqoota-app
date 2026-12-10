@@ -16,14 +16,14 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
   return (
     <aside
       aria-label="Restaurant announcements"
-      className="menu-container pt-3 md:pt-5 pb-1"
+      className="pt-1 md:pt-3"
     >
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#283618] via-[#354720] to-[#283618] text-[#FAF8F5] border border-[#C5A059]/50 p-3.5 shadow-sm">
+      <div className="relative overflow-hidden rounded-xl border border-[#DBE2D4] bg-[#EEF3E9] p-2.5 pr-12 text-[#283618] dark:border-[#384838] dark:bg-[#202C21] dark:text-[#F5F2EB] sm:rounded-2xl sm:p-3.5 sm:pr-14">
         {/* Close / Dismiss */}
         <button
           type="button"
           onClick={() => setDismissed(true)}
-          className="absolute top-2.5 right-2.5 p-1 text-[#EADCB9]/70 hover:text-[#FAF8F5] cursor-pointer rounded-lg hover:bg-[#FFFFFF]/10 transition-colors"
+          className="absolute right-0.5 top-0.5 grid size-11 cursor-pointer place-items-center rounded-lg text-[#435345] hover:bg-white/50 focus-visible:outline-2 focus-visible:outline-[#735524] dark:text-[#D8E0D4] dark:hover:bg-white/10 dark:focus-visible:outline-[#EBCB81]"
           aria-label="Dismiss restaurant announcements"
         >
           <X className="w-3.5 h-3.5" />
@@ -35,7 +35,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
             return (
               <div key={promo.id} className="flex items-center gap-3">
                 {imgUrl && (
-                  <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0 border border-[#C5A059]/40 bg-[#182019]">
+                  <div className="size-12 sm:size-14 rounded-lg overflow-hidden shrink-0 border border-[#C5A059]/40 bg-[#182019]">
                     <img
                       src={imgUrl}
                       alt=""
@@ -45,16 +45,16 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
                   </div>
                 )}
 
-                <div className="flex-1 min-w-0 pr-6">
-                  <div className="inline-flex items-center gap-1 text-[10px] font-bold text-[#EADCB9] uppercase tracking-wider bg-[#182019]/60 px-2 py-0.5 rounded-full border border-[#C5A059]/30 mb-1">
-                    <Megaphone className="w-2.5 h-2.5 text-[#C5A059]" aria-hidden="true" />
+                <div className="min-w-0 flex-1">
+                  <div className="mb-0.5 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#435345] dark:text-[#C5D1C0]">
+                    <Megaphone className="size-3 shrink-0" aria-hidden="true" />
                     <span>Restaurant announcement</span>
                   </div>
-                  <h3 className="text-xs sm:text-sm font-bold text-[#FAF8F5] font-heading leading-tight truncate">
+                  <h3 className="line-clamp-2 text-sm font-bold leading-tight">
                     {promo.title}
                   </h3>
                   {promo.subtitle && (
-                    <p className="text-[11px] text-[#EADCB9]/90 line-clamp-1 mt-0.5">
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#526455] dark:text-[#BECABD]">
                       {promo.subtitle}
                     </p>
                   )}

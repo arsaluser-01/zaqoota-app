@@ -14,6 +14,7 @@ import { MenuOffers } from './components/MenuOffers';
 import { Header } from './components/Header';
 import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
+import { scrollToMenuElement, useMenuCategoryNavigation } from './lib/useMenuCategoryNavigation';
 import { MenuItemCard } from './components/MenuItemCard';
 import { MenuItemGridCard } from './components/MenuItemGridCard';
 import { DishDetailsLoader } from './components/DishDetailsLoader';
@@ -529,6 +530,19 @@ function Application() {
       .filter((group) => group.items.length > 0);
   }, [translatedMenu, customerSearchQuery, customerFavorites, favoritesSelected]);
 
+  const fullMenuCategories = useMemo(() => {
+    if (!translatedMenu) return [];
+    const dishCategoryIds = new Set(translatedMenu.items.map(item => String(item.category_id)));
+    return translatedMenu.categories.filter(category => dishCategoryIds.has(String(category.id)));
+  }, [translatedMenu]);
+  const visibleSectionIds = useMemo(() => categorizedItems.map(({ category }) => String(category.id)), [categorizedItems]);
+  const jumpToCategory = useMenuCategoryNavigation(
+    cartScope,
+    route.type === 'menu' && menuResultScope === cartScope && !loading && !errorType && !customerSearchQuery && !offersSelected && !favoritesSelected,
+    visibleSectionIds,
+    setActiveCategoryId,
+  );
+
   // Selected item for customer dish page
   const selectedItem = useMemo(() => {
     if (!translatedMenu || !route.itemId) return null;
@@ -538,23 +552,21 @@ function Application() {
     );
   }, [translatedMenu, route.itemId]);
 
-  // Scroll to category section (customer menu)
   const handleSelectCategory = (catId: string | number) => {
     setOffersSelected(false);
     setFavoritesSelected(false);
-    setActiveCategoryId(catId);
-    const element = document.getElementById(`category-${catId}`);
-    if (element) {
-      const yOffset = -120; // Offset for header + sticky category bar
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: 'smooth' });
-    }
+    setCustomerSearchQuery('');
+    jumpToCategory(catId);
   };
 
   const handleSelectOffers = () => {
     setOffersSelected(true);
+    setFavoritesSelected(false);
     setCustomerSearchQuery('');
-    requestAnimationFrame(() => document.getElementById('menu-main')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    requestAnimationFrame(() => {
+      const menu = document.getElementById('menu-main');
+      if (menu) scrollToMenuElement(menu);
+    });
   };
 
   const hasOffers = Boolean(offerSnapshot &&
@@ -724,6 +736,29 @@ function Application() {
       upgradeMode={upgradeMode} language={menuLanguage} /> : null;
   }
 
+  const layoutControls = (
+    <div role="group" aria-label="Menu layout switch" className="flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
+      {(['list', 'grid'] as const).map(mode => {
+        const Icon = mode === 'list' ? List : LayoutGrid;
+        return <button key={mode} type="button" onClick={() => setLayoutMode(mode)}
+          aria-label={`Switch to ${mode} view`} aria-pressed={layoutMode === mode}
+          className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] ${layoutMode === mode
+            ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]'
+            : 'text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB]'}`}>
+          <Icon className="size-3.5" aria-hidden="true" />
+        </button>;
+      })}
+    </div>
+  );
+
+  const nextLayout = layoutMode === 'list' ? 'grid' : 'list';
+  const mobileLayoutControl = !offersSelected && <button type="button"
+    aria-label={`Switch to ${nextLayout} view`}
+    onClick={() => setLayoutMode(nextLayout)}
+    className="grid size-11 place-items-center rounded-xl border border-[#E1DED3] bg-[#FAF8F5] text-[#435345] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#354337] dark:bg-[#191F1A] dark:text-[#E4D7B6] dark:focus-visible:outline-[#EBCB81]">
+    {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
+  </button>;
+
   // 7. Main Customer Menu View (/m/:code)
   return (
     <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
@@ -743,7 +778,9 @@ function Application() {
 
       {/* Sticky Category Bar with Customer Search and Category Chips */}
       <CategoryBar
-        categories={translatedMenu.categories}
+        categories={fullMenuCategories}
+        language={menuLanguage}
+        layoutControls={mobileLayoutControl}
         activeCategoryId={activeCategoryId}
         onSelectCategory={handleSelectCategory}
         searchQuery={customerSearchQuery}
@@ -762,7 +799,7 @@ function Application() {
       {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-[#C5A059]/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-[#242D26] dark:text-[#EADCB9]">{favoriteSyncError}</p>}
 
       {/* Menu Categories and Dishes */}
-      <main id="menu-main" className="menu-container scroll-mt-24 pt-3 md:pt-4 space-y-4 md:space-y-6">
+      <main id="menu-main" className="menu-container space-y-3 pt-3 md:space-y-6 md:pt-4">
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
@@ -794,46 +831,14 @@ function Application() {
           <PromotionsBanner key={route.code} promotions={menuData.promotions} />
         }
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
-        <div className="flex items-center justify-between pb-1 text-xs border-b border-[#E6E2D8]/70 dark:border-[#2F3B32]/70">
+        <div className="hidden items-center justify-between border-b border-[#E6E2D8]/70 pb-1 text-xs dark:border-[#2F3B32]/70 sm:flex">
           <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
-            {customerSearchQuery ? `Search Results` : `Menu Selection`}
+            {customerSearchQuery ? 'Search results' : favoritesSelected ? 'Saved dishes' : 'Menu selection'}
           </span>
 
-          <div
-            role="group"
-            aria-label="Menu layout switch"
-            className="flex items-center p-0.5 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl"
-          >
-            <button
-              type="button"
-              onClick={() => setLayoutMode('list')}
-              aria-label="Switch to list view"
-              aria-pressed={layoutMode === 'list'}
-              className={`min-h-[44px] min-w-[44px] p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                layoutMode === 'list'
-                  ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                  : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
-              }`}
-              title="List view"
-            >
-              <List className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setLayoutMode('grid')}
-              aria-label="Switch to grid view"
-              aria-pressed={layoutMode === 'grid'}
-              className={`min-h-[44px] min-w-[44px] p-1.5 rounded-lg flex items-center justify-center transition-all cursor-pointer ${
-                layoutMode === 'grid'
-                  ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                  : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
-              }`}
-              title="Grid view"
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          {layoutControls}
         </div>
+        {customerSearchQuery && <p className="text-sm font-semibold text-[#526455] dark:text-[#A7B0A7] sm:hidden">Search results</p>}
 
         {favoritesSelected && categorizedItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
@@ -859,8 +864,9 @@ function Application() {
             <section
               key={category.id}
               id={`category-${category.id}`}
+              data-menu-category-section={category.id}
               dir={menuLanguage === 'ur' ? 'rtl' : undefined}
-              className="scroll-mt-36"
+              className="pt-2 md:pt-0"
             >
               <div className="flex items-center gap-2 mb-3">
                 <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight capitalize">
