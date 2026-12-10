@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 10 December · verify the mobile waiter ordering candidate
+
+After exact Application and Handoff checks pass, promote only to protected staging and retest the signed-in waiter at 320 and 390 CSS px through open options, change quantity, check alerts and dismiss without sending. Any hosted order needs an approved disposable visit. Physical QR scanning, locked-screen alerts, and other roles are separate gates.
+
 ## 10 December · verify restaurant and waiter feedback on protected staging
 
 First verify exact CI and schema source guards. With approved disposable fixtures, exercise the closure link, general feedback, optional waiter rating, owner Feedback (averages and filters), both waiters' separate Profile ratings and editable name, with alerts still on the floor and no feedback leakage to a new guest. Do not enable feedback on an existing restaurant without explicit authorization. Existing Arsal Staging is configured off.
