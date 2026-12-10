@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 16900)
-Total output lines: 878
-
 import MyWaiterRatings from './MyWaiterRatings';
 import SharedFloorQueue from './SharedFloorQueue';
 import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
@@ -485,7 +482,43 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
               soundHealth === 'resumed' ? 'Audio resumed. Tap Test sound to verify.' :
               soundHealth === 'failed' ? 'Could not verify sound. Check the queue and test again.' : ''}
           </p>}
-          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark…900 tokens truncated…view} pendingCount={attentionCount} onChange={navigateWorkspace} />
+          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{soundTest}</p>}
+          <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Keep this workspace open for sound. Background or locked-screen delivery is not guaranteed.</p>
+          {browserAlertTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{browserAlertTest}</p>}
+          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
+            {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
+              browserAlertResult === 'requested' ? 'The browser accepted the last alert request, but delivery is not confirmed. ' :
+              'Permission is granted; no live alert has been attempted on this page. '}
+            Browser alerts need this page open. The test is silent and does not verify locked-screen delivery.
+          </p>}
+          </div>
+          </details>);
+  return (
+    <section aria-labelledby="service-queue" className={`space-y-4 ${restaurant.role === 'waiter' ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-0' : ''}`}>
+      {view==='profile' ? null : restaurant.role === 'waiter' ? <div aria-label="Service requests at a glance" className={`grid-cols-3 gap-1.5 sm:grid sm:gap-3 ${view === 'requests' ? 'grid' : 'hidden'}`}>
+        {([{ title:'Waiting',count:pendingCount,tone:'new' },{ title:'In hand',count:mineCount,tone:'active' },{ title:'Done',count:doneCount,tone:'quiet' }] as const).map(stat=>
+          <div key={stat.title} className={'min-w-0 rounded-xl border px-2 py-2 sm:px-4 '+attentionStyles[stat.tone].surface}>
+            <p className="text-xs font-semibold">{stat.title}</p>
+            <strong className="block text-xl tabular-nums">{requests === null ? '…' : stat.count}</strong>
+          </div>)}
+      </div> : <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <SummaryCard icon={<Clock3 size={18} />} label="Waiting" value={pendingCount} tone="amber" />
+        <SummaryCard icon={<Users size={18} />} label="Accepted by me" value={mineCount} tone="olive" />
+        <SummaryCard icon={<CheckCheck size={18} />} label="Recently completed" value={doneCount} tone="green" />
+      </div>}
+      <div className="overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
+        <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
+          <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view==='profile'?'Waiter profile':'Service requests'}</h2>
+            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection}</p></div>
+          {restaurant.role==='waiter'
+            ? <button type="button" className={button+' inline-flex shrink-0 items-center gap-2'} aria-pressed={view==='profile'}
+              onClick={()=>navigateWorkspace(view==='profile'?'tables':'profile')}><UserRoundCog size={16} aria-hidden="true" />
+              {view==='profile'?'Back to floor':'Profile'}</button>
+            : null}
+          {view!=='profile' && alertPreferences}
+        </div>
+        {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
+        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} onChange={navigateWorkspace} />
         {restaurant.role === 'waiter' && (view==='requests'||view==='tables'||view==='orders') &&
           <div className="px-4 empty:hidden sm:px-6">
             <SharedFloorQueue restaurant={restaurant.id} tableScope={selectedTable}
