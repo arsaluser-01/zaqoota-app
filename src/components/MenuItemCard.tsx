@@ -63,13 +63,16 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
           )}
         </div>
 
-        <div className="pt-2 flex flex-wrap items-center justify-between gap-2">
-          <span className="text-sm sm:text-base font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
-            <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
-          </span>
+        <div className="pt-2 flex flex-wrap items-end gap-x-2 gap-y-1.5">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-baseline gap-x-1 text-sm font-extrabold text-[#735524] dark:text-[#C5A059] sm:text-base">
+              <DisplayOfferPrice price={Number(item.price)} offer={item.offer} />
+            </div>
+            {item.offer?.title && <div className="mt-1"><OfferBadge title={item.offer.title} /></div>}
+          </div>
 
           {/* Local Order Preview Cart Control */}
-          {onAddToCart && onUpdateQuantity && <MenuQuantityControls item={item} quantity={quantity} onAdd={onAddToCart} onUpdate={onUpdateQuantity} />}
+          {onAddToCart && onUpdateQuantity && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantity} onAdd={onAddToCart} onUpdate={onUpdateQuantity} /></div>}
         </div>
       </div>
 

@@ -65,13 +65,31 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   const showActive = !searchQuery && !offersSelected && !favoritesSelected;
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport) return;
-    const active = viewport.querySelector<HTMLElement>('[aria-current]');
-    if (!active) return;
-    const outer = viewport.getBoundingClientRect(), inner = active.getBoundingClientRect();
-    const delta = inner.left < outer.left ? inner.left - outer.left - 4 :
-      inner.right > outer.right ? inner.right - outer.right + 4 : 0;
-    if (delta) viewport.scrollBy({ left: delta, behavior: menuScrollBehavior() });
+    const rail = railRef.current;
+    if (!viewport || !rail) return;
+    let frame = 0, passes = 0;
+    const stop = () => { window.cancelAnimationFrame(frame); passes = 3; };
+    const reveal = () => {
+      const active = viewport.querySelector<HTMLElement>('[aria-current]');
+      if (!active) return;
+      const outer = viewport.getBoundingClientRect(), inner = active.getBoundingClientRect();
+      const delta = inner.left < outer.left ? inner.left - outer.left - 4 :
+        inner.right > outer.right ? inner.right - outer.right + 4 : 0;
+      if (inner.width <= outer.width && Math.abs(delta) > 1) viewport.scrollBy({ left: delta, behavior: 'instant' });
+      // The first move can reveal an arrow, reducing the viewport by one button.
+      // Re-measure after it is painted, without taking over manual rail movement.
+      if (++passes < 3) frame = window.requestAnimationFrame(reveal);
+    };
+    frame = window.requestAnimationFrame(reveal);
+    rail.addEventListener('pointerdown', stop);
+    rail.addEventListener('wheel', stop, { passive: true });
+    rail.addEventListener('keydown', stop);
+    return () => {
+      stop();
+      rail.removeEventListener('pointerdown', stop);
+      rail.removeEventListener('wheel', stop);
+      rail.removeEventListener('keydown', stop);
+    };
   }, [activeCategoryId, edges.overflow, showActive, offersSelected, favoritesSelected, language]);
 
   const arrow = (direction: -1 | 1) => {

@@ -75,13 +75,16 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
       </div>
 
       {/* Bottom Price & Add Control */}
-      <div className="pt-2 mt-2 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs sm:text-sm font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
-          <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
-        </span>
+      <div className="pt-2 mt-2 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 flex flex-wrap items-end gap-x-2 gap-y-1.5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-1 text-xs font-extrabold text-[#735524] dark:text-[#C5A059] sm:text-sm">
+            <DisplayOfferPrice price={Number(item.price)} offer={item.offer} />
+          </div>
+          {item.offer?.title && <div className="mt-1"><OfferBadge title={item.offer.title} /></div>}
+        </div>
 
         {/* Local Order Preview Cart Control */}
-        {onAddToCart && onUpdateQuantity && <MenuQuantityControls item={item} quantity={quantity} onAdd={onAddToCart} onUpdate={onUpdateQuantity} />}
+        {onAddToCart && onUpdateQuantity && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantity} onAdd={onAddToCart} onUpdate={onUpdateQuantity} /></div>}
       </div>
     </article>
   );

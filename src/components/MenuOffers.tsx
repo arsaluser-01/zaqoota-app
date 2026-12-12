@@ -11,13 +11,13 @@ import { BadgePercent, Gift, Sparkles, Tag } from 'lucide-react';
 
 export function DisplayOfferPrice({ price, offer }: { price: number; offer?: OfferPresentation }) {
   return <>
-    {offer && <del aria-label={'Original ' + formatPrice(offer.original)} className="mr-1 font-normal opacity-75">{formatPrice(offer.original)}</del>}
+    {offer && <del aria-label={'Original ' + formatPrice(offer.original)} className="me-1 font-normal opacity-75">{formatPrice(offer.original)}</del>}
     <span>{formatPrice(price)}</span>
   </>;
 }
 
 export function OfferBadge({ title }: { title?: string }) {
-  return title ? <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-full border border-[#C5A059]/45 bg-[#C5A059]/15 px-2.5 py-1 text-xs font-extrabold text-[#5A4318] dark:text-[#F3D48B]"><Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{title}</span> : null;
+  return title ? <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-full border border-[#C5A059]/45 bg-[#C5A059]/15 px-2.5 py-1 text-xs font-extrabold text-[#5A4318] dark:text-[#F3D48B]"><Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="min-w-0 [overflow-wrap:anywhere]">{title}</span></span> : null;
 }
 
 export function BundleContents({ contents }: { contents: NonNullable<OfferPresentation['contents']> }) {
@@ -87,7 +87,7 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
           </div>
           <div className="rounded-xl bg-black/[.035] p-3 dark:bg-white/[.04]"><BundleContents contents={bundle.contents} /></div>
           <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#C5A059]/25 pt-2"><p className="text-sm font-semibold"><DisplayOfferPrice price={item.price} offer={item.offer} /></p><p className="flex items-center gap-1 text-sm font-extrabold text-[#6D511B] dark:text-[#F3D48B]"><Sparkles className="h-4 w-4" aria-hidden="true" />{save((toMinor(bundle.separate) - toMinor(bundle.price)) / 100)}</p>
-            {inMenu && <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />}
+            {inMenu && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} /></div>}
           </div>
         </article>;
       });

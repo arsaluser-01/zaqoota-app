@@ -12,14 +12,14 @@ export function MenuQuantityControls({ item, quantity, onAdd, onUpdate }: Props)
     if (focusAfterChange.current === 'add' && quantity === 0) { addRef.current?.focus({ preventScroll: true }); focusAfterChange.current = null; }
     if (focusAfterChange.current === 'increase' && quantity > 0) { increaseRef.current?.focus({ preventScroll: true }); focusAfterChange.current = null; }
   }, [quantity]);
-  const buttonClass = 'w-11 h-11 shrink-0 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] focus-visible:outline-2 focus-visible:outline-[#C5A059] cursor-pointer';
+  const buttonClass = 'size-11 shrink-0 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] cursor-pointer';
   return <div className="relative z-10 pointer-events-auto shrink-0">
     {quantity > 0 ? <div className="flex items-center bg-[#F3EFEA] dark:bg-[#242D26] border border-[#C5A059]/50 rounded-xl shadow-2xs">
       <button type="button" className={buttonClass} aria-label={tr('Decrease {dish} quantity', {dish: item.name})} onClick={() => { if (quantity === 1) focusAfterChange.current = 'add'; onUpdate(item.id, quantity - 1); }}>
-        {quantity === 1 ? <Trash2 className="w-4 h-4 text-rose-500" /> : <Minus className="w-4 h-4" />}
+        {quantity === 1 ? <Trash2 aria-hidden="true" className="w-4 h-4 text-rose-500" /> : <Minus aria-hidden="true" className="w-4 h-4" />}
       </button>
       <span className="min-w-5 px-0.5 text-center text-sm font-bold tabular-nums">{quantity}</span>
-      <button ref={increaseRef} type="button" className={buttonClass} aria-label={tr('Increase {dish} quantity', {dish: item.name})} onClick={() => onUpdate(item.id, quantity + 1)}><Plus className="w-4 h-4" /></button>
-    </div> : <button ref={addRef} type="button" onClick={() => { focusAfterChange.current = 'increase'; onAdd(item); }} aria-label={tr('Add {dish} to order preview', {dish: item.name})} className="min-h-11 min-w-11 px-3 bg-[#F3EFEA] hover:bg-[#EAE5DC] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl text-sm font-bold flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-[#C5A059] cursor-pointer"><Plus className="w-4 h-4 text-[#C5A059]" />{tr("Add")}</button>}
+      <button ref={increaseRef} type="button" className={buttonClass} aria-label={tr('Increase {dish} quantity', {dish: item.name})} onClick={() => onUpdate(item.id, quantity + 1)}><Plus aria-hidden="true" className="w-4 h-4" /></button>
+    </div> : <button ref={addRef} type="button" onClick={() => { focusAfterChange.current = 'increase'; onAdd(item); }} aria-label={tr('Add {dish} to order preview', {dish: item.name})} className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] cursor-pointer"><Plus aria-hidden="true" className="size-5" /></button>}
   </div>;
 }
