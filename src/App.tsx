@@ -720,6 +720,8 @@ function Application() {
       items: menuData!.items, categories: menuData!.categories, anchorIds: anchors, cart: cartItems,
       upgradeMode,
       upgrades: (offerSnapshot?.bundles ?? []).flatMap(bundle => {
+        // A fixed-size bundle must be reviewed as presented in Offers, not used to replace the diner’s choices.
+        if (bundle.contents.some(part => part.size_choice_id)) return [];
         const componentIds = bundle.contents.flatMap(part => part.id ? [part.id] : []);
         return componentIds.length === bundle.contents.length ? [{
           id: bundle.id, name: bundle.title, price: bundle.price,

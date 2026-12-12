@@ -1,3 +1,4 @@
+import { FixedBundleOrderDetails } from './FixedBundleOrderDetails';
 import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
 import AttentionLane from './AttentionLane';
 import {laneForOrder,orderLanes} from './waiterAttention';
@@ -217,6 +218,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       {order.submitted_by && <p className="break-words text-xs text-[#636D64] dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
       <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
         <div className="flex items-baseline justify-between gap-2"><span className="min-w-0 break-words">{line.quantity} × {line.name}</span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
+        <FixedBundleOrderDetails line={line} />
         {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
       </li>)}</ul>
       {actionable && <div className="flex flex-wrap items-start gap-x-3 gap-y-2">

@@ -29,6 +29,7 @@ function isOfferSnapshot(value: unknown): value is OfferSnapshot {
       (row.poster_path === null || typeof row.poster_path === 'string') &&
       Array.isArray(row.contents) && row.contents.length > 0 && row.contents.every(part =>
         record(part) && (part.id === undefined || text(part.id)) && text(part.name) &&
+        (part.name_ur === undefined || text(part.name_ur)) && (part.size_choice_id === undefined || text(part.size_choice_id)) &&
         typeof part.quantity === 'number' && Number.isSafeInteger(part.quantity) && part.quantity > 0));
 }
 

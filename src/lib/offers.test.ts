@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { offerSavings, quoteOfferComponents, bundleCartItem, estimateOfferPrice, pricedDishes, snapshotDelay, type OfferSnapshot } from './offers';
+import { bundleComponentName, offerSavings, quoteOfferComponents, bundleCartItem, estimateOfferPrice, pricedDishes, snapshotDelay, type OfferSnapshot } from './offers';
 import { calculateCartTotals, reconcileLocalCart } from './cart';
 import type { MenuItem } from '../types/menu';
 import type { CartItem } from '../types/cart';
@@ -72,4 +72,21 @@ it('calculates the bundle baseline and percentage from dish prices and quantitie
   expect(offerSavings(quoted.separate, 89000)).toEqual({minor:8000, percent:8.2});
   expect(offerSavings(87000,89000)).toBeNull();
   expect(offerSavings(87000,87000)).toBeNull();
+});
+
+it('quotes the selected fixed size and blocks a no-longer-available choice', () => {
+  const size = { id:'portion', name:'Portion', kind:'size' as const, required:true, min_select:1, max_select:1, is_available:true, choices:[
+    { id:'half', name:'Half bottle', is_available:true, price_override:150 },
+    { id:'full', name:'Full bottle', is_available:true, price_override:220 },
+    { id:'unavailable', name:'Unavailable', is_available:false, price_override:260 },
+  ] };
+  const drink = {id:'mint',name:'Mint Lemonade',price:150,order_options:[size]};
+  const full = {id:'mint',quantity:2,size_choice_id:'full'};
+  expect(bundleComponentName(drink, full)).toBe('Mint Lemonade (Full bottle)');
+  expect(quoteOfferComponents([full],[drink],[
+    {id:'discount',dish_id:'mint',title:'Tea time',kind:'fixed',amount:20,original:150,price:130}
+  ],true)).toMatchObject({regular:44000,separate:40000,missingSizes:[]});
+  for(const size_choice_id of [undefined,'unavailable']){
+    expect(quoteOfferComponents([{...full,size_choice_id}],[drink],[],true).missingSizes).toEqual(['Mint Lemonade']);
+  }
 });

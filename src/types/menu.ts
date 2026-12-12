@@ -25,7 +25,7 @@ export interface OfferPresentation {
   original: number;
   kind?: 'percent' | 'fixed';
   amount?: number;
-  contents?: { id?: string; name: string; quantity: number }[];
+  contents?: { id?: string; name: string; name_ur?: string; size_choice_id?: string; quantity: number }[];
 }
 
 export interface DishOptionChoice {

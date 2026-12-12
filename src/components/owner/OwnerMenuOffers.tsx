@@ -2,7 +2,7 @@ import { X } from 'lucide-react';
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
-import { estimateOfferPrice, offerSavings, quoteOfferComponents, toMinor, type OfferForm, type OfferSnapshot, type OwnerOffer } from '../../lib/offers';
+import { bundleComponentName, bundleSizeChoices, estimateOfferPrice, offerSavings, quoteOfferComponents, toMinor, type OfferForm, type OfferSnapshot, type OwnerOffer } from '../../lib/offers';
 import { readPublicOffers } from '../../lib/offersApi';
 import type { OwnerMenuItem } from '../../types/owner';
 import { BundleContents, DisplayOfferPrice } from '../MenuOffers';
@@ -100,12 +100,14 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
   }
 
   function quote(offer: OfferForm | OwnerOffer) {
-    return quoteOfferComponents(offer.components, availableDishes, publicOffers?.discounts);
+    return quoteOfferComponents(offer.components, availableDishes, publicOffers?.discounts, offer.kind === 'bundle');
   }
 
   function bundleBlocker(offer: OfferForm | OwnerOffer, quoted: ReturnType<typeof quote>) {
     if (offer.kind !== 'bundle') return '';
     if (quoted.missing) return 'Select an available menu dish for each bundle item.';
+    if (quoted.requiredExtras.length) return `Required extras need a separate order: ${quoted.requiredExtras.join(', ')}. Replace these dishes to save a fixed bundle.`;
+    if (quoted.missingSizes.length) return `Choose an available size for: ${quoted.missingSizes.join(', ')}.`;
     if (quoted.unavailable.length && offer.enabled) return `Unavailable dishes: ${quoted.unavailable.join(', ')}. Make them available or replace them first.`;
     const price = toMinor(Number(offer.amount));
     if (price > 0 && price >= quoted.separate) {
@@ -116,7 +118,9 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
 
   const quoted = draft ? quote(draft) : null;
   const base = quoted ? (draft?.kind === 'bundle' ? quoted.separate : quoted.regular) : 0;
-  const preview = draft ? estimateOfferPrice(base, draft.kind, Number(draft.amount)) : null;
+  const incompleteBundle = draft?.kind === 'bundle' &&
+    (quoted?.missing || quoted?.missingSizes.length || quoted?.requiredExtras.length);
+  const preview = draft && !incompleteBundle ? estimateOfferPrice(base, draft.kind, Number(draft.amount)) : null;
   const savings = preview === null ? null : offerSavings(base, preview);
   const blocker = draft && quoted ? bundleBlocker(draft, quoted) : '';
 
@@ -137,7 +141,9 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
     try {
       const { data, error } = await supabase.rpc('save_menu_offer', { p_restaurant: restaurantId, p_id: editing, p_offer: draft });
       if (error) {
-        setFormIssue('Offer not saved. Check the price, dishes and schedule, then try again.');
+        setFormIssue(typeof error.message === 'string' && error.message.startsWith('Choose an available size')
+          ? 'A bundle size is missing or no longer available. Check each included dish and try again.'
+          : 'Offer not saved. Check the price, dishes and schedule, then try again.');
         return;
       }
       if (typeof data !== 'string' || !data.trim()) {
@@ -226,21 +232,35 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           <label className="text-sm">Restaurant timezone<input className={control} required placeholder="Asia/Karachi"
             value={draft.timezone} onChange={e => update('timezone', e.target.value.trim())} /></label>
         </div>
-        {draft.components.map((part, index) => <div key={index} className="grid gap-2 sm:grid-cols-[1fr_7rem_auto]">
+        {draft.components.map((part, index) => {
+          const dish = availableDishes.find(dish => String(dish.id) === part.id);
+          const choices = draft.kind === 'bundle' ? bundleSizeChoices(dish) : null;
+          return <div key={index} className="grid gap-2 rounded-xl border border-current/15 p-2 sm:grid-cols-2">
           <label className="min-w-0 text-sm">Dish {index + 1}<select className={control + ' owner-menu-select'} required value={part.id}
-            onChange={e => updatePart(index, { ...part, id: e.target.value })}>
+            onChange={e => updatePart(index, { id: e.target.value, quantity: part.quantity })}>
             <option value="">Select a dish</option>
             {part.id && !availableDishes.some(dish => String(dish.id) === part.id) &&
               <option value={part.id}>Unavailable or removed dish</option>}
             {availableDishes.map(dish => <option key={dish.id} value={dish.id}>{dish.name}{dish.is_available ? '' : ' (unavailable)'}</option>)}
           </select></label>
           {draft.kind === 'bundle' && <>
+            {choices !== null && <label className="min-w-0 text-sm">Size for dish {index + 1}<select
+              className={control + ' owner-menu-select'} required value={part.size_choice_id ?? ''}
+              onChange={e => updatePart(index, { ...part, size_choice_id: e.target.value || undefined })}>
+              <option value="">Choose a size</option>
+              {part.size_choice_id && !choices.some(choice => choice.id === part.size_choice_id) &&
+                <option value={part.size_choice_id}>Previously selected size is unavailable</option>}
+              {choices.map(choice => <option key={choice.id} value={choice.id}>
+                {choice.name} · {formatPrice(Number(choice.price_override))}
+              </option>)}
+            </select></label>}
             <label className="text-sm">Quantity<input className={control} required type="number" min={1} max={20}
               value={part.quantity || ''} onChange={e => updatePart(index, { ...part, quantity: Number(e.target.value) })} /></label>
             {draft.components.length > 1 && <button className={button + ' self-end'} type="button" onClick={() =>
               update('components', draft.components.filter((_, i) => i !== index))}>Remove dish {index + 1}</button>}
           </>}
-        </div>)}
+        </div>;
+        })}
         {draft.kind === 'bundle' && <button className={button} type="button" disabled={draft.components.length >= 10}
           onClick={() => update('components', [...draft.components, { id: '', quantity: 1 }])}>Add bundle dish</button>}
         <div className="grid gap-2 sm:grid-cols-2">
@@ -256,8 +276,10 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           {draft.kind === 'bundle' && quoted && !quoted.missing && <>
             <p className="text-sm">Separate dish total: <strong>{formatPrice(base / 100)}</strong></p>
             {base !== quoted.regular && <p className="text-xs">Regular menu total: {formatPrice(quoted.regular / 100)} before active dish discounts.</p>}
-            <BundleContents contents={draft.components.map(part => ({ quantity: part.quantity,
-              name: availableDishes.find(dish => String(dish.id) === part.id)?.name ?? 'Select a dish' }))} showHeading />
+            <BundleContents contents={draft.components.map(part => {
+              const dish = availableDishes.find(d => String(d.id) === part.id);
+              return { quantity: part.quantity, name: dish ? bundleComponentName(dish, part) : 'Select a dish' };
+            })} showHeading />
           </>}
           {preview !== null && savings ? <>
             <p><DisplayOfferPrice price={preview / 100} offer={{ title: draft.title, original: base / 100 }} prominent /></p>

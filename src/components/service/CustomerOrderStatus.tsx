@@ -1,3 +1,4 @@
+import { FixedBundleOrderDetails } from './FixedBundleOrderDetails';
 import { useMenuCopy } from '../../lib/menuCopy';
 import { openMenuRewards } from '../MenuVisitShortcuts';
 import CustomerVisitBill from './CustomerVisitBill';
@@ -59,7 +60,7 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
     <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">{tr("Estimated total, not your final bill:")} <strong>{formatPrice(status.order.estimated_total)}</strong></p>
     <ul className="space-y-2">{status.order.batches.map(batch => <li key={batch.id} className="rounded-xl border border-current/20 p-3">
       <p className="font-semibold">{tr('Batch {count}', {count: batch.batch_no})} · {tr(labels[batch.status] ?? "Status unavailable")} <span className="font-normal">· {formatPrice(batch.estimated_total)}</span></p>
-      <ul className="mt-1 list-inside list-disc">{batch.lines.map(line => <li key={line.id}>{line.quantity} × {line.name}</li>)}</ul>
+      <ul className="mt-1 list-inside list-disc">{batch.lines.map(line => <li key={line.id}>{line.quantity} × {line.name}<FixedBundleOrderDetails line={line} /></li>)}</ul>
     </li>)}</ul>
   </>;
 }

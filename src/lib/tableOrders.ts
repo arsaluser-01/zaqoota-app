@@ -14,7 +14,7 @@ export type TableOrderLine = {
   unit_price: number;
   line_total: number;
   currency: string;
-  components: { id: string; name: string; quantity: number }[];
+  components: { id: string; name: string; name_ur?: string; size_choice_id?: string; quantity: number }[];
   preparation_note?: string | null;
 };
 export type TableOrderBatch = {

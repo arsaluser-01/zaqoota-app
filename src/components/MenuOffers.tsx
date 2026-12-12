@@ -1,4 +1,5 @@
-import { useMenuCopy } from '../lib/menuCopy';
+import { useContext } from 'react';
+import { getMenuCopy, MenuLanguageContext, useMenuCopy } from '../lib/menuCopy';
 import { menuInlineOffersId } from '../lib/useMenuCategoryNavigation';
 import type { ReactNode } from 'react';
 import { MenuCategorySection, type MenuSectionLayout } from './MenuCategorySection';
@@ -27,16 +28,18 @@ export function OfferBadge({ title }: { title?: string }) {
   return title ? <span className="inline-flex max-w-full items-center gap-1.5 break-words rounded-full border border-[#C5A059]/45 bg-[#C5A059]/15 px-2.5 py-1 text-xs font-extrabold text-[#5A4318] dark:text-[#F3D48B]"><Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /><span className="min-w-0 [overflow-wrap:anywhere]">{title}</span></span> : null;
 }
 
-export function BundleContents({ contents, showHeading = false }: {
-  contents: NonNullable<OfferPresentation['contents']>; showHeading?: boolean;
+export function BundleContents({ contents, showHeading = false, language }: {
+  contents: NonNullable<OfferPresentation['contents']>; showHeading?: boolean; language?: MenuLanguage;
 }) {
-  const tr = useMenuCopy();
+  const inheritedLanguage = useContext(MenuLanguageContext);
+  const languageInUse = language ?? inheritedLanguage;
+  const tr = getMenuCopy(languageInUse);
   if (!contents.length) return null;
   return <div className="min-w-0">
     {showHeading && <p className="mb-1 text-xs font-semibold text-[#526455] dark:text-[#B2C2B1]">{tr("Included in this offer")}</p>}
     <ul className="divide-y divide-[#E6E2D8] dark:divide-[#354337]">
       {contents.map((part, index) => <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 py-1.5 text-sm" key={index}>
-        <bdi className="text-start leading-snug [overflow-wrap:anywhere]">{part.name}</bdi>
+        <bdi className="text-start leading-snug [overflow-wrap:anywhere]">{languageInUse === 'ur' && part.name_ur ? part.name_ur : part.name}</bdi>
         <span className="min-w-6 rounded-md bg-[#F3EFEA] px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums text-[#435345] dark:bg-[#303D33] dark:text-[#E4D7B6]">
           <span className="sr-only">{tr('{count} included', { count: part.quantity })}</span>
           <span aria-hidden="true">{part.quantity}</span>
@@ -110,7 +113,7 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
           <div className="flex items-center gap-3">
             <div className="min-w-0"><h3 className="break-words font-heading text-lg font-extrabold">{item.name}</h3><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{ur ? 'آرڈر کے لیے تیار مجموعہ' : 'A ready-to-order combination'}</p></div>
           </div>
-          <BundleContents contents={bundle.contents} showHeading />
+          <BundleContents contents={bundle.contents} showHeading language={language} />
           <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#C5A059]/25 pt-2"><p className="text-sm font-semibold"><DisplayOfferPrice price={item.price} offer={item.offer} prominent /></p><p className="flex items-center gap-1 text-sm font-extrabold text-[#6D511B] dark:text-[#F3D48B]"><Sparkles className="h-4 w-4" aria-hidden="true" />{save(bundle)}</p>
             {inMenu && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} /></div>}
           </div>
