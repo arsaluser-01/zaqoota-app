@@ -11,7 +11,8 @@ import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type Sele
 import { customerSupabase, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { fetchPricedMenu } from './lib/offersApi';
 import { bundleCartItem, snapshotDelay, type OfferSnapshot } from './lib/offers';
-import { MenuOffers } from './components/MenuOffers';
+import { hasMenuOffers, MenuOffers } from './components/MenuOffers';
+import { MenuCategorySection } from './components/MenuCategorySection';
 import { Header } from './components/Header';
 import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
@@ -572,8 +573,7 @@ function Application() {
     });
   };
 
-  const hasOffers = Boolean(offerSnapshot &&
-    (menuData?.items.some(item => item.offer) || offerSnapshot.bundles.length));
+  const hasOffers = hasMenuOffers(offerSnapshot, translatedMenu?.items ?? []);
 
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
@@ -762,6 +762,16 @@ function Application() {
     {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
   </button>;
 
+  function renderMenuDish(item: MenuItem) {
+    const Card = layoutMode === 'list' ? MenuItemCard : MenuItemGridCard;
+    return <Card key={item.id} item={item} currency={CURRENCY_CODE}
+      quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
+      onAddToCart={handleAddToCart} onUpdateQuantity={handleUpdateCartQuantity}
+      onClick={() => openDish(item.id)}
+      isFavorite={customerFavorites.includes(String(item.id))}
+      onToggleFavorite={dish => handleToggleFavorite(dish.id)} />;
+  }
+
   // 7. Main Customer Menu View (/m/:code)
   return (
     <MenuLanguageProvider language={menuLanguage}>
@@ -840,6 +850,11 @@ function Application() {
         </div>
         {customerSearchQuery && <p className="text-sm font-semibold text-[#526455] dark:text-[#A7B0A7] sm:hidden">{tr("Search results")}</p>}
 
+        {!customerSearchQuery && !favoritesSelected && hasOffers &&
+          <MenuOffers snapshot={offerSnapshot} dishes={translatedMenu.items} quantities={cartQuantities} language={menuLanguage}
+            onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} inMenu={{ layout: layoutMode, renderDish: renderMenuDish }} />
+        }
+
         {favoritesSelected && categorizedItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
             <p className="font-bold">{tr("No saved dishes yet")}</p>
@@ -861,60 +876,11 @@ function Application() {
           </div>
         ) : (
           categorizedItems.map(({ category, items }) => (
-            <section
-              key={category.id}
-              id={`category-${category.id}`}
-              data-menu-category-section={category.id}
-              dir={menuLanguage === 'ur' ? 'rtl' : undefined}
-              className="pt-2 md:pt-0"
-            >
-              <div className="flex items-center gap-2 mb-3">
-                <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight capitalize">
-                  <bdi {...menuTextAttributes(category.name, category.name_ur)}>{category.name}</bdi>
-                </h2>
-                <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
-                  {items.length}
-                </span>
-              </div>
-
-              {items.length === 0 ? (
-                <p className="text-xs text-[#636D64] dark:text-[#9BA69C] italic py-2">
-                  {tr("No items in this section.")}
-                </p>
-              ) : layoutMode === 'list' ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 lg:gap-4">
-                  {items.map((item) => (
-                    <MenuItemCard
-                      key={item.id}
-                      item={item}
-                      currency={CURRENCY_CODE}
-                      quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
-                      onAddToCart={handleAddToCart}
-                      onUpdateQuantity={handleUpdateCartQuantity}
-                      onClick={() => openDish(item.id)}
-                      isFavorite={customerFavorites.includes(String(item.id))}
-                      onToggleFavorite={dish => handleToggleFavorite(dish.id)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-5">
-                  {items.map((item) => (
-                    <MenuItemGridCard
-                      key={item.id}
-                      item={item}
-                      currency={CURRENCY_CODE}
-                      quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
-                      onAddToCart={handleAddToCart}
-                      onUpdateQuantity={handleUpdateCartQuantity}
-                      onClick={() => openDish(item.id)}
-                      isFavorite={customerFavorites.includes(String(item.id))}
-                      onToggleFavorite={dish => handleToggleFavorite(dish.id)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
+            <MenuCategorySection key={category.id} id={`category-${category.id}`} categoryId={category.id}
+              title={<bdi {...menuTextAttributes(category.name, category.name_ur)}>{category.name}</bdi>}
+              count={items.length} layout={layoutMode}>
+              {items.map(renderMenuDish)}
+            </MenuCategorySection>
           ))
         )}
         </>}

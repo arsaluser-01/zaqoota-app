@@ -64,3 +64,24 @@ describe('linked offer imagery', () => {
     expect(bundleArtwork({...item,poster_path:'authored.webp'},new Map())).toEqual(['authored.webp']);
   });
 });
+
+describe('offers in the full menu', () => {
+  const active: OfferSnapshot = { ...snapshot, discounts: [
+    { id: 'lunch', dish_id: 'dish', title: 'Lunch price', amount: 150, original: 900, price: 750 },
+  ] };
+  const inMenu = { layout: 'grid' as const, renderDish: (item: MenuItem) =>
+    <article key={item.id} data-standard-dish-card="">{item.name}</article> };
+  it('uses the same responsive grid and passes verified discounts to the regular dish-card renderer', () => {
+    const html = renderToStaticMarkup(<MenuOffers snapshot={active} dishes={[dish, {...dish, id: 'expired'}]} inMenu={inMenu} {...actions} />);
+    expect(html).toContain('id="menu-inline-offers-heading"');
+    expect(html).toContain('grid-cols-2');
+    expect(html.match(/data-standard-dish-card/g)).toHaveLength(1);
+    expect(html).toContain('Tandoori platter');
+  });
+  it('does not show an empty heading or stale deal in the full menu', () => {
+    for (const current of [null, snapshot, active]) {
+      const items = current === active ? [{...dish, is_available: false}] : [dish];
+      expect(renderToStaticMarkup(<MenuOffers snapshot={current} dishes={items} inMenu={inMenu} {...actions} />)).toBe('');
+    }
+  });
+});
