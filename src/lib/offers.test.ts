@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bundleCartItem, estimateOfferPrice, pricedDishes, snapshotDelay, type OfferSnapshot } from './offers';
+import { offerSavings, quoteOfferComponents, bundleCartItem, estimateOfferPrice, pricedDishes, snapshotDelay, type OfferSnapshot } from './offers';
 import { calculateCartTotals, reconcileLocalCart } from './cart';
 import type { MenuItem } from '../types/menu';
 import type { CartItem } from '../types/cart';
@@ -61,4 +61,15 @@ describe('menu offers', () => {
     const result = reconcileLocalCart([savedLine], [sizedDish], 'PKR');
     expect(result.items[0]).toMatchObject({ price: 155, offer: { original: 175, kind: 'fixed', amount: 20 } });
   });
+});
+
+it('calculates the bundle baseline and percentage from dish prices and quantities', () => {
+  const components = [{ id: 'rice', quantity: 1 }, { id: 'drink', quantity: 2 }];
+  const dishes = [{ id: 'rice', name: 'Biryani', price: 720, is_available: true }, { id: 'drink', name: 'Lemonade', price: 150, is_available: true }];
+  expect(quoteOfferComponents(components, dishes)).toMatchObject({regular: 102000, separate: 102000, missing: false});
+  const quoted = quoteOfferComponents(components, dishes, [{id:'discount',dish_id:'drink',title:'Deal',original:150,price:125}]);
+  expect(quoted).toMatchObject({regular: 102000, separate: 97000});
+  expect(offerSavings(quoted.separate, 89000)).toEqual({minor:8000, percent:8.2});
+  expect(offerSavings(87000,89000)).toBeNull();
+  expect(offerSavings(87000,87000)).toBeNull();
 });

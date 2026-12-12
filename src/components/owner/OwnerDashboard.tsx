@@ -939,7 +939,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             {activeOwnerTab === 'promotions' && activeRestaurant && (
               <div className="space-y-6">
                 {menuReady && canManageOrdering &&
-                  <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} dishes={menuItems} />}
+                  <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} publicCode={activeRestaurant.public_code} dishes={menuItems} />}
                 <OwnerPromotionsSection key={'banners:' + activeRestaurant.id} restaurant={activeRestaurant} />
               </div>
             )}

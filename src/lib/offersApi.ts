@@ -50,7 +50,7 @@ function hasDisplayableMenu(value: unknown): boolean {
           record(choice) && menuText(choice.name_ur))))));
 }
 
-async function readPublicOffers(code: string): Promise<OfferSnapshot | null> {
+export async function readPublicOffers(code: string): Promise<OfferSnapshot | null> {
   if (!supabase || code.toLowerCase() === 'demo') return null;
   try {
     const { data, error } = await supabase.rpc('get_menu_offers', { p_code: code });
