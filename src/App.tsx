@@ -749,7 +749,7 @@ function Application() {
   }
 
   const layoutControls = (
-    <div role="group" aria-label={tr("Menu layout switch")} className="flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
+    <div role="group" aria-label={tr("Menu layout switch")} className="fl-layout-group flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
       {(['list', 'grid'] as const).map(mode => {
         const Icon = mode === 'list' ? List : LayoutGrid;
         return <button key={mode} type="button" onClick={() => setLayoutMode(mode)}
@@ -767,7 +767,7 @@ function Application() {
   const mobileLayoutControl = !offersSelected && <button type="button"
     aria-label={tr(nextLayout === 'grid' ? 'Switch to grid view' : 'Switch to list view')}
     onClick={() => setLayoutMode(nextLayout)}
-    className="grid size-11 place-items-center rounded-xl border border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:bg-[#EAE5DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#2F3B32] dark:bg-[#242D26] dark:text-[#EADCB9] dark:hover:bg-[#2F3B32] dark:focus-visible:outline-[#EBCB81]">
+    className="fl-chip grid size-11 place-items-center rounded-xl border border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:bg-[#EAE5DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#2F3B32] dark:bg-[#242D26] dark:text-[#EADCB9] dark:hover:bg-[#2F3B32] dark:focus-visible:outline-[#EBCB81]">
     {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
   </button>;
 

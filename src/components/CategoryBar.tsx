@@ -104,7 +104,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         const viewport = viewportRef.current;
         if (canMove && viewport) viewport.scrollBy({ left: direction * Math.max(100, viewport.clientWidth * 0.75), behavior: menuScrollBehavior() });
       }}
-      className={`min-h-11 min-w-11 shrink-0 rounded-full border aria-disabled:opacity-40 ${inactiveControl} ${focusRing}`}>
+      className={`fl-chip min-h-11 min-w-11 shrink-0 rounded-full border aria-disabled:opacity-40 ${inactiveControl} ${focusRing}`}>
       <Icon className="mx-auto size-4" aria-hidden="true" />
     </button>;
   };

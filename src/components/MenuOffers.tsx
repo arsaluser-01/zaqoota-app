@@ -72,7 +72,7 @@ function OfferArtwork({ paths, unpictured = 0, language = 'original' }: {
 }) {
   const tr = getMenuCopy(language);
   const sources: (string | null)[] = paths.length ? paths : [null];
-  return <div data-offer-artwork className="relative overflow-hidden rounded-xl border border-[#C5A059]/25">
+  return <div data-offer-artwork className="fl-offer-art relative overflow-hidden rounded-xl border border-[#C5A059]/25">
     <div data-offer-photo-grid className={`grid h-28 gap-1 sm:h-32 ${sources.length === 3 ? 'grid-cols-2 grid-rows-2' :
       sources.length === 2 ? 'grid-cols-2 grid-rows-1' : 'grid-cols-1 grid-rows-1'}`}>
       {sources.map((path, index) => <div className={`min-h-0 min-w-0 overflow-hidden ${sources.length === 3 && index === 0 ? 'row-span-2' : ''}`}

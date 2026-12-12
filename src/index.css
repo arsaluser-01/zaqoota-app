@@ -246,3 +246,16 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 @media (max-width:24rem) {
   .guest-menu .fl-offer:only-child:has([data-offer-artwork]) { grid-template-columns:1fr; }
 }
+
+.guest-menu .fl-hero-venue-cover { mask-image:linear-gradient(to right,transparent,#000 55%); }
+[dir="rtl"].guest-menu .fl-hero-venue-cover { mask-image:linear-gradient(to left,transparent,#000 55%); }
+.guest-menu .fl-hero button svg { color:var(--gm-gold); }
+.guest-menu .fl-hero h1 { font-family:Georgia,"Times New Roman",serif; }
+.guest-menu[lang="ur"] .fl-hero h1 { font-family:var(--font-body); line-height:1.3; }
+.guest-menu :is(.fl-announcement,.fl-layout-group) { background:var(--gm-soft); color:var(--gm-text); border-color:var(--gm-border); }
+.guest-menu .fl-announcement :is(button,[class*="uppercase"]) { color:var(--gm-muted); }
+.guest-menu .fl-layout-group button[aria-pressed=true] { background:var(--gm-accent); color:var(--gm-on); }
+.guest-menu .fl-layout-group button[aria-pressed=false] { color:var(--gm-muted); }
+.guest-menu .fl-offer [data-offer-artwork] { border-color:var(--gm-border); }
+.guest-menu .fl-offer [data-offer-artwork]:not(:has(img)) > div { background:var(--gm-soft); color:var(--gm-muted); }
+.guest-menu [data-guest-visit-dialog] > header { background:var(--gm-card); }

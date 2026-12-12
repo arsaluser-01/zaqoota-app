@@ -20,7 +20,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
       aria-label={tr("Restaurant announcements")}
       className="pt-1 md:pt-3"
     >
-      <div className="relative overflow-hidden rounded-xl border border-[#DBE2D4] bg-[#EEF3E9] p-2.5 pr-12 text-[#283618] dark:border-[#384838] dark:bg-[#202C21] dark:text-[#F5F2EB] sm:rounded-2xl sm:p-3.5 sm:pr-14">
+      <div className="fl-announcement relative overflow-hidden rounded-xl border border-[#DBE2D4] bg-[#EEF3E9] p-2.5 pr-12 text-[#283618] dark:border-[#384838] dark:bg-[#202C21] dark:text-[#F5F2EB] sm:rounded-2xl sm:p-3.5 sm:pr-14">
         {/* Close / Dismiss */}
         <button
           type="button"

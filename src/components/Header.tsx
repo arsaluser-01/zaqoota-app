@@ -107,7 +107,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
 
       <div className="fl-hero relative isolate rounded-2xl bg-[#283618] px-3.5 pb-4 pt-2.5 text-[#FAF8F5] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
         {coverUrl && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
-          <div className="absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
+          <div className="fl-hero-venue-cover absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
         </div>}
 
         <div className="flex flex-wrap items-center justify-between gap-2">
