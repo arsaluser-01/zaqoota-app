@@ -96,3 +96,19 @@ it('makes the current offer price stronger and renders bundle quantities separat
   expect(bundle).toContain('2 included');
   expect(bundle).not.toContain('×');
 });
+
+it('ignores a stale manual bundle badge and renders the current computed savings only once', () => {
+  const bundle = {id:'active-bundle',title:'Biryani & Mint Cooler',badge:'Save Rs 150',price:800,original:870,separate:870,poster_path:null,contents:[{name:'Biryani',quantity:1},{name:'Mint Lemonade',quantity:1}]};
+  const current = {...snapshot,bundles:[bundle]};
+  const grid = { layout:'list' as const, renderDish: () => null };
+  for(const inMenu of [undefined, grid]){
+    const html=renderToStaticMarkup(<MenuOffers snapshot={current} dishes={[]} inMenu={inMenu} {...actions}/>);
+    expect(html).not.toContain('Save Rs 150');
+    expect(html.match(/Save Rs 70 \(8%\)/g)).toHaveLength(1);
+    expect(html.indexOf('Save Rs 70')).toBeLessThan(html.indexOf('Biryani &amp; Mint Cooler'));
+    expect(html).toContain('Rs 800');
+  }
+  const translated=renderToStaticMarkup(<MenuOffers snapshot={current} dishes={[]} language="ur" {...actions}/>);
+  expect(translated).not.toContain('Save Rs 150');
+  expect(translated).toContain('Rs 70 کی بچت (8%)');
+});

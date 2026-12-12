@@ -4,7 +4,7 @@ import { formatPrice } from '../../lib/currency';
 import { estimateOfferPrice, offerSavings, quoteOfferComponents, toMinor, type OfferForm, type OfferSnapshot, type OwnerOffer } from '../../lib/offers';
 import { readPublicOffers } from '../../lib/offersApi';
 import type { OwnerMenuItem } from '../../types/owner';
-import { BundleContents, DisplayOfferPrice } from '../MenuOffers';
+import { BundleContents, DisplayOfferPrice, OfferBadge, bundleSavingsLabel } from '../MenuOffers';
 
 const initial: OfferForm = {
   title: '', badge: '', kind: 'percent', amount: '', timezone: 'Asia/Karachi', start_local: '', end_local: '',
@@ -163,7 +163,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
       <fieldset disabled={busy} className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Offer label<input className={control} required maxLength={100} value={draft.title} onChange={e => update('title', e.target.value)} /></label>
-          <label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>
+          {draft.kind !== 'bundle' && (<label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>)}
           <label className="text-sm">Offer type<select className={control + ' owner-menu-select'} value={draft.kind} onChange={e => setDraft({
             ...draft, kind: e.target.value as OfferForm['kind'], components: [{ id: draft.components[0]?.id ?? '', quantity: 1 }],
           })}>
@@ -203,6 +203,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={draft.enabled} onChange={e => update('enabled', e.target.checked)} />Enable offer</label>
         <div className="space-y-1 rounded-xl border border-current/20 p-3">
           <p className="font-semibold">Customer preview</p>
+          {draft.kind === 'bundle' && <p className="text-xs">The savings badge updates automatically from the dish prices and bundle price.</p>}
           <p className="break-words text-sm">{draft.title || 'Offer label'}</p>
           {draft.kind === 'bundle' && quoted && !quoted.missing && <>
             <p className="text-sm">Separate dish total: <strong>{formatPrice(base / 100)}</strong></p>
@@ -212,7 +213,8 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           </>}
           {preview !== null && savings ? <>
             <p><DisplayOfferPrice price={preview / 100} offer={{ title: draft.title, original: base / 100 }} prominent /></p>
-            <p className="text-sm">Customer saves <strong>{formatPrice(savings.minor / 100)}</strong>{savings.percent > 0 ? ` (${savings.percent}%)` : ''}.</p>
+            {draft.kind === 'bundle' ? <OfferBadge title={bundleSavingsLabel(base, preview)} />
+              : <p className="text-sm">Customer saves <strong>{formatPrice(savings.minor / 100)}</strong>{savings.percent > 0 ? ` (${savings.percent}%)` : ''}.</p>}
           </> : !blocker && <p className="text-sm">Select the dishes and enter a valid discount or bundle price.</p>}
           {blocker && <p className="text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]">{blocker}</p>}
         </div>
