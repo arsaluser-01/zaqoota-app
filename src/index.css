@@ -152,7 +152,8 @@ model-viewer.dish-model-viewer {
 }
 
 /* Native guest dialogs trap focus in the top layer; also lock page scrolling. */
-html:has(dialog[data-guest-visit-dialog][open]) {
+html:has(dialog[data-guest-visit-dialog][open]),
+html:has(dialog[data-owner-offer-dialog][open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
 }

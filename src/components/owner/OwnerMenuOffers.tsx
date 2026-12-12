@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { X } from 'lucide-react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
 import { estimateOfferPrice, offerSavings, quoteOfferComponents, toMinor, type OfferForm, type OfferSnapshot, type OwnerOffer } from '../../lib/offers';
@@ -39,6 +40,17 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
   const [publicOffers, setPublicOffers] = useState<OfferSnapshot | null>(null);
   const pending = useRef(false);
   const formHeading = useRef<HTMLHeadingElement>(null);
+  const editorDialog = useRef<HTMLDialogElement>(null);
+  const editorTitle = useId();
+  const editorOpen = draft !== null;
+
+  useLayoutEffect(() => {
+    const dialog = editorDialog.current;
+    if (!editorOpen || !dialog) return;
+    dialog.showModal();
+    formHeading.current?.focus({ preventScroll: true });
+    return () => { if (dialog.open) dialog.close(); };
+  }, [editorOpen]);
   const availableDishes = dishes.filter(dish => !dish.is_archived);
 
   useEffect(() => {
@@ -64,10 +76,10 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
     setNotice('');
     setSavedNotice('');
     setFormIssue('');
-    requestAnimationFrame(() => formHeading.current?.focus());
   }
 
   function cancel() {
+    if (pending.current) return;
     setDraft(null);
     setEditing(null);
     setFormIssue('');
@@ -182,17 +194,22 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
       {savedNotice && <p ref={noticeRef} tabIndex={-1} className="scroll-mt-4 rounded-xl border border-[#6D8769] bg-[#EDF4E9] p-3 text-sm font-semibold text-[#23462A] outline-none focus-visible:ring-2 focus-visible:ring-[#496E4B] dark:bg-[#213729] dark:text-[#D5EDCD]">{savedNotice}</p>}
     </div>
     {loading && <p role="status">Loading offers…</p>}
-    {draft && <form className="space-y-3" onSubmit={event => void save(event)} onInvalidCapture={() => setFormIssue("Check the highlighted fields before saving.")}>
-      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-current/15 pb-3">
+    {draft && <dialog ref={editorDialog} aria-labelledby={editorTitle} data-owner-offer-dialog=""
+      onCancel={event => { event.preventDefault(); cancel(); }}
+      className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain scroll-pt-24 scroll-pb-28 rounded-2xl border border-[#D9D6C9] bg-white p-0 text-[#1C2520] shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-[#465446] dark:bg-[#1A201B] dark:text-[#F5F2EB]">
+      <form onSubmit={event => void save(event)} onInvalidCapture={() => setFormIssue("Check the highlighted fields before saving.")}>
+      <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-current/15 bg-white px-4 py-3 dark:bg-[#1A201B]">
         <div>
           <p className="text-xs font-semibold">{editing ? 'Editing an existing offer' : 'Creating a new offer'}</p>
-          <h3 tabIndex={-1} ref={formHeading} className="break-words text-lg font-bold">
+          <h3 id={editorTitle} tabIndex={-1} ref={formHeading} className="break-words text-lg font-bold">
             {editing ? `Edit offer: ${offers.find(offer => offer.id === editing)?.title ?? draft.title}` : 'New offer'}
           </h3>
         </div>
-        <button type="button" className={button} disabled={busy} onClick={cancel}>Back to offers</button>
-      </div>
-      <fieldset disabled={busy} className="space-y-3">
+        <button type="button" aria-label="Close offer editor" className={button + ' grid min-w-11 shrink-0 place-items-center'} disabled={busy} onClick={cancel}>
+          <X aria-hidden="true" className="size-5" />
+        </button>
+      </header>
+      <fieldset disabled={busy} className="min-w-0 space-y-3 px-4 py-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Offer label<input className={control} required maxLength={100} value={draft.title} onChange={e => update('title', e.target.value)} /></label>
           <label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>
@@ -249,7 +266,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           {blocker && <p className="text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]">{blocker}</p>}
         </div>
       </fieldset>
-      <div className="space-y-2 rounded-xl border border-current/20 p-3">
+      <footer className="sticky bottom-0 z-10 space-y-2 border-t border-current/15 bg-white px-4 py-3 dark:bg-[#1A201B]">
         <p role="alert" aria-atomic="true" className={formIssue ? "text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]" : "sr-only"}>{formIssue}</p>
         <p role="status" aria-atomic="true" className={busy ? "text-sm font-semibold" : "sr-only"}>
           {busy ? 'Saving. Keep this page open until you see confirmation.' : ''}
@@ -260,11 +277,12 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           </button>
           <button type="button" disabled={busy} className={button} onClick={cancel}>Cancel</button>
         </div>
-      </div>
-    </form>}
+      </footer>
+      </form>
+    </dialog>}
 
     {!draft && !loading && !offers.length && <p className="text-sm">No priced offers yet.</p>}
-    {!draft && <ul className="space-y-3">
+    <ul className="space-y-3">
       {offers.map(offer => {
         const issue = !offer.archived && offer.enabled ? bundleBlocker(offer, quote(offer)) : '';
         const customerVisible = offer.kind === 'bundle' && publicOffers?.bundles.some(bundle => bundle.id === offer.id);
@@ -285,6 +303,6 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         </div>
       </li>;
       })}
-    </ul>}
+    </ul>
   </section>;
 }
