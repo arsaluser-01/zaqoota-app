@@ -761,7 +761,7 @@ function Application() {
   const mobileLayoutControl = !offersSelected && <button type="button"
     aria-label={tr(nextLayout === 'grid' ? 'Switch to grid view' : 'Switch to list view')}
     onClick={() => setLayoutMode(nextLayout)}
-    className="grid size-11 place-items-center rounded-xl border border-[#E1DED3] bg-[#FAF8F5] text-[#435345] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#354337] dark:bg-[#191F1A] dark:text-[#E4D7B6] dark:focus-visible:outline-[#EBCB81]">
+    className="grid size-11 place-items-center rounded-xl border border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:bg-[#EAE5DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#2F3B32] dark:bg-[#242D26] dark:text-[#EADCB9] dark:hover:bg-[#2F3B32] dark:focus-visible:outline-[#EBCB81]">
     {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
   </button>;
 

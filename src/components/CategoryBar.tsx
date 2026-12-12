@@ -23,8 +23,8 @@ interface CategoryBarProps {
 }
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
-const inactiveControl = 'text-[#435345] hover:bg-[#F3EFEA] dark:text-[#D8E0D4] dark:hover:bg-[#242D26]';
-const selectedControl = 'border-[#B5C1A9] bg-[#E8EEE4] text-[#283618] dark:border-[#66755A] dark:bg-[#303D33] dark:text-[#F2E2BC]';
+const inactiveControl = 'border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:border-[#2F3B32] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:border-[#C5A059]/50';
+const selectedControl = 'border-[#C5A059]/50 bg-[#283618] text-[#FAF8F5] dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]';
 
 export const CategoryBar: React.FC<CategoryBarProps> = ({
   categories, activeCategoryId, onSelectAll, onSelectCategory, searchQuery = '', onSearchChange,
@@ -104,12 +104,12 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         const viewport = viewportRef.current;
         if (canMove && viewport) viewport.scrollBy({ left: direction * Math.max(100, viewport.clientWidth * 0.75), behavior: menuScrollBehavior() });
       }}
-      className={`min-h-11 min-w-11 shrink-0 rounded-full border border-[#E1DED3] bg-[#FAF8F5] text-[#435345] dark:border-[#354337] dark:bg-[#191F1A] dark:text-[#E4D7B6] aria-disabled:opacity-40 ${focusRing}`}>
+      className={`min-h-11 min-w-11 shrink-0 rounded-full border aria-disabled:opacity-40 ${inactiveControl} ${focusRing}`}>
       <Icon className="mx-auto size-4" aria-hidden="true" />
     </button>;
   };
   const chip = (selected: boolean) =>
-    `min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${selected ? selectedControl : 'border-[#E1DED3] bg-transparent dark:border-[#354337] '+inactiveControl}`;
+    `min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${selected ? selectedControl : inactiveControl}`;
   const allSelected = showActive && activeCategoryId === '';
   const readingOffers = showActive && activeCategoryId === menuOffersReadingId;
 
@@ -117,14 +117,14 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     {(onSearchChange || layoutControls) &&
       <div className="menu-container grid grid-cols-[minmax(0,1fr)_auto] gap-2 pb-1 pt-3 sm:items-center sm:gap-3 sm:pb-2 sm:pt-2">
         {onSearchChange && <div className="relative min-w-0 md:max-w-lg">
-          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#526455] dark:text-[#B2C2B1]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#283618]/60 dark:text-[#C5A059]/70" aria-hidden="true" />
           <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label={tr("Search dishes")}
             onChange={event => onSearchChange(event.target.value)}
             placeholder={tr("Search dishes")}
-            className="min-h-11 w-full rounded-xl border border-[#E0DBD0] bg-white ps-10 pe-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#354337] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#A7B0A7] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
+            className="min-h-11 w-full rounded-xl border border-[#E6E2D8] bg-white ps-10 pe-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#9BA69C] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
           {searchQuery && <button type="button" aria-label={tr("Clear search")}
             onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
-            className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] dark:text-[#C4CFC3] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
+            className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
         </div>}
         {layoutControls && <div className="ms-auto sm:hidden">{layoutControls}</div>}
       </div>}
