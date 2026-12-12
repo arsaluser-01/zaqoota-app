@@ -16,7 +16,7 @@ import { MenuCategorySection } from './components/MenuCategorySection';
 import { Header } from './components/Header';
 import { PromotionsBanner } from './components/PromotionsBanner';
 import { CategoryBar } from './components/CategoryBar';
-import { scrollToMenuElement, useMenuCategoryNavigation } from './lib/useMenuCategoryNavigation';
+import { scrollToMenuElement, useMenuCategoryNavigation, type MenuReadingSection } from './lib/useMenuCategoryNavigation';
 import { MenuItemCard } from './components/MenuItemCard';
 import { MenuItemGridCard } from './components/MenuItemGridCard';
 import { DishDetailsLoader } from './components/DishDetailsLoader';
@@ -88,7 +88,7 @@ function Application() {
   const [loading, setLoading] = useState<boolean>(false);
   const [menuResultScope, setMenuResultScope] = useState<string | null>(null);
   const [errorType, setErrorType] = useState<MenuErrorType | null>(null);
-  const [activeCategoryId, setActiveCategoryId] = useState<string | number>('');
+  const [activeCategoryId, setActiveCategoryId] = useState<MenuReadingSection>('');
   const [customerSearchQuery, setCustomerSearchQuery] = useState<string>('');
   const [customerUserId, setCustomerUserId] = useState<string | null>(null);
   const { favorites: customerFavorites, message: favoriteSyncError, toggle: handleToggleFavorite } =
@@ -536,11 +536,13 @@ function Application() {
     return translatedMenu.categories.filter(category => dishCategoryIds.has(String(category.id)));
   }, [translatedMenu]);
   const visibleSectionIds = useMemo(() => categorizedItems.map(({ category }) => String(category.id)), [categorizedItems]);
+  const hasOffers = hasMenuOffers(offerSnapshot, translatedMenu?.items ?? []);
   const jumpToCategory = useMenuCategoryNavigation(
     cartScope,
     route.type === 'menu' && menuResultScope === cartScope && !loading && !errorType && !customerSearchQuery && !offersSelected && !favoritesSelected,
     visibleSectionIds,
     setActiveCategoryId,
+    hasOffers,
   );
 
   // Selected item for customer dish page
@@ -573,7 +575,6 @@ function Application() {
     });
   };
 
-  const hasOffers = hasMenuOffers(offerSnapshot, translatedMenu?.items ?? []);
 
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;

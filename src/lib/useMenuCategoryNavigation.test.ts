@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readingCategory } from './useMenuCategoryNavigation';
+import { readingCategory, menuOffersReadingId, type MenuReadingSection } from './useMenuCategoryNavigation';
 describe('reading position for the menu category rail', () => {
  const sections=[{id:'starter',top:12},{id:'main',top:98},{id:'drinks',top:200}];
  it('only highlights headings at or above the sticky reading line', () => {
@@ -16,4 +16,11 @@ describe('reading position for the menu category rail', () => {
 it('keeps All active before the first visible heading when requested', () => {
   expect(readingCategory([{ id: 'starters', top: 200 }], 100, '')).toBe('');
   expect(readingCategory([{ id: 'starters', top: 100 }], 100, '')).toBe('starters');
+});
+
+it('tracks Offers as its own reading section between All and the first venue category', () => {
+  const sections: { id: MenuReadingSection; top: number }[] = [{ id: menuOffersReadingId, top: 180 }, { id: 'starters', top: 500 }];
+  expect(readingCategory(sections, 150, '')).toBe('');
+  expect(readingCategory(sections, 220, '')).toBe(menuOffersReadingId);
+  expect(readingCategory(sections, 520, '')).toBe('starters');
 });

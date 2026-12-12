@@ -1,3 +1,4 @@
+import { menuInlineOffersId } from '../lib/useMenuCategoryNavigation';
 import type { ReactNode } from 'react';
 import { MenuCategorySection, type MenuSectionLayout } from './MenuCategorySection';
 import { formatPrice } from '../lib/currency';
@@ -90,7 +91,7 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
           </div>
         </article>;
       });
-  if (inMenu) return <MenuCategorySection id="menu-inline-offers" title={ur ? 'آفرز' : 'Offers'} count={count} layout={inMenu.layout}>
+  if (inMenu) return <MenuCategorySection id={menuInlineOffersId} title={ur ? 'آفرز' : 'Offers'} count={count} layout={inMenu.layout}>
     {discounts.map(inMenu.renderDish)}
     {bundleCards}
   </MenuCategorySection>;

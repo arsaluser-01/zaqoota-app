@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import type { Category } from '../types/menu';
 import { CategoryBar } from './CategoryBar';
+import { menuOffersReadingId } from '../lib/useMenuCategoryNavigation';
 
 const categories = [{ id: 'meals', name: 'Meals' }] as Category[];
 const select = () => {};
@@ -29,4 +30,12 @@ it('places All, Favorites, and Offers before venue categories in one rail', () =
   const rail = html.slice(html.indexOf('id="menu-category-list"'));
   expect(rail).toMatch(/aria-current="location"[^>]*>All</);
   expect(rail).toMatch(/>All<.*>Favorites<.*>Offers<.*>Meals</);
+});
+
+it('distinguishes scrolling through Offers from opening the Offers-only view', () => {
+  const props = { categories, activeCategoryId: menuOffersReadingId, onSelectAll: select, onSelectCategory: select, hasOffers: true, onSelectOffers: select } as const;
+  const scrolling = renderToStaticMarkup(<CategoryBar {...props} />);
+  expect(scrolling).toMatch(/aria-current="location"[^>]*>Offers</);
+  expect(renderToStaticMarkup(<CategoryBar {...props} offersSelected />)).toMatch(/aria-current="page"[^>]*>Offers</);
+  expect(renderToStaticMarkup(<CategoryBar {...props} searchQuery="tea" />)).not.toContain('aria-current="location"');
 });

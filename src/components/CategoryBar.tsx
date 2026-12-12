@@ -1,13 +1,13 @@
 import { getMenuCopy } from '../lib/menuCopy';
 import { menuTextAttributes } from '../lib/menuLanguage';
-import { menuScrollBehavior } from '../lib/useMenuCategoryNavigation';
+import { menuOffersReadingId, menuScrollBehavior, type MenuReadingSection } from '../lib/useMenuCategoryNavigation';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import type { Category } from '../types/menu';
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 
 interface CategoryBarProps {
   categories: Category[];
-  activeCategoryId: string | number;
+  activeCategoryId: MenuReadingSection;
   onSelectAll?: () => void;
   onSelectCategory: (id: string | number) => void;
   searchQuery?: string;
@@ -93,6 +93,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   const chip = (selected: boolean) =>
     `min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${selected ? selectedControl : 'border-[#E1DED3] bg-transparent dark:border-[#354337] '+inactiveControl}`;
   const allSelected = showActive && activeCategoryId === '';
+  const readingOffers = showActive && activeCategoryId === menuOffersReadingId;
 
   return <div id="menu-navigation" className="contents sm:sticky sm:top-0 sm:z-20 sm:block sm:bg-[#FAF8F5] dark:sm:bg-[#131714]">
     {(onSearchChange || layoutControls) &&
@@ -122,10 +123,10 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
                 className={chip(allSelected)}>{tr("All")}</button>}
               {onSelectFavorites && <button type="button" aria-current={favoritesSelected ? 'page' : undefined} onClick={onSelectFavorites}
                 className={chip(favoritesSelected)}>{tr("Favorites")}{favoriteCount ? ` (${favoriteCount})` : ''}</button>}
-              {hasOffers && onSelectOffers && <button type="button" aria-current={offersSelected ? 'page' : undefined} onClick={onSelectOffers}
-                className={chip(offersSelected)}>{tr("Offers")}</button>}
+              {hasOffers && onSelectOffers && <button type="button" aria-current={offersSelected ? 'page' : readingOffers ? 'location' : undefined} onClick={onSelectOffers}
+                className={chip(offersSelected || readingOffers)}>{tr("Offers")}</button>}
               {categories.map(category => {
-                const active = String(category.id) === String(activeCategoryId) && showActive;
+                const active = String(category.id) === String(activeCategoryId) && showActive && !readingOffers;
                 return <button key={category.id} type="button" data-category-id={category.id} aria-current={active ? 'location' : undefined}
                   onClick={() => {
                     if (searchQuery) onSearchChange?.('');

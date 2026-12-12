@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 const readingGap = 12;
+export const menuInlineOffersId = 'menu-inline-offers';
+export const menuOffersReadingId = Symbol('offers in the full menu');
+export type MenuReadingSection = string | number | typeof menuOffersReadingId;
 const menuSectionsSelector = '[data-menu-category-section]';
 
 type ScrollTarget = { scope: string; id: string; y?: number; deadline?: number };
@@ -22,7 +25,7 @@ export function scrollToMenuElement(element: HTMLElement) {
 }
 
 /** Choose the last section whose heading has reached the menu's reading line. */
-export function readingCategory(sections: ReadonlyArray<{ id: string; top: number }>, line: number, beforeFirst = sections[0]?.id): string | undefined {
+export function readingCategory<T extends MenuReadingSection>(sections: ReadonlyArray<{ id: T; top: number }>, line: number, beforeFirst = sections[0]?.id): T | undefined {
   let active = beforeFirst;
   for (const section of sections) {
     if (section.top > line) break;
@@ -33,7 +36,7 @@ export function readingCategory(sections: ReadonlyArray<{ id: string; top: numbe
 
 export function useMenuCategoryNavigation(
   scope: string, enabled: boolean, visibleSectionIds: readonly string[],
-  onActive: (id: string) => void,
+  onActive: (id: MenuReadingSection) => void, includeOffers = false,
 ) {
   const target = useRef<ScrollTarget | null>(null);
   const schedule = useRef<() => void>(() => {});
@@ -75,9 +78,13 @@ export function useMenuCategoryNavigation(
           target.current = null;
         }
       }
-      const sections = Array.from(document.querySelectorAll<HTMLElement>(menuSectionsSelector))
+      const sections: { id: MenuReadingSection; top: number }[] = Array.from(document.querySelectorAll<HTMLElement>(menuSectionsSelector))
         .map(element => ({ id: element.dataset.menuCategorySection!, top: element.getBoundingClientRect().top }))
         .filter(section => sectionIds.has(section.id));
+      // The featured offer section precedes venue categories, but is not a
+      // category ID: clicking Offers still opens the dedicated Offers view.
+      const offers = includeOffers ? document.getElementById(menuInlineOffersId) : null;
+      if (offers) sections.unshift({ id: menuOffersReadingId, top: offers.getBoundingClientRect().top });
       const next = readingCategory(sections, stickyMenuHeight() + readingGap + 4, '');
       if (next !== undefined) onActive(next);
     };
@@ -105,7 +112,7 @@ export function useMenuCategoryNavigation(
       window.removeEventListener('pointerdown', scrollIntent);
       window.removeEventListener('keydown', keyboardIntent);
     };
-  }, [enabled, visibleSectionIds, scope, onActive]);
+  }, [enabled, visibleSectionIds, scope, onActive, includeOffers]);
 
   return jumpToCategory;
 }
