@@ -4,7 +4,7 @@ import { formatPrice } from '../../lib/currency';
 import { estimateOfferPrice, offerSavings, quoteOfferComponents, toMinor, type OfferForm, type OfferSnapshot, type OwnerOffer } from '../../lib/offers';
 import { readPublicOffers } from '../../lib/offersApi';
 import type { OwnerMenuItem } from '../../types/owner';
-import { BundleContents, DisplayOfferPrice, OfferBadge, bundleSavingsLabel } from '../MenuOffers';
+import { BundleContents, DisplayOfferPrice } from '../MenuOffers';
 
 const initial: OfferForm = {
   title: '', badge: '', kind: 'percent', amount: '', timezone: 'Asia/Karachi', start_local: '', end_local: '',
@@ -30,6 +30,11 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notice, setNotice] = useState('');
+  const [savedNotice, setSavedNotice] = useState('');
+  const noticeRef = useRef<HTMLParagraphElement>(null);
+  const createRef = useRef<HTMLButtonElement>(null);
+  const returnOfferId = useRef<string | null>(null);
+  const offerActions = useRef(new Map<string, HTMLButtonElement>());
   const [formIssue, setFormIssue] = useState('');
   const [publicOffers, setPublicOffers] = useState<OfferSnapshot | null>(null);
   const pending = useRef(false);
@@ -53,11 +58,23 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
   }, [restaurantId, publicCode]);
 
   function open(offer?: OwnerOffer, duplicate = false) {
+    returnOfferId.current = offer?.id ?? null;
     setEditing(offer && !duplicate ? offer.id : null);
     setDraft(offer ? { ...editable(offer), ...(duplicate ? { title: (offer.title.slice(0, 93) + ' copy'), enabled: false } : {}) } : initial);
     setNotice('');
+    setSavedNotice('');
     setFormIssue('');
     requestAnimationFrame(() => formHeading.current?.focus());
+  }
+
+  function cancel() {
+    setDraft(null);
+    setEditing(null);
+    setFormIssue('');
+    requestAnimationFrame(() => {
+      const id = returnOfferId.current;
+      (id ? offerActions.current.get(id) ?? createRef.current : createRef.current)?.focus();
+    });
   }
 
   async function refresh() {
@@ -104,6 +121,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
     setBusy(true);
     setFormIssue('');
     setNotice('');
+    setSavedNotice('');
     try {
       const { data, error } = await supabase.rpc('save_menu_offer', { p_restaurant: restaurantId, p_id: editing, p_offer: draft });
       if (error) {
@@ -114,9 +132,12 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         setFormIssue('Could not confirm that the offer saved. Reload Offers and check the list before trying again.');
         return;
       }
+      const confirmation = editing ? `Changes saved to “${draft.title.trim()}”.` : `“${draft.title.trim()}” created.`;
+      setSavedNotice(confirmation);
       setDraft(null);
-      const refreshed = await refresh();
-      setNotice(refreshed ? 'Offer saved. Check its status below.' : 'Offer saved. Reload Offers to refresh the list.');
+      setEditing(null);
+      requestAnimationFrame(() => noticeRef.current?.focus());
+      if (!await refresh()) setSavedNotice(confirmation + ' Reload Offers to refresh the list.');
     } catch {
       setFormIssue('Could not confirm that the offer saved. Reload Offers and check the list before trying again.');
     } finally { pending.current = false; setBusy(false); }
@@ -154,16 +175,27 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
   return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-bold">Deals and meal bundles</h2>
-      <button className={action} disabled={busy || loading} onClick={() => open()}>Create offer</button>
+      {!draft && <button ref={createRef} type="button" className={action} disabled={busy || loading} onClick={() => open()}>Create offer</button>}
     </div>
     {notice && <p role="status" className="text-sm">{notice}</p>}
+    <div role="status" aria-atomic="true">
+      {savedNotice && <p ref={noticeRef} tabIndex={-1} className="scroll-mt-4 rounded-xl border border-[#6D8769] bg-[#EDF4E9] p-3 text-sm font-semibold text-[#23462A] outline-none focus-visible:ring-2 focus-visible:ring-[#496E4B] dark:bg-[#213729] dark:text-[#D5EDCD]">{savedNotice}</p>}
+    </div>
     {loading && <p role="status">Loading offers…</p>}
     {draft && <form className="space-y-3" onSubmit={event => void save(event)} onInvalidCapture={() => setFormIssue("Check the highlighted fields before saving.")}>
-      <h3 tabIndex={-1} ref={formHeading} className="font-bold">{editing ? 'Edit offer' : 'New offer'}</h3>
+      <div className="flex flex-wrap items-start justify-between gap-2 border-b border-current/15 pb-3">
+        <div>
+          <p className="text-xs font-semibold">{editing ? 'Editing an existing offer' : 'Creating a new offer'}</p>
+          <h3 tabIndex={-1} ref={formHeading} className="break-words text-lg font-bold">
+            {editing ? `Edit offer: ${offers.find(offer => offer.id === editing)?.title ?? draft.title}` : 'New offer'}
+          </h3>
+        </div>
+        <button type="button" className={button} disabled={busy} onClick={cancel}>Back to offers</button>
+      </div>
       <fieldset disabled={busy} className="space-y-3">
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="text-sm">Offer label<input className={control} required maxLength={100} value={draft.title} onChange={e => update('title', e.target.value)} /></label>
-          {draft.kind !== 'bundle' && (<label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>)}
+          <label className="text-sm">Customer badge (optional)<input className={control} maxLength={40} value={draft.badge} onChange={e => update('badge', e.target.value)} /></label>
           <label className="text-sm">Offer type<select className={control + ' owner-menu-select'} value={draft.kind} onChange={e => setDraft({
             ...draft, kind: e.target.value as OfferForm['kind'], components: [{ id: draft.components[0]?.id ?? '', quantity: 1 }],
           })}>
@@ -203,7 +235,6 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={draft.enabled} onChange={e => update('enabled', e.target.checked)} />Enable offer</label>
         <div className="space-y-1 rounded-xl border border-current/20 p-3">
           <p className="font-semibold">Customer preview</p>
-          {draft.kind === 'bundle' && <p className="text-xs">The savings badge updates automatically from the dish prices and bundle price.</p>}
           <p className="break-words text-sm">{draft.title || 'Offer label'}</p>
           {draft.kind === 'bundle' && quoted && !quoted.missing && <>
             <p className="text-sm">Separate dish total: <strong>{formatPrice(base / 100)}</strong></p>
@@ -213,20 +244,27 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           </>}
           {preview !== null && savings ? <>
             <p><DisplayOfferPrice price={preview / 100} offer={{ title: draft.title, original: base / 100 }} prominent /></p>
-            {draft.kind === 'bundle' ? <OfferBadge title={bundleSavingsLabel(base, preview)} />
-              : <p className="text-sm">Customer saves <strong>{formatPrice(savings.minor / 100)}</strong>{savings.percent > 0 ? ` (${savings.percent}%)` : ''}.</p>}
+            <p className="text-sm">Customer saves <strong>{formatPrice(savings.minor / 100)}</strong>{savings.percent > 0 ? ` (${savings.percent}%)` : ''}.</p>
           </> : !blocker && <p className="text-sm">Select the dishes and enter a valid discount or bundle price.</p>}
           {blocker && <p className="text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]">{blocker}</p>}
         </div>
-        {formIssue && <p role="alert" className="rounded-xl border border-current/25 p-3 text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]">{formIssue}</p>}
-        <div className="flex flex-wrap gap-2">
-          <button type="submit" className={action}>{busy ? 'Saving offer…' : 'Save offer'}</button>
-          <button type="button" className={button} onClick={() => setDraft(null)}>Cancel</button>
-        </div>
       </fieldset>
+      <div className="space-y-2 rounded-xl border border-current/20 p-3">
+        <p role="alert" aria-atomic="true" className={formIssue ? "text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]" : "sr-only"}>{formIssue}</p>
+        <p role="status" aria-atomic="true" className={busy ? "text-sm font-semibold" : "sr-only"}>
+          {busy ? 'Saving. Keep this page open until you see confirmation.' : ''}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={busy} aria-busy={busy} className={action}>
+            {busy ? 'Saving…' : editing ? 'Save changes' : 'Create offer'}
+          </button>
+          <button type="button" disabled={busy} className={button} onClick={cancel}>Cancel</button>
+        </div>
+      </div>
     </form>}
-    {!loading && !offers.length && <p className="text-sm">No priced offers yet.</p>}
-    <ul className="space-y-3">
+
+    {!draft && !loading && !offers.length && <p className="text-sm">No priced offers yet.</p>}
+    {!draft && <ul className="space-y-3">
       {offers.map(offer => {
         const issue = !offer.archived && offer.enabled ? bundleBlocker(offer, quote(offer)) : '';
         const customerVisible = offer.kind === 'bundle' && publicOffers?.bundles.some(bundle => bundle.id === offer.id);
@@ -236,7 +274,8 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         {issue && !customerVisible && <p className="mt-1 text-sm text-[#923E18] dark:text-[#F6BA86]">{issue}</p>}
         <div className="mt-2 flex flex-wrap gap-2">
           {!offer.archived && <>
-            <button className={button} disabled={busy} onClick={() => open(offer)}>Edit</button>
+            <button type="button" ref={node => { if (node) offerActions.current.set(offer.id, node); else offerActions.current.delete(offer.id); }}
+              className={button} disabled={busy} onClick={() => open(offer)}>Edit</button>
             <button className={button} disabled={busy} onClick={() => void change(offer.id, offer.enabled ? 'disable' : 'enable')}>
               {offer.enabled ? 'Deactivate' : 'Activate'}
             </button>
@@ -246,6 +285,6 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
         </div>
       </li>;
       })}
-    </ul>
+    </ul>}
   </section>;
 }

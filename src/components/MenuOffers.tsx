@@ -8,7 +8,7 @@ import { DishCardPhoto } from './DishCardPhoto';
 import type { MenuItem, OfferPresentation } from '../types/menu';
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { menuTextAttributes, type MenuLanguage } from '../lib/menuLanguage';
-import { BadgePercent, Gift, Tag } from 'lucide-react';
+import { BadgePercent, Gift, Sparkles, Tag } from 'lucide-react';
 
 export function DisplayOfferPrice({ price, offer, prominent = false }: {
   price: number; offer?: OfferPresentation; prominent?: boolean;
@@ -76,14 +76,6 @@ export function hasMenuOffers(snapshot: OfferSnapshot | null, dishes: MenuItem[]
   return Boolean(snapshot && (snapshot.bundles.length || activeOfferDishes(snapshot, dishes).length));
 }
 
-export function bundleSavingsLabel(separateMinor: number, priceMinor: number, language: MenuLanguage = 'original') {
-    const ur = language === 'ur';
-    const savings = offerSavings(separateMinor, priceMinor);
-    if (!savings) return undefined;
-    const percentage = savings.percent > 0 ? ` (${savings.percent}%)` : '';
-    return (ur ? `${formatPrice(savings.minor / 100)} کی بچت` : `Save ${formatPrice(savings.minor / 100)}`) + percentage;
-}
-
 export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, language = 'original', inMenu }: {
   snapshot: OfferSnapshot | null; dishes: MenuItem[]; quantities: Record<string, number>; language?: MenuLanguage;
   inMenu?: { layout: MenuSectionLayout; renderDish: (item: MenuItem) => ReactNode };
@@ -102,18 +94,24 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
     <p>{snapshot ? (ur ? 'اس وقت کوئی آفر دستیاب نہیں ہے۔' : 'There are no active offers right now.')
       : (ur ? 'آفرز کی تصدیق نہیں ہو سکی۔ کچھ دیر بعد دوبارہ دیکھیں۔' : 'Current offers could not be verified. Please check again shortly.')}</p>
   </section>;
+  const save = (bundle: BundleOffer) => {
+    const savings = offerSavings(toMinor(bundle.separate), toMinor(bundle.price));
+    if (!savings) return null;
+    const percentage = savings.percent > 0 ? ` (${savings.percent}%)` : '';
+    return (ur ? `${formatPrice(savings.minor / 100)} کی بچت` : `Save ${formatPrice(savings.minor / 100)}`) + percentage;
+  };
   const bundleCards = bundles.map(bundle => {
         const item = bundleCartItem(bundle);
         return <article key={item.id} className={inMenu
           ? "min-w-0 space-y-2 rounded-2xl border border-[#E6E2D8] bg-white p-3 shadow-xs dark:border-[#2F3B32] dark:bg-[#1A201B]"
           : "min-w-0 space-y-2 rounded-2xl border border-[#C5A059]/45 p-3"}>
-          <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C5A059]/20 text-[#7A5B22] dark:text-[#F3D48B]"><Gift className="h-5 w-5" aria-hidden="true" /></span><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{ur ? 'کھانے کا بنڈل' : 'Meal bundle'}</p><OfferBadge title={bundleSavingsLabel(toMinor(bundle.separate), toMinor(bundle.price), language)} /></div></div>{!inMenu && <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />}</div>
+          <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C5A059]/20 text-[#7A5B22] dark:text-[#F3D48B]"><Gift className="h-5 w-5" aria-hidden="true" /></span><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{ur ? 'کھانے کا بنڈل' : 'Meal bundle'}</p><OfferBadge title={bundle.badge ?? undefined} /></div></div>{!inMenu && <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />}</div>
           <OfferArtwork paths={bundleArtwork(bundle, byId)} />
           <div className="flex items-center gap-3">
             <div className="min-w-0"><h3 className="break-words font-heading text-lg font-extrabold">{item.name}</h3><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{ur ? 'آرڈر کے لیے تیار مجموعہ' : 'A ready-to-order combination'}</p></div>
           </div>
           <BundleContents contents={bundle.contents} showHeading />
-          <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#C5A059]/25 pt-2"><p className="text-sm font-semibold"><DisplayOfferPrice price={item.price} offer={item.offer} prominent /></p>
+          <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#C5A059]/25 pt-2"><p className="text-sm font-semibold"><DisplayOfferPrice price={item.price} offer={item.offer} prominent /></p><p className="flex items-center gap-1 text-sm font-extrabold text-[#6D511B] dark:text-[#F3D48B]"><Sparkles className="h-4 w-4" aria-hidden="true" />{save(bundle)}</p>
             {inMenu && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} /></div>}
           </div>
         </article>;
