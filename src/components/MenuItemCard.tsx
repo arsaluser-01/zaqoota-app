@@ -74,7 +74,7 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
             {item.offer?.title && <div className="mt-1"><OfferBadge title={item.offer.title} /></div>}
           </div>
 
-          {(onToggleFavorite || (onAddToCart && onUpdateQuantity)) && <div className="ms-auto flex items-center gap-0.5">
+          {(onToggleFavorite || (onAddToCart && onUpdateQuantity)) && <div data-dish-actions className="ms-auto flex items-center gap-0.5">
             {onToggleFavorite && <DishFavoriteButton name={item.name} pressed={isFavorite} onToggle={() => onToggleFavorite(item)} />}
             {onAddToCart && onUpdateQuantity && <MenuQuantityControls item={item} quantity={quantity} onAdd={onAddToCart} onUpdate={onUpdateQuantity} />}
           </div>}

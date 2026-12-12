@@ -14,12 +14,14 @@ const item: MenuItem = { id: 'sample', category_id: 'mains', name, name_ur:name,
 const shared = { item, currency: 'PKR', onClick: vi.fn(), onToggleFavorite: vi.fn(), isFavorite: true };
 
 describe('dish title and favorite layout', () => {
-  it('puts the favorite into the list title flow instead of overlaying RTL text', () => {
+  it('keeps the list favorite in its own action row instead of overlaying RTL text', () => {
     const html = renderToStaticMarkup(<div dir="rtl"><MenuItemCard {...shared} /></div>);
     const titleRow = html.match(/<div [^>]*data-dish-title-row[^>]*>(.*?)<\/div>/)?.[1];
     expect(titleRow).toContain(name);
-    expect(titleRow).toContain('aria-pressed="true"');
-    expect(titleRow).toContain('h-11 w-11 shrink-0');
+    expect(titleRow).not.toContain('aria-pressed');
+    const actions = html.match(/<div [^>]*data-dish-actions[^>]*>(.*?)<\/div>/)?.[1];
+    expect(actions).toContain('aria-pressed="true"');
+    expect(actions).toContain('h-11 w-11 shrink-0');
     expect(titleRow).toContain('min-w-0 flex-1');
     expect(titleRow).not.toContain('absolute');
   });
