@@ -15,7 +15,7 @@ it('uses one icon-only touch target with a localized accessible name', () => {
       <MenuQuantityControls item={item} quantity={0} onAdd={onAdd} onUpdate={onUpdate} />
     </MenuLanguageProvider>);
     expect(html).toContain('aria-label="' + getMenuCopy(language)('Add {dish} to order preview', { dish: item.name }) + '"');
-    expect(html).toMatch(/<button[^>]*size-11[^>]*><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*<\/svg><\/button>/);
+    expect(html).toMatch(/<button[^>]*size-11[^>]*><span[^>]*size-8[^>]*><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*<\/svg><\/span><\/button>/);
   }
 });
 

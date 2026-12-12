@@ -1,3 +1,4 @@
+import { DishQuickFacts } from './DishQuickFacts';
 import { useMenuCopy } from '../lib/menuCopy';
 import { menuTextAttributes } from '../lib/menuLanguage';
 import { MenuQuantityControls } from './MenuQuantityControls';
@@ -63,22 +64,14 @@ export const MenuItemGridCard: React.FC<MenuItemGridCardProps> = ({
           </p>
         )}
 
-        {(item.portion_size || (typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0)) && (
-          <div className="flex items-center gap-1 text-xs text-[#636D64] dark:text-[#9BA69C] mt-1 font-medium flex-wrap break-words">
-            {item.portion_size && <span>{item.portion_size}</span>}
-            {item.portion_size && typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0 && <span>•</span>}
-            {typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0 && (
-              <span>~{item.preparation_time_minutes}m</span>
-            )}
-          </div>
-        )}
+        <DishQuickFacts item={item} />
       </div>
 
       {/* Bottom Price & Add Control */}
       <div className="pt-2 mt-2 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 flex flex-wrap items-end gap-x-2 gap-y-1.5">
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-1 text-xs font-extrabold text-[#735524] dark:text-[#C5A059] sm:text-sm">
-            <DisplayOfferPrice price={Number(item.price)} offer={item.offer} />
+            <DisplayOfferPrice price={Number(item.price)} offer={item.offer} prominent />
           </div>
           {item.offer?.title && <div className="mt-1"><OfferBadge title={item.offer.title} /></div>}
         </div>

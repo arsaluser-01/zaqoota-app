@@ -1,7 +1,7 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { bundleArtwork, MenuOffers } from './MenuOffers';
+import { BundleContents, DisplayOfferPrice, bundleArtwork, MenuOffers } from './MenuOffers';
 import type { OfferSnapshot } from '../lib/offers';
 import type { MenuItem } from '../types/menu';
 
@@ -84,4 +84,15 @@ describe('offers in the full menu', () => {
       expect(renderToStaticMarkup(<MenuOffers snapshot={current} dishes={items} inMenu={inMenu} {...actions} />)).toBe('');
     }
   });
+});
+
+it('makes the current offer price stronger and renders bundle quantities separately from names', () => {
+  const html = renderToStaticMarkup(<DisplayOfferPrice price={750} offer={dish.offer} prominent />);
+  expect(html).toMatch(/<del[^>]*>.*900.*<\/del>.*font-extrabold[^>]*>.*750/);
+  const bundle = renderToStaticMarkup(<BundleContents contents={[{name:'Chicken Biryani',quantity:1},{name:'Fermented Lemonade',quantity:2}]} showHeading />);
+  expect(bundle).toContain('Included in this offer');
+  expect(bundle).toContain('Chicken Biryani');
+  expect(bundle).toContain('Fermented Lemonade');
+  expect(bundle).toContain('2 included');
+  expect(bundle).not.toContain('×');
 });

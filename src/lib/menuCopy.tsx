@@ -2,6 +2,11 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "Original price {price}": "اصل قیمت {price}",
+  "About {minutes} min prep": "تیاری میں تقریباً {minutes} منٹ",
+  "Included in this offer": "اس آفر میں شامل",
+  "{count} included": "تعداد: {count}",
+
   "All": "سب",
   "Close dialog": "ونڈو بند کریں",
   "Loading menu...": "مینو لوڈ ہو رہا ہے…",
