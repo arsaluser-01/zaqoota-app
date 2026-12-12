@@ -50,7 +50,7 @@ export function BundleContents({ contents, showHeading = false, language }: {
 }
 
 /** Reuse up to three current dish posters; stale, duplicate and hidden items cannot contribute media. */
-export function bundleArtwork(bundle: BundleOffer, available: ReadonlyMap<string, MenuItem>): string[] {
+function linkedBundleArtwork(bundle: BundleOffer, available: ReadonlyMap<string, MenuItem>) {
   const paths = new Set<string>();
   for (const component of bundle.contents) {
     const dish = component.id ? available.get(component.id) : undefined;
@@ -59,14 +59,28 @@ export function bundleArtwork(bundle: BundleOffer, available: ReadonlyMap<string
     if (poster) paths.add(poster);
     if (paths.size === 3) break;
   }
-  return paths.size ? [...paths] : bundle.poster_path?.trim() ? [bundle.poster_path.trim()] : [];
+  return [...paths];
 }
 
-function OfferArtwork({ paths }: { paths: string[] }) {
+export function bundleArtwork(bundle: BundleOffer, available: ReadonlyMap<string, MenuItem>) {
+  const linked = linkedBundleArtwork(bundle, available);
+  return linked.length ? linked : bundle.poster_path?.trim() ? [bundle.poster_path.trim()] : [];
+}
+
+function OfferArtwork({ paths, unpictured = 0, language = 'original' }: {
+  paths: string[]; unpictured?: number; language?: MenuLanguage;
+}) {
+  const tr = getMenuCopy(language);
   const sources: (string | null)[] = paths.length ? paths : [null];
-  return <div data-offer-artwork className="grid h-28 gap-1 overflow-hidden rounded-xl border border-[#C5A059]/25 sm:h-32"
-    style={{ gridTemplateColumns: `repeat(${sources.length}, minmax(0, 1fr))` }}>
-    {sources.map(path => <div className="min-w-0 overflow-hidden" key={path ?? 'placeholder'}><DishCardPhoto posterPath={path} /></div>)}
+  return <div data-offer-artwork className="relative overflow-hidden rounded-xl border border-[#C5A059]/25">
+    <div data-offer-photo-grid className={`grid h-28 gap-1 sm:h-32 ${sources.length === 3 ? 'grid-cols-2 grid-rows-2' :
+      sources.length === 2 ? 'grid-cols-2 grid-rows-1' : 'grid-cols-1 grid-rows-1'}`}>
+      {sources.map((path, index) => <div className={`min-h-0 min-w-0 overflow-hidden ${sources.length === 3 && index === 0 ? 'row-span-2' : ''}`}
+        key={path ?? 'placeholder'}><DishCardPhoto posterPath={path} /></div>)}
+    </div>
+    {unpictured > 0 && <span className="absolute bottom-2 end-2 max-w-[calc(100%-1rem)] rounded-md bg-[#152E2B] px-2 py-1 text-xs font-semibold leading-snug text-white">
+      {tr(unpictured === 1 ? '+{count} more dish' : '+{count} more dishes', {count: unpictured})}
+    </span>}
   </div>;
 }
 
@@ -105,11 +119,14 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
   };
   const bundleCards = bundles.map(bundle => {
         const item = bundleCartItem(bundle);
+        const photos = linkedBundleArtwork(bundle, byId);
+        const fallback = bundle.poster_path?.trim();
+        const unpictured = photos.length ? Math.max(0, bundle.contents.length - photos.length) : 0;
         return <article key={item.id} className={inMenu
           ? "min-w-0 space-y-2 rounded-2xl border border-[#E6E2D8] bg-white p-3 shadow-xs dark:border-[#2F3B32] dark:bg-[#1A201B]"
           : "min-w-0 space-y-2 rounded-2xl border border-[#C5A059]/45 p-3"}>
           <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C5A059]/20 text-[#7A5B22] dark:text-[#F3D48B]"><Gift className="h-5 w-5" aria-hidden="true" /></span><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{ur ? 'کھانے کا بنڈل' : 'Meal bundle'}</p><OfferBadge title={bundle.badge ?? undefined} /></div></div>{!inMenu && <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />}</div>
-          <OfferArtwork paths={bundleArtwork(bundle, byId)} />
+          <OfferArtwork paths={photos.length ? photos : fallback ? [fallback] : []} unpictured={unpictured} language={language} />
           <div className="flex items-center gap-3">
             <div className="min-w-0"><h3 className="break-words font-heading text-lg font-extrabold">{item.name}</h3><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{ur ? 'آرڈر کے لیے تیار مجموعہ' : 'A ready-to-order combination'}</p></div>
           </div>
