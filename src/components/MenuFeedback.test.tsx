@@ -26,6 +26,9 @@ describe('menu feedback', () => {
     const enabled = renderToStaticMarkup(<MenuFeedback code="test-kitchen" table="07" available />);
     expect(enabled).toContain('id="restaurant-feedback"');
     expect(enabled).toContain('Leave feedback');
+    expect(enabled).toContain('aria-haspopup="dialog"');
+    expect(enabled).toContain('<dialog');
+    expect(enabled).not.toMatch(/<dialog[^>]*\sopen(?:=|\s|>)/);
     expect(renderToStaticMarkup(<MenuFeedback code="test-kitchen" table="07" available={false} />)).toBe('');
   });
 

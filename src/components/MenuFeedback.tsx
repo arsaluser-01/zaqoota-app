@@ -1,9 +1,10 @@
+import { GuestVisitDialog } from './GuestVisitDialog';
 import { useMenuCopy } from '../lib/menuCopy';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { getExistingTableOrderAccessToken } from '../lib/tableOrderAccess';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ChevronDown, MessageSquare, Star } from 'lucide-react';
-import { feedbackIcon, primaryAction, quietAction, visitBody, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
+import { ChevronRight, MessageSquare, Star } from 'lucide-react';
+import { feedbackIcon, primaryAction, quietAction, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
 import {
   feedbackCategories, feedbackRatings, getFeedbackVisit, googleReviewUrl, isFeedbackAvailable, submitFeedback,
   getVerifiedFeedbackContext, submitVerifiedFeedback,
@@ -197,17 +198,20 @@ export function MenuFeedback({ code, table, available }: { code: string; table: 
   const verified=context?.scope===scope&&context.value.status==='ready'?context.value:null;
   const formKey=verified?`visit:${verified.visit_key}`:`menu:${code}:${table}`;
 
+  const dismiss = () => { setChecking(false); setOpen(false); };
+  const show = () => { setChecking(Boolean(table && orderToken)); setOpen(true); };
+
   return <section id="restaurant-feedback" tabIndex={-1} className={visitPanel + ' text-start'}>
-    <button type="button" aria-expanded={open} aria-controls={panelId} onClick={() => { if(open)setChecking(false);setOpen(value => !value); }}
+    <button type="button" aria-haspopup="dialog" aria-controls={panelId} onClick={show}
       className={visitTrigger}>
       <span className={feedbackIcon}><MessageSquare aria-hidden="true" className="size-5" /></span>
       <span className="min-w-0 flex-1">
         <strong className="block text-base">{tr("Leave feedback")}</strong>
         <span className={'block ' + visitSubtext}>{tr("Rate your visit privately")}</span>
       </span>
-      <ChevronDown aria-hidden="true" className={'size-5 shrink-0' + (open ? ' rotate-180' : '')} />
+      <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
     </button>
-    <div id={panelId} hidden={!open} className={visitBody}>
+    <GuestVisitDialog id={panelId} open={open} onDismiss={dismiss} title={tr("Leave feedback")}>
       {visitCheckError && <p role="status" className="text-sm">{tr("Couldn’t verify your order for waiter feedback.")} <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>{tr("Check again")}</button></p>}
       {verified?.already_sent
         ? <p role="status">{tr("Feedback for this visit was already sent.")}</p>
@@ -220,6 +224,6 @@ export function MenuFeedback({ code, table, available }: { code: string; table: 
             visit.current ||= getFeedbackVisit(code);
             return submitFeedback(code, table, request.current.id, visit.current, ratings, comment);
           }} />}
-    </div>
+    </GuestVisitDialog>
   </section>;
 }

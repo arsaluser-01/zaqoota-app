@@ -2,6 +2,8 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "All": "سب",
+  "Close dialog": "ونڈو بند کریں",
   "Loading menu...": "مینو لوڈ ہو رہا ہے…",
   "Menu layout switch": "مینو دکھانے کا انداز",
   "Switch to grid view": "مینو خانوں میں دیکھیں",

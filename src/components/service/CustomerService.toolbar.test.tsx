@@ -8,16 +8,15 @@ vi.mock('../../lib/supabase', () => ({ supabase: null }));
 vi.mock('../../lib/tableOrders', () => ({ getCustomerTableOrder: vi.fn() }));
 
 describe('guest table tools', () => {
-  it('keeps independent enabled shortcuts beside the initially collapsed order control', () => {
+  it('keeps post-visit links out of the table controls', () => {
     const html = renderToStaticMarkup(
-      <CustomerService code="qa" table="1" feedbackAvailable loyaltyAvailable
+      <CustomerService code="qa" table="1"
         orderStatus={renderToolbar => <CustomerOrderStatus code="qa" table="1" renderToolbar={renderToolbar} />} />,
     );
     expect(html).toContain('aria-expanded="false"');
-    expect(html).toContain('href="#restaurant-feedback"');
-    expect(html).toContain('href="#restaurant-loyalty"');
+    expect(html).not.toContain('href="#restaurant-feedback"');
+    expect(html).not.toContain('href="#restaurant-loyalty"');
     expect(html).not.toContain('Checking your table order');
-    expect(html.indexOf('href="#restaurant-feedback"')).toBeLessThan(html.indexOf('<div id='));
   });
 
   it('does not offer disabled features or invent an order for a menu without one', () => {

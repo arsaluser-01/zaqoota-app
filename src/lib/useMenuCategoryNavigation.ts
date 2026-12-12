@@ -22,8 +22,8 @@ export function scrollToMenuElement(element: HTMLElement) {
 }
 
 /** Choose the last section whose heading has reached the menu's reading line. */
-export function readingCategory(sections: ReadonlyArray<{ id: string; top: number }>, line: number): string | undefined {
-  let active = sections[0]?.id;
+export function readingCategory(sections: ReadonlyArray<{ id: string; top: number }>, line: number, beforeFirst = sections[0]?.id): string | undefined {
+  let active = beforeFirst;
   for (const section of sections) {
     if (section.top > line) break;
     active = section.id;
@@ -56,7 +56,8 @@ export function useMenuCategoryNavigation(
       const requested = target.current;
       if (requested?.scope === scope) {
         if (requested.y === undefined) {
-          const element = sectionIds.has(requested.id) ? document.getElementById(`category-${requested.id}`) : null;
+          const element = requested.id === '' ? document.getElementById('menu-main')
+            : sectionIds.has(requested.id) ? document.getElementById(`category-${requested.id}`) : null;
           if (element) {
             requested.deadline = performance.now() + 1500;
             requested.y = scrollToMenuElement(element);
@@ -77,7 +78,7 @@ export function useMenuCategoryNavigation(
       const sections = Array.from(document.querySelectorAll<HTMLElement>(menuSectionsSelector))
         .map(element => ({ id: element.dataset.menuCategorySection!, top: element.getBoundingClientRect().top }))
         .filter(section => sectionIds.has(section.id));
-      const next = readingCategory(sections, stickyMenuHeight() + readingGap + 4);
+      const next = readingCategory(sections, stickyMenuHeight() + readingGap + 4, '');
       if (next !== undefined) onActive(next);
     };
     const defer = () => { if (!frame) frame = window.requestAnimationFrame(sync); };

@@ -22,3 +22,11 @@ it('includes a readable focus outline for both themes and a reduced-motion scrol
   expect(html).toContain('dark:focus-visible:outline-[#EBCB81]');
   expect(html).toContain('motion-reduce:scroll-auto');
 });
+
+it('places All, Favorites, and Offers before venue categories in one rail', () => {
+  const html = renderToStaticMarkup(<CategoryBar categories={categories} activeCategoryId="" onSelectAll={select}
+    onSelectCategory={select} onSelectFavorites={select} hasOffers onSelectOffers={select} />);
+  const rail = html.slice(html.indexOf('id="menu-category-list"'));
+  expect(rail).toMatch(/aria-current="location"[^>]*>All</);
+  expect(rail).toMatch(/>All<.*>Favorites<.*>Offers<.*>Meals</);
+});

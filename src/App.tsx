@@ -32,7 +32,6 @@ import { fetchMenuRecommendations, shouldLoadMenuRecommendations } from './lib/r
 import { localizeMenu, menuTextAttributes, type MenuLanguage } from './lib/menuLanguage';
 import { MenuFeedback, useMenuFeedbackAvailability } from './components/MenuFeedback';
 import { MenuLoyalty } from './components/MenuLoyalty';
-import { MenuVisitShortcuts } from './components/MenuVisitShortcuts';
 import { CartFloatingBar } from './components/CartFloatingBar';
 import { CartItem } from './types/cart';
 import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, removeAcknowledgedCartItems, calculateCartTotals, reconcileLocalCart, applyBundleUpgrade } from './lib/cart';
@@ -110,6 +109,7 @@ function Application() {
   useEffect(() => { setIsCartOpen(false); }, [route.type, route.code, route.itemId, route.tableId]);
   useLayoutEffect(() => {
     setOffersSelected(false);
+    setActiveCategoryId('');
     setCustomerSearchQuery('');
   }, [route.code]);
   useEffect(() => { setFavoritesSelected(false); }, [route.code, customerUserId]);
@@ -426,9 +426,6 @@ function Application() {
         setOfferSnapshot(snapshot);
         setMenuDataCode(route.code);
         setErrorType(null);
-        if (data.categories && data.categories.length > 0) {
-          setActiveCategoryId(data.categories[0].id);
-        }
         // Requirement: log 'menu_open' event
         logEvent(route.code, 'menu_open', route.tableId, null);
       }
@@ -561,10 +558,14 @@ function Application() {
     jumpToCategory(catId);
   };
 
-  const handleSelectOffers = () => {
-    setOffersSelected(true);
-    setFavoritesSelected(false);
+  const selectMenuView = (view: 'all' | 'favorites' | 'offers') => {
+    setOffersSelected(view === 'offers');
+    setFavoritesSelected(view === 'favorites');
     setCustomerSearchQuery('');
+    if (view === 'all') {
+      jumpToCategory('');
+      return;
+    }
     requestAnimationFrame(() => {
       const menu = document.getElementById('menu-main');
       if (menu) scrollToMenuElement(menu);
@@ -786,19 +787,16 @@ function Application() {
         language={menuLanguage}
         layoutControls={mobileLayoutControl}
         activeCategoryId={activeCategoryId}
+        onSelectAll={() => selectMenuView('all')}
         onSelectCategory={handleSelectCategory}
         searchQuery={customerSearchQuery}
         onSearchChange={(query) => { setCustomerSearchQuery(query); setOffersSelected(false); }}
         hasOffers={hasOffers}
         offersSelected={offersSelected}
-        onSelectOffers={handleSelectOffers}
+        onSelectOffers={() => selectMenuView('offers')}
         favoriteCount={customerFavorites.length}
         favoritesSelected={favoritesSelected}
-        onSelectFavorites={() => {
-          setCustomerSearchQuery('');
-          setOffersSelected(false);
-          setFavoritesSelected(value => !value);
-        }}
+        onSelectFavorites={() => selectMenuView('favorites')}
       />
       {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-[#C5A059]/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-[#242D26] dark:text-[#EADCB9]">{favoriteSyncError}</p>}
 
@@ -808,8 +806,6 @@ function Application() {
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
               menuItems={translatedMenu.items} onOpenPaidWater={openDish}
-              feedbackAvailable={feedbackAvailable}
-              loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
               orderStatus={route.code.toLowerCase() !== 'demo'
                 ? renderToolbar => route.tableId ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} renderToolbar={renderToolbar}
                   loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}
@@ -817,8 +813,6 @@ function Application() {
             />
           </Suspense>
         )}
-        {!route.tableId && <MenuVisitShortcuts feedback={feedbackAvailable}
-          rewards={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code} />}
         {hasSavedBrowseDraft && (
           <p className="rounded-xl border border-[#D9C99F] p-3 text-sm">
             {tr("A saved menu draft is kept separately from this table.")}{' '}
@@ -927,7 +921,7 @@ function Application() {
 
         <div className="mx-auto grid max-w-3xl gap-2 empty:hidden sm:has-[>:nth-child(2)]:grid-cols-2">
           <MenuLoyalty key={route.code} code={route.code} onAvailabilityChange={setLoyaltyAvailability} />
-          <MenuFeedback key={route.code} code={route.code} table={route.tableId} available={feedbackAvailable} />
+          <MenuFeedback key={cartScope} code={route.code} table={route.tableId} available={feedbackAvailable} />
         </div>
 
         {/* Quiet heritage footer */}

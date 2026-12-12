@@ -1,13 +1,14 @@
+import { GuestVisitDialog } from './GuestVisitDialog';
 import { useMenuCopy } from '../lib/menuCopy';
-import React, { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Gift } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { ChevronRight, Gift } from 'lucide-react';
 import {
   isLoyaltyCredential, loyaltyButton, loyaltyField, presentCard, readCard, readCustomerLoyaltyHistory,
   type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
 } from '../lib/loyalty';
 
 import LoyaltyCodeCard from './LoyaltyCodeCard';
-import { primaryAction, quietAction, visitBody, visitIcon, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
+import { primaryAction, quietAction, visitIcon, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
 
 export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
   program: Program; restaurant: string; balance: number; currency: string; joined?: boolean;
@@ -45,25 +46,26 @@ export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }
   </ol>;
 }
 
-export function LoyaltyEntrySummary({ program, memberBalance }: { program: Program; memberBalance: number | null }) {
+export function LoyaltyEntrySummary({ program, memberBalance, dialogId, onOpen }: { program: Program; memberBalance: number | null; dialogId?: string; onOpen?: () => void }) {
   const tr = useMenuCopy();
   const label = memberBalance === null ? program.reward
     : memberBalance >= program.target ? tr('You have a reward to claim')
     : tr('{balance} of {target} stamps', {balance: memberBalance, target: program.target});
-  return <summary className={visitTrigger}>
+  return <button type="button" aria-haspopup="dialog" aria-controls={dialogId} onClick={onOpen} className={visitTrigger}>
     <span className={visitIcon}><Gift aria-hidden="true" className="size-5" /></span>
     <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
       <strong className="block text-base">{tr("Restaurant rewards")}</strong>
       <span className={'block ' + visitSubtext}><bdi>{label}</bdi></span>
     </span>
-    <ChevronDown aria-hidden="true" className="size-5 shrink-0 group-open:rotate-180" />
-  </summary>;
+    <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
+  </button>;
 }
 
 export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
   const tr = useMenuCopy();
   const key = 'zaqoota-loyalty:' + code;
-  const disclosure = useRef<HTMLDetailsElement>(null);
+  const dialogId = useId();
+  const [open, setOpen] = useState(false);
   const credential = useRef<string | null>(null);
   const pendingJoin = useRef<string | null>(null);
   // A confirmed card refresh replaces the activity feed, including in-flight pages.
@@ -162,22 +164,25 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     if (!available) return;
     const onRequest = (event: Event) => {
       if (!(event instanceof CustomEvent) || event.detail?.code !== code) return;
-      const panel = disclosure.current;
-      if (!panel) return;
-      panel.open = true;
-      panel.focus();
-      panel.scrollIntoView?.({ block: 'nearest' });
+      setOpen(true);
       if (card?.member && !busy) void run(() => generate('award'), 'Could not create a stamp code.');
     };
+    const show = () => setOpen(true);
+    const onHash = () => { if (location.hash === '#restaurant-loyalty') show(); };
     window.addEventListener('foodlantern:show-visit-stamp', onRequest);
-    return () => window.removeEventListener('foodlantern:show-visit-stamp', onRequest);
+    window.addEventListener('hashchange', onHash);
+    onHash();
+    return () => {
+      window.removeEventListener('foodlantern:show-visit-stamp', onRequest);
+      window.removeEventListener('hashchange', onHash);
+    };
   }, [available, code, card?.member, busy]);
 
   if (!card || !available) return null;
   const member = card.member;
-  return <details ref={disclosure} id="restaurant-loyalty" tabIndex={-1} className={visitPanel + ' group text-start'}>
-    <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} />
-    <div className={visitBody}>
+  return <section id="restaurant-loyalty" className={visitPanel + ' text-start'}>
+    <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} dialogId={dialogId} onOpen={() => setOpen(true)} />
+    <GuestVisitDialog id={dialogId} open={open} onDismiss={() => { setOpen(false); setShowBackup(false); }} title={tr("Restaurant rewards")}>
     {member && <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member.balance} currency={card.currency} />}
     {member ? <>
       <p className="text-sm">{tr("Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.")}</p>
@@ -240,6 +245,6 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
       </details>}
     </>}
     {message && <p className="text-sm" role="status">{tr(message)}</p>}
-    </div>
-  </details>;
+    </GuestVisitDialog>
+  </section>;
 }

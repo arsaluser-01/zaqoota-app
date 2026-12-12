@@ -12,3 +12,8 @@ describe('reading position for the menu category rail', () => {
    expect(readingCategory([],98)).toBeUndefined();
  });
 });
+
+it('keeps All active before the first visible heading when requested', () => {
+  expect(readingCategory([{ id: 'starters', top: 200 }], 100, '')).toBe('');
+  expect(readingCategory([{ id: 'starters', top: 100 }], 100, '')).toBe('starters');
+});

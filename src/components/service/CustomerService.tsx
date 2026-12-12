@@ -1,6 +1,6 @@
 import { useMenuCopy } from '../../lib/menuCopy';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { Bell, Gift, MessageSquare } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { actions, button, isServiceActionDisabled, parsePendingServiceTokens, parseServiceTokens, serializeServiceTokens, statuses, type ServiceKind, type Receipt } from './service';
@@ -20,7 +20,6 @@ function isReceipt(value: unknown): value is Receipt {
 
 const requestSent = 'Request sent. You can ask for another kind of help while it is being handled.';
 const tableShortcut = 'inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-center text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
-const secondaryTableShortcut = tableShortcut + ' border-[#D9C99F] text-[#253B31] hover:bg-[#F6E8C3] dark:border-[#59634B] dark:text-[#F5E5B9] dark:hover:bg-[#323E33]';
 export function completedServiceCounts(receipts: readonly Receipt[]) {
   const counts = new Map<ServiceKind, number>();
   for (const row of receipts) if (row.status === 'completed') counts.set(row.kind, (counts.get(row.kind) ?? 0) + 1);
@@ -28,9 +27,8 @@ export function completedServiceCounts(receipts: readonly Receipt[]) {
 }
 const requestName = (kind: ServiceKind) => kind === 'water' ? 'Complimentary water' : actions[kind];
 
-export default function CustomerService({ code, table, orderStatus, feedbackAvailable = false, loyaltyAvailable = false, menuItems = [], onOpenPaidWater }: {
+export default function CustomerService({ code, table, orderStatus, menuItems = [], onOpenPaidWater }: {
   code: string; table: string; orderStatus?: ReactNode | ((renderToolbar: (orderButton: ReactNode) => ReactNode) => ReactNode);
-  feedbackAvailable?: boolean; loyaltyAvailable?: boolean;
   menuItems?: MenuItem[]; onOpenPaidWater?: (id: MenuItem['id']) => void;
 }) {
   const tr = useMenuCopy();
@@ -286,9 +284,9 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
   const history = tokens.map(token => ({ token, receipt: receipts[token] })).filter(row => Boolean(row.receipt));
   const expired = history.filter(({ receipt }) => receipt?.status === 'expired').length;
   const finished = completedServiceCounts(history.flatMap(({ receipt }) => receipt ? [receipt] : []));
-  if (!orderStatus && !available && !feedbackAvailable && !loyaltyAvailable && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
+  if (!orderStatus && !available && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
 
-  const renderToolbar = (orderButton?: ReactNode) => <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+  const renderToolbar = (orderButton?: ReactNode) => <div className="grid max-w-lg grid-cols-2 gap-2">
     {orderButton}
     {available && <button type="button" className={tableShortcut + ' border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
       aria-expanded={open} aria-controls={requestsId} onClick={() => setOpen(!open)}>
@@ -298,21 +296,7 @@ export default function CustomerService({ code, table, orderStatus, feedbackAvai
         <span className="col-start-1 row-start-1">{open ? tr("Hide requests") : tr("Request service")}</span>
       </span>
     </button>}
-    {feedbackAvailable && <a className={secondaryTableShortcut} href="#restaurant-feedback"
-      onClick={() => {
-        window.dispatchEvent(new Event('foodlantern:open-visit-feedback'));
-        document.getElementById('restaurant-feedback')?.focus({ preventScroll: true });
-      }}>
-      <MessageSquare aria-hidden="true" className="size-4 shrink-0" /> <span>{tr("Feedback")}</span>
-    </a>}
-    {loyaltyAvailable && <a className={secondaryTableShortcut} href="#restaurant-loyalty"
-      onClick={() => {
-        // Open the card without automatically creating a loyalty credential.
-        const panel = document.querySelector<HTMLDetailsElement>('details#restaurant-loyalty');
-        if (panel) { panel.open = true; panel.focus({ preventScroll: true }); }
-      }}>
-      <Gift aria-hidden="true" className="size-4 shrink-0" /> <span>{tr("Rewards")}</span>
-    </a>}
+
   </div>;
 
   return (
