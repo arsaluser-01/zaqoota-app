@@ -94,7 +94,7 @@ function Application() {
   const { favorites: customerFavorites, message: favoriteSyncError, toggle: handleToggleFavorite } =
     useCustomerFavorites(route.code, customerUserId);
   const [favoritesSelected, setFavoritesSelected] = useState(false);
-  const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('list');
+  const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('grid');
   const cartScope = localCartScope(route.code, route.tableId);
   const cartScopeRef = useRef(cartScope);
   cartScopeRef.current = cartScope;
