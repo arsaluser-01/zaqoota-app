@@ -1,5 +1,6 @@
 import { getMenuCopy, MenuLanguageProvider } from './lib/menuCopy';
 import { CURRENCY_CODE } from './lib/currency';
+import { readGuestPalette, storeGuestPalette, type GuestPalette } from './lib/guestPalette';
 import { parseRoute, type RouteInfo } from './lib/routes';
 /**
  * @license
@@ -95,6 +96,11 @@ function Application() {
     useCustomerFavorites(route.code, customerUserId);
   const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('grid');
+  const [guestPalette, setGuestPalette] = useState<GuestPalette>(readGuestPalette);
+  const changeGuestPalette = (palette: GuestPalette) => {
+    setGuestPalette(palette);
+    storeGuestPalette(palette);
+  };
   const cartScope = localCartScope(route.code, route.tableId);
   const cartScopeRef = useRef(cartScope);
   cartScopeRef.current = cartScope;
@@ -779,13 +785,15 @@ function Application() {
   return (
     <MenuLanguageProvider language={menuLanguage}>
     <div lang={menuLanguage === 'ur' ? 'ur' : 'en'} dir={menuLanguage === 'ur' ? 'rtl' : 'ltr'}
-      className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-24 transition-colors">
-      {/* Sticky Branding Header with Overlaid Identity & Top-Right Theme Toggle */}
+      data-guest-palette={guestPalette} className="guest-menu pb-24 transition-colors">
+      {/* Restaurant identity and guest appearance controls. */}
       <Header
         restaurant={menuData.restaurant}
         tableId={route.tableId}
         hasUrdu
         language={menuLanguage}
+        guestPalette={guestPalette}
+        onGuestPaletteChange={changeGuestPalette}
         onToggleLanguage={() => {
           setLanguageSelection({ code: route.code, language: menuLanguage === 'ur' ? 'original' : 'ur' });
           setCustomerSearchQuery('');
@@ -814,7 +822,9 @@ function Application() {
       {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-[#C5A059]/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-[#242D26] dark:text-[#EADCB9]">{favoriteSyncError}</p>}
 
       {/* Menu Categories and Dishes */}
-      <main id="menu-main" className="menu-container space-y-3 pt-3 md:space-y-6 md:pt-4">
+      <main id="menu-main" className="menu-container pt-3 md:pt-4">
+        <div className="fl-guest-grid">
+        <div className="fl-visit-rail">
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
@@ -826,6 +836,8 @@ function Application() {
             />
           </Suspense>
         )}
+        </div>
+        <div className="min-w-0 space-y-3 md:space-y-6">
         {hasSavedBrowseDraft && (
           <p className="rounded-xl border border-[#D9C99F] p-3 text-sm">
             {tr("A saved menu draft is kept separately from this table.")}{' '}
@@ -901,6 +913,8 @@ function Application() {
           </div>
           <p>{tr("Tap any dish to preview in 3D and Augmented Reality")}</p>
         </footer>
+        </div>
+        </div>
       </main>
 
       {route.type === 'dish' && selectedItem && (

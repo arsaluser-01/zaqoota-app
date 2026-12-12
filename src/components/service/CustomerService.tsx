@@ -286,9 +286,9 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   const finished = completedServiceCounts(history.flatMap(({ receipt }) => receipt ? [receipt] : []));
   if (!orderStatus && !available && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
 
-  const renderToolbar = (orderButton?: ReactNode) => <div className="grid max-w-lg grid-cols-2 gap-2">
+  const renderToolbar = (orderButton?: ReactNode) => <div className="fl-table-actions grid max-w-lg grid-cols-2 gap-2">
     {orderButton}
-    {available && <button type="button" className={tableShortcut + ' border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
+    {available && <button type="button" className={tableShortcut + ' fl-primary border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
       aria-expanded={open} aria-controls={requestsId} onClick={() => setOpen(!open)}>
       <Bell aria-hidden="true" className="size-4 shrink-0" />
       <span className="grid text-xs sm:text-sm">
@@ -322,7 +322,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
         </ul>
       </details>}
       <div id={requestsId} hidden={!available || !open}>
-        {available && open && <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {available && open && <div className="fl-service-actions grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Object.entries(actions).map(([kind, label]) => {
           const serviceKind = kind as ServiceKind;
           if (serviceKind === 'water' && !canRequestWater) return null;

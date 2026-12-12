@@ -3,7 +3,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
 import { ThemeToggle } from './ThemeToggle';
-import { UtensilsCrossed, Share2, Check, Sparkles, UserRound } from 'lucide-react';
+import { guestPalettes, parseGuestPalette, type GuestPalette } from '../lib/guestPalette';
+import { UtensilsCrossed, Share2, Check, Flame, UserRound } from 'lucide-react';
 
 interface HeaderProps {
   restaurant: Restaurant;
@@ -12,9 +13,11 @@ interface HeaderProps {
   language?: 'original' | 'ur';
   onToggleLanguage?: () => void;
   onOpenCustomerAccount?: () => void;
+  guestPalette?: GuestPalette;
+  onGuestPaletteChange?: (palette: GuestPalette) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage, onOpenCustomerAccount }) => {
+export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = false, language = 'original', onToggleLanguage, onOpenCustomerAccount, guestPalette = 'olive', onGuestPaletteChange }) => {
   const tr = getMenuCopy(language);
   const [logoError, setLogoError] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<{ url: string; copied: boolean } | null>(null);
@@ -82,94 +85,61 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
     if (current()) setShareFeedback({ url, copied });
   };
 
-  const heroBackground =
-    coverUrl ||
-    'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=1200&q=80';
-
+  const tool = "inline-flex h-11 min-w-11 items-center justify-center rounded-xl border px-2.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+  const guest = language === 'ur';
+  const paletteLabel = guest ? 'مینو کے رنگ' : 'Menu colors';
+  const contentLanguage = language === 'ur' ? 'ur' : 'en';
   return (
-    <header className="relative w-full bg-[#FAF8F5] dark:bg-[#1A201B] border-b border-[#E6E2D8] dark:border-[#2F3B32] transition-colors">
-      {/* A muted cover fades into the identity surface instead of ending abruptly. */}
-      <div className="relative h-14 sm:h-24 lg:h-28 overflow-hidden bg-[#FAF8F5] dark:bg-[#1A201B]">
-        <div
-          className="absolute inset-0 bg-cover bg-center opacity-45 saturate-75 dark:opacity-40"
-          style={{ backgroundImage: `url("${heroBackground}")` }}
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#FAF8F5]/10 via-[#FAF8F5]/30 to-[#FAF8F5] dark:from-[#1A201B]/10 dark:via-[#1A201B]/30 dark:to-[#1A201B]"
-          aria-hidden="true"
-        />
-
-        <div className="menu-container relative flex items-center justify-end gap-2 pt-2 sm:justify-between sm:pt-4">
-          <div className="hidden min-h-[36px] max-w-[42%] items-center gap-2 rounded-full bg-white/95 px-3 py-2 text-xs font-semibold text-[#283618] shadow-sm backdrop-blur-md dark:bg-[#1A201B]/95 dark:text-[#EADCB9] sm:inline-flex sm:max-w-[55%]">
-            {tableId ? (
-              <>
-                <UtensilsCrossed className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{tr('Table {table}', {table: tableId})}</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span className="truncate">{brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
-              </>
-            )}
-          </div>
-
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            {hasUrdu && onToggleLanguage && (
-              <button
-                type="button"
-                onClick={onToggleLanguage}
-                className="flex h-11 min-w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] px-2.5 text-xs font-bold text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-                aria-label={language === 'ur' ? 'مینو انگریزی میں دیکھیں' : 'Switch menu language to Urdu'}
-                title={language === 'ur' ? 'English' : 'اردو'}
-              >
-                <span lang={language === 'ur' ? 'en' : 'ur'}>{language === 'ur' ? 'English' : 'اردو'}</span>
-              </button>
-            )}
-            {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-              aria-label={tr("Customer account")} title={tr("Customer account")}><UserRound className="h-4 w-4" aria-hidden="true" /></button>}
-            <button
-              type="button"
-              onClick={handleShare}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E6E2D8] bg-[#FAF8F5] text-[#283618] shadow-sm transition-colors hover:bg-white hover:border-[#C5A059] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] cursor-pointer dark:border-[#C5A059]/40 dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:bg-[#242D26]"
-              aria-label={tr("Share menu")}
-              title={tr("Share menu")}
-            >
-              {shareResult?.copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
-            </button>
-            <ThemeToggle className="h-11 w-11 shadow-sm" />
-          </div>
+    <header className="menu-container relative pt-2 sm:pt-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+        <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
+          <span className="fl-menu-logo flex size-8 shrink-0 items-center justify-center rounded-lg"><Flame className="size-4" aria-hidden="true" /></span>
+          <bdi lang="en">FoodLantern</bdi>
         </div>
+        {onGuestPaletteChange && <label className="flex min-w-0 items-center gap-2 text-xs font-bold">
+          <span className="fl-muted hidden sm:inline">{paletteLabel}</span>
+          <select value={guestPalette} aria-label={paletteLabel} onChange={event => onGuestPaletteChange(parseGuestPalette(event.target.value))}
+            className="fl-select min-h-11 max-w-[52vw] rounded-xl border px-2.5 text-sm font-bold">
+            {guestPalettes.map(palette => <option key={palette.id} value={palette.id} lang={contentLanguage}>{guest ? palette.urdu : palette.name}</option>)}
+          </select>
+        </label>}
       </div>
 
-      <div className="menu-container relative flex items-center gap-3 pb-2.5 pt-0 sm:gap-4 sm:pb-4">
-        <div className="relative shrink-0">
-          {logoUrl && !logoError ? (
-            <img
-              src={logoUrl}
-              alt={restaurant.name + ' logo'}
-              className="h-11 w-11 sm:h-14 sm:w-14 rounded-2xl bg-[#EEF3E9] object-cover dark:bg-[#242D26]"
-              onError={() => setLogoError(true)}
-            />
-          ) : (
-            <div className="flex h-11 w-11 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">
-              <UtensilsCrossed className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
-            </div>
-          )}
+      <div className="fl-hero relative isolate rounded-2xl bg-[#283618] px-3.5 pb-4 pt-2.5 text-[#FAF8F5] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
+        {coverUrl && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          <div className="absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
+        </div>}
+
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="fl-hero-accent inline-flex min-w-0 max-w-full items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest">
+            <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
+            <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
+          </div>
+          <div className="ms-auto flex flex-wrap items-center gap-1.5">
+            {hasUrdu && onToggleLanguage && <button type="button" onClick={onToggleLanguage} className={tool}
+              aria-label={guest ? 'مینو انگریزی میں دیکھیں' : 'Switch menu language to Urdu'} title={guest ? 'English' : 'اردو'}>
+              <span lang={guest ? 'en' : 'ur'}>{guest ? 'English' : 'اردو'}</span>
+            </button>}
+            {onOpenCustomerAccount && <button type="button" onClick={onOpenCustomerAccount} className={tool}
+              aria-label={tr("Customer account")} title={tr("Customer account")}><UserRound className="size-4" aria-hidden="true" /></button>}
+            <button type="button" onClick={handleShare} className={tool} aria-label={tr("Share menu")} title={tr("Share menu")}>
+              {shareResult?.copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
+            </button>
+            <ThemeToggle className="h-11 w-11" />
+          </div>
         </div>
 
-        <div className="min-w-0 flex-1">
-          <h1 className="font-heading text-lg sm:text-xl lg:text-2xl font-extrabold leading-tight tracking-tight text-[#283618] dark:text-[#F5F2EB] break-words">
-            {restaurant.name}
-          </h1>
-          <p className="mt-0.5 text-xs sm:text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C] break-words line-clamp-1">
-            {tableId && <span className="me-2 inline-block font-semibold sm:hidden">{tr('Table {table}', {table: tableId})}</span>}{' '}
-            <span className={restaurant.slogan ? '' : tableId ? 'hidden sm:inline' : ''}>
+        <div className="mt-2.5 flex items-center gap-3 sm:mt-4">
+          {logoUrl && !logoError && <img src={logoUrl} alt={restaurant.name + ' logo'}
+            className="size-10 shrink-0 rounded-xl bg-white/90 object-cover sm:size-14" onError={() => setLogoError(true)} />}
+          <div className="min-w-0 flex-1">
+            <h1 className="fl-hero-copy break-words font-serif text-[clamp(1.75rem,6vw,4rem)] font-semibold leading-[1.06] tracking-tight">
+              <bdi>{restaurant.name}</bdi>
+            </h1>
+            <p className="fl-hero-copy mt-1 max-w-xl break-words text-xs leading-relaxed sm:mt-2 sm:text-base">
               {restaurant.slogan || (tableId ? tr("Interactive 3D Table Menu") : tr("Explore our menu"))}
-            </span>
-          </p>
+            </p>
+          </div>
         </div>
       </div>
 

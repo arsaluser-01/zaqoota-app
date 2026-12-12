@@ -35,11 +35,11 @@ export const MenuItemCard: React.FC<MenuItemCardProps> = ({
 
   return (
     <article
-      className="relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 sm:gap-3 sm:p-3 transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-start select-none group"
+      className="fl-card relative bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-2.5 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5 sm:gap-3 sm:p-3 transition-all active:scale-[0.99] cursor-pointer hover:border-[#C5A059]/60 dark:hover:border-[#C5A059]/60 shadow-xs text-start select-none group"
     >
       <button type="button" onClick={onClick} aria-label={tr('View details for {dish}', {dish: item.name})} className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] cursor-pointer" />
       {/* Dish Photo / Clean Placeholder */}
-      <div className="pointer-events-none relative size-[88px] sm:size-[104px] rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
+      <div className="fl-card-photo pointer-events-none relative size-[88px] sm:size-[104px] rounded-xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
         <DishCardPhoto posterPath={item.poster_path} />
 
         {has3D && (

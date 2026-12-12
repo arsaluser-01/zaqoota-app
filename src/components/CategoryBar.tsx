@@ -109,7 +109,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
     </button>;
   };
   const chip = (selected: boolean) =>
-    `min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${selected ? selectedControl : inactiveControl}`;
+    `fl-chip min-h-11 max-w-[70vw] shrink-0 rounded-full border px-3 text-sm font-semibold sm:max-w-[18rem] ${focusRing} ${selected ? selectedControl : inactiveControl}`;
   const allSelected = showActive && activeCategoryId === '';
   const readingOffers = showActive && activeCategoryId === menuOffersReadingId;
 
@@ -121,7 +121,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
           <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label={tr("Search dishes")}
             onChange={event => onSearchChange(event.target.value)}
             placeholder={tr("Search dishes")}
-            className="min-h-11 w-full rounded-xl border border-[#E6E2D8] bg-white ps-10 pe-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#9BA69C] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
+            className="fl-search min-h-11 w-full rounded-xl border border-[#E6E2D8] bg-white ps-10 pe-12 text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#9BA69C] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none" />
           {searchQuery && <button type="button" aria-label={tr("Clear search")}
             onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
             className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
