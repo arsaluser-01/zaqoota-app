@@ -4,7 +4,7 @@ import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
 import AttentionLane from './AttentionLane';
 import {acceptsWaiterAction,attentionStyles,laneForRequest,requestLanes,waiterOwnsRequest} from './waiterAttention';
 import FloorModeSettings from './FloorModeSettings';
-import { forStaffTable, staffRequestStatus } from './staffWorkspace';
+import { pickManagerAssignmentTable, forStaffTable, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -721,7 +721,7 @@ function ManagerOperations({ restaurantId, initialTable }: { restaurantId: strin
       setRosterNeedsReview(false);
       setWaiter('');
       setMessage('');
-      setTable(current => snapshot.tables.includes(current) ? current : initialTable ? '' : snapshot.tables[0] ?? '');
+      setTable(current => pickManagerAssignmentTable(snapshot.tables, current, initialTable));
       if (syncTiming && snapshot.escalation) {
         const { reminder_minutes, manager_minutes, critical_minutes } = snapshot.escalation;
         setRules({ reminder: reminder_minutes, manager: manager_minutes, critical: critical_minutes });
