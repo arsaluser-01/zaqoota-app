@@ -1,4 +1,4 @@
-import { staffOrderStatus, staffRequestStatus } from './staffWorkspace';
+import { submittedOrderCoverage, staffOrderStatus, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, CircleDollarSign, Clock3, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
@@ -103,9 +103,8 @@ function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders, onAss
         const tableRequests = openRequests.filter(request => request.table_key === table).sort((a, b) => a.created_at.localeCompare(b.created_at));
         const orders = session ? data.orders.filter(order => order.session_id === session.id) : [];
         const latestOrder = orders.sort((a, b) => b.batch_no - a.batch_no)[0];
-        const hasNewOrder = restaurant.role !== 'waiter' && orders.some(order => order.status === 'submitted');
-        const coverageUnknown = hasNewOrder && (!verifiedRoster || connection !== 'ready');
-        const needsCoverage = hasNewOrder && !coverageUnknown && !coveredTables.has(table);
+        const coverage = restaurant.role === 'waiter' ? null : submittedOrderCoverage(
+          orders, Boolean(verifiedRoster) && connection === 'ready', coveredTables.has(table));
         const assigned = staff?.find(member => member.tables.includes(table));
         return <article key={table} className="overflow-hidden rounded-3xl border border-[#E2E4DC] bg-white shadow-sm dark:border-[#354037] dark:bg-[#1A201B]">
           <header className={`flex items-start justify-between gap-3 border-b px-4 py-4 ${session ? 'border-emerald-900/10 bg-[#EFF4E9] dark:border-emerald-100/10 dark:bg-[#232C23]' : 'border-[#E6E2D8] bg-[#F8F7F3] dark:border-[#354037] dark:bg-[#202720]'}`}>
@@ -114,8 +113,8 @@ function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders, onAss
           </header>
           <div className="space-y-3 p-4">
             <p className="text-sm"><span className="text-[#687368] dark:text-[#AAB4AA]">Assigned to</span><strong className="ml-2">{assigned ? assigned.display_name || assigned.email : restaurant.role === 'waiter' ? 'You' : 'Unassigned'}</strong></p>
-            {(needsCoverage || coverageUnknown) && <div className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
-              <p className="font-bold">{needsCoverage ? 'New order needs staff coverage' : 'Order coverage could not be confirmed'}</p>
+            {coverage && <div className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
+              <p className="font-bold">{coverage === 'uncovered' ? 'New order needs staff coverage' : 'Order coverage could not be confirmed'}</p>
               <p>Review the assignment or open table orders to handle it yourself.</p>
               {onAssignments && <button type="button" className={button} onClick={() => onAssignments(table)}>Review table assignment</button>}
             </div>}
