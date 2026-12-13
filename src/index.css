@@ -159,26 +159,26 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 }
 
 
-/* Guest menu only. Staff, owner, platform admin and auth retain their own styling. */
+/* Guest menu only. Light palettes share creamy surfaces; accents and dark palettes remain distinct. */
 .guest-menu {
-  --gm-bg:#faf8f2; --gm-card:#fffdf8; --gm-text:#262c22; --gm-muted:#566151; --gm-border:#e6dfd1; --gm-soft:#eef0e6;
+  --gm-bg:#f5eddf; --gm-card:#fff9ed; --gm-text:#262c22; --gm-muted:#566151; --gm-border:#e6dfd1; --gm-soft:#eef0e6;
   --gm-on:#fffaf0; --gm-accent:#394d2c; --gm-hero:#263620; --gm-glow:#486038; --gm-gold:#f1ca80;
   min-height:100dvh; background-color:var(--gm-bg); color:var(--gm-text);
 }
 .guest-menu[data-guest-palette="lantern"] {
-  --gm-bg:#f6f4eb; --gm-card:#fffdf6; --gm-text:#152e2b; --gm-muted:#50645b; --gm-border:#dce3d6; --gm-soft:#e6efe6;
+  --gm-bg:#f4ede0; --gm-card:#fff9ee; --gm-text:#152e2b; --gm-muted:#50645b; --gm-border:#dce3d6; --gm-soft:#e6efe6;
   --gm-accent:#245146; --gm-hero:#122e28; --gm-glow:#31654f; --gm-gold:#f6c66a;
 }
 .guest-menu[data-guest-palette="clay"] {
-  --gm-bg:#fbf3ea; --gm-card:#fffbf5; --gm-text:#3c2416; --gm-muted:#70584a; --gm-border:#ebdacc; --gm-soft:#f8e6d9;
+  --gm-bg:#f8ebe0; --gm-card:#fff7ec; --gm-text:#3c2416; --gm-muted:#70584a; --gm-border:#ebdacc; --gm-soft:#f8e6d9;
   --gm-accent:#913e23; --gm-hero:#703019; --gm-glow:#ab5934; --gm-gold:#ffca92;
 }
 .guest-menu[data-guest-palette="blue"] {
-  --gm-bg:#f0f5f7; --gm-card:#fbfeff; --gm-text:#132d3d; --gm-muted:#496275; --gm-border:#d8e4ec; --gm-soft:#e3edf4;
+  --gm-bg:#f5efe3; --gm-card:#fffaf0; --gm-text:#132d3d; --gm-muted:#496275; --gm-border:#d8e4ec; --gm-soft:#e3edf4;
   --gm-accent:#205577; --gm-hero:#132e48; --gm-glow:#2b6580; --gm-gold:#f4ca87;
 }
 .guest-menu[data-guest-palette="plum"] {
-  --gm-bg:#faf2f8; --gm-card:#fffbff; --gm-text:#321e38; --gm-muted:#674b68; --gm-border:#e7d6e7; --gm-soft:#f2e4f1;
+  --gm-bg:#f6ede7; --gm-card:#fff8ef; --gm-text:#321e38; --gm-muted:#674b68; --gm-border:#e7d6e7; --gm-soft:#f2e4f1;
   --gm-accent:#733e76; --gm-hero:#3d214b; --gm-glow:#66365c; --gm-gold:#ffc890;
 }
 .dark .guest-menu {
@@ -259,3 +259,14 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 .guest-menu .fl-offer [data-offer-artwork] { border-color:var(--gm-border); }
 .guest-menu .fl-offer [data-offer-artwork]:not(:has(img)) > div { background:var(--gm-soft); color:var(--gm-muted); }
 .guest-menu [data-guest-visit-dialog] > header { background:var(--gm-card); }
+
+/* Extend light-theme cream to the guest's existing option and cart panels. */
+:where(.guest-menu:not(.dark *)) :is(dialog[aria-labelledby="dish-options-title"], #restaurant-feedback textarea, dialog[data-guest-visit-dialog] textarea) {
+  background-color:var(--gm-card);
+}
+:where(.guest-menu:not(.dark *)) dialog[aria-labelledby="cart-drawer-title"] .selection-drawer-shell {
+  background-color:var(--gm-bg);
+}
+:where(.guest-menu:not(.dark *)) dialog[aria-labelledby="cart-drawer-title"] .selection-drawer-shell > .shrink-0 {
+  background-color:var(--gm-card);
+}
