@@ -32,3 +32,15 @@ export const staffOrderStatus = {
   served: 'Served',
   cancelled: 'Cancelled',
 } satisfies Record<TableOrderBatch['status'], string>;
+
+export function submittedOrderCoverage(
+  orders: readonly Pick<TableOrderBatch, 'status'>[], current: boolean, covered: boolean,
+): 'unknown' | 'uncovered' | null {
+  if (!orders.some(order => order.status === 'submitted')) return null;
+  return !current ? 'unknown' : covered ? null : 'uncovered';
+}
+
+export function pickManagerAssignmentTable(tables: readonly string[], current: string, initialTable: string) {
+  if (tables.includes(current)) return current;
+  return initialTable ? '' : tables[0] ?? '';
+}
