@@ -1,4 +1,4 @@
-import { staffOrderStatus, staffRequestStatus } from './staffWorkspace';
+import { submittedOrderCoverage, staffOrderStatus, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, ChevronRight, CircleDollarSign, Clock3, UtensilsCrossed } from 'lucide-react';
 import { formatPrice } from '../../lib/currency';
@@ -10,11 +10,12 @@ import { button, isOpenServiceRequest, requestAgeMinutes, serviceRequestUrgency,
 
 type Session = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number };
 type Data = { orders: TableOrderBatch[]; sessions: Session[] };
-type StaffMember = { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; open_requests: number; availability?: string; active_sessions?: number; overdue_requests?: number; completed_recent?: number };
+type StaffMember = { id: string; email: string; display_name: string | null; role: 'waiter'; tables: string[]; coverage_tables?: string[]; open_requests: number; availability?: string; active_sessions?: number; overdue_requests?: number; completed_recent?: number };
 
 type Props = {
   restaurant: ServiceRestaurant; requests: ServiceRequest[]; staff: StaffMember[] | null;
   onAlerts: (table?: string) => void; onOrders: (table: string) => void;
+  onAssignments?: (table: string) => void; rosterCurrent?: boolean;
 };
 
 export default function StaffTableOverview(props: Props) {
@@ -22,7 +23,7 @@ export default function StaffTableOverview(props: Props) {
   return <StaffTableView key={JSON.stringify([id, role])} {...props} />;
 }
 
-function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders }: Props) {
+function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders, onAssignments, rosterCurrent }: Props) {
   const [data, setData] = useState<Data | null>(null);
   const [connection, setConnection] = useState<'loading' | 'ready' | 'retrying' | 'unavailable'>('loading');
   const [refreshGate] = useState(createOrderQueueRefreshGate);
@@ -78,6 +79,11 @@ function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders }: Pro
     assignedTables: staff?.flatMap(member => member.tables),
   });
 
+  const verifiedRoster = rosterCurrent && staff?.every(member =>
+    Array.isArray(member.coverage_tables) && ['available', 'break', 'off_shift'].includes(member.availability ?? ''));
+  const coveredTables = new Set(verifiedRoster ? staff?.flatMap(member =>
+    member.availability === 'available' ? member.coverage_tables ?? [] : []) : []);
+
   return <section className={restaurant.role === 'waiter' ? 'space-y-3 sm:space-y-5' : 'space-y-5'} aria-labelledby="staff-tables-title">
     <header className={`flex items-end justify-between gap-2 ${restaurant.role === 'waiter' ? '' : 'flex-wrap'}`}><div className="min-w-0"><p className={`text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D] ${restaurant.role === 'waiter' ? 'hidden sm:block' : ''}`}>{restaurant.role === 'waiter' ? 'Your section' : 'Floor overview'}</p><h2 id="staff-tables-title" className="mt-1 font-heading text-2xl font-extrabold">Tables</h2><p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connectionLabel}</p></div>
       <button type="button" className={button + ' inline-flex shrink-0 items-center gap-2'} onClick={() => onAlerts()}><Bell size={16} aria-hidden="true" /> Alerts <span className="rounded-full bg-[#F2E8CB] px-2 py-0.5 text-xs text-[#523E14] dark:bg-[#383221] dark:text-[#E4CB8B]">{openRequests.length}</span></button>
@@ -95,7 +101,10 @@ function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders }: Pro
       {rows.map(table => {
         const session = sessions.find(item => item.table_key === table);
         const tableRequests = openRequests.filter(request => request.table_key === table).sort((a, b) => a.created_at.localeCompare(b.created_at));
-        const latestOrder = session ? data?.orders.filter(order => order.session_id === session.id).sort((a, b) => b.batch_no - a.batch_no)[0] : undefined;
+        const orders = session ? data.orders.filter(order => order.session_id === session.id) : [];
+        const latestOrder = orders.sort((a, b) => b.batch_no - a.batch_no)[0];
+        const coverage = restaurant.role === 'waiter' ? null : submittedOrderCoverage(
+          orders, Boolean(verifiedRoster) && connection === 'ready', coveredTables.has(table));
         const assigned = staff?.find(member => member.tables.includes(table));
         return <article key={table} className="overflow-hidden rounded-3xl border border-[#E2E4DC] bg-white shadow-sm dark:border-[#354037] dark:bg-[#1A201B]">
           <header className={`flex items-start justify-between gap-3 border-b px-4 py-4 ${session ? 'border-emerald-900/10 bg-[#EFF4E9] dark:border-emerald-100/10 dark:bg-[#232C23]' : 'border-[#E6E2D8] bg-[#F8F7F3] dark:border-[#354037] dark:bg-[#202720]'}`}>
@@ -104,6 +113,11 @@ function StaffTableView({ restaurant, requests, staff, onAlerts, onOrders }: Pro
           </header>
           <div className="space-y-3 p-4">
             <p className="text-sm"><span className="text-[#687368] dark:text-[#AAB4AA]">Assigned to</span><strong className="ml-2">{assigned ? assigned.display_name || assigned.email : restaurant.role === 'waiter' ? 'You' : 'Unassigned'}</strong></p>
+            {coverage && <div className="space-y-1.5 rounded-xl border border-amber-500/30 bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">
+              <p className="font-bold">{coverage === 'uncovered' ? 'New order needs staff coverage' : 'Order coverage could not be confirmed'}</p>
+              <p>Review the assignment or open table orders to handle it yourself.</p>
+              {onAssignments && <button type="button" className={button} onClick={() => onAssignments(table)}>Review table assignment</button>}
+            </div>}
             {session ? <>
               <div className="grid grid-cols-2 gap-2"><div className="rounded-xl bg-[#F5F5F0] p-3 dark:bg-[#202720]"><p className="text-xs text-[#687368] dark:text-[#AAB4AA]">Session open</p><p className="mt-1 flex items-center gap-1.5 text-sm font-bold"><Clock3 size={14} aria-hidden="true" />{requestAgeMinutes(session.opened_at)} min</p></div><div className="rounded-xl bg-[#F5F5F0] p-3 dark:bg-[#202720]"><p className="text-xs text-[#687368] dark:text-[#AAB4AA]">Running estimate</p><p className="mt-1 flex items-center gap-1.5 text-sm font-bold"><CircleDollarSign size={15} aria-hidden="true" />{formatPrice(session.estimated_total)}</p></div></div>
               <p className="text-sm text-[#687368] dark:text-[#AAB4AA]">Latest order: <strong className="text-current">{latestOrder ? staffOrderStatus[latestOrder.status] : 'No submitted batches'}</strong></p>

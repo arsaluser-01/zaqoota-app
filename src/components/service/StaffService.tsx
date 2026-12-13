@@ -4,7 +4,7 @@ import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
 import AttentionLane from './AttentionLane';
 import {acceptsWaiterAction,attentionStyles,laneForRequest,requestLanes,waiterOwnsRequest} from './waiterAttention';
 import FloorModeSettings from './FloorModeSettings';
-import { forStaffTable, staffRequestStatus } from './staffWorkspace';
+import { pickManagerAssignmentTable, forStaffTable, staffRequestStatus } from './staffWorkspace';
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Bell, CheckCheck, ClipboardList, Clock3, LayoutGrid, ListTodo, Settings2, Utensils, Users, UserRoundCog } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -173,6 +173,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const [browserAlertTest, setBrowserAlertTest] = useState('');
   const [browserAlertResult, setBrowserAlertResult] = useState<'untested' | 'requested' | 'failed'>('untested');
   const [managerData, setManagerData] = useState<ManagerData | null>(null);
+  const [rosterCurrent, setRosterCurrent] = useState(false);
   const managerRead = useRef(0);
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [{ view, table: selectedTable }, setWorkspace] = useState<{ view: WorkspaceView; table: string }>({ view: 'tables', table: '' });
@@ -318,11 +319,19 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
     const request = ++managerRead.current;
     try {
       let { data, error } = await supabase!.rpc('foodlantern_manager_floor_roster', { p_restaurant: restaurant.id });
-      if (error?.code==='PGRST202') ({data,error}=await supabase!.rpc('service_manager_settings',{p_restaurant:restaurant.id}));
-      if (request === managerRead.current && !error && Array.isArray(data?.tables) && Array.isArray(data?.staff)) {
+      const legacy = error?.code === 'PGRST202';
+      if (legacy) ({ data, error } = await supabase!.rpc('service_manager_settings', { p_restaurant: restaurant.id }));
+      if (request !== managerRead.current) return;
+      if (!error && Array.isArray(data?.tables) && Array.isArray(data?.staff)) {
         setManagerData(data);
+        setRosterCurrent(!legacy);
+      } else {
+        if (error?.code === '42501') setManagerData(null);
+        setRosterCurrent(false);
       }
-    } catch { /* Preserve the last confirmed manager settings until another refresh. */ }
+    } catch {
+      if (request === managerRead.current) setRosterCurrent(false);
+    }
   }, [restaurant.id, restaurant.role]);
   useEffect(() => {
     void loadManagerData();
@@ -331,7 +340,13 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   useEffect(() => {
     if (restaurant.role === 'waiter') return;
     const timer = window.setInterval(() => { void loadManagerData(); }, 30000);
-    return () => window.clearInterval(timer);
+    const stopWake = listenForQueueWake(window, document, () => {
+      if (!document.hidden) void loadManagerData();
+    });
+    return () => {
+      stopWake();
+      window.clearInterval(timer);
+    };
   }, [loadManagerData, restaurant.role]);
 
   async function enableOrTestSound() {
@@ -570,10 +585,10 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           </section>}
           {closedRequests.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3"><summary className="cursor-pointer font-bold">Recent closed requests ({closedRequests.length})</summary>{closedRequests.map(renderRequest)}</details>}
         </div> : view === 'orders' ? null
-          : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
+          : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} rosterCurrent={rosterCurrent} onAssignments={table => navigateWorkspace('team', table)} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6">
             {restaurant.role === 'manager' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={onCoverageChanged} />}
-            <ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
+            <ManagerOperations key={JSON.stringify([restaurant.id, selectedTable])} restaurantId={restaurant.id} initialTable={selectedTable} /></div>
           : view === 'settings' && restaurant.owner ? <div className="space-y-4 p-4 sm:p-6"><Settings key={'owner-' + restaurant.id} restaurantId={restaurant.id} /></div>
           : view === 'shift' && restaurant.role === 'waiter' ? <div className="space-y-4 p-4 sm:p-6"><ShiftSummary requests={rows} userId={userId} restaurant={restaurant} onCoverageChanged={onCoverageChanged} /></div>
           : view === 'profile' && restaurant.role === 'waiter' ? <section aria-labelledby="waiter-profile-heading" className="space-y-4 p-4 sm:p-6">
@@ -669,14 +684,18 @@ function ShiftSummary({ requests, userId, restaurant, onCoverageChanged }: { req
   </section>;
 }
 
-function ManagerOperations({ restaurantId }: { restaurantId: string }) {
+function ManagerOperations({ restaurantId, initialTable }: { restaurantId: string; initialTable: string }) {
   const [data, setData] = useState<ManagerData | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [loadingRoster, setLoadingRoster] = useState(false);
   const [rosterNeedsReview, setRosterNeedsReview] = useState(false);
   const rosterLoading = useRef(false);
-  const [table, setTable] = useState('');
+  const assignmentHeading = useRef<HTMLHeadingElement>(null);
+  const [table, setTable] = useState(initialTable);
+  useEffect(() => {
+    if (initialTable) assignmentHeading.current?.focus();
+  }, [initialTable]);
   const [waiter, setWaiter] = useState('');
   const [rules, setRules] = useState({ reminder: 5, manager: 10, critical: 15 });
   const getRoster = useCallback(async () => {
@@ -702,7 +721,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       setRosterNeedsReview(false);
       setWaiter('');
       setMessage('');
-      setTable(current => snapshot.tables.includes(current) ? current : snapshot.tables[0] ?? '');
+      setTable(current => pickManagerAssignmentTable(snapshot.tables, current, initialTable));
       if (syncTiming && snapshot.escalation) {
         const { reminder_minutes, manager_minutes, critical_minutes } = snapshot.escalation;
         setRules({ reminder: reminder_minutes, manager: manager_minutes, critical: critical_minutes });
@@ -716,7 +735,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
       rosterLoading.current = false;
       setLoadingRoster(false);
     }
-  }, [getRoster]);
+  }, [getRoster, initialTable]);
   useEffect(() => { void load(); }, [load]);
 
   const staff = data?.staff ?? [];
@@ -820,7 +839,7 @@ function ManagerOperations({ restaurantId }: { restaurantId: string }) {
   }
 
   return <section className="space-y-5" aria-labelledby="manager-operations">
-    <header><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Service command</p><h2 id="manager-operations" className="mt-1 font-heading text-2xl font-extrabold">Team & assignments</h2><p className="mt-1 max-w-2xl text-sm text-[#636D64] dark:text-[#9BA69C]">Balance current table responsibility, open requests and staff availability. Assignment transfers are recorded in the staging audit history.</p></header>
+    <header><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Service command</p><h2 id="manager-operations" ref={assignmentHeading} tabIndex={-1} className="mt-1 font-heading text-2xl font-extrabold">Team & assignments</h2><p className="mt-1 max-w-2xl text-sm text-[#636D64] dark:text-[#9BA69C]">Balance current table responsibility, open requests and staff availability. Assignment transfers are recorded in the staging audit history.</p></header>
     {message && <p role="status" className="text-sm">{message}</p>}
     <button type="button" className={button} aria-disabled={busy || loadingRoster} onClick={() => {
       if (!busy && !loadingRoster && !rosterLoading.current) void load(!data);
