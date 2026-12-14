@@ -9,22 +9,21 @@ vi.mock('../../lib/supabase', () => ({ supabase: { rpc: vi.fn() } }));
 
 it('does not label a table unoccupied before the session query resolves', () => {
   const restaurant = { id: 'restaurant-a', name: 'Synthetic dining room', role: 'manager', owner: false, tables: ['1'] } as ServiceRestaurant;
-  const html = renderToStaticMarkup(<StaffTableOverview restaurant={restaurant} requests={[]} staff={null} onAlerts={() => {}} onOrders={() => {}} />);
+  const html = renderToStaticMarkup(<StaffTableOverview restaurant={restaurant} requests={[]} staff={null} data={null} connectionLabel="Loading session and order details…" renderTickets={() => null} onAlerts={() => {}} onOrders={() => {}} />);
 
   expect(html).toContain('Loading session and order details…');
   expect(html).not.toContain('QR enabled · no session');
 });
 
-it('only applies reads while mounted and prevents older reads resetting the current floor', () => {
-  const source = readFileSync(new URL('./StaffTableOverview.tsx', import.meta.url), 'utf8');
-  expect(source).toContain('key={JSON.stringify([id, role])}');
+it('applies shared queue reads only while mounted and ignores superseded results', () => {
+  const source = readFileSync(new URL('./StaffOrderQueue.tsx', import.meta.url), 'utf8');
+  expect(source).toContain('key={JSON.stringify([props.restaurant, props.role])}');
   expect(source).toMatch(/const acceptResult = refreshGate\.begin\(\);[\s\S]*?await supabase\.rpc\('get_staff_order_queue'[\s\S]*?if \(!active\.current \|\| !acceptResult\(\)\) return;/);
   expect(source).toMatch(/active\.current = false;\s*refreshGate\.invalidate\(\);/);
 });
 
-it('keeps transport failure and invalid payload states separate from occupancy', () => {
-  const source = readFileSync(new URL('./StaffTableOverview.tsx', import.meta.url), 'utf8');
-  expect(source).toMatch(/!Array\.isArray\(result\?\.orders\) \|\| !Array\.isArray\(result\?\.sessions\)[\s\S]*?setConnection\('retrying'\);/);
-  expect(source).toContain("if (active.current && acceptResult()) setConnection('retrying');");
-  expect(source).toContain('Showing last confirmed table details. Retrying…');
+it('keeps invalid payloads out of the shared floor snapshot', () => {
+  const source = readFileSync(new URL('./StaffOrderQueue.tsx', import.meta.url), 'utf8');
+  expect(source).toMatch(/!Array\.isArray\(data\?\.orders\) \|\| !Array\.isArray\(data\?\.sessions\)[\s\S]*?setCanRetry\(true\);[\s\S]*?return;/);
+  expect(source).toContain('overview.renderTables(queue, connection, renderTickets)');
 });

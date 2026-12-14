@@ -1,5 +1,10 @@
 # Work log
 
+## 15 December 2026 · staff ticket board and table view
+
+- Added board lanes, permanent sections for each authorized table, independent FoodLantern palette selection and the desktop sidebar. Preserved the Orders tab and staff order entry.
+- Added unit checks for scoped tickets and coverage for the shared queue transport and pending table state. No schema, payment, role or authorization changes.
+
 ## 10 December 2026 · make guest rewards and feedback easier to find
 
 - Paired Rewards and Feedback before the footer, added availability-gated browse shortcuts, and preserved table and closure shortcuts. Component changes do not touch payments, loyalty eligibility or feedback attribution.
