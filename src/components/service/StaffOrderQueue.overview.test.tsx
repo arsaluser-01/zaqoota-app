@@ -4,7 +4,8 @@ import { selectOverviewTickets } from './staffOverviewTickets';
 
 const opened_at = '2026-12-14T12:00:00Z';
 const ticket = (id: string, session_id: string, table_key: string, status: TableOrderBatch['status']) =>
-  ({ id, session_id, table_key, status, submitted_at: opened_at } as TableOrderBatch);
+  ({ id, session_id, table_key, status, batch_no: 1, created_at: opened_at, confirmed_at: null,
+    served_at: null, cancelled_at: null, cancellation_reason: null, currency: 'PKR', estimated_total: 100, lines: [] } satisfies TableOrderBatch);
 const queue = {
   sessions: [
     { id: 'visit1', table_key: '1', status: 'open' as const, opened_at, estimated_total: 100 },
