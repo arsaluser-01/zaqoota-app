@@ -324,7 +324,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         {orders.map(order => renderCompactOrder(order, order.status === 'submitted' || order.status === 'confirmed', true))}
       </ul> : <p className="text-sm">{queue ? 'No tickets for this table.' : 'Tickets are unavailable.'}</p>;
     };
-    return <div ref={queueRoot} className="staff-ticket-workspace space-y-3 rounded-2xl p-2 sm:p-3" data-staff-palette={palette}>
+    return <section ref={queueRoot} aria-label="Staff tickets" className="staff-ticket-workspace space-y-3 rounded-2xl p-2 sm:p-3" data-staff-palette={palette}>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div role="group" aria-label="Order channel" aria-describedby="staff-channel-availability" className="flex flex-wrap gap-2">
@@ -356,7 +356,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             </section>;
           })}
         </div>}
-    </div>;
+    </section>;
   }
   if (!showQueue) return null;
 
