@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · verify Staff Overview on protected staging
+
+Require green candidate checks and confirm that the protected Pages alias serves the resulting commit. With legitimate staff sessions, inspect both overview layouts and the Orders builder without creating live orders. Physical-device and separately approved disposable order checks remain independent.
+
 ## 10 December · verify diner rewards and feedback on protected staging
 
 Confirm exact candidate CI and Pages deployment, then open both cards on a narrow guest menu without submitting feedback or joining. Keep physical phone, scanner and signed-in acceptance distinct. Production untouched.
