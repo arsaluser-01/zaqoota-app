@@ -435,6 +435,9 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const rows = requests ?? [];
   const selectedTableAvailable = !selectedTable || restaurant.tables.includes(selectedTable);
   const isWaiter = restaurant.role === 'waiter';
+  const [overviewMode, setOverviewMode] = useState<'board' | 'tables'>('board');
+  const [overviewTable, setOverviewTable] = useState('');
+  const boardTable = restaurant.tables.includes(overviewTable) ? overviewTable : '';
   const showOrders = selectedTableAvailable && view === 'orders';
   const newOrderCount = newOrderTables.reduce((total, table) => total + table.count, 0);
   const newOrdersInView = selectedTable ? newOrderTables.find(row => row.table === selectedTable)?.count ?? 0 : newOrderCount;
@@ -522,7 +525,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           </div>
           </details>);
   return (
-    <section aria-labelledby="service-queue" className="space-y-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pb-0">
+    <section aria-labelledby="service-queue" className="space-y-4 pb-[calc(6rem+env(safe-area-inset-bottom))] lg:pb-0">
       {view !== 'profile' && (isWaiter || view === 'requests') &&
         <div aria-label="Service requests at a glance" className={`grid-cols-3 gap-1.5 sm:gap-3 ${view === 'requests' ? 'grid' : 'hidden sm:grid'}`}>
           {([{ title:'Waiting',count:pendingCount,tone:'new' },{ title:isWaiter ? 'In hand' : 'In progress',count:activeCount,tone:'active' },{ title:'Done',count:doneCount,tone:'quiet' }] as const).map(stat=>
@@ -531,7 +534,9 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
               <strong className="block text-xl tabular-nums">{requests === null ? '…' : stat.count}</strong>
             </div>)}
         </div>}
-      <div className="overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
+      <div className="grid gap-3 lg:grid-cols-[11rem_minmax(0,1fr)]">
+        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
           <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view==='profile'?'Waiter profile':isWaiter?'Service requests':'Live operations'}</h2>
             <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Live updates on</span><span className="hidden sm:inline">{connection}</span></> : connection}</p></div>
@@ -543,7 +548,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           {view!=='profile' && alertPreferences}
         </div>
         {message && <p role="alert" className="m-4 rounded-xl bg-rose-500/10 p-3 text-sm text-rose-700 dark:text-rose-300">{message}</p>}
-        <WorkspaceNavigation role={restaurant.role} owner={restaurant.owner} view={view} pendingCount={attentionCount} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
+
         {restaurant.role === 'waiter' && (view==='requests'||view==='tables'||view==='orders') &&
           <div className="px-4 empty:hidden sm:px-6">
             <SharedFloorQueue restaurant={restaurant.id} tableScope={selectedTable}
@@ -569,8 +574,16 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             })}
           </section>}
           {closedRequests.length > 0 && <details className="space-y-3 rounded-2xl border border-current/15 p-3"><summary className="cursor-pointer font-bold">Recent closed requests ({closedRequests.length})</summary>{closedRequests.map(renderRequest)}</details>}
-        </div> : view === 'orders' ? null
-          : view === 'tables' ? <div className="p-4 sm:p-6"><StaffTableOverview restaurant={restaurant} requests={rows} staff={managerData?.staff ?? null} onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} /></div>
+        </div> : view === 'orders' ? null : view === 'tables' ? <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-6">
+            <div role="group" aria-label="Overview display" className="flex flex-wrap gap-2">
+              <button type="button" className={button} aria-pressed={overviewMode === 'board'} onClick={() => setOverviewMode('board')}>Ticket board</button>
+              <button type="button" className={button} aria-pressed={overviewMode === 'tables'} onClick={() => setOverviewMode('tables')}>Table-wise</button>
+            </div>
+            {overviewMode === 'board' && <select className={input} aria-label="Filter tickets by table" value={boardTable} onChange={event => setOverviewTable(event.target.value)}>
+              <option value="">All tables</option>
+              {restaurant.tables.map(table => <option key={table} value={table}>Table {table}</option>)}
+            </select>}
+          </div>
           : view === 'team' && restaurant.role !== 'waiter' ? <div className="space-y-4 p-4 sm:p-6">
             {restaurant.role === 'manager' && <StaffIdentity key={'identity-' + restaurant.id} restaurant={restaurant} onSaved={onCoverageChanged} />}
             <ManagerOperations key={'manager-' + restaurant.id} restaurantId={restaurant.id} /></div>
@@ -584,10 +597,17 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             <button type="button" className={button} onClick={onLogout}>Sign out</button>
           </section>
           : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} onOpenOrders={() => navigateWorkspace('orders')} /></div>}
-        <div ref={ordersFocus} tabIndex={showOrders ? -1 : undefined} aria-label={showOrders ? 'Table orders' : undefined} role={showOrders ? 'region' : undefined} hidden={!showOrders} className="space-y-3 p-4 sm:p-6">
+        <div ref={ordersFocus} tabIndex={showOrders ? -1 : undefined} aria-label={showOrders ? 'Table orders' : undefined} role={showOrders ? 'region' : undefined} hidden={!showOrders && view !== 'tables'} className="space-y-3 p-4 sm:p-6">
           {showOrders && (isWaiter ? scopedControls : supervisorTableFilter)}
-          <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders} onNewOrders={setNewOrderTables} />
+          <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders}
+            overview={view === 'tables' ? {
+              mode: overviewMode, tables: restaurant.tables, table: overviewMode === 'board' ? boardTable : '',
+              renderTables: (data, label, renderTickets) => <StaffTableOverview restaurant={restaurant} requests={rows}
+                staff={managerData?.staff ?? null} data={data} connectionLabel={label} renderTickets={renderTickets}
+                onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} />,
+            } : undefined} onNewOrders={setNewOrderTables} />
         </div>
+      </div>
       </div>
     </section>
   );
@@ -617,8 +637,8 @@ export function WorkspaceNavigation({ role, owner, view, pendingCount, newOrderC
 
   const navLabel = role === 'waiter' ? 'Waiter workspace' : 'Staff workspace';
   return <>
-    <nav aria-label={navLabel} className="hidden gap-2 overflow-x-auto border-b border-[#E6E2D8] px-4 py-3 dark:border-[#2F3B32] sm:flex sm:px-6">{tabs(false)}</nav>
-    <nav aria-label={navLabel} className={`fixed inset-x-0 bottom-0 z-30 grid ${items.length > 5 ? 'grid-cols-6' : 'grid-cols-5'} gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 sm:hidden`}>{tabs(true)}</nav>
+    <nav aria-label={navLabel} className="hidden h-fit flex-col gap-2 rounded-2xl border border-[#E6E2D8] p-2 dark:border-[#2F3B32] lg:flex">{tabs(false)}</nav>
+    <nav aria-label={navLabel} className={`fixed inset-x-0 bottom-0 z-30 grid ${items.length > 5 ? 'grid-cols-6' : 'grid-cols-5'} gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 lg:hidden`}>{tabs(true)}</nav>
   </>;
 }
 
