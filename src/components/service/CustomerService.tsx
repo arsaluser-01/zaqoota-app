@@ -1,5 +1,6 @@
 import { useMenuCopy } from '../../lib/menuCopy';
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Bell } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
@@ -27,14 +28,27 @@ export function completedServiceCounts(receipts: readonly Receipt[]) {
 }
 const requestName = (kind: ServiceKind) => kind === 'water' ? 'Complimentary water' : actions[kind];
 
-export default function CustomerService({ code, table, orderStatus, menuItems = [], onOpenPaidWater }: {
+const wideTableToolsQuery = '(min-width: 80rem) and (hover: hover) and (pointer: fine)';
+const isWideTableTools = () => typeof window.matchMedia === 'function' && window.matchMedia(wideTableToolsQuery).matches;
+function subscribeTableTools(callback: () => void) {
+  if (typeof window.matchMedia !== 'function') return () => {};
+  const viewport = window.matchMedia(wideTableToolsQuery);
+  viewport.addEventListener('change', callback);
+  return () => viewport.removeEventListener('change', callback);
+}
+
+export default function CustomerService({ code, table, orderStatus, menuItems = [], onOpenPaidWater, toolbarHost }: {
   code: string; table: string; orderStatus?: ReactNode | ((renderToolbar: (orderButton: ReactNode) => ReactNode) => ReactNode);
   menuItems?: MenuItem[]; onOpenPaidWater?: (id: MenuItem['id']) => void;
+  toolbarHost?: HTMLElement | null;
 }) {
   const tr = useMenuCopy();
   const key = JSON.stringify(['zaqoota.service', code, table]);
   const pendingKey = `${key}:pending`;
   const requestsId = useId();
+  const requestsPanel = useRef<HTMLDivElement>(null);
+  const wideTableTools = useSyncExternalStore(subscribeTableTools, isWideTableTools, () => false);
+  const docked = Boolean(toolbarHost) && !wideTableTools;
   const [initialPending] = useState(() => {
     try { return parsePendingServiceTokens(sessionStorage.getItem(pendingKey)); } catch { return {}; }
   });
@@ -286,21 +300,38 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   const finished = completedServiceCounts(history.flatMap(({ receipt }) => receipt ? [receipt] : []));
   if (!orderStatus && !available && !paidWater && !waterIssue && history.length === 0 && !message && !availabilityIssue && !statusIssue) return null;
 
-  const renderToolbar = (orderButton?: ReactNode) => <div className="fl-table-actions grid max-w-lg grid-cols-2 gap-2">
+  const renderToolbar = (orderButton?: ReactNode) => {
+    if (!orderButton && !available) return null;
+    const toolbar = <div className="fl-table-actions grid max-w-lg grid-cols-2 gap-2">
     {orderButton}
     {available && <button type="button" className={tableShortcut + ' fl-primary border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
-      aria-expanded={open} aria-controls={requestsId} onClick={() => setOpen(!open)}>
+      aria-label={tr(open ? "Hide requests" : "Request service")} aria-expanded={open} aria-controls={requestsId}
+      title={tr("Request service")}
+      onClick={event => {
+        const keyboard = event.detail === 0;
+        setOpen(!open);
+        if (docked && !open) window.requestAnimationFrame(() => {
+          const panel = requestsPanel.current;
+          if (!panel || panel.hidden) return;
+          if (keyboard) panel.focus({ preventScroll: true });
+          const visibleTop = document.getElementById('menu-category-nav')?.getBoundingClientRect().bottom ?? 0;
+          const top = panel.getBoundingClientRect().top;
+          if (top < visibleTop || top > window.innerHeight - 72) panel.scrollIntoView({ block: 'start' });
+        });
+      }}>
       <Bell aria-hidden="true" className="size-4 shrink-0" />
-      <span className="grid text-xs sm:text-sm">
+      <span data-table-action-label className="grid text-xs sm:text-sm">
         <span aria-hidden="true" className="invisible col-start-1 row-start-1">{tr("Request service")}</span>
         <span className="col-start-1 row-start-1">{open ? tr("Hide requests") : tr("Request service")}</span>
       </span>
     </button>}
 
   </div>;
+    return docked && toolbarHost ? createPortal(toolbar, toolbarHost) : toolbar;
+  };
 
   return (
-    <section aria-label={tr("Table tools")} className="fl-table-tools space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
+    <section aria-label={tr("Table tools")} className={`fl-table-tools ${docked ? 'fl-table-tools--docked' : ''} space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]`}>
       <div className="fl-table-tools-meta flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">{tr('Table {table}', {table})}</p>
         {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(openRequests.length === 1 ? '{count} request in progress' : '{count} requests in progress', {count: openRequests.length})}</p>}
@@ -321,7 +352,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
           {expired > 0 && <li>{tr("Expired requests can be sent again from Request service.")}</li>}
         </ul>
       </details>}
-      <div id={requestsId} hidden={!available || !open}>
+      <div id={requestsId} ref={requestsPanel} tabIndex={-1} className="fl-request-panel" hidden={!available || !open}>
         {available && open && <div className="fl-service-actions grid grid-cols-2 gap-2 sm:grid-cols-4">
         {Object.entries(actions).map(([kind, label]) => {
           const serviceKind = kind as ServiceKind;
@@ -334,13 +365,13 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
         </div>}
       </div>
       {available && open && canRequestWater && <p className="text-xs">{tr("Complimentary water is a staff request, not a purchase.")}</p>}
-      {paidWater && onOpenPaidWater && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-current/20 p-3">
+      {paidWater && onOpenPaidWater && <div data-table-tool-detail className="flex flex-wrap items-center gap-2 rounded-xl border border-current/20 p-3">
         <button type="button" className={button} onClick={() => onOpenPaidWater(paidWater.id)}>{tr("View bottled water (paid)")}</button>
         <p className="text-xs">{tr("Choose size and quantity from the menu and review your cart before ordering.")}</p>
       </div>}
       {waterIssue && <p role="status" className="text-xs">{tr("Water options could not refresh. Other table tools still work.")}{' '}
         <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>{tr("Retry water options")}</button></p>}
-      {availabilityIssue && <div className="flex flex-wrap items-center gap-2">
+      {availabilityIssue && <div data-table-tool-detail className="flex flex-wrap items-center gap-2">
         <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Table service could not refresh.")}</p>
         <button type="button" className={button} aria-disabled={checkingAvailability}
           onClick={() => void retryAvailability.current?.()}>{checkingAvailability ? tr("Checking table service…") : tr("Retry table service")}</button>
