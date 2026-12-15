@@ -11,11 +11,11 @@ describe('paid-visit-only loyalty release contract', () => {
     expect(migration).not.toContain('active_terms');
     expect(migration).toContain('grant execute on function public.loyalty_operate(uuid,uuid,text,text,integer) to authenticated;');
   });
-  it('only allows check or redemption from the staff loyalty operator and routes stamp codes to orders', () => {
+  it('only allows check or redemption from the staff loyalty operator and routes stamp codes to Table-wise visits', () => {
     const operator = read('../components/LoyaltyOperator.tsx');
     const client = read('./loyalty.ts');
     expect(operator).toContain("checked?.action === 'redeem' ? 'redeem' : 'check'");
-    expect(operator).toContain('This is a stamp code. Open Orders');
+    expect(operator).toContain('This is a stamp code. In Live Tickets → Table-wise');
     expect(operator).not.toMatch(/Unique receipt or order reference|Confirmed purchase total|Confirm stamp/);
     expect(client).toContain("action: 'check' | 'redeem'");
     expect(client).toContain('p_purchase_reference: null, p_purchase_minor: null');
