@@ -76,7 +76,7 @@ export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { 
   }
 
   return <main className="min-h-screen bg-[#FAF8F5] px-4 py-8 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB]">
-    <div className="mx-auto max-w-xl">
+    <div className={`mx-auto w-full ${customer && restaurantCode ? 'max-w-6xl' : 'max-w-xl'}`}>
       <div className="mb-7 flex items-center justify-between">
         <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E6E2D8] px-3 text-sm font-semibold dark:border-[#2F3B32]">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to menu
@@ -89,7 +89,7 @@ export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { 
           <div><p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Customer account</p><h1 className="font-heading text-xl font-extrabold">Your Zaqoota visits</h1></div>
         </div>
         {checking ? <p role="status">Checking your account…</p> : customer ? <>
-          <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">{customer.email ? `Signed in as ${customer.email}.` : 'Signed in.'} Your saved dishes and eligible orders are scoped to each restaurant.</p>
+          <p className="max-w-prose break-words text-sm text-[#636D64] dark:text-[#9BA69C]">{customer.email ? `Signed in as ${customer.email}.` : 'Signed in.'} Your saved dishes and eligible orders are scoped to each restaurant.</p>
           <button type="button" onClick={() => void signOut()} className="mt-4 min-h-11 rounded-xl border border-[#E6E2D8] px-4 text-sm font-bold dark:border-[#2F3B32]">Sign out of customer account</button>
           <div className="mt-7 border-t border-[#E6E2D8] pt-5 dark:border-[#2F3B32]">
             <h2 className="font-heading text-lg font-extrabold">Recent orders</h2>
@@ -99,10 +99,10 @@ export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { 
                 <p role="alert">Could not load your recent orders.</p>
                 <button type="button" onClick={() => setHistoryAttempt(attempt => attempt + 1)} className="min-h-11 rounded-xl border border-[#E6E2D8] px-3 font-bold dark:border-[#2F3B32]">Try again</button>
               </div>
-            ) : currentHistory.rows.length === 0 ? <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No eligible orders for this restaurant yet.</p> : <ul className="space-y-3">
-              {currentHistory.rows.map(order => <li key={order.id} className="rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
-                <div className="flex items-start justify-between gap-3"><div><p className="font-bold">Order {order.batch_no}</p><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{new Date(order.created_at).toLocaleString()} · {order.status}</p></div><p className="font-extrabold">{order.currency ?? ''} {Number(order.estimated_total).toLocaleString()}</p></div>
-                <ul className="mt-3 space-y-1 text-sm">{order.lines.map((line, index) => <li key={`${order.id}-${index}`}>{line.quantity} × {line.name}</li>)}</ul>
+            ) : currentHistory.rows.length === 0 ? <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No eligible orders for this restaurant yet.</p> : <ul className="grid gap-3 md:grid-cols-2">
+              {currentHistory.rows.map(order => <li key={order.id} className="min-w-0 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
+                <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">Order {order.batch_no}</p><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{new Date(order.created_at).toLocaleString()} · {order.status}</p></div><p className="font-extrabold">{order.currency ?? ''} {Number(order.estimated_total).toLocaleString()}</p></div>
+                <ul className="mt-3 space-y-1 break-words text-sm [overflow-wrap:anywhere]">{order.lines.map((line, index) => <li key={`${order.id}-${index}`}>{line.quantity} × {line.name}</li>)}</ul>
                 {table && <button type="button" onClick={() => onReorder(order)} className="mt-4 min-h-11 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714]">Add these items to the current table order</button>}
               </li>)}
             </ul>}
