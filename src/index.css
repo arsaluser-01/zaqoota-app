@@ -286,3 +286,13 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 :where(.guest-menu:not(.dark *)) dialog[aria-labelledby="cart-drawer-title"] .selection-drawer-shell > .shrink-0 {
   background-color:var(--gm-card);
 }
+
+/* Ticket age has a text label in the markup; color is a secondary cue. */
+.staff-ticket[data-ticket-age="fresh"] { --ticket-age:#3d6134; }
+.staff-ticket[data-ticket-age="watch"] { --ticket-age:#8a510b; }
+.staff-ticket[data-ticket-age="late"] { --ticket-age:#9b2e2e; }
+.dark .staff-ticket[data-ticket-age="fresh"] { --ticket-age:#b5ddc4; }
+.dark .staff-ticket[data-ticket-age="watch"] { --ticket-age:#f1ca80; }
+.dark .staff-ticket[data-ticket-age="late"] { --ticket-age:#fca5a5; }
+.staff-ticket[data-ticket-age] .staff-ticket-age { color:var(--ticket-age,currentColor); }
+.staff-ticket[data-ticket-age] { border-top-color:var(--ticket-age,var(--ticket-state-accent)); }

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 15 December · Compact kitchen cards and ticket timers
+
+Table-wise uses compact expandable cards for the authorized tables. Tickets show elapsed time and text urgency without changing order or visit actions. Verify the protected candidate at phone and desktop widths and check missing timestamps and multiple tickets before any rollout.
+
 ## 15 December · Service Monitor and compact Table-wise view
 
 Owner Service Monitor is a selected-restaurant read-only workspace. Staff Live Tickets remains the action workspace, with compact Table-wise rows and collapsed visit controls. Analytics stays historical.

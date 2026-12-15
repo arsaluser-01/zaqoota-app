@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · Compact kitchen cards and ticket timers
+
+Table-wise uses compact expandable cards for the authorized tables. Tickets show elapsed time and text urgency without changing order or visit actions. Verify the protected candidate at phone and desktop widths and check missing timestamps and multiple tickets before any rollout.
+
 ## 15 December · Service Monitor and compact Table-wise view
 
 After exact App and Handoff CI, verify the Owner Service Monitor switch, request and ticket drill-down, stale/error states, and staff Table-wise on narrow widths using legitimate read-only staging sessions.
