@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 15 December · In-dashboard owner service visibility
+
+The owner-only Service Monitor prioritizes current tickets, bill alerts, and recent service requests and offers an in-page live floor and selected-table details. The separate Live Operations shortcut is optional; no permissions, actions, schemas, or historical analytics changed.
+
 ## 15 December · Compact kitchen cards and ticket timers
 
 Table-wise uses compact expandable cards for the authorized tables. Tickets show elapsed time and text urgency without changing order or visit actions. Verify the protected candidate at phone and desktop widths and check missing timestamps and multiple tickets before any rollout.
