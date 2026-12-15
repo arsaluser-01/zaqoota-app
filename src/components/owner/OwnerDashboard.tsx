@@ -675,7 +675,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         onLogout={onLogout}
       />
 
-      <main className="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
+      <main className="mx-auto w-full max-w-[100rem] px-3 sm:px-4 xl:px-6 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
         {/* Notice Banners */}
         {actionNotice && (
           <div className="bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 text-xs font-medium px-4 py-3 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-fade-in">
@@ -706,7 +706,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         )}
 
         {/* Responsive Owner Layout with Sidebar Navigation */}
-        <div className="flex flex-col lg:grid lg:grid-cols-[220px_1fr] gap-6 items-start">
+        <div className="flex flex-col lg:grid lg:grid-cols-[220px_minmax(0,1fr)] gap-4 xl:gap-6 items-start">
           {/* Responsive Sidebar Navigation */}
           <aside className="w-full lg:sticky lg:top-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-3 sm:p-4 rounded-3xl shadow-xs space-y-4">
             <div className="px-2 pt-1 pb-2 border-b border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 hidden lg:block">
