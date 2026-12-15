@@ -10,7 +10,8 @@ import { formatPrice } from '../../lib/currency';
 import { createOrderQueueRefreshGate } from '../../lib/orderQueueRefresh';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import type { ServiceRole } from './service';
-import { button, requestAgeMinutes } from './service';
+import { button } from './service';
+import { kitchenElapsed } from './kitchenElapsed';
 import StaffAssistedOrder from './StaffAssistedOrder';
 import { summarizeStaffNewOrders, type NewOrderTable } from './staffNewOrders';
 import { staffOrderStatus } from './staffWorkspace';
@@ -42,6 +43,21 @@ export default function StaffOrderQueue(props: QueueProps) {
 }
 
 function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders, overview }: QueueProps) {
+  const isOverviewVisible = Boolean(overview);
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (!isOverviewVisible) return;
+    let timer: number | undefined;
+    function syncClock() {
+      window.clearInterval(timer);
+      if (document.hidden) return;
+      setNow(Date.now());
+      timer = window.setInterval(() => setNow(Date.now()), 1000);
+    }
+    syncClock();
+    document.addEventListener('visibilitychange', syncClock);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', syncClock); };
+  }, [isOverviewVisible]);
   const [channel, setChannel] = useState<'all' | 'dine_in'>('all');
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
@@ -214,20 +230,29 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     const tone = pending ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/60 dark:text-amber-100' :
       order.status === 'confirmed' ? 'bg-sky-100 text-sky-950 dark:bg-sky-950/60 dark:text-sky-100' :
       'bg-[#F0F4F1] text-[#3D5346] dark:bg-[#2A342E] dark:text-[#D6E3D8]';
+    const elapsed = kitchenElapsed(order, now);
+    const placedAt = Number.isFinite(Date.parse(order.created_at));
     const primary = pending ? 'Confirm order' : 'Mark served';
-    return <li key={order.id} data-order-row={order.id} data-ticket-status={ticket ? order.status : undefined} className={ticket ? "staff-ticket space-y-2 rounded-xl border p-3 shadow-sm" : "space-y-2 py-3"}>
+    return <li key={order.id} data-order-row={order.id} data-ticket-status={ticket ? order.status : undefined} data-ticket-age={ticket ? elapsed?.tone : undefined} className={ticket ? "staff-ticket space-y-2 rounded-xl border p-3 shadow-sm" : "space-y-2 py-3"}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <h4 className="text-sm font-extrabold">{ticket && <>Table {order.table_key} · </>}Order {order.batch_no}</h4>
-        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{label}</span>
-        <span className="ml-auto whitespace-nowrap text-sm font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
+        <h4 className="text-base font-extrabold">Order {order.batch_no}</h4>
+        {ticket && <span className="staff-ticket-age ml-auto flex flex-wrap items-baseline gap-1.5 text-xs font-semibold">
+          {elapsed ? <><span className="text-base font-extrabold tabular-nums">{elapsed.text}</span><span>{elapsed.label}</span></> : 'Age unavailable'}
+        </span>}
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        {ticket && <><span className="rounded-md bg-[#E6EDDF] px-1.5 py-0.5 font-bold text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">Dine-in</span><span>Table {order.table_key}</span></>}
+        <span className={`rounded-full px-2 py-0.5 font-bold ${tone}`}>{label}</span>
+        <span className="ml-auto whitespace-nowrap font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
       </div>
       {ticket && <p className="text-xs text-[#636D64] dark:text-[#AAB4AA]">
-        Dine-in{order.submitted_by ? ' · Entered by staff' : ''} · <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time> · <span className="font-semibold tabular-nums">{requestAgeMinutes(order.created_at)} min elapsed</span>
+        {placedAt ? <>Placed <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></> : 'Placed time unavailable'}
+        {order.submitted_by && ' · Entered by staff'}
       </p>}
       {ticket && <p className="text-xs font-semibold">{order.lines.length} {order.lines.length === 1 ? 'dish line' : 'dish lines'} · {countTicketItems(order.lines)} items</p>}
       {!ticket && order.submitted_by && <p className="break-words text-xs text-[#636D64] dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
       <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
-        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">{line.quantity}×</span><span className="min-w-0 break-words">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
+        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">{line.quantity}×</span><span className="min-w-0 break-words font-bold">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
         <div className="text-[#496275] dark:text-[#B0D9F3]"><FixedBundleOrderDetails line={line} /></div>
         {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
       </li>)}</ul>
