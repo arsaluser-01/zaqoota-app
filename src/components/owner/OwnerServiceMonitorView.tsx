@@ -63,14 +63,14 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
     summary.rows.find(row => row.open) ?? summary.rows[0];
   const filters: [Filter, string][] = [['all', 'All'], ['confirm', 'To confirm'], ['serve', 'To serve'],
     ['bill', 'Bills'], ['request', 'Requests']];
-  return <>
+  return <div className="@container min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span className="font-semibold">{stale ? 'Last confirmed' : 'Updated'} <time dateTime={new Date(updatedAt).toISOString()}>
         {new Date(updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
       </time></span>
       {!stale && <span>Refreshes every 15 seconds while visible</span>}
     </div>
-    <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4">
       {[
         ['Open tables', summary.openTables],
         ['Awaiting confirmation', summary.incoming],
@@ -80,7 +80,7 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
         <dt className="text-xs">{label}</dt><dd className="font-heading text-xl font-bold tabular-nums">{value}</dd>
       </div>)}
     </dl>
-    <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
+    <div className="grid min-w-0 items-start gap-4 @min-[50rem]:grid-cols-2">
       <section className={panel} aria-labelledby="monitor-attention">
         <h3 id="monitor-attention" className="font-heading text-lg font-extrabold">Needs attention</h3>
         <p className="mb-3 text-xs">Long waits first. Select a row to inspect its table below.</p>
@@ -104,7 +104,7 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
         <h3 id="monitor-floor" className="font-heading text-lg font-extrabold">Live floor</h3>
         <p className="mb-3 text-xs">{summary.configuredCount === null ? 'QR table configuration unavailable'
           : `${summary.configuredCount} configured QR tables`} · {summary.openTables} with open visits</p>
-        {summary.rows.length ? <ul className="grid max-h-64 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3" aria-label="Floor tables">
+        {summary.rows.length ? <ul className="grid max-h-64 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 overflow-y-auto pr-1" aria-label="Floor tables">
           {summary.rows.map(table => <li key={table.table} className="min-w-0">
             <button className={control + ' h-full w-full break-words text-start'} type="button" aria-pressed={table.table === row?.table} onClick={() => setSelected(table.table)}>
               <span className="block">Table {table.table}</span>
@@ -123,5 +123,5 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
         </section>}
       </section>
     </div>
-  </>;
+  </div>;
 }
