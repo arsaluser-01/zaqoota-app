@@ -91,7 +91,8 @@ describe('owner Service Monitor and Staff Table-wise', () => {
     expect(html).toContain('Table 2');
     expect(html).toContain('Active visit');
     expect(html).toContain('QR enabled · no active visit');
-    expect(html.match(/Ticket fixture/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="View Table 1 details"');
+    expect(html).not.toContain('Ticket fixture');
     expect(html).not.toMatch(/Team workload|Floor overview/);
   });
 });
