@@ -1,5 +1,10 @@
 # Work log
 
+## 15 December 2026 · separate tickets from order entry
+
+- Removed the duplicated Orders queue and moved the existing visit tools to Table-wise. Relocated alert preferences to Settings and kept order alerts on Live Tickets.
+- Added ticket quantities, item totals and selected-state styling. Removed the staff palette picker.
+
 ## 15 December 2026 · staff ticket board and table view
 
 - Added board lanes, permanent sections for each authorized table, independent FoodLantern palette selection and the desktop sidebar. Preserved the Orders tab and staff order entry.

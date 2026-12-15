@@ -77,7 +77,7 @@ export function LoyaltyOperator({ restaurant, onConfirmed, onOpenOrders }: {
 
   return <section className={loyaltyPanel}>
     <h3 className="font-bold">Check loyalty codes or fulfill rewards</h3>
-    <p className="text-sm">To award a stamp, open the paid table visit in Orders. Closing a visit alone does not earn a stamp.</p>
+    <p className="text-sm">To award a stamp, open the paid table visit in Live Tickets → Table-wise. Closing a visit alone does not earn a stamp.</p>
     <form className="space-y-3" onSubmit={submit}>
       <fieldset className="space-y-3" disabled={busy}>
         <legend className="sr-only">Loyalty transaction</legend>
@@ -97,8 +97,8 @@ export function LoyaltyOperator({ restaurant, onConfirmed, onOpenOrders }: {
       </fieldset>
     </form>
     {stampHandoff && <div className="space-y-2 rounded-xl border border-current/20 p-3 text-sm">
-      <p role="status">This is a stamp code. Open Orders, find the customer’s visit with payment recorded, and scan this code there. If the visit has no recorded payment, a stamp cannot be issued.</p>
-      {onOpenOrders && <button type="button" className={loyaltyButton} onClick={onOpenOrders}>Open Orders</button>}
+      <p role="status">This is a stamp code. In Live Tickets → Table-wise, find the customer’s visit with payment recorded, and scan this code there. If the visit has no recorded payment, a stamp cannot be issued.</p>
+      {onOpenOrders && <button type="button" className={loyaltyButton} onClick={onOpenOrders}>Open Table-wise visits</button>}
     </div>}
     {message && <p role="status" className="text-sm [overflow-wrap:anywhere]">{message}</p>}
   </section>;

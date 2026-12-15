@@ -12,3 +12,14 @@ export function selectOverviewTickets(
     .filter(({ session }) => allowed.has(session.table_key) && (!table || session.table_key === table))
     .flatMap(({ session, orders }) => orders.filter(order => order.table_key === session.table_key));
 }
+
+export function selectTableVisits<S extends { id: string; table_key: string; status: 'open' | 'closed' }>(
+  queue: { orders: TableOrderBatch[]; sessions: S[] } | null, tables: readonly string[], table: string,
+) {
+  if (!queue || !tables.includes(table)) return null;
+  return staffSessionGroups(queue.sessions, queue.orders.filter(order => order.table_key === table), table);
+}
+
+export function countTicketItems(lines: readonly Pick<TableOrderBatch['lines'][number], 'quantity'>[]) {
+  return lines.reduce((total, line) => total + line.quantity, 0);
+}

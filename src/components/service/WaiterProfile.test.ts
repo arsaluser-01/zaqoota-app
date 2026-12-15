@@ -8,8 +8,11 @@ describe('waiter profile placement and live floor alerts',()=>{
   expect(source).toMatch(/view === 'profile' && restaurant.role === 'waiter'[\s\S]*?<StaffIdentity[\s\S]*?<MyWaiterRatings/);
   expect(source).toContain("restaurant.role === 'manager' && <StaffIdentity");
  });
- it('leaves the floor alerts and operational shift controls on the waiter workspace',()=>{
-  expect(source).toContain("view!=='profile' && alertPreferences");
+ it('keeps alerts and shift controls available and limits alert preferences to Settings',()=>{
+  expect(source.match(/\{alertPreferences\}/g)).toHaveLength(1);
+  expect(source).toMatch(/view === 'settings' \?[^\n]*\{alertPreferences\}/);
+  expect(source).toContain("label: 'Settings'");
+  expect(source).toContain('restaurant.owner && <Settings');
   expect(source).toContain("label: 'Alerts'");
   expect(source).toMatch(/view === 'shift' && restaurant.role === 'waiter'[\s\S]*?<ShiftSummary/);
  });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TableOrderBatch } from '../../lib/tableOrders';
-import { selectOverviewTickets } from './staffOverviewTickets';
+import { countTicketItems, selectOverviewTickets, selectTableVisits } from './staffOverviewTickets';
 
 const opened_at = '2026-12-14T12:00:00Z';
 const ticket = (id: string, session_id: string, table_key: string, status: TableOrderBatch['status']) =>
@@ -31,5 +31,20 @@ describe('Staff Overview ticket selection', () => {
   it('handles empty tables and an unavailable queue', () => {
     expect(selectOverviewTickets(queue, ['3'])).toEqual([]);
     expect(selectOverviewTickets(null, ['1'])).toEqual([]);
+  });
+});
+
+describe('Live Tickets Table-wise visit detail', () => {
+  it('keeps active and closed visits with their own table and excludes mismatched batches', () => {
+    const visits = selectTableVisits(queue, ['1', '2'], '1');
+    expect(visits?.active[0]?.orders.map(row => row.id)).toEqual(['new', 'served']);
+    expect(visits?.history[0]?.orders.map(row => row.id)).toEqual(['closed']);
+    expect(selectTableVisits(queue, ['1'], '2')).toBeNull();
+    expect(selectTableVisits(queue, ['3'], '3')).toEqual({ active: [], history: [] });
+  });
+
+  it('counts quantities independently from the number of dish lines', () => {
+    expect(countTicketItems([{ quantity: 2 }, { quantity: 3 }])).toBe(5);
+    expect(countTicketItems([])).toBe(0);
   });
 });
