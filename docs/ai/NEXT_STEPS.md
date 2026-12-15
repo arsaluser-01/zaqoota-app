@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · In-dashboard owner service visibility
+
+Verify the signed-in /owner experience on protected staging: check long-wait priority, table drilldown without route changes, access denial, and mobile/desktop layout. Kitchen #250 is deployed; signed-in visual acceptance remains pending. Do not generate staging orders without specific approval.
+
 ## 15 December · Compact kitchen cards and ticket timers
 
 Table-wise uses compact expandable cards for the authorized tables. Tickets show elapsed time and text urgency without changing order or visit actions. Verify the protected candidate at phone and desktop widths and check missing timestamps and multiple tickets before any rollout.
