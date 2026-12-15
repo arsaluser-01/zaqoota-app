@@ -39,3 +39,10 @@ it('distinguishes scrolling through Offers from opening the Offers-only view', (
   expect(renderToStaticMarkup(<CategoryBar {...props} offersSelected />)).toMatch(/aria-current="page"[^>]*>Offers</);
   expect(renderToStaticMarkup(<CategoryBar {...props} searchQuery="tea" />)).not.toContain('aria-current="location"');
 });
+
+it('places the optional table-action mount next to search and before category navigation', () => {
+  const props = { categories, activeCategoryId: '', onSelectCategory: select, onSearchChange: select };
+  expect(renderToStaticMarkup(<CategoryBar {...props} />)).not.toContain('fl-search-table-actions');
+  const table = renderToStaticMarkup(<CategoryBar {...props} tableActionsRef={() => {}} />);
+  expect(table).toMatch(/type="search"[\s\S]*fl-search-table-actions[\s\S]*id="menu-category-nav"/);
+});

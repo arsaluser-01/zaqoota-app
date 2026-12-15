@@ -251,19 +251,25 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 .guest-menu #menu-inline-offers .fl-offer:only-child { grid-column:1/-1; }
 .guest-menu .fl-offer:only-child:has([data-offer-artwork]) { display:grid; gap:.75rem; grid-template-columns:minmax(0,34%) minmax(0,1fr); align-items:start; }
 .guest-menu .fl-offer:only-child [data-offer-artwork] { margin:0; }
-/* Table actions use a single strip; the menu never pays for an empty sidebar. */
+/* Table actions share the search row until there is room for a sticky rail. */
 .guest-menu .fl-table-actions:has(> :only-child) { grid-template-columns:minmax(0,1fr); width:max-content; max-width:100%; }
 .guest-menu .fl-service-actions button { min-width:0; overflow-wrap:anywhere; }
 .guest-menu .fl-menu-category { container:menu-category / inline-size; }
 .guest-menu .fl-menu-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.625rem; }
 .guest-menu .fl-menu-list-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:.75rem; }
-@media (min-width:48rem) {
-  .guest-menu .fl-table-tools { display:grid; grid-template-columns:max-content minmax(0,1fr); align-items:start; gap:.75rem; }
-  .guest-menu .fl-table-tools:not(:has(.fl-table-actions button[aria-expanded="true"])) { max-inline-size:49rem; }
-  .guest-menu .fl-table-tools > * { grid-column:1/-1; margin-block:0; }
-  .guest-menu .fl-table-tools > .fl-table-tools-meta { grid-column:1; align-self:start; min-height:2.75rem; }
-  .guest-menu .fl-table-tools > .fl-table-tools-meta + :is(section,.fl-table-actions) { grid-column:2; justify-self:start; width:min(100%,48rem); }
-  .guest-menu .fl-table-tools > .fl-table-tools-meta + .fl-table-actions:has(> :only-child) { width:max-content; }
+.guest-menu .fl-search-table-actions .fl-table-actions { display:flex; gap:.375rem; }
+.guest-menu .fl-search-table-actions .fl-table-actions > button { flex:none; width:auto; min-width:2.75rem; }
+.guest-menu :is(.fl-order-panel,.fl-request-panel) { scroll-margin-top:7.5rem; }
+.guest-menu .fl-visit-rail:has(.fl-table-tools--docked):not(:has(.fl-order-panel:not([hidden]),.fl-request-panel:not([hidden]),.fl-table-tools--docked > :is(ul,details,p,[data-table-tool-detail]))) { display:none; }
+@media (max-width:39.99rem) {
+  .guest-menu .fl-search-table-actions .fl-table-actions > button { width:2.75rem; padding-inline:0; }
+  .guest-menu .fl-search-table-actions [data-table-action-label] { display:none; }
+}
+@media (min-width:80rem) and (hover:hover) and (pointer:fine) {
+  .guest-menu .fl-guest-grid:has(.fl-table-tools) { display:grid; grid-template-columns:13rem minmax(0,1fr); align-items:start; gap:1.25rem; }
+  .guest-menu .fl-visit-rail:has(.fl-table-tools) { position:sticky; top:7.75rem; max-block-size:calc(100dvh - 8.75rem); overflow:auto; overscroll-behavior:contain; padding:.1875rem; margin:-.1875rem; }
+  .guest-menu .fl-visit-rail .fl-table-actions { grid-template-columns:minmax(0,1fr); width:auto; max-width:none; }
+  .guest-menu .fl-visit-rail .fl-service-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @container menu-category (min-width:38rem) {
   .guest-menu .fl-menu-card-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }

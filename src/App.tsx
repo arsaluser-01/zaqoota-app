@@ -96,6 +96,7 @@ function Application() {
     useCustomerFavorites(route.code, customerUserId);
   const [favoritesSelected, setFavoritesSelected] = useState(false);
   const [layoutMode, setLayoutMode] = useState<'list' | 'grid'>('grid');
+  const [tableToolbarHost, setTableToolbarHost] = useState<HTMLDivElement | null>(null);
   const [guestPalette, setGuestPalette] = useState<GuestPalette>(readGuestPalette);
   const changeGuestPalette = (palette: GuestPalette) => {
     setGuestPalette(palette);
@@ -807,6 +808,7 @@ function Application() {
         categories={fullMenuCategories}
         language={menuLanguage}
         layoutControls={mobileLayoutControl}
+        tableActionsRef={route.tableId && supabase ? setTableToolbarHost : undefined}
         activeCategoryId={activeCategoryId}
         onSelectAll={() => selectMenuView('all')}
         onSelectCategory={handleSelectCategory}
@@ -828,7 +830,7 @@ function Application() {
         {route.tableId && supabase && (
           <Suspense fallback={null}>
             <CustomerService key={cartScope} code={route.code} table={route.tableId}
-              menuItems={translatedMenu.items} onOpenPaidWater={openDish}
+              menuItems={translatedMenu.items} onOpenPaidWater={openDish} toolbarHost={tableToolbarHost}
               orderStatus={route.code.toLowerCase() !== 'demo'
                 ? renderToolbar => route.tableId ? <CustomerOrderStatus key={cartScope} code={route.code} table={route.tableId} renderToolbar={renderToolbar}
                   loyaltyAvailable={loyaltyAvailability?.available === true && loyaltyAvailability.code === route.code}

@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · Responsive guest table actions
+
+Verify the protected guest menu with a valid table, service unavailable, and no table. Verify a touch tablet and wide desktop; do not submit a live service request or order just to check placement. Checkout work remains separate.
+
 ## 15 December · Wider menu and owner workspaces
 
 Verify the signed-in protected owner and diner QR layouts at desktop and phone widths, including table service enabled/disabled and menu without table context. Checkout permissions and Close visit labels are a separate priority; this layout rollout does not change checkout, authentication, routing or data access.
