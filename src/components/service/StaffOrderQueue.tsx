@@ -224,6 +224,40 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     wasShowingQueue.current = showQueue;
   }, [showQueue, refresh]);
 
+  function renderOrderItems(order: TableOrderBatch) {
+    return <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
+        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">{line.quantity}×</span><span className="min-w-0 break-words font-bold [overflow-wrap:anywhere]">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
+        <div className="text-[#496275] dark:text-[#B0D9F3]"><FixedBundleOrderDetails line={line} /></div>
+        {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
+      </li>)}</ul>;
+  }
+
+  function renderHistoryOrder(order: TableOrderBatch, showTable: boolean) {
+    const elapsed = kitchenElapsed(order, now);
+    const placedAt = Number.isFinite(Date.parse(order.created_at));
+    return <li key={order.id} data-order-row={order.id} className="min-w-0">
+      <details className="min-w-0">
+        <summary className="min-h-11 cursor-pointer rounded-lg px-2 py-2.5 text-sm focus-visible:outline focus-visible:outline-2">
+          <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 align-middle">
+            <strong>Order {order.batch_no}</strong>
+            <span className="text-xs font-semibold">{staffOrderStatus[order.status]}</span>
+            <span className="text-xs">{countTicketItems(order.lines)} items</span>
+            <span className="whitespace-nowrap font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
+          </span>
+        </summary>
+        <div className="min-w-0 space-y-2 px-2 pb-3">
+          <p className="text-xs text-[#636D64] dark:text-[#AAB4AA]">
+            {showTable ? `Table ${order.table_key} · ` : ''}{placedAt ? <>Placed <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></> : 'Placed time unavailable'}
+            {elapsed ? ` · ${elapsed.text} ${elapsed.label.toLowerCase()}` : ''}
+            {order.submitted_by && ' · Entered by staff'}
+          </p>
+          {renderOrderItems(order)}
+          {order.cancellation_reason && <p className="break-words text-xs text-rose-700 dark:text-rose-300">Cancelled: {order.cancellation_reason}</p>}
+        </div>
+      </details>
+    </li>;
+  }
+
   function renderCompactOrder(order: TableOrderBatch, actionable: boolean, ticket = false) {
     const pending = order.status === 'submitted';
     const label = pending ? 'To confirm' : order.status === 'confirmed' ? 'To serve' : staffOrderStatus[order.status];
@@ -251,11 +285,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       </p>}
       {ticket && <p className="text-xs font-semibold">{order.lines.length} {order.lines.length === 1 ? 'dish line' : 'dish lines'} · {countTicketItems(order.lines)} items</p>}
       {!ticket && order.submitted_by && <p className="break-words text-xs text-[#636D64] dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
-      <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
-        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">{line.quantity}×</span><span className="min-w-0 break-words font-bold">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
-        <div className="text-[#496275] dark:text-[#B0D9F3]"><FixedBundleOrderDetails line={line} /></div>
-        {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
-      </li>)}</ul>
+      {renderOrderItems(order)}
       {actionable && <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
         <button type="button" className={button + ' shrink-0 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
           aria-label={`${primary}, order ${order.batch_no}, table ${order.table_key}`}
@@ -285,22 +315,37 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     const hasOpenOrders = orders.some(order => order.status === 'submitted' || order.status === 'confirmed');
     const waiterCanClose = role === 'waiter' && queue?.waiter_can_close_visits === true &&
       session.status === 'open' && session.bill_state === null && orders.length > 0 && !hasOpenOrders;
-      return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="space-y-2">
-        {(toConfirm.length > 0 || toServe.length > 0) && <ul aria-label="Orders that need action" className="divide-y divide-current/15 border-y border-current/15">
-          {toConfirm.map(order => renderCompactOrder(order, true, true))}
-          {toServe.map(order => renderCompactOrder(order, true, true))}
-        </ul>}
-        <details className="rounded-xl border border-current/15 px-3 py-1">
-          <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">
-            Visit details{session.bill_state === 'requested' ? ' · Bill requested' : session.bill_state === 'needs_review' ? ' · Bill needs review' : session.bill_state === 'paid' ? ' · Payment recorded' : ''}
-          </summary>
-          <div className="space-y-3 pb-3">
-        <header className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time></p>
-          <p className="text-sm font-bold">{session.status === 'open' ? 'Running estimate' : 'Recorded estimate'}: {formatPrice(session.estimated_total)}</p></div>
-          {isSupervisor && session.status === 'open' && <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
-            {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
-          </button>}
-        </header>
+    const visitOpen = session.status === 'open';
+    const canShowCheckout = Boolean(session.bill_state) || waiterCanClose || (isSupervisor && visitOpen);
+    return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="min-w-0 space-y-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-current/15 pb-2">
+        <h4 className="font-heading font-extrabold">{visitOpen ? 'Current visit' : 'Closed visit'}</h4>
+        <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+          Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time>
+        </p>
+      </header>
+      <div className={`grid min-w-0 items-start gap-3 ${canShowCheckout ? 'lg:grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]' : ''}`}>
+        <div className="min-w-0 space-y-3">
+          {visitOpen && <section className="min-w-0 space-y-2" aria-label="Active tickets">
+            <h5 className="font-bold">Active tickets</h5>
+            {(toConfirm.length > 0 || toServe.length > 0) ? <ul aria-label="Orders that need action" className="grid min-w-0 items-start gap-2 [grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr))]">
+              {toConfirm.map(order => renderCompactOrder(order, true, true))}
+              {toServe.map(order => renderCompactOrder(order, true, true))}
+            </ul> : <p className="text-sm">No tickets waiting for confirmation or service.</p>}
+          </section>}
+          <section className="min-w-0 space-y-2" aria-label="Order history">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h5 className="font-bold">Order history ({orderHistory.length})</h5>
+              {orderHistory.length > 0 && <p className="text-xs">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</p>}
+            </div>
+            {orderHistory.length > 0 ? <ul aria-label="Past orders" className="min-w-0 divide-y divide-current/15 border-y border-current/15">
+              {orderHistory.map(order => renderHistoryOrder(order, !visitOpen))}
+            </ul> : <p className="text-sm">No orders in history for this visit.</p>}
+          </section>
+        </div>
+        {canShowCheckout ? <section aria-label="Visit checkout" className="min-w-0 space-y-2 rounded-xl border border-current/15 p-3">
+          <h5 className="font-bold">Checkout</h5>
+          <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>
         {session.bill_state && <div className="space-y-2">
           <button type="button" className={button} aria-expanded={openBill===session.id}
             onClick={()=>setOpenBill(openBill===session.id?null:session.id)}>
@@ -309,14 +354,6 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           {openBill===session.id&&<StaffVisitBill key={session.id} restaurant={restaurant} session={session.id}
             attest={isSupervisor} canIssue={!hasOpenOrders} onChanged={()=>void refresh()}/>}
         </div>}
-        {orderHistory.length > 0 && <details className="rounded-xl border border-current/15 px-3">
-          <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold">
-            Order history ({orderHistory.length})<span className="ml-2 text-xs font-normal">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</span>
-          </summary>
-          <ul aria-label="Order history" className="divide-y divide-current/15 border-t border-current/15">
-            {orderHistory.map(order => renderCompactOrder(order, false, true))}
-          </ul>
-        </details>}
         {waiterCanClose && <div className="space-y-2">
           <button type="button" className={button} disabled={busy !== null}
             aria-expanded={confirmClose === session.id} aria-controls={`waiter-close-${session.id}`} data-waiter-close-opener
@@ -333,9 +370,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             </div>
           </div>
         </div>}
-          </div>
-        </details>
-      </article>;
+          {isSupervisor && session.status === 'open' && <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
+            {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
+          </button>}
+        </section> : <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>}
+      </div>
+    </article>;
   };
   if (overview) {
     const tickets = selectOverviewTickets(queue, overview.tables, overview.table);
@@ -347,10 +387,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     const renderTickets = (table: string) => {
       const visits = selectTableVisits(queue, overview.tables, table);
       if (!visits) return null;
+      if (!visits.active.length && !visits.history.length) return <p className="text-sm">No current or recent visits for this table.</p>;
       return <>
         {visits.active.map(renderSession)}
-        {visits.history.length > 0 && <details className="rounded-xl border border-current/15 p-3">
-          <summary className="cursor-pointer font-bold">Recent closed visits ({visits.history.length})</summary>
+        {visits.history.length > 0 && <details open={visits.history.some(({ session }) => session.id === openBill) || undefined}
+          className="min-w-0 space-y-3 border-t border-current/15 pt-2">
+          <summary className="min-h-11 cursor-pointer rounded-lg py-2 font-bold focus-visible:outline focus-visible:outline-2">Recent closed visits ({visits.history.length})</summary>
           <div className="mt-2 space-y-3">{visits.history.map(renderSession)}</div>
         </details>}
       </>;
