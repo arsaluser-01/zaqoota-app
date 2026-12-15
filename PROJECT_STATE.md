@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 15 December · Live Tickets and builder separation
+
+Staff Live Tickets owns the ticket board and Table-wise visit, bill and history actions. Orders builds an order only. Every staff role can open alert preferences in Settings; restaurant administration stays owner-gated. No backend or permission changes.
+
 ## 15 December · Staff Overview ticket candidate
 
 The existing Staff Overview has Ticket board and Table-wise views backed by one authorized order queue. The desktop workspace uses a sidebar. Takeaway and Delivery remain unavailable because this queue only supports dine-in. Owners’ separate dashboard, production and hosted data are outside this change.
