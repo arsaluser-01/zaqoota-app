@@ -28,3 +28,23 @@ it('keeps invalid payloads out of the shared floor snapshot', () => {
   expect(source).toMatch(/!Array\.isArray\(data\?\.orders\) \|\| !Array\.isArray\(data\?\.sessions\)[\s\S]*?setCanRetry\(true\);[\s\S]*?return;/);
   expect(source).toContain('overview.renderTables(queue, connection, renderTickets)');
 });
+
+it('mounts selected table details after, not inside, the compact card grid and returns focus', () => {
+  const source = readFileSync(new URL('./StaffTableOverview.tsx', import.meta.url), 'utf8');
+  expect(source).toMatch(/tables\.map\(table[\s\S]*?<\/div>\s*<section id=\{detailId\}[\s\S]*?renderTickets\(activeTable\)/);
+  expect(source).toContain('tables.includes(selected) && visits.has(selected)');
+  expect(source).toContain('opener.current?.isConnected');
+  expect(source).toContain('data-work-focus-anchor');
+});
+
+it('keeps checkout, history and ticket actions accessible through the selected visit', () => {
+  const source = readFileSync(new URL('./StaffOrderQueue.tsx', import.meta.url), 'utf8');
+  expect(source).toContain('selectTableVisits(queue, overview.tables, table)');
+  expect(source).toContain('aria-label="Active tickets"');
+  expect(source).toContain('aria-label="Order history"');
+  expect(source).toContain('aria-label="Visit checkout"');
+  expect(source).toContain('orderHistory.map(order => renderHistoryOrder');
+  expect(source).toContain('visits.history.some(({ session }) => session.id === openBill)');
+  expect(source).toContain("isSupervisor ? 'close_table_order_session' : 'foodlantern_waiter_close_visit'");
+  expect(source).toContain('attest={isSupervisor} canIssue={!hasOpenOrders}');
+});
