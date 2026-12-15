@@ -22,7 +22,7 @@ it('uses actual completion time and does not fabricate absent or invalid times',
   expect(kitchenElapsed(order, start - 1000)).toBeNull();
 });
 
-it('keeps one card per table and one disclosed copy of each ticket, including for multi-order tables', () => {
+it('keeps one card per table and defers mounting orders until a table is selected', () => {
   const html = renderToStaticMarkup(<StaffTableOverview restaurant={{
     id: 'venue', name: 'Fixture', role: 'waiter', owner: false, tables: ['1', '2', '1'],
   }} requests={[]} connectionLabel="Live"
@@ -39,8 +39,8 @@ it('keeps one card per table and one disclosed copy of each ticket, including fo
   expect(html.match(/aria-label="Table 2"/g)).toHaveLength(1);
   expect(html).toContain('1 to confirm');
   expect(html).toContain('1 to serve');
-  expect(html).toMatch(/<details[^>]*>[\s\S]*Confirm ticket 1[\s\S]*Serve ticket 1[\s\S]*<\/details>/);
-  expect(html.match(/Confirm ticket 1/g)).toHaveLength(1);
-  expect(html).not.toContain('Confirm ticket 2');
-  expect(html).not.toMatch(/<details[^>]+\bopen(?:=|\s|>)/);
+  expect(html).toContain('aria-label="View Table 1 details"');
+  expect(html).not.toContain('aria-label="View Table 2 details"');
+  expect(html).not.toMatch(/Confirm ticket|Serve ticket|<details/);
+  expect(html).toContain('hidden=""');
 });
