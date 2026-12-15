@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · verify Live Tickets and Orders handoff
+
+On the exact protected candidate, use signed-in owner, manager and waiter sessions to check Live Tickets filters, Table-wise bill and visit history visibility, builder-only Orders and alert preferences in Settings. Keep payment, closure, rewards and order writes out of this read-only smoke.
+
 ## 15 December · verify Staff Overview on protected staging
 
 Require green candidate checks and confirm that the protected Pages alias serves the resulting commit. With legitimate staff sessions, inspect both overview layouts and the Orders builder without creating live orders. Physical-device and separately approved disposable order checks remain independent.
