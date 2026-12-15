@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 15 December · Service Monitor and compact Table-wise view
+
+Owner Service Monitor is a selected-restaurant read-only workspace. Staff Live Tickets remains the action workspace, with compact Table-wise rows and collapsed visit controls. Analytics stays historical.
+
 ## 15 December · Live Tickets and builder separation
 
 Staff Live Tickets owns the ticket board and Table-wise visit, bill and history actions. Orders builds an order only. Every staff role can open alert preferences in Settings; restaurant administration stays owner-gated. No backend or permission changes.
