@@ -1,5 +1,9 @@
 # Work log
 
+## 15 December · Service Monitor and compact Table-wise view
+
+Added Service Monitor to the owner navigation using existing authorized reads, with selected owner membership checked before and after each refresh. Identified the four-hour request window and possible partial count at 250 rows. Compacted Table-wise rows and kept order, bill, closure, history and service controls on existing entry points.
+
 ## 15 December 2026 · separate tickets from order entry
 
 - Removed the duplicated Orders queue and moved the existing visit tools to Table-wise. Relocated alert preferences to Settings and kept order alerts on Live Tickets.
