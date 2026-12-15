@@ -36,6 +36,7 @@ import { DeleteCategoryModal } from './DeleteCategoryModal';
 import { OwnerOnboarding } from './OwnerOnboarding';
 import { CreateRestaurantModal } from './CreateRestaurantModal';
 import { PublishStatusModal } from './PublishStatusModal';
+import { OwnerServiceMonitor } from './OwnerServiceMonitor';
 import { OwnerOverview } from './OwnerOverview';
 import { OwnerQrSection } from './OwnerQrSection';
 import { OwnerOrderingSection } from './OwnerOrderingSection';
@@ -745,6 +746,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <span>Overview</span>
               </button>
 
+              {canManageOrdering && <button type="button" onClick={() => setActiveOwnerTab('service-monitor')}
+                aria-current={activeOwnerTab === 'service-monitor' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'service-monitor' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}>
+                <span>Service Monitor</span>
+              </button>}
+
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('analytics')}
@@ -918,6 +925,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   setIsPublishModalOpen(true);
                 }}
               />
+            )}
+
+            {activeOwnerTab === 'service-monitor' && activeRestaurant && canManageOrdering && (
+              <OwnerServiceMonitor key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />
             )}
 
             {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />}
