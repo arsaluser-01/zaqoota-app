@@ -31,6 +31,36 @@ describe('owner Service Monitor and Staff Table-wise', () => {
     expect(summarizeOwnerService([], [], [])).toMatchObject({ rows: [], openTables: 0, incoming: 0, pending: 0 });
   });
 
+  it('separates QR inventory, live stages, bill alerts and unknown ticket times', () => {
+    const created_at = '2026-12-15T10:44:00Z';
+    const orders = [
+      { id: 'one', batch_no: 1, session_id: 'visit', table_key: '1', status: 'submitted', created_at, lines: [{ name: 'Chicken karahi', quantity: 2 }] },
+      { id: 'two', batch_no: 2, session_id: 'visit', table_key: '1', status: 'confirmed', created_at },
+      { id: 'three', batch_no: 3, session_id: 'visit', table_key: '1', status: 'served', created_at },
+    ];
+    const sessions = [{ id: 'visit', table_key: '1', status: 'open', bill_state: 'needs_review' }];
+    const snapshot = summarizeOwnerService(sessions, orders, [], ['1', '2', '2']);
+    expect(snapshot).toMatchObject({ configuredCount: 2, openTables: 1, incoming: 1, toServe: 1, oldest: created_at });
+    expect(snapshot.rows[0]).toMatchObject({ bills: [{ label: 'Bill needs review' }], tickets: [
+      { status: 'submitted', items: [{ name: 'Chicken karahi', quantity: 2 }] },
+      { status: 'confirmed', items: null }, { status: 'served' },
+    ] });
+    expect(snapshot.rows[1]).toMatchObject({ table: '2', configured: true, open: false });
+    expect(summarizeOwnerService(sessions, [{ ...orders[0], created_at: 'invalid' }], []).oldest).toBeUndefined();
+  });
+
+  it('shows known bill status without flagging paid or issued bills for attention', () => {
+    const sessions = ['issued', 'paid', 'requested'].map((bill_state, index) => ({
+      id: String(index), table_key: String(index + 1), status: 'open', bill_state,
+    }));
+    const snapshot = summarizeOwnerService(sessions, [], []);
+    expect(snapshot.rows.flatMap(row => row.bills)).toMatchObject([
+      { label: 'Bill issued', needsAttention: false },
+      { label: 'Payment recorded', needsAttention: false },
+      { label: 'Bill requested', needsAttention: true },
+    ]);
+  });
+
   it('keeps the owner entry gated and renders a scoped read-only monitor', () => {
     const noAccess = { canManageOrdering: false, canImportMenu: false, canManageRecommendations: false };
     expect(resolveOwnerDashboardTab('service-monitor', noAccess)).toBe('overview');
@@ -38,7 +68,7 @@ describe('owner Service Monitor and Staff Table-wise', () => {
     const dashboard = readFileSync(new URL('./OwnerDashboard.tsx', import.meta.url), 'utf8');
     expect(dashboard).toMatch(/activeOwnerTab === 'service-monitor' && activeRestaurant && canManageOrdering[\s\S]*?<OwnerServiceMonitor key=\{activeRestaurant.id\}/);
     const source = readFileSync(new URL('./OwnerServiceMonitor.tsx', import.meta.url), 'utf8');
-    expect([...source.matchAll(/client\.rpc\('([^']+)'/g)].map(match => match[1])).toEqual(['foodlantern_staff_order_queue', 'get_staff_order_queue', 'service_queue']);
+    expect([...source.matchAll(/client\.rpc\('([^']+)'/g)].map(match => match[1])).toEqual(['foodlantern_staff_order_queue', 'get_staff_order_queue', 'service_queue', 'service_restaurants']);
     expect(source).toContain('p_restaurant: restaurantId');
     expect(source).toContain(".eq('restaurant_id', restaurantId).eq('user_id', user.id)");
     expect(source).toContain('const stillOwner = await checkOwner(userId)');
