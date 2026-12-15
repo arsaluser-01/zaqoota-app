@@ -9,10 +9,11 @@ vi.mock('../../lib/supabase', () => ({ supabase: { rpc: vi.fn() } }));
 
 it('does not label a table unoccupied before the session query resolves', () => {
   const restaurant = { id: 'restaurant-a', name: 'Synthetic dining room', role: 'manager', owner: false, tables: ['1'] } as ServiceRestaurant;
-  const html = renderToStaticMarkup(<StaffTableOverview restaurant={restaurant} requests={[]} staff={null} data={null} connectionLabel="Loading session and order details…" renderTickets={() => null} onAlerts={() => {}} onOrders={() => {}} />);
+  const html = renderToStaticMarkup(<StaffTableOverview restaurant={restaurant} requests={[]} data={null} connectionLabel="Loading session and order details…" renderTickets={() => null} onAlerts={() => {}} onOrders={() => {}} />);
 
   expect(html).toContain('Loading session and order details…');
-  expect(html).not.toContain('QR enabled · no session');
+  expect(html).toContain('Visit status unavailable');
+  expect(html).not.toContain('QR enabled · no active visit');
 });
 
 it('applies shared queue reads only while mounted and ignores superseded results', () => {
