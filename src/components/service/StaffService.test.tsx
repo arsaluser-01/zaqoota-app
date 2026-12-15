@@ -9,11 +9,12 @@ vi.mock('../../lib/supabase', () => ({ supabase: null }));
 
 afterEach(() => vi.unstubAllGlobals());
 
-it('renders the branded, responsive staff entry with touch-sized invitation and sign-out actions', () => {
+it('renders the compact, responsive staff entry with touch-sized invitation and sign-out actions', () => {
   vi.stubGlobal('location', { search: '', hash: '#invite=synthetic-invite' });
   const html = renderToStaticMarkup(<StaffService userId="staff" onLogout={() => {}} />);
   expect(html).toMatch(/<main class="[^"]*min-h-screen[^"]*px-3/);
-  expect(html).toContain('Zaqoota · Team');
+  expect(html).toContain('Staff workspace');
+  expect(html).not.toContain('Zaqoota · Team');
   expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Accept staff invitation<\/button>/);
   expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Sign out<\/button>/);
   expect(html).not.toContain('synthetic-invite');
