@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · Responsive table details
+
+Check signed-in display at phone and desktop effective widths. Confirm table selection, order history, and paid-visit access without performing live orders, payment, or closure writes. Decide checkout-role policy separately.
+
 ## 15 December · In-dashboard owner service visibility
 
 Verify the signed-in /owner experience on protected staging: check long-wait priority, table drilldown without route changes, access denial, and mobile/desktop layout. Kitchen #250 is deployed; signed-in visual acceptance remains pending. Do not generate staging orders without specific approval.
