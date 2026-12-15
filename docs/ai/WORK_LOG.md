@@ -1,5 +1,9 @@
 # Work log
 
+## 15 December · Responsive guest table actions
+
+Table order and Request service sit by Search on handheld layouts; wide pointer desks get a sticky start-side rail. One set of controls keeps order and request state across resize. Table and service availability rules, scope, and data plumbing are unchanged.
+
 ## 15 December · Wider menu and owner workspaces
 
 The diner menu and owner workspace use wider aligned layouts. Diner table tools stay inline rather than reserving a menu sidebar; browse mode has no table toolbar, and request availability still follows the existing check. Signed-in restaurant order history gains two columns when room permits. Owner Monitor and Analytics use actual panel width. Admin, staff, auth and backend behavior are unchanged.
