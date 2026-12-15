@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { button, listenForQueueWake, requestAgeMinutes } from '../service/service';
+import { button, listenForQueueWake } from '../service/service';
+import { OwnerServiceMonitorView } from './OwnerServiceMonitorView';
 import { summarizeOwnerService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
-type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary };
+type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean };
 
 export function OwnerServiceMonitor({ restaurantId, restaurantName }: { restaurantId: string; restaurantName: string }) {
   return <RestaurantMonitor key={restaurantId} restaurantId={restaurantId} restaurantName={restaurantName} />;
@@ -50,9 +51,10 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             ? client.rpc('get_staff_order_queue', args).abortSignal(signal)
             : current;
         };
-        const [queue, service] = await Promise.all([
+        const [queue, service, floor] = await Promise.all([
           readQueue(),
           client.rpc('service_queue', args).abortSignal(signal),
+          Promise.resolve(client.rpc('service_restaurants').abortSignal(signal)).catch(() => null),
         ]);
         if (!apply()) return;
         const stillOwner = await checkOwner(userId);
@@ -63,7 +65,14 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
                    !Array.isArray(queue.data?.orders) || !Array.isArray(service.data)) {
           setView(previous => ({ ...previous, status: 'error' }));
         } else {
-          setView({ status: 'ready', summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data) });
+          const selected = Array.isArray(floor?.data)
+            ? floor.data.find(row => row?.id === restaurantId && row.owner === true && row.role === 'owner')
+            : null;
+          const configured = !floor?.error && Array.isArray(selected?.tables) &&
+            selected.tables.every((table: unknown) => typeof table === 'string') ? selected.tables : null;
+          setView({ status: 'ready', updatedAt: Date.now(),
+            billingAvailable: queue.data.sessions.some((row: unknown) => row && typeof row === 'object' && 'bill_state' in row),
+            summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data, configured) });
         }
       } catch {
         if (apply()) setView({ status: 'error' });
@@ -91,50 +100,22 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
     };
   }, [restaurantId, retry]);
 
-  const summary = view.summary;
-  return <section aria-labelledby="owner-service-monitor" className="space-y-4">
-    <header className="flex flex-wrap items-center justify-between gap-3">
+  return <section aria-labelledby="owner-service-monitor" className="min-w-0 space-y-4">
+    <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#152e2b] p-4 text-[#f8f3e8] sm:p-5">
       <div className="min-w-0">
-        <h2 id="owner-service-monitor" className="font-heading text-xl font-extrabold">Service Monitor</h2>
+        <p className="text-xs font-semibold uppercase tracking-widest text-[#f6c66a]">Dine-in · Read only</p>
+        <h2 id="owner-service-monitor" className="font-heading text-2xl font-extrabold">Service Monitor</h2>
         <p className="break-words text-sm">{restaurantName}</p>
       </div>
-      <a className={button + ' inline-flex items-center'} href={`/staff?restaurant=${encodeURIComponent(restaurantId)}`}>Open Live Operations</a>
+      <a className="inline-flex min-h-11 items-center rounded-xl border border-white/45 px-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-offset-2" href={`/staff?restaurant=${encodeURIComponent(restaurantId)}`}>Open Live Operations ↗</a>
     </header>
     {view.status === 'loading' && <p role="status">Loading service activity…</p>}
     {view.status === 'denied' && <p role="status">Service activity is unavailable for this account.</p>}
     {view.status === 'error' && <div className="space-y-2">
-      <p role="status">{summary ? 'Showing last confirmed service activity. Could not refresh.' : 'Could not load service activity.'}</p>
+      <p role="status">{view.summary ? 'Showing last confirmed service activity. Could not refresh.' : 'Could not load service activity.'}</p>
       <button type="button" className={button} onClick={() => setRetry(value => value + 1)}>Retry service monitor</button>
     </div>}
-    {summary && <>
-      <dl className="grid grid-cols-2 gap-2 xl:grid-cols-4">
-        {[
-          ['Open tables', summary.openTables],
-          ['Awaiting confirmation', summary.incoming],
-          ['Oldest waiting ticket', summary.oldest ? `${requestAgeMinutes(summary.oldest)} min` : '—'],
-          ['Recent unresolved requests', summary.pending],
-        ].map(([label, value]) => <div key={label} className="min-w-0 rounded-xl border border-current/15 p-3">
-          <dt className="text-xs">{label}</dt><dd className="font-heading text-xl font-bold tabular-nums">{value}</dd>
-        </div>)}
-      </dl>
-      <p className="text-xs">Requests cover the past four hours. {summary.requestLimitReached ? 'The latest 250 returned requests reached the queue limit, so this count may be partial.' : 'The count may be partial if the queue reaches its 250-row limit.'}</p>
-      {summary.rows.length === 0 ? <p>No open visits or unresolved service requests.</p> :
-        <div className="space-y-2">{summary.rows.map(row =>
-          <details key={row.table} className="min-w-0 rounded-xl border border-current/15 px-3">
-            <summary className="min-h-11 cursor-pointer break-words py-3 text-sm font-bold">
-              Table {row.table} · {row.open ? 'Active visit' : 'No active visit'} · {row.tickets.length} waiting · {row.requests.length} requests
-            </summary>
-            <div className="space-y-2 pb-3 text-sm">
-              {row.tickets.length > 0 && <ul aria-label="Waiting tickets">{row.tickets.map(ticket =>
-                <li key={`${ticket.batch}-${ticket.createdAt}`}>Order {ticket.batch} · {requestAgeMinutes(ticket.createdAt)} min waiting</li>
-              )}</ul>}
-              {row.requests.length > 0 && <ul aria-label="Unresolved service requests">{row.requests.map(request =>
-                <li key={request.id}>{({ waiter: 'Call waiter', water: 'Water', bill: 'Bill', assistance: 'Assistance' })[request.kind]} · {request.status === 'pending' ? 'Waiting for staff' : 'In progress'}</li>
-              )}</ul>}
-              {!row.tickets.length && !row.requests.length && <p>No orders or requests waiting at this table.</p>}
-            </div>
-          </details>
-        )}</div>}
-    </>}
+    {view.summary && view.updatedAt !== undefined && <OwnerServiceMonitorView summary={view.summary}
+      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} />}
   </section>;
 }
