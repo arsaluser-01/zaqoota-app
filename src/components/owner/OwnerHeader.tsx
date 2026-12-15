@@ -27,8 +27,8 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
   const currentRestaurant = currentMembership?.restaurant;
 
   return (
-    <header className="bg-[#FAF8F5] dark:bg-[#131714] border-b border-[#E6E2D8] dark:border-[#2F3B32] sticky top-0 z-30 px-3 sm:px-4 py-2.5 sm:py-3 shadow-xs transition-colors">
-      <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+    <header className="bg-[#FAF8F5] dark:bg-[#131714] border-b border-[#E6E2D8] dark:border-[#2F3B32] sticky top-0 z-30 py-2.5 sm:py-3 shadow-xs transition-colors">
+      <div className="mx-auto flex w-full max-w-[100rem] flex-col px-3 sm:px-4 xl:px-6 md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Left: Branding & Multi-restaurant Selector */}
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5">

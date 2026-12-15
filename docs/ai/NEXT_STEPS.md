@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · Wider menu and owner workspaces
+
+Verify the signed-in protected owner and diner QR layouts at desktop and phone widths, including table service enabled/disabled and menu without table context. Checkout permissions and Close visit labels are a separate priority; this layout rollout does not change checkout, authentication, routing or data access.
+
 ## 15 December · Responsive table details
 
 Check signed-in display at phone and desktop effective widths. Confirm table selection, order history, and paid-visit access without performing live orders, payment, or closure writes. Decide checkout-role policy separately.

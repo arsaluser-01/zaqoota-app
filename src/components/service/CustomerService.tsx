@@ -300,8 +300,8 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   </div>;
 
   return (
-    <section aria-label={tr("Table tools")} className="space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <section aria-label={tr("Table tools")} className="fl-table-tools space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]">
+      <div className="fl-table-tools-meta flex flex-wrap items-center gap-x-3 gap-y-1">
         <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">{tr('Table {table}', {table})}</p>
         {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(openRequests.length === 1 ? '{count} request in progress' : '{count} requests in progress', {count: openRequests.length})}</p>}
       </div>

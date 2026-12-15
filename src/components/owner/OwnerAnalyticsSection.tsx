@@ -114,14 +114,14 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
     </div>
     {loading ? <div aria-busy="true" role="status" aria-live="polite">
       <span className="sr-only">Loading analytics for the selected restaurant and period</span>
-      <div aria-hidden="true" className="grid grid-cols-2 xl:grid-cols-4 gap-3">{analyticsMetrics.map(key => <div key={key} className={`${card} p-4 h-32`}><div className="h-3 w-3/4 rounded bg-[#F3EFEA] dark:bg-[#242D26]" /><div className="h-7 w-1/3 mt-5 rounded bg-[#F3EFEA] dark:bg-[#242D26]" /></div>)}</div>
+      <div aria-hidden="true" className="grid grid-cols-2 @min-[36rem]:grid-cols-4 gap-3">{analyticsMetrics.map(key => <div key={key} className={`${card} p-4 h-32`}><div className="h-3 w-3/4 rounded bg-[#F3EFEA] dark:bg-[#242D26]" /><div className="h-7 w-1/3 mt-5 rounded bg-[#F3EFEA] dark:bg-[#242D26]" /></div>)}</div>
       <div className={`${card} mt-4 p-10 text-center min-h-64 flex flex-col items-center justify-center gap-3`}><RefreshCw className="w-6 h-6 text-[#C5A059] motion-safe:animate-spin" /><p className={`text-sm ${muted}`}>Loading activity…</p></div>
     </div> : error ? <div role="alert" className={`${card} p-7 sm:p-10 text-center min-h-64 flex flex-col items-center justify-center gap-3`}>
       <TriangleAlert className="w-7 h-7 text-rose-600 dark:text-rose-300" /><h3 className="text-lg font-bold font-heading">{error.kind === 'unavailable' ? 'Analytics is not available yet' : 'Activity could not be loaded'}</h3>
       <p className={`max-w-md text-sm ${muted}`}>{error.message}</p><p className={`text-xs ${muted}`}>Your menu remains available. Missing data is not shown as zero.</p>
       <button type="button" onClick={onRetry} className={`${button} ${activeButton} inline-flex items-center gap-2 mt-2`}><RefreshCw className="w-4 h-4" />Try again</button>
     </div> : available ? <>
-      <div role="group" aria-label="Menu activity metrics" className="grid grid-cols-2 xl:grid-cols-4 gap-3">
+      <div role="group" aria-label="Menu activity metrics" className="grid grid-cols-2 @min-[36rem]:grid-cols-4 gap-3">
         {analyticsMetrics.map(key => { const Icon = metricInfo[key].icon; const selected = key === metric; return <button type="button" key={key} aria-pressed={selected}
           aria-controls={trendId} onClick={() => setMetric(key)} className={`${card} min-h-24 min-w-0 p-3 text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] ${selected ? 'ring-2 ring-inset ring-[#65794D] dark:ring-[#C5A059]' : ''}`}>
           <span className={`flex items-start justify-between gap-2 text-xs ${muted}`}><span>{metricInfo[key].label}</span><Icon aria-hidden="true" className="w-4 h-4 shrink-0 text-[#9E7B35] dark:text-[#C5A059]" /></span>
@@ -129,7 +129,7 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
           <span className={`block text-xs ${muted}`}>{metricInfo[key].detail}</span>
         </button>; })}
       </div>
-      <div className="grid grid-cols-1 xl:grid-cols-[1.3fr_1fr] gap-4 items-start">
+      <div className="grid grid-cols-1 @min-[50rem]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-4 items-start">
         <section id={trendId} className={`${card} p-4 sm:p-5 min-w-0`} aria-label={metricInfo[metric].label + ' daily trend'}>
           <div className="mb-4"><h3 className="text-base font-bold font-heading">{metricInfo[metric].label} by day</h3><p className={`text-xs mt-1 ${muted}`}>Daily recorded totals · UTC</p></div>
           {empty ? <div role="status" className="min-h-48 flex flex-col items-center justify-center text-center gap-3"><BarChart3 className="w-7 h-7 text-[#C5A059]" /><h4 className="font-bold text-sm">No recorded activity in this period</h4><p className={`text-xs max-w-sm ${muted}`}>This does not prove that nobody visited your menu.</p>{days === 7 && <button type="button" onClick={event => {
@@ -246,7 +246,7 @@ export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected
     {area:'loyalty',label:'Loyalty activity',value:operations?fullCount(operations.loyalty.awards+operations.loyalty.redemptions):'—',detail:operations?fullCount(operations.loyalty.awards)+' awards · '+fullCount(operations.loyalty.redemptions)+' redemptions.':operationsState.error?'Operations report unavailable.':'Loading loyalty activity…'},
   ];
 
-  return <section aria-labelledby={title} className="min-w-0 space-y-4 text-[#1C2520] dark:text-[#F5F2EB] sm:space-y-5">
+  return <section aria-labelledby={title} className="@container min-w-0 space-y-4 text-[#1C2520] dark:text-[#F5F2EB] sm:space-y-5">
     <header className="overflow-hidden rounded-2xl border border-[#D9DED0] bg-[#EEF1E6] dark:border-[#3C5145] dark:bg-[#24352B]">
       <div className="flex flex-wrap items-start justify-between gap-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-5">
         <div className="min-w-0 flex-1 self-center">
@@ -285,7 +285,7 @@ export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected
         {reportSections.map(section=><option key={section.key} value={section.key}>{section.label}</option>)}
       </select>
     </label>
-    <div role="group" aria-label="Analytics reports" className="hidden gap-1 rounded-xl border border-[#E1DED3] bg-white p-1 dark:border-[#354337] dark:bg-[#1A201B] sm:grid sm:grid-cols-3 xl:grid-cols-6">
+    <div role="group" aria-label="Analytics reports" className="hidden gap-1 rounded-xl border border-[#E1DED3] bg-white p-1 dark:border-[#354337] dark:bg-[#1A201B] sm:grid sm:grid-cols-3 @min-[54rem]:grid-cols-6">
       {reportSections.map(section=><button key={section.key} type="button" aria-pressed={area===section.key} aria-controls={sectionId}
         onClick={()=>setArea(section.key)}
         className={'min-h-11 rounded-lg px-3 text-sm font-semibold '+workplaceFocus+' '+(area===section.key
@@ -299,7 +299,7 @@ export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected
       </h3>
       {area==='overview'?<>
         {!matchingPeriods&&<p role="status" className={card+' p-3 text-sm'}>The two reports returned different UTC dates. Check the exact dates in each report rather than comparing these totals.</p>}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 2xl:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 @min-[64rem]:grid-cols-6">
           {summaryRows.map(row=><button key={row.label} type="button" onClick={()=>openReport(row.area,row.metric)}
             className={card+' min-h-24 min-w-0 p-3 text-left hover:border-[#9DB197] dark:hover:border-[#7F9B83] '+workplaceFocus}>
             <span className={'flex items-start justify-between gap-1 text-xs font-semibold '+muted}>{row.label}<ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" /></span>
@@ -314,7 +314,7 @@ export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected
             {operationsState.error&&<button type="button" className={button+' '+activeButton+' '+workplaceFocus} onClick={retryOperations}>Retry operations</button>}
           </div>
         </div>}
-        {(activity||operations)&&<div className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        {(activity||operations)&&<div className="grid min-w-0 gap-3 @min-[50rem]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           {activity&&<ReportVolumeTrend report={activity}/>}
           {operations&&<ReportOrdersMix report={operations} onOpen={()=>openReport('orders')}/>}
         </div>}

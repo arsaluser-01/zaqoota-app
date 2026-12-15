@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 15 December · Wider menu and owner workspaces
+
+The diner menu and owner workspace use wider aligned layouts. Diner table tools stay inline rather than reserving a menu sidebar; browse mode has no table toolbar, and request availability still follows the existing check. Signed-in restaurant order history gains two columns when room permits. Owner Monitor and Analytics use actual panel width. Admin, staff, auth and backend behavior are unchanged.
+
 ## 15 December · Responsive table details
 
 Staff Table-wise keeps compact cards and loads only the selected table into a wider details section. Active tickets, history, and checkout are direct sections; role checks, bill and loyalty behavior are unchanged.
