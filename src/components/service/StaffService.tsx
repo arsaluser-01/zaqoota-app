@@ -595,7 +595,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             overview={view === 'tables' ? {
               mode: overviewMode, tables: restaurant.tables, table: overviewMode === 'board' ? boardTable : '',
               renderTables: (data, label, renderTickets) => <StaffTableOverview restaurant={restaurant} requests={rows}
-                staff={managerData?.staff ?? null} data={data} connectionLabel={label} renderTickets={renderTickets}
+                data={data} connectionLabel={label} renderTickets={renderTickets}
                 onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} />,
             } : undefined} onNewOrders={setNewOrderTables} />
         </div>

@@ -1,5 +1,5 @@
 export type OwnerDashboardTab =
-  'overview' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' |
+  'overview' | 'service-monitor' | 'analytics' | 'menu' | 'branding' | 'promotions' | 'qr' |
   'ordering' | 'import' | 'recommendations' | 'feedback' | 'loyalty';
 
 type OwnerDashboardAccess = {
@@ -12,7 +12,7 @@ export function resolveOwnerDashboardTab(
   tab: OwnerDashboardTab,
   access: OwnerDashboardAccess,
 ): OwnerDashboardTab {
-  if ((tab === 'ordering' && !access.canManageOrdering) ||
+  if (((tab === 'ordering' || tab === 'service-monitor') && !access.canManageOrdering) ||
       (tab === 'import' && !access.canImportMenu) ||
       (tab === 'recommendations' && !access.canManageRecommendations)) return 'overview';
   return tab;

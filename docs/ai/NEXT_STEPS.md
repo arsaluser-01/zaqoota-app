@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 15 December · Service Monitor and compact Table-wise view
+
+After exact App and Handoff CI, verify the Owner Service Monitor switch, request and ticket drill-down, stale/error states, and staff Table-wise on narrow widths using legitimate read-only staging sessions.
+
 ## 15 December · verify Live Tickets and Orders handoff
 
 On the exact protected candidate, use signed-in owner, manager and waiter sessions to check Live Tickets filters, Table-wise bill and visit history visibility, builder-only Orders and alert preferences in Settings. Keep payment, closure, rewards and order writes out of this read-only smoke.
