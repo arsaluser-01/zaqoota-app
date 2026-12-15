@@ -78,7 +78,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   return (
     <main className="min-h-screen bg-[#FAF8F5] px-3 py-4 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB] sm:px-6 sm:py-7">
       <div className={`mx-auto max-w-5xl ${restaurant ? 'space-y-2 sm:space-y-5' : 'space-y-5'}`}>
-      {!restaurant && <h1 className="font-heading text-xl font-extrabold">Staff workspace</h1>}
+      {!restaurant && <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="font-heading text-xl font-extrabold">Staff workspace</h1><button className={button} onClick={onLogout}>Sign out</button></div>}
       {restaurant && <header className="rounded-2xl border border-current/15 px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div><p className="text-xs font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'owner' ? 'Owner operations' : restaurant.role === 'manager' ? 'Manager operations' : 'Waiter shift'}</p>
