@@ -1,5 +1,9 @@
 # Work log
 
+## 15 December · Compact kitchen cards and ticket timers
+
+Table-wise uses compact expandable cards for the authorized tables. Tickets show elapsed time and text urgency without changing order or visit actions. Verify the protected candidate at phone and desktop widths and check missing timestamps and multiple tickets before any rollout.
+
 ## 15 December · Service Monitor and compact Table-wise view
 
 Added Service Monitor to the owner navigation using existing authorized reads, with selected owner membership checked before and after each refresh. Identified the four-hour request window and possible partial count at 250 rows. Compacted Table-wise rows and kept order, bill, closure, history and service controls on existing entry points.
