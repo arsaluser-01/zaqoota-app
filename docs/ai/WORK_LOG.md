@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Pair category dish actions
+
+Moved the placement opener into the category toolbar beside Create dish and removed the redundant separator. Existing placement, save and remove behavior is untouched.
+
 ## 17 December · Existing dishes in additional categories
 
 Added owner-only category placements and a public menu projection that reuses the publication gate. In-memory database checks covered add, duplicate retries, invalid roles, mismatched restaurants, original identity, remove, and linked category deletion.

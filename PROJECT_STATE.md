@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Pair category dish actions
+
+Create dish and Add existing dish sit together in each category toolbar, with matching button styles. The picker still opens below the header.
+
 ## 17 December · Existing dishes in additional categories
 
 Owners can add an existing dish to any additional menu category while its original ID, price, options and primary category stay unchanged. Remove from category only removes the placement.

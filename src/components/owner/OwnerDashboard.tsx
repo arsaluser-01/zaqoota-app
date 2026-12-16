@@ -73,6 +73,7 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
+  Link2,
   Activity,
   MessageCircle,
   ScanText,
@@ -88,6 +89,8 @@ import {
   ArchiveRestore,
   Utensils,
 } from 'lucide-react';
+
+const categoryDishAction = 'min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#283618] dark:text-[#C5A059] hover:bg-[#283618]/10 dark:hover:bg-[#C5A059]/10 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]';
 
 interface OwnerDashboardProps {
   onLogout: () => void;
@@ -124,6 +127,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
   // Dish Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openPlacementCategory, setOpenPlacementCategory] = useState<string>();
   const [topDishPickerRestaurant, setTopDishPickerRestaurant] = useState<string>();
   const topDishCreationRestaurant = useRef<string | null>(null);
   const [recentTopDish, setRecentTopDish] = useState<{ restaurantId: string; id: string }>();
@@ -199,6 +203,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     topDishCreationRestaurant.current = null;
     setRecentTopDish(undefined);
     setTopDishPickerRestaurant(undefined);
+    setOpenPlacementCategory(undefined);
     setIsModalOpen(false);
     setEditingItem(null);
     setDefaultDishCategoryId(null);
@@ -1415,18 +1420,28 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                       disabled={isReorderingCategories || categories.findIndex(item => String(item.id) === String(category.id)) >= categories.length - 1}
                       onClick={() => void handleMoveCategory(category, 1)}
                       className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-sm font-bold disabled:opacity-40">↓</button>
-                    <button
+                    <div className="flex flex-wrap items-center gap-1.5">
+                    <button type="button"
                       onClick={() => {
                         setEditingItem(null);
                         setDefaultDishCategoryId(category.id);
                         setIsModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#283618] dark:text-[#C5A059] hover:bg-[#283618]/10 dark:hover:bg-[#C5A059]/10 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className={categoryDishAction}
                       title="Create a dish in this category"
                     >
-                      <Plus className="w-3.5 h-3.5" />
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>Create dish</span>
                     </button>
+                      {canManageRecommendations && <button type="button" className={categoryDishAction}
+                        aria-expanded={openPlacementCategory === String(category.id)}
+                        aria-controls={`category-placements-${category.id}`}
+                        aria-label={`Add existing dish to ${category.name}`}
+                        onClick={() => setOpenPlacementCategory(value => value === String(category.id) ? undefined : String(category.id))}>
+                        <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Add existing dish</span>
+                      </button>}
+                    </div>
 
                     <button
                       onClick={() => {
@@ -1457,7 +1472,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 {canManageRecommendations && selectedRestaurantId && <OwnerCategoryPlacements
                   key={selectedRestaurantId + ':' + category.id}
                   restaurantId={selectedRestaurantId} category={category} menu={menuItems}
-                  links={placements.links} retry={placements.reload} applyChange={placements.applyChange}
+                  open={openPlacementCategory === String(category.id)} links={placements.links} retry={placements.reload} applyChange={placements.applyChange}
                   searchFilter={dishSearchQuery.trim().toLowerCase()} />}
                 {items.length === 0 && !hasPlacedDishes ? (
                   <div className="py-4 text-center bg-[#FAF8F5] dark:bg-[#131714] rounded-2xl border border-dashed border-[#E6E2D8] dark:border-[#2F3B32] p-4">
