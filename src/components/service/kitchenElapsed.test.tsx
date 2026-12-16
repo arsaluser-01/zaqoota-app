@@ -6,17 +6,17 @@ import StaffTableOverview from './StaffTableOverview';
 
 const created_at = '2026-12-15T12:00:00Z';
 const start = Date.parse(created_at);
-const order = { created_at, served_at: null, cancelled_at: null, status: 'submitted' as const };
+const order = { created_at, confirmed_at: null, served_at: null, cancelled_at: null, status: 'submitted' as const };
 
-it('formats a progressing mm:ss timer with textual urgency at the reference thresholds', () => {
-  expect(kitchenElapsed(order, start + 359000)).toMatchObject({ text: '05:59', label: 'Elapsed' });
-  expect(kitchenElapsed(order, start + 360000)).toMatchObject({ text: '06:00', label: 'Waiting' });
-  expect(kitchenElapsed(order, start + 721000)).toMatchObject({ text: '12:01', label: 'Long wait' });
+it('formats a progressing mm:ss timer with urgency tones at the reference thresholds', () => {
+  expect(kitchenElapsed(order, start + 359000)).toMatchObject({ text: '05:59', tone: 'fresh' });
+  expect(kitchenElapsed(order, start + 360000)).toMatchObject({ text: '06:00', tone: 'watch' });
+  expect(kitchenElapsed(order, start + 721000)).toMatchObject({ text: '12:01', tone: 'late' });
 });
 
 it('uses actual completion time and does not fabricate absent or invalid times', () => {
-  expect(kitchenElapsed({ ...order, status: 'served', served_at: '2026-12-15T12:09:10Z' }, start + 900000))
-    .toEqual({ text: '09:10', tone: 'finished', label: 'Until served' });
+  expect(kitchenElapsed({ ...order, status: 'served', confirmed_at: '2026-12-15T12:00:10Z', served_at: '2026-12-15T12:09:10Z' }, start + 900000))
+    .toEqual({ text: '09:00', tone: 'finished', label: 'From confirmed to served' });
   expect(kitchenElapsed({ ...order, status: 'served' }, start + 900000)).toBeNull();
   expect(kitchenElapsed({ ...order, created_at: '' }, start + 900000)).toBeNull();
   expect(kitchenElapsed(order, start - 1000)).toBeNull();
