@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Actual-size QR print PDFs
+
+Branded QR PDFs match their physical formats: 90 × 112 mm table card and 94 × 257 mm unfolded stand. There is no A4 surround.
+
 ## 17 December · Keep QR Codes focused
 
 QR Codes no longer links to table service. Basic QR tools and branded print designs remain; table operations stay in their dedicated workspace.

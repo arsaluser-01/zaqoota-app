@@ -2,14 +2,13 @@ import QRCode from 'qrcode';
 
 export type QrPrintFormat = 'card' | 'stand';
 type Design = { restaurant: string; table: string; url: string; format: QrPrintFormat; logo?: CanvasImageSource | null; };
-const paper = { width: 210, height: 297 };
 const point = (mm: number) => (mm * 72 / 25.4).toFixed(3);
 const ink = '#152e2b', amber = '#f6c66a', cream = '#f8f3e8';
 
 export function qrPrintLayout(format: QrPrintFormat) {
   return format === 'stand'
-    ? { x: 58, y: 20, width: 94, height: 257, face: 100, foldAt: [12,112,212] }
-    : { x: 60, y: 84, width: 90, height: 112, face: 112, foldAt: [] };
+    ? { width: 94, height: 257, face: 100, foldAt: [12,112,212] }
+    : { width: 90, height: 112, face: 112, foldAt: [] };
 }
 
 function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number, width: number,
@@ -79,48 +78,41 @@ function drawFace(ctx: CanvasRenderingContext2D, d: Design, code: ReturnType<typ
 
 export function renderQrPrint(d: Design, dpi = 100): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
+  const l = qrPrintLayout(d.format);
   const scale = dpi / 25.4;
-  canvas.width = Math.round(paper.width*scale);
-  canvas.height = Math.round(paper.height*scale);
+  canvas.width = Math.round(l.width*scale);
+  canvas.height = Math.round(l.height*scale);
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Print design rendering unavailable');
-  ctx.scale(canvas.width/paper.width, canvas.height/paper.height);
+  ctx.scale(canvas.width/l.width, canvas.height/l.height);
   ctx.fillStyle = '#fff';
-  ctx.fillRect(0,0,paper.width,paper.height);
-  const l = qrPrintLayout(d.format);
+  ctx.fillRect(0,0,l.width,l.height);
   const code = QRCode.create(d.url,{errorCorrectionLevel:'M'});
   const face = (y: number, rotate = false) => {
     ctx.save();
-    ctx.translate(l.x+(rotate ? l.width : 0),l.y+y+(rotate ? l.face : 0));
+    ctx.translate(rotate ? l.width : 0,y+(rotate ? l.face : 0));
     if (rotate) ctx.rotate(Math.PI);
     drawFace(ctx,d,code,l.width,l.face);
     ctx.restore();
   };
-  text(ctx,d.format==='stand' ? 'TABLE STAND • A4 • PRINT AT ACTUAL SIZE' : 'TABLE CARD • A4 • PRINT AT ACTUAL SIZE',105,11,185,3.1,ink,700);
   if (d.format === 'stand') {
     face(12,true);
     face(112);
-    text(ctx,'JOIN TAB · tape to the underside of the base',105,26,86,2.8,ink,600);
-    text(ctx,'BASE',105,250,84,3.6,ink,700);
-    text(ctx,'Fold at each dashed line. Join the tab to the base.',105,257,87,2.8,ink,500);
+    text(ctx,'JOIN TAB · tape to the underside of the base',l.width/2,6,86,2.8,ink,600);
+    text(ctx,'BASE',l.width/2,230,84,3.6,ink,700);
+    text(ctx,'Fold at each dashed line. Join the tab to the base.',l.width/2,237,87,2.8,ink,500);
     for (const at of l.foldAt) {
       ctx.strokeStyle=at === 112 ? amber : '#344842';ctx.lineWidth=.26;ctx.setLineDash([1.4,1.0]);
-      ctx.beginPath();ctx.moveTo(l.x,l.y+at);ctx.lineTo(l.x+l.width,l.y+at);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(0,at);ctx.lineTo(l.width,at);ctx.stroke();ctx.setLineDash([]);
     }
-    text(ctx,'Cut the solid outline. Fold the dashed lines. Test both codes before printing a batch.',105,286,195,2.9,ink,500);
   } else {
     face(0);
-    text(ctx,'Cut the solid outline to fit a 90 × 112 mm card holder.',105,205,185,3.2,ink,600);
-    text(ctx,'Scan a printed sample before printing a batch.',105,213,185,2.9,ink,500);
   }
-  ctx.strokeStyle=ink;
-  ctx.lineWidth=.26;
-  ctx.strokeRect(l.x,l.y,l.width,l.height);
   return canvas;
 }
 
-export async function qrPrintPdf(canvas: HTMLCanvasElement): Promise<Blob> {
-  // A single-page A4 PDF; encode the rendered artwork once and give the printer real dimensions.
+export async function qrPrintPdf(canvas: HTMLCanvasElement, format: QrPrintFormat): Promise<Blob> {
+  // Match the PDF page to the physical design instead of adding a paper surround.
   const jpeg = await new Promise<Blob>((resolve,reject)=>canvas.toBlob(
     blob=>blob?resolve(blob):reject(new Error('Could not encode print design')), 'image/jpeg', .985));
   const picture = new Uint8Array(await jpeg.arrayBuffer());
@@ -132,7 +124,8 @@ export async function qrPrintPdf(canvas: HTMLCanvasElement): Promise<Blob> {
     const bytes = typeof s === 'string' ? encoder.encode(s) : s;
     parts.push(bytes); length += bytes.byteLength;
   };
-  const w=point(paper.width), h=point(paper.height);
+  const layout = qrPrintLayout(format);
+  const w=point(layout.width), h=point(layout.height);
   const obj=(id: number, body: string, stream?: Uint8Array) => {
     offsets[id]=length;
     append(`${id} 0 obj\n${body}\n`);
@@ -158,5 +151,5 @@ export async function qrPrintPdf(canvas: HTMLCanvasElement): Promise<Blob> {
 
 export function qrPrintFilename(code: string, table: string, format: QrPrintFormat) {
   const slug = (value: string, fallback: string) => value.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,64) || fallback;
-  return `${slug(code,'restaurant')}-table-${slug(table,'qr')}-${format}-a4.pdf`;
+  return `${slug(code,'restaurant')}-table-${slug(table,'qr')}-${format}.pdf`;
 }

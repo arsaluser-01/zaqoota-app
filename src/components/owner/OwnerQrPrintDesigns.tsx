@@ -3,12 +3,12 @@ import { Download, Printer } from 'lucide-react';
 import { getLogoUrl } from '../../lib/supabase';
 import type { OwnerRestaurant } from '../../types/owner';
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
-import { qrPrintFilename, qrPrintPdf, renderQrPrint, type QrPrintFormat } from '../../lib/qrPrintDesign';
+import { qrPrintFilename, qrPrintLayout, qrPrintPdf, renderQrPrint, type QrPrintFormat } from '../../lib/qrPrintDesign';
 
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-current/25 px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 const formats: { id: QrPrintFormat; name: string; note: string }[] = [
-  { id:'card',name:'Table card',note:'One face, 90 × 112 mm. Trim the outline for a card holder.' },
-  { id:'stand',name:'Foldable stand',note:'Two scannable faces. Cut, fold and tape the tab to the base.' },
+  { id:'card',name:'Table card',note:'One face for a table card holder.' },
+  { id:'stand',name:'Foldable stand',note:'Two scannable faces. Fold and tape the tab to the base.' },
 ];
 
 export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: OwnerRestaurant; initialTable: string }) {
@@ -60,7 +60,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
     setExporting(true);
     setMessage('');
     try {
-      const pdf = await qrPrintPdf(renderQrPrint(design, 300));
+      const pdf = await qrPrintPdf(renderQrPrint(design, 300), format);
       const href = URL.createObjectURL(pdf);
       const link = document.createElement('a');
       link.href = href;
@@ -69,7 +69,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
       link.click();
       link.remove();
       window.setTimeout(() => URL.revokeObjectURL(href), 30000);
-      setMessage('PDF prepared. Print an A4 test at actual size, then scan it before making copies.');
+      setMessage('PDF prepared. Print one at actual size and scan it before making copies.');
     } catch { setMessage('Could not prepare this PDF. Try downloading again.'); }
     finally { setExporting(false); }
   }
@@ -78,7 +78,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
     <div className="flex items-start gap-3">
       <Printer className="mt-1 size-5 shrink-0" aria-hidden="true" />
       <div><h2 id="qr-print-heading" className="font-heading text-xl font-extrabold">Print designs</h2>
-      <p className="text-sm">A4 PDFs with your restaurant branding, table label, and a QR code already in place.</p></div>
+      <p className="text-sm">Print-size PDFs with your restaurant branding, table label, and QR code.</p></div>
     </div>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)]">
       <div className="space-y-4">
@@ -87,24 +87,24 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
             onChange={event=>{setTableInput(event.target.value);setMessage('');}}
             className="mt-1 block min-h-11 w-full rounded-xl border border-current/25 px-3 text-sm" placeholder="Example: 4 or Patio 2" />
         </label>
-        <p className="text-xs">Use the exact label configured in Manage table service.</p>
+        <p className="text-xs">Use the exact label of an existing table.</p>
         <fieldset disabled={exporting} className="space-y-1.5">
           <legend className="mb-1 text-sm font-semibold">Choose a design</legend>
           {formats.map(f => <label className="flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border border-current/20 p-2.5" key={f.id}>
             <input className="mt-1" name="owner-qr-format" type="radio" checked={format===f.id} value={f.id}
               onChange={()=>{setFormat(f.id);setMessage('');}}/>
-            <span className="min-w-0"><strong className="block text-sm">{f.name}</strong><span className="block text-xs">{f.note}</span></span>
+            <span className="min-w-0"><strong className="block text-sm">{f.name}</strong><span className="block text-xs">{qrPrintLayout(f.id).width} × {qrPrintLayout(f.id).height} mm{f.id==='stand'?' unfolded':''}. {f.note}</span></span>
           </label>)}
         </fieldset>
         {logoSource && !waitingForLogo && !image && <p className="text-xs">Your logo couldn’t be loaded. The design uses your restaurant name instead.</p>}
         {restaurant.is_published === false && <p className="text-xs">This restaurant’s menu isn’t published. Publish it and test the link before printing.</p>}
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={()=>void download()} disabled={!table||!currentPreview?.image||exporting} className={button+' bg-[#152E2B] text-white dark:bg-[#F6C66A] dark:text-[#152E2B]'}>
-            <Download className="size-4" aria-hidden="true" /> {exporting?'Preparing PDF…':'Download A4 PDF'}
+            <Download className="size-4" aria-hidden="true" /> {exporting?'Preparing PDF…':'Download PDF'}
           </button>
           {table && <a href={design.url} target="_blank" rel="noopener noreferrer" className={button}>Test table link</a>}
         </div>
-        <p className="text-xs">Use “Actual size” or 100% on A4. Cut along the solid outline. For the stand, fold on the dashed lines and tape the tab to the underside of the base.</p>
+        <p className="text-xs">Print at “Actual size” or 100%, not “Fit to page.” If using larger paper, trim to the design edges. For the stand, fold on the dashed lines and tape the tab under the base.</p>
         {message && <p role="status" className="text-sm">{message}</p>}
       </div>
       <div className="rounded-2xl border border-current/15 bg-current/5 p-3 text-center" aria-label="Print design preview">
