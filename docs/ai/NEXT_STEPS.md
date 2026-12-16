@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Pair category dish actions
+
+Check the paired toolbar actions on desktop and phone, including keyboard access and opening/closing the correct category picker.
+
 ## 17 December · Existing dishes in additional categories
 
 Verify the migration is present on protected staging and confirm with authorized synthetic data that one item appears in its original category and an additional one. Remove the placement only. Do not modify real menu dishes during verification.
