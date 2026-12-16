@@ -38,7 +38,6 @@ interface CartDrawerProps {
   reviewing?: boolean;
   reviewNotice?: string;
   pricesUnverified?: boolean;
-  onReview?: () => void;
   recommendations?: React.ReactNode;
 }
 
@@ -58,7 +57,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   reviewing,
   reviewNotice,
   pricesUnverified = false,
-  onReview,
   recommendations,
 }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -349,6 +347,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
           {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
           {(reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
+          {pricesUnverified && !reviewing && restaurantCode && onRefreshOrder && items.length > 0 && (
+            <button type="button" onClick={() => void onRefreshOrder(restaurantCode)}
+              className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">Retry price check</button>
+          )}
           {(modes.length > 1 || (modes.length === 1 && !mode)) && <CheckoutMethodPicker modes={modes} mode={mode} table={hasTableQr ? tableId : null} disabled={tableOrderBusy}
             onChange={choice => { if (!inFlightTable.current) { setCheckoutNotice(''); setModeChoice({ scope: scopeKey, mode: choice }); } }} />}
           {showTable && <section aria-label="Table running order" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
@@ -451,8 +453,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
                 {sending ? 'Sending to restaurant…' : 'Send dine-in order'}
               </button>}
-              {onReview && <button type="button" disabled={reviewing} onClick={onReview}
-                className="col-span-2 min-h-11 rounded-xl border border-current/25 text-sm font-semibold disabled:opacity-50">Check current prices</button>}
               <button
                 type="button"
                 onClick={() => { restoreCloseFocus.current = true; onClearCart(); }}
