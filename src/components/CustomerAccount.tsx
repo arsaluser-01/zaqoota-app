@@ -1,13 +1,14 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowLeft, Mail, Utensils } from 'lucide-react';
+import { ArrowLeft, Heart, LogOut, Mail, ReceiptText, UserRound } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
+import { readGuestPalette, type GuestPalette } from '../lib/guestPalette';
 import { customerSupabase } from '../lib/supabase';
 import { buildCustomerAuthRedirect, readCustomerOrderHistory, requestCustomerSignInLink, type CustomerOrderHistoryEntry } from '../lib/customerAccounts';
 
 type SignedInCustomer = { id: string; email?: string | null };
 type OrderHistoryResult = { key: string; rows: CustomerOrderHistoryEntry[] | null };
 
-export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { restaurantCode: string; table: string | null; onBack: () => void; onReorder: (order: CustomerOrderHistoryEntry) => void }) {
+export function CustomerAccount({ restaurantCode, table, palette = readGuestPalette(), onBack, onReorder }: { restaurantCode: string; table: string | null; palette?: GuestPalette; onBack: () => void; onReorder: (order: CustomerOrderHistoryEntry) => void }) {
   const [email, setEmail] = useState('');
   const [customer, setCustomer] = useState<SignedInCustomer | null>(null);
   const [checking, setChecking] = useState(true);
@@ -75,50 +76,105 @@ export function CustomerAccount({ restaurantCode, table, onBack, onReorder }: { 
     }
   }
 
-  return <main className="min-h-screen bg-[#FAF8F5] px-4 py-8 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB]">
-    <div className={`mx-auto w-full ${customer && restaurantCode ? 'max-w-6xl' : 'max-w-xl'}`}>
-      <div className="mb-7 flex items-center justify-between">
-        <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#E6E2D8] px-3 text-sm font-semibold dark:border-[#2F3B32]">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to menu
+  const card = 'rounded-[1.4rem] border border-[var(--gm-border)] bg-[var(--gm-card)]';
+  const secondary = 'fl-chip inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-3.5 py-2 text-center text-sm font-bold';
+  const primary = 'fl-primary inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border px-4 py-2.5 text-center text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--gm-accent)] disabled:opacity-60';
+  const feedback = <>
+    {message && !customer && <p role="status" className="mt-4 rounded-xl bg-[var(--gm-soft)] p-3 text-sm">{message}</p>}
+    {error && <p role="alert" className="mt-4 rounded-xl bg-[#FDECE9] p-3 text-sm text-[#8B2F25] dark:bg-[#3B2421] dark:text-[#FFC8BE]">{error}</p>}
+  </>;
+  const orderStatuses = { submitted: 'Submitted', confirmed: 'Confirmed', served: 'Served' };
+
+  return <main data-guest-palette={palette} className="guest-menu px-3.5 pb-12 pt-4 sm:px-6 sm:pt-6">
+    <div className="mx-auto w-full max-w-6xl">
+      <div className="mb-4 flex items-center justify-between gap-3 sm:mb-6">
+        <button type="button" onClick={onBack} className={secondary}>
+          <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" /> {restaurantCode ? 'Back to menu' : 'Back to home'}
         </button>
         <ThemeToggle />
       </div>
-      <section className="rounded-3xl border border-[#C5A059]/35 bg-white p-6 shadow-sm dark:bg-[#1A201B]">
-        <div className="mb-5 flex items-center gap-3">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#283618] text-[#EADCB9] dark:bg-[#C5A059] dark:text-[#131714]"><Utensils className="h-6 w-6" aria-hidden="true" /></span>
-          <div><p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Customer account</p><h1 className="font-heading text-xl font-extrabold">Your Zaqoota visits</h1></div>
+      <header className="fl-hero flex flex-wrap items-center justify-between gap-4 rounded-[1.55rem] px-5 py-5 sm:px-8 sm:py-7">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <span className="fl-hero-accent grid size-11 shrink-0 place-items-center rounded-2xl border border-white/30 bg-black/20 sm:size-13">
+            <UserRound className="size-5 sm:size-6" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <p className="fl-hero-accent text-xs font-bold uppercase tracking-[.13em]">FoodLantern</p>
+            <h1 className="fl-section-heading font-heading text-2xl font-extrabold sm:text-4xl">Your account</h1>
+          </div>
         </div>
-        {checking ? <p role="status">Checking your account…</p> : customer ? <>
-          <p className="max-w-prose break-words text-sm text-[#636D64] dark:text-[#9BA69C]">{customer.email ? `Signed in as ${customer.email}.` : 'Signed in.'} Your saved dishes and eligible orders are scoped to each restaurant.</p>
-          <button type="button" onClick={() => void signOut()} className="mt-4 min-h-11 rounded-xl border border-[#E6E2D8] px-4 text-sm font-bold dark:border-[#2F3B32]">Sign out of customer account</button>
-          <div className="mt-7 border-t border-[#E6E2D8] pt-5 dark:border-[#2F3B32]">
-            <h2 className="font-heading text-lg font-extrabold">Recent orders</h2>
-            <p className="mb-4 text-xs text-[#636D64] dark:text-[#9BA69C]">Only orders submitted while signed in appear here. QR guest orders remain private. Totals are estimates, not a POS bill.</p>
-            {!restaurantCode ? <p className="text-sm">Open this page from a restaurant menu to view its orders.</p> : !currentHistory ? <p role="status" className="text-sm">Loading recent orders…</p> : currentHistory.rows === null ? (
-              <div className="space-y-2 rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">
+        {restaurantCode && table && <span className="rounded-full border border-white/40 bg-black/20 px-3 py-1.5 text-xs font-bold">Table {table}</span>}
+      </header>
+
+      {checking ? <p role="status" className={card + ' mt-4 p-5'}>Checking your account…</p> : customer ? (
+        <div className="mt-4 space-y-5 sm:mt-5 sm:space-y-6">
+          <section aria-labelledby="account-profile-title" className={card + ' flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5'}>
+            <div className="min-w-0">
+              <h2 id="account-profile-title" className="fl-muted text-xs font-bold uppercase tracking-wide">Signed in</h2>
+              {customer.email && <p className="text-sm font-semibold [overflow-wrap:anywhere]" dir="auto">{customer.email}</p>}
+            </div>
+            <button type="button" onClick={() => void signOut()} className={secondary}><LogOut className="size-4" aria-hidden="true" /> Sign out</button>
+          </section>
+          {feedback}
+          <section aria-labelledby="account-orders-title">
+            <div className="mb-3">
+              <h2 id="account-orders-title" className="fl-section-heading font-heading text-xl font-extrabold sm:text-2xl">Recent orders</h2>
+              <p className="fl-muted mt-1 max-w-prose text-sm">Only orders placed while signed in at this restaurant appear here. Totals are estimates, not bills.</p>
+            </div>
+            {!restaurantCode ? <p className={card + ' p-5 text-sm'}>Open your account from a restaurant menu to see its orders.</p> : !currentHistory ? (
+              <p role="status" className={card + ' p-5 text-sm'}>Loading recent orders…</p>
+            ) : currentHistory.rows === null ? (
+              <div className={card + ' space-y-3 p-5 text-sm'}>
                 <p role="alert">Could not load your recent orders.</p>
-                <button type="button" onClick={() => setHistoryAttempt(attempt => attempt + 1)} className="min-h-11 rounded-xl border border-[#E6E2D8] px-3 font-bold dark:border-[#2F3B32]">Try again</button>
+                <button type="button" onClick={() => setHistoryAttempt(attempt => attempt + 1)} className={secondary}>Try again</button>
               </div>
-            ) : currentHistory.rows.length === 0 ? <p className="rounded-xl bg-[#F3EFEA] p-4 text-sm dark:bg-[#242D26]">No eligible orders for this restaurant yet.</p> : <ul className="grid gap-3 md:grid-cols-2">
-              {currentHistory.rows.map(order => <li key={order.id} className="min-w-0 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
-                <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-bold">Order {order.batch_no}</p><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{new Date(order.created_at).toLocaleString()} · {order.status}</p></div><p className="font-extrabold">{order.currency ?? ''} {Number(order.estimated_total).toLocaleString()}</p></div>
-                <ul className="mt-3 space-y-1 break-words text-sm [overflow-wrap:anywhere]">{order.lines.map((line, index) => <li key={`${order.id}-${index}`}>{line.quantity} × {line.name}</li>)}</ul>
-                {table && <button type="button" onClick={() => onReorder(order)} className="mt-4 min-h-11 rounded-xl bg-[#C5A059] px-4 text-sm font-extrabold text-[#131714]">Add these items to the current table order</button>}
+            ) : currentHistory.rows.length === 0 ? (
+              <div className={card + ' p-5'}>
+                <ReceiptText className="fl-muted mb-2 size-5" aria-hidden="true" />
+                <p className="font-bold">No orders yet</p>
+                <p className="fl-muted mt-1 text-sm">Orders you place here while signed in will appear in this list.</p>
+                <button type="button" onClick={onBack} className={secondary + ' mt-3'}>Browse the menu</button>
+              </div>
+            ) : <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {currentHistory.rows.map(order => <li key={order.id} className={card + ' flex min-w-0 flex-col p-4 sm:p-5'}>
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-base font-extrabold">Order {order.batch_no}</h3>
+                    <time className="fl-muted block text-xs" dateTime={order.created_at}>{new Date(order.created_at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                  </div>
+                  <span className="fl-action-swatch rounded-full border px-2.5 py-1 text-xs font-bold">{orderStatuses[order.status] ?? order.status}</span>
+                </div>
+                <ul className="my-3 flex-1 space-y-1.5 border-y border-[var(--gm-border)] py-3 text-sm [overflow-wrap:anywhere]">
+                  {order.lines.map((line, index) => <li key={index} className="flex gap-2"><span className="fl-muted shrink-0 font-semibold tabular-nums">{line.quantity} ×</span><span className="min-w-0">{line.name}</span></li>)}
+                </ul>
+                <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-sm"><span className="fl-muted">Estimated total</span><strong className="tabular-nums">{order.currency ?? ''} {Number(order.estimated_total).toLocaleString()}</strong></p>
+                {table && <button type="button" onClick={() => onReorder(order)} className={primary + ' mt-3 w-full'}>Add items to table order</button>}
               </li>)}
             </ul>}
-          </div>
-        </> : <>
-          <p className="mb-5 text-sm leading-relaxed text-[#636D64] dark:text-[#9BA69C]">Sign in with an email link to sync favorites between devices and keep eligible signed-in orders. You can still browse and order as a guest.</p>
-          <form onSubmit={event => void sendLink(event)} className="space-y-3">
-            <label htmlFor="customer-account-email" className="block text-sm font-bold">Email address</label>
-            <input id="customer-account-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} className="min-h-12 w-full rounded-xl border border-[#D6D2C8] bg-[#FAF8F5] px-4 text-base dark:border-[#3B483E] dark:bg-[#131714]" placeholder="you@example.com" />
-            <button type="submit" disabled={busy} className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#C5A059] px-4 font-extrabold text-[#131714] disabled:opacity-60"><Mail className="h-4 w-4" aria-hidden="true" />{busy ? 'Sending link…' : 'Email me a sign-in link'}</button>
-          </form>
-        </>}
-        {message && <p role="status" className="mt-4 rounded-xl bg-[#EAF3E8] p-3 text-sm dark:bg-[#243428]">{message}</p>}
-        {error && <p role="alert" className="mt-4 rounded-xl bg-[#FDECE9] p-3 text-sm text-[#8B2F25] dark:bg-[#3B2421] dark:text-[#FFC8BE]">{error}</p>}
-        {!restaurantCode && <p className="mt-5 text-xs text-[#636D64] dark:text-[#9BA69C]">For privacy, order history is not shown without a restaurant context.</p>}
-      </section>
+          </section>
+        </div>
+      ) : (
+        <div className="mt-4 grid items-start gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)] sm:mt-5">
+          <section aria-labelledby="account-signin-title" className={card + ' p-4 sm:p-6'}>
+            <h2 id="account-signin-title" className="fl-section-heading font-heading text-xl font-extrabold sm:text-2xl">Sign in</h2>
+            <p className="fl-muted mb-5 mt-1 text-sm">We’ll email you a sign-in link. No password needed.</p>
+            <form onSubmit={event => void sendLink(event)} className="space-y-3">
+              <label htmlFor="customer-account-email" className="block text-sm font-bold">Email address</label>
+              <input id="customer-account-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} className="fl-search min-h-12 w-full rounded-xl border px-4 text-base [&::placeholder]:opacity-75" placeholder="you@example.com" />
+              <button type="submit" disabled={busy} className={primary + ' w-full'}><Mail className="size-4 shrink-0" aria-hidden="true" />{busy ? 'Sending link…' : 'Email me a sign-in link'}</button>
+            </form>
+            {feedback}
+          </section>
+          <aside aria-label="Account benefits" className={card + ' p-4 sm:p-6'}>
+            <h2 className="font-heading text-base font-extrabold">What signing in gives you</h2>
+            <ul className="mt-3 space-y-2.5 text-sm">
+              <li className="flex items-center gap-2.5"><Heart className="fl-muted size-4 shrink-0" aria-hidden="true" /> Saved dishes across your devices</li>
+              <li className="flex items-center gap-2.5"><ReceiptText className="fl-muted size-4 shrink-0" aria-hidden="true" /> {restaurantCode ? 'Order history for this restaurant' : 'Order history when you open a restaurant menu'}</li>
+            </ul>
+            <p className="fl-muted mt-4 border-t border-[var(--gm-border)] pt-3 text-sm">You can still browse and order as a guest.</p>
+          </aside>
+        </div>
+      )}
     </div>
   </main>;
 }
