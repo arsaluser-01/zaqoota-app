@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Simpler diner checkout
+
+Simplified the diner checkout footer by removing its standalone price button. Retained automatic refresh and failure-only recovery without changing order submission.
+
 ## 17 December · Diner account refresh
 
 Refreshed /account with the guest menu palette, narrower phone layout, account header, status and estimated total hierarchy. Local browser fixtures verified guest and signed-in states at phone, tablet and desktop widths. No real account email or restaurant orders were sent.
