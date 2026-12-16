@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link2 } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import type { MenuCategoryPlacement } from '../../types/menu';
 import type { OwnerMenuItem } from '../../types/owner';
@@ -38,13 +37,12 @@ export function useOwnerCategoryPlacements(restaurantId: string | null) {
 
 const control = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/25 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 
-export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter }: {
+export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter, open }: {
   restaurantId: string; category: { id: string | number; name: string }; menu: OwnerMenuItem[];
-  links: MenuCategoryPlacement[] | null | undefined; retry: () => void;
+  open: boolean; links: MenuCategoryPlacement[] | null | undefined; retry: () => void;
   applyChange: (category: string, item: string, added: boolean) => void; searchFilter?: string;
 }) {
   const categoryId = String(category.id);
-  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [limit, setLimit] = useState(15);
   const [message, setMessage] = useState('');
@@ -54,6 +52,7 @@ export function OwnerCategoryPlacements({ restaurantId, category, menu, links, r
   const panelId = 'category-placements-' + categoryId;
   useEffect(() => {
     if (open) focus.current?.focus();
+    else { setMessage(''); setQuery(''); setLimit(15); }
   }, [open]);
   const linked = new Set((links ?? []).filter(link => link.category_id === categoryId).map(link => link.item_id));
   const scoped = menu.filter(dish => dish.restaurant_id === restaurantId && String(dish.category_id) !== categoryId);
@@ -80,11 +79,7 @@ export function OwnerCategoryPlacements({ restaurantId, category, menu, links, r
     } catch { setMessage('Could not confirm the change. Refresh the placements and try again.'); }
     finally { write.current = false; setBusy(false); }
   }
-  return <div className="mt-3 border-t border-current/15 pt-3">
-    <button type="button" className={control} aria-expanded={open} aria-controls={panelId}
-      aria-label={`${open ? 'Close dish picker for' : 'Add existing dish to'} ${category.name}`} onClick={() => {
-        setMessage(''); setQuery(''); setLimit(15); setOpen(v => !v);
-      }}><Link2 className="size-4" aria-hidden="true" />{open ? 'Close dish picker' : 'Add existing dish'}</button>
+  return <div className={open || shown.length > 0 ? 'mb-4 space-y-2' : undefined}>
     {shown.length > 0 && <ul aria-label={`Dishes also shown in ${category.name}`} className="mt-2 divide-y divide-current/15">
       {shown.map(dish => <li key={dish.id} className="flex flex-wrap items-center gap-2 py-2 text-sm">
         <strong className="min-w-0 break-words">{dish.name}</strong>
