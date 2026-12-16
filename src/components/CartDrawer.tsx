@@ -285,7 +285,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       ref={dialogRef}
       aria-modal="true"
       aria-labelledby="cart-drawer-title"
-      className="m-auto mb-0 sm:mb-auto w-full max-w-md max-h-[calc(100dvh-1rem)] border-0 bg-transparent p-0 backdrop:bg-[#131714]/60 backdrop:backdrop-blur-xs"
+      className="m-auto mb-0 sm:mb-auto w-full max-w-md max-h-[calc(100dvh-1rem)] overflow-clip border-0 bg-transparent p-0 backdrop:bg-[#131714]/60 backdrop:backdrop-blur-xs"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onPointerDown={(event) => {
         if (event.target !== event.currentTarget) return;
