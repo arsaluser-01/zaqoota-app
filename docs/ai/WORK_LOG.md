@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Kitchen stage timers
+
+Fixed the shared ticket timer to start the serving stage at confirmation instead of order placement. Added regression tests for the transition, urgency thresholds, completion, and invalid timestamps. No data writes or permission changes.
+
 ## 15 December · Responsive guest table actions
 
 Table order and Request service sit by Search on handheld layouts; wide pointer desks get a sticky start-side rail. One set of controls keeps order and request state across resize. Table and service availability rules, scope, and data plumbing are unchanged.
