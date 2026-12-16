@@ -5,7 +5,7 @@ import { orderedTopDishRules, topDishSearch, type TopDishCandidate } from '../..
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 const pageSize = 20;
 
-export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, onRemove, onMove, onCreateDish, recentDishId }: {
+export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, onRemove, onMove, onCreateDish, recentDishId, initiallyOpen = false }: {
   restaurantId: string;
   dishes: TopDishCandidate[];
   rules: RecommendationRule[];
@@ -15,10 +15,11 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
   onMove: (dishId: string, direction: -1 | 1) => void;
   onCreateDish?: () => void;
   recentDishId?: string;
+  initiallyOpen?: boolean;
 }) {
   const sectionId = useId();
   const pickerId = useId();
-  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(initiallyOpen);
   const [search, setSearch] = useState('');
   const [limit, setLimit] = useState(pageSize);
   const searchRef = useRef<HTMLInputElement>(null);

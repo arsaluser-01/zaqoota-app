@@ -20,9 +20,9 @@ function asTarget(value: string): Target {
   return { kind: value.startsWith('category:') ? 'category' : 'dish', id: value.slice(separator + 1) };
 }
 
-export function OwnerRecommendations({ restaurantId, menu, categories, onCreateDish, recentDishId }: {
+export function OwnerRecommendations({ restaurantId, menu, categories, onCreateDish, recentDishId, startWithTopDishPicker }: {
   restaurantId: string; menu: OwnerMenuItem[]; categories: Category[];
-  onCreateDish?: () => void; recentDishId?: string;
+  onCreateDish?: () => void; recentDishId?: string; startWithTopDishPicker?: boolean;
 }) {
   const [settings, setSettings] = useState(disabledSettings);
   const [readState, setReadState] = useState<{ restaurantId: string; phase: 'loading' | 'ready' | 'error' }>();
@@ -175,7 +175,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories, onCreateD
             onAdd={id => setSettings(previous => ({ ...previous, rules: addTopDish(restaurantId, menu, previous.rules, id) }))}
             onRemove={id => setSettings(previous => ({ ...previous, rules: removeTopDish(previous.rules, id) }))}
             onMove={(id, direction) => setSettings(previous => ({ ...previous, rules: moveTopDish(previous.rules, id, direction) }))}
-            onCreateDish={onCreateDish} recentDishId={recentDishId} />
+            onCreateDish={onCreateDish} recentDishId={recentDishId} initiallyOpen={startWithTopDishPicker} />
           <h3 className="font-semibold">Advanced recommendation rules</h3>
           <p className="text-sm">Recognizable categories suggest complementary dishes automatically. Add pairings, category fallbacks, or exclusions. Priority 1 is highest.</p>
           {advancedRecommendationRules(settings.rules).map(({ rule, index }, advancedIndex) => <fieldset className="min-w-0 space-y-2 rounded-xl border border-current/25 px-3 pb-3" key={index}>

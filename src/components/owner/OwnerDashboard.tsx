@@ -123,6 +123,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
   // Dish Modal States
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [topDishPickerRestaurant, setTopDishPickerRestaurant] = useState<string>();
   const topDishCreationRestaurant = useRef<string | null>(null);
   const [recentTopDish, setRecentTopDish] = useState<{ restaurantId: string; id: string }>();
   const [editingItem, setEditingItem] = useState<OwnerMenuItem | null>(null);
@@ -196,6 +197,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   useEffect(() => {
     topDishCreationRestaurant.current = null;
     setRecentTopDish(undefined);
+    setTopDishPickerRestaurant(undefined);
     setIsModalOpen(false);
     setEditingItem(null);
     setDefaultDishCategoryId(null);
@@ -220,6 +222,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   useEffect(() => {
     if (requestedOwnerTab !== activeOwnerTab) setActiveOwnerTab(activeOwnerTab);
   }, [requestedOwnerTab, activeOwnerTab]);
+
+  useEffect(() => {
+    if (activeOwnerTab !== 'recommendations') setTopDishPickerRestaurant(undefined);
+  }, [activeOwnerTab]);
 
   const updateOwnerNavScroll = useCallback(() => {
     const element = ownerNavRef.current;
@@ -983,6 +989,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             )}
             {menuReady && activeOwnerTab === 'recommendations' && activeRestaurant && canManageRecommendations && (
               <OwnerRecommendations key={activeRestaurant.id} restaurantId={activeRestaurant.id} menu={menuItems} categories={categories}
+                startWithTopDishPicker={topDishPickerRestaurant === activeRestaurant.id}
                 recentDishId={recentTopDish?.restaurantId === activeRestaurant.id ? recentTopDish.id : undefined}
                 onCreateDish={() => {
                   topDishCreationRestaurant.current = activeRestaurant.id;
@@ -1188,12 +1195,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </span>
             </div>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1">
-              Organize categories, add dishes, and toggle visibility. Changes appear immediately on customer menus.
+              Organize categories, create dishes, and toggle visibility. Changes appear immediately on customer menus.
             </p>
           </div>
 
           {/* Action Buttons: Responsive & at least 44px tap targets */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
+          <div className="flex flex-col flex-wrap items-stretch gap-2 sm:flex-row sm:items-center lg:justify-end w-full md:w-auto">
             <div className="grid grid-cols-2 sm:flex items-center gap-2">
               <button
                 onClick={() => void loadRestaurantMenu(selectedRestaurantId)}
@@ -1218,7 +1225,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               </button>
             </div>
 
-            {/* Add Dish button (enabled when at least 1 category exists) */}
+            {activeRestaurant && canManageRecommendations && <button type="button"
+              onClick={() => {
+                setTopDishPickerRestaurant(activeRestaurant.id);
+                setActiveOwnerTab('recommendations');
+              }}
+              className="min-h-11 rounded-xl border border-[#C5A059]/60 px-3.5 text-xs font-bold text-[#283618] hover:bg-[#F3EFEA] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:text-[#EADCB9] dark:hover:bg-[#242D26]">
+              Add existing dish to Top Dishes
+            </button>}
+
+            {/* Create Dish is separate from adding a recommendation. */}
             <button
               onClick={() => {
                 setEditingItem(null);
@@ -1227,10 +1243,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               }}
               disabled={categories.length === 0}
               className="min-h-[44px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] border border-[#C5A059]/40 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
-              title={categories.length === 0 ? 'Create a category before adding dishes' : 'Add dish'}
+              title={categories.length === 0 ? 'Create a category before creating dishes' : 'Create dish'}
             >
               <Plus className="w-4 h-4" />
-              <span>Add Dish</span>
+              <span>Create dish</span>
             </button>
           </div>
         </div>
@@ -1336,7 +1352,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 Create Your First Menu Category
               </h3>
               <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-md mx-auto mt-1 leading-relaxed">
-                Before adding dishes, organize your menu into categories (e.g. Starters, Main Courses, Sides, Desserts, Beverages). Once you add a category, the Add Dish button activates immediately.
+                Before adding dishes, organize your menu into categories (e.g. Starters, Main Courses, Sides, Desserts, Beverages). Once you add a category, the Create dish button activates immediately.
               </p>
             </div>
 
@@ -1401,10 +1417,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setIsModalOpen(true);
                       }}
                       className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#283618] dark:text-[#C5A059] hover:bg-[#283618]/10 dark:hover:bg-[#C5A059]/10 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-                      title="Add dish to this category"
+                      title="Create a dish in this category"
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add Dish</span>
+                      <span>Create dish</span>
                     </button>
 
                     <button
@@ -1447,7 +1463,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                       className="min-h-[44px] px-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
                       <Plus className="w-3.5 h-3.5 text-[#C5A059]" />
-                      <span>Add Dish to {category.name}</span>
+                      <span>Create dish in {category.name}</span>
                     </button>
                   </div>
                 ) : (
