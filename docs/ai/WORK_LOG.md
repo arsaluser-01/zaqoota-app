@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Create versus add existing dishes
+
+Renamed menu creation actions and added a scoped shortcut to the existing Top Dishes search. No duplicate dish creation, new database association, or permissions change.
+
 ## 17 December · Recent owner service activity
 
 Added a recent activity log to the owner monitor using already-returned open and recently closed visits. Logged only recorded served/cancelled outcomes and kept completed work out of live counts. No backend, permissions, or payments changed.
