@@ -271,7 +271,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <h4 className="text-base font-extrabold">Order {order.batch_no}</h4>
         {ticket && <span className="staff-ticket-age ml-auto flex flex-wrap items-baseline gap-1.5 text-xs font-semibold">
-          {elapsed ? <><span className="text-base font-extrabold tabular-nums">{elapsed.text}</span><span>{elapsed.label}</span></> : 'Age unavailable'}
+          {elapsed ? <><span className="text-base font-extrabold tabular-nums">{elapsed.text}</span><span>{elapsed.label}</span>{elapsed.tone === 'late' ? <span>· Long wait</span> : elapsed.tone === 'watch' ? <span>· Waiting</span> : null}</> : 'Timer unavailable'}
         </span>}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
