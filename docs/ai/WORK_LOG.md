@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Owner live counts and drilldowns
+
+Added owner monitor drilldowns, per-table activity totals, a manual refresh, and waiter presence from the existing scoped roster. No permissions, writes, or database changes.
+
 ## 17 December · Diner cart scrolling
 
 The browser allowed both the native dialog wrapper and the cart content to scroll. The outer wrapper no longer scrolls; existing responsive inner scroll behavior is preserved. Reproduced the original and tested the fix at five viewport sizes with no real order.

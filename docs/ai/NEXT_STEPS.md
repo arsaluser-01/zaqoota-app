@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Owner live counts and drilldowns
+
+Verify in a signed-in owner staging session with an active ticket, an idle table and a configured waiter. Check counts and drilldowns, then switch restaurants. Do not change assignments or place an order to verify the view.
+
 ## 17 December · Diner cart scrolling
 
 On a phone or desktop with visible scrollbars, select Takeaway in the cart and confirm the form and footer stay reachable with one scrollbar. Retest with a short landscape viewport.

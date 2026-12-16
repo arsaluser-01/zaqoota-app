@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { button, listenForQueueWake } from '../service/service';
 import { OwnerServiceMonitorView } from './OwnerServiceMonitorView';
-import { summarizeOwnerService } from './ownerServiceMonitorData';
+import { summarizeOwnerRoster, summarizeOwnerService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
-type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean };
+type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean; roster?: ReturnType<typeof summarizeOwnerRoster> };
 
 export function OwnerServiceMonitor({ restaurantId, restaurantName }: { restaurantId: string; restaurantName: string }) {
   return <RestaurantMonitor key={restaurantId} restaurantId={restaurantId} restaurantName={restaurantName} />;
@@ -51,10 +51,11 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             ? client.rpc('get_staff_order_queue', args).abortSignal(signal)
             : current;
         };
-        const [queue, service, floor] = await Promise.all([
+        const [queue, service, floor, roster] = await Promise.all([
           readQueue(),
           client.rpc('service_queue', args).abortSignal(signal),
           Promise.resolve(client.rpc('service_restaurants').abortSignal(signal)).catch(() => null),
+          Promise.resolve(client.rpc('foodlantern_manager_floor_roster', args).abortSignal(signal)).catch(() => null),
         ]);
         if (!apply()) return;
         const stillOwner = await checkOwner(userId);
@@ -72,6 +73,7 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             selected.tables.every((table: unknown) => typeof table === 'string') ? selected.tables : null;
           setView({ status: 'ready', updatedAt: Date.now(),
             billingAvailable: queue.data.sessions.some((row: unknown) => row && typeof row === 'object' && 'bill_state' in row),
+            roster: roster && !roster.error ? summarizeOwnerRoster(roster.data) : null,
             summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data, configured) });
         }
       } catch {
@@ -107,7 +109,9 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
         <h2 id="owner-service-monitor" className="font-heading text-2xl font-extrabold">Service Monitor</h2>
         <p className="break-words text-sm">{restaurantName}</p>
       </div>
-      <a className="inline-flex min-h-11 items-center rounded-xl border border-white/45 px-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-offset-2" href={`/staff?restaurant=${encodeURIComponent(restaurantId)}`}>Open Live Operations ↗</a>
+      <div className="flex flex-wrap gap-2">
+      {view.status === 'ready' && <button type="button" className="min-h-11 rounded-xl border border-white/45 px-3 text-sm font-semibold" onClick={() => setRetry(value => value + 1)}>Refresh now</button>}
+      <a className="inline-flex min-h-11 items-center rounded-xl border border-white/45 px-3 text-sm font-semibold text-white focus-visible:outline focus-visible:outline-offset-2" href={`/staff?restaurant=${encodeURIComponent(restaurantId)}`}>Open Live Operations ↗</a></div>
     </header>
     {view.status === 'loading' && <p role="status">Loading service activity…</p>}
     {view.status === 'denied' && <p role="status">Service activity is unavailable for this account.</p>}
@@ -116,6 +120,6 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
       <button type="button" className={button} onClick={() => setRetry(value => value + 1)}>Retry service monitor</button>
     </div>}
     {view.summary && view.updatedAt !== undefined && <OwnerServiceMonitorView summary={view.summary}
-      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} />}
+      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} roster={view.roster ?? null} />}
   </section>;
 }
