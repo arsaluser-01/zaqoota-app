@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Keep QR Codes focused
+
+Removed only the table-service navigation shortcut from the owner's QR section. QR generation, print formats, and table-service routes are unchanged.
+
 ## 17 December · Print-ready table QR designs
 
 Added branded client-generated printable PDFs with cut and fold instructions. Browser fixtures downloaded both; A4 PDFs rasterized and both stand faces and card QR decoded to the exact table link.
