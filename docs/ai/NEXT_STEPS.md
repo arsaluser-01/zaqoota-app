@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Kitchen stage timers
+
+In a signed-in staging rehearsal, confirm an order that has already waited and check that To serve shows only time since confirmation. Serve it and verify the duration is frozen in history. Do not place a real order for the check.
+
 ## 15 December · Responsive guest table actions
 
 Verify the protected guest menu with a valid table, service unavailable, and no table. Verify a touch tablet and wide desktop; do not submit a live service request or order just to check placement. Checkout work remains separate.
