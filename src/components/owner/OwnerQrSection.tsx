@@ -28,7 +28,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const [tableInput, setTableInput] = useState<string>('');
   const [qrResult, setQrResult] = useState<{ target: string; image: string | null }>();
   const [copiedTarget, setCopiedTarget] = useState('');
-  const [showPrintDesigns,setShowPrintDesigns] = useState(false);
+  const [showPrintDesigns, setShowPrintDesigns] = useState(false);
   const [generationAttempt, setGenerationAttempt] = useState(0);
 
   const origin = resolvePublicMenuOrigin(import.meta.env.VITE_PUBLIC_MENU_ORIGIN);
@@ -93,15 +93,16 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap gap-2">
-      <a href={'/staff?restaurant=' + encodeURIComponent(restaurant.id)}
-        className="inline-flex min-h-[44px] items-center rounded-xl border border-current/25 px-4 text-sm font-semibold">
-        Manage table service
-      </a>
-      <button type="button" aria-expanded={showPrintDesigns} aria-controls="owner-qr-print-designs"
+      <button
+        type="button"
+        aria-expanded={showPrintDesigns}
+        aria-controls="owner-qr-print-designs"
         className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-current/25 px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
-        onClick={()=>setShowPrintDesigns(v=>!v)}><Printer className="size-4" aria-hidden="true" />{showPrintDesigns ? 'Hide print designs' : 'Print designs'}</button>
-      </div>
+        onClick={() => setShowPrintDesigns(visible => !visible)}
+      >
+        <Printer className="size-4" aria-hidden="true" />
+        {showPrintDesigns ? 'Hide print designs' : 'Print designs'}
+      </button>
       {showPrintDesigns && <OwnerQrPrintDesigns restaurant={restaurant} initialTable={tableInput} />}
       {/* Header */}
       <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs transition-colors">

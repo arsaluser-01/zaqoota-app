@@ -21,8 +21,12 @@ it('renders the compact, responsive staff entry with touch-sized invitation and 
   expect(html).not.toContain('Owner dashboard');
 });
 
-it('opens the owner’s current restaurant in table service from QR settings', () => {
+it('keeps print designs and plain QR actions without linking to table management', () => {
   const restaurant = { id: 'test-restaurant', public_code: 'test-code', name: 'Test restaurant' } as OwnerRestaurant;
   const html = renderToStaticMarkup(<OwnerQrSection restaurant={restaurant} />);
-  expect(html).toMatch(/href="\/staff\?restaurant=test-restaurant"[^>]*>Manage table service<\/a>/);
+  expect(html).toContain('Print designs');
+  expect(html).toContain('Download PNG');
+  expect(html).toContain('Table Context (Optional)');
+  expect(html).not.toContain('Manage table service');
+  expect(html).not.toContain('href="/staff');
 });
