@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Owner sidebar icons
+
+Owner navigation now shows aligned icons for Service Monitor, WhatsApp ordering, AI Menu Import, and Recommendations. Existing labels and role gates remain.
+
 ## 17 December · Owner live counts and drilldowns
 
 Owner Service Monitor shows clickable counts for open tables, tickets to confirm or serve, and waiter availability. Filters and individual tables show counts. Unavailable roster data is not presented as zero; live operations remain read-only here.

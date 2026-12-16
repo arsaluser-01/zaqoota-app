@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Owner sidebar icons
+
+Check desktop sidebar and horizontal phone navigation for icon alignment, keyboard focus and unchanged visible labels.
+
 ## 17 December · Owner live counts and drilldowns
 
 Verify in a signed-in owner staging session with an active ticket, an idle table and a configured waiter. Check counts and drilldowns, then switch restaurants. Do not change assignments or place an order to verify the view.
