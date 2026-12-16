@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Diner account refresh
+
+Refreshed /account with the guest menu palette, narrower phone layout, account header, status and estimated total hierarchy. Local browser fixtures verified guest and signed-in states at phone, tablet and desktop widths. No real account email or restaurant orders were sent.
+
 ## 17 December · Kitchen stage timers
 
 Fixed the shared ticket timer to start the serving stage at confirmation instead of order placement. Added regression tests for the transition, urgency thresholds, completion, and invalid timestamps. No data writes or permission changes.
