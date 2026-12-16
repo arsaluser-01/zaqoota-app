@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Simpler diner checkout
+
+In the diner cart, verify that ordinary checkout has no standalone price button. If prices cannot be verified, confirm the cart stays intact, send stays disabled, and retry restores checkout only once the current prices are verified.
+
 ## 17 December · Diner account refresh
 
 Open Account from a QR menu and from unscoped browsing with already-authorized access. Confirm palette continuity, context on returning, and eligible order history. Email and reorder are tested in fixtures; genuine hosted delivery and customer authentication remain separate acceptance checks.

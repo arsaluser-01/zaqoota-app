@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Simpler diner checkout
+
+Removed the always-visible price-check button from diner checkout. Opening the cart still reconciles the menu automatically; unverified prices block dine-in submission and retain a retry. WhatsApp review and server validation are unchanged.
+
 ## 17 December · Diner account refresh
 
 The diner account uses the shared guest menu palette in light and dark, a clearer sign-in prompt, and responsive recent-order cards. Existing restaurant scope, email link and table-only reorder behavior are unchanged.
