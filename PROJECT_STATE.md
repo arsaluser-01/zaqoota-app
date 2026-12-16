@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Owner live counts and drilldowns
+
+Owner Service Monitor shows clickable counts for open tables, tickets to confirm or serve, and waiter availability. Filters and individual tables show counts. Unavailable roster data is not presented as zero; live operations remain read-only here.
+
 ## 17 December · Diner cart scrolling
 
 The diner cart uses one vertical scroll surface even when the Takeaway or Delivery form is long. Short landscape still scrolls the whole card so its controls remain reachable.
