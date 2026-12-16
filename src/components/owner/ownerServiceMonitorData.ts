@@ -98,3 +98,34 @@ export function summarizeOwnerRoster(payload: unknown) {
   }
   return counts;
 }
+
+export function summarizeRecentService(sessions: unknown[], orders: unknown[], at: number) {
+  const visitTables = new Map<string, string>();
+  const closedVisits = new Set<string>();
+  for (const raw of sessions) {
+    const visit = raw as { id?: unknown; table_key?: unknown; status?: unknown } | null;
+    if (typeof visit?.id !== 'string' || typeof visit.table_key !== 'string' ||
+        (visit.status !== 'open' && visit.status !== 'closed') || visitTables.has(visit.id)) continue;
+    visitTables.set(visit.id, visit.table_key);
+    if (visit.status === 'closed') closedVisits.add(visit.id);
+  }
+  const events: { key: string; table: string; batch: number; status: 'served' | 'cancelled'; date: string; items: { name: string; quantity: number }[] }[] = [];
+  const seen = new Set<string>();
+  if (Number.isFinite(at)) for (const raw of orders) {
+    const order = raw as Partial<TableOrderBatch> | null;
+    if (!order || typeof order.session_id !== 'string' || typeof order.table_key !== 'string' ||
+        visitTables.get(order.session_id) !== order.table_key || !Number.isSafeInteger(order.batch_no) || order.batch_no === undefined ||
+        (order.status !== 'served' && order.status !== 'cancelled')) continue;
+    const date = timestamp(order.status === 'served' ? order.served_at : order.cancelled_at);
+    if (!date || Date.parse(date) <= at - 86400000 || Date.parse(date) > at) continue;
+    const key = typeof order.id === 'string' ? order.id : JSON.stringify([order.session_id, order.batch_no]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const items = Array.isArray(order.lines) ? order.lines.flatMap(line =>
+      line && typeof line.name === 'string' && Number.isSafeInteger(line.quantity) && line.quantity > 0
+        ? [{ name: line.name, quantity: line.quantity }] : []) : [];
+    events.push({ key, table: order.table_key, batch: order.batch_no, status: order.status, date, items });
+  }
+  events.sort((a,b) => Date.parse(b.date) - Date.parse(a.date) || b.batch - a.batch);
+  return { events, closedVisits: closedVisits.size };
+}
