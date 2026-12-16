@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Diner cart scrolling
+
+The diner cart uses one vertical scroll surface even when the Takeaway or Delivery form is long. Short landscape still scrolls the whole card so its controls remain reachable.
+
 ## 17 December · Contextual order types
 
 Diner order type now uses a dropdown when there is a choice. Table QR allows dine-in and configured takeaway; no-table allows configured takeaway and delivery. The existing restaurant settings and order submission paths are unchanged.
