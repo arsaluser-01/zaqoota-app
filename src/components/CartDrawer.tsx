@@ -351,7 +351,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <button type="button" onClick={() => void onRefreshOrder(restaurantCode)}
               className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">Retry price check</button>
           )}
-          {(modes.length > 1 || (modes.length === 1 && !mode)) && <CheckoutMethodPicker modes={modes} mode={mode} table={hasTableQr ? tableId : null} disabled={tableOrderBusy}
+          {items.length > 0 && modes.length > 0 && <CheckoutMethodPicker modes={modes} mode={mode} table={hasTableQr ? tableId : null} disabled={tableOrderBusy}
             onChange={choice => { if (!inFlightTable.current) { setCheckoutNotice(''); setModeChoice({ scope: scopeKey, mode: choice }); } }} />}
           {showTable && <section aria-label="Table running order" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
             <div className="flex items-start justify-between gap-3"><div><h3 className="font-heading text-sm font-extrabold">Table {tableId} · Running order</h3>
