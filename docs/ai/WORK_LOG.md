@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Diner cart scrolling
+
+The browser allowed both the native dialog wrapper and the cart content to scroll. The outer wrapper no longer scrolls; existing responsive inner scroll behavior is preserved. Reproduced the original and tested the fix at five viewport sizes with no real order.
+
 ## 17 December · Contextual order types
 
 Replaced order type tiles with a native dropdown. Table and no-table entries cannot select each other's exclusive order types. Updated checkout channel coverage.

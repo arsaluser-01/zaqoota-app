@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Diner cart scrolling
+
+On a phone or desktop with visible scrollbars, select Takeaway in the cart and confirm the form and footer stay reachable with one scrollbar. Retest with a short landscape viewport.
+
 ## 17 December · Contextual order types
 
 Check dropdown options from a table QR and a menu without a table, with both services enabled or disabled. Verify Dine-in points to the table and off-premise choices open the existing WhatsApp review form without sending.
