@@ -428,7 +428,7 @@ function Application() {
             ? 'Your saved selection was updated to the current menu. Prices or availability may have changed. If a dish needs new options, add it again and choose them.'
             : null);
         } else {
-          setCartReviewNotice('Prices could not be checked. Your selection was kept. Check current prices before ordering.');
+          setCartReviewNotice('Prices could not be verified. Your selection is still here. Try again before ordering.');
         }
         setMenuData(data);
         setOfferSnapshot(snapshot);
@@ -457,7 +457,7 @@ function Application() {
       if (data) setMenuData(data);
       else setMenuData(previous => previous && { ...previous, items: previous.items.map(item =>
         item.offer ? { ...item, price: item.offer.original, offer: undefined } : item) });
-      setCartReviewNotice('Prices could not be checked. Your selection was kept. Check current prices before ordering.');
+      setCartReviewNotice('Prices could not be verified. Your selection is still here. Try again before ordering.');
       return unavailable;
     }
     setPricesUnverified(false);
@@ -970,7 +970,6 @@ function Application() {
         reviewing={reviewingCart}
         reviewNotice={cartReviewNotice}
         pricesUnverified={pricesUnverified}
-        onReview={() => void refreshPricing()}
         recommendations={isCartOpen ? recommendationSection('Complete your meal', cartItems.map(item => item.id)) : null}
       />
     </div>
