@@ -72,6 +72,10 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutDashboard,
+  Activity,
+  MessageCircle,
+  ScanText,
+  Sparkles,
   BarChart3,
   MessageSquare,
   Gift,
@@ -749,6 +753,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageOrdering && <button type="button" onClick={() => setActiveOwnerTab('service-monitor')}
                 aria-current={activeOwnerTab === 'service-monitor' ? 'page' : undefined}
                 className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'service-monitor' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}>
+                <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Service Monitor</span>
               </button>}
 
@@ -838,28 +843,31 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageOrdering && (
                 <button type="button" onClick={() => setActiveOwnerTab('ordering')}
                   aria-current={activeOwnerTab === 'ordering' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'ordering'
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'ordering'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
-                  WhatsApp ordering
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>WhatsApp ordering</span>
                 </button>
               )}
               {canImportMenu && (
                 <button type="button" onClick={() => setActiveOwnerTab('import')}
                   aria-current={activeOwnerTab === 'import' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'import'
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'import'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
-                  AI Menu Import
+                  <ScanText className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>AI Menu Import</span>
                 </button>
               )}
               {canManageRecommendations && (
                 <button type="button" onClick={() => setActiveOwnerTab('recommendations')}
                   aria-current={activeOwnerTab === 'recommendations' ? 'page' : undefined}
-                  className={`min-h-11 shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'recommendations'
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'recommendations'
                     ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
                     : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
-                  Recommendations
+                  <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Recommendations</span>
                 </button>
               )}
             </nav>
