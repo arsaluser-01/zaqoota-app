@@ -68,7 +68,8 @@ describe('owner Service Monitor and Staff Table-wise', () => {
     const dashboard = readFileSync(new URL('./OwnerDashboard.tsx', import.meta.url), 'utf8');
     expect(dashboard).toMatch(/activeOwnerTab === 'service-monitor' && activeRestaurant && canManageOrdering[\s\S]*?<OwnerServiceMonitor key=\{activeRestaurant.id\}/);
     const source = readFileSync(new URL('./OwnerServiceMonitor.tsx', import.meta.url), 'utf8');
-    expect([...source.matchAll(/client\.rpc\('([^']+)'/g)].map(match => match[1])).toEqual(['foodlantern_staff_order_queue', 'get_staff_order_queue', 'service_queue', 'service_restaurants']);
+    expect([...source.matchAll(/client\.rpc\('([^']+)'/g)].map(match => match[1])).toEqual(['foodlantern_staff_order_queue', 'get_staff_order_queue', 'service_queue', 'service_restaurants', 'foodlantern_manager_floor_roster']);
+    expect(source).toContain("client.rpc('foodlantern_manager_floor_roster', args).abortSignal(signal)");
     expect(source).toContain('p_restaurant: restaurantId');
     expect(source).toContain(".eq('restaurant_id', restaurantId).eq('user_id', user.id)");
     expect(source).toContain('const stillOwner = await checkOwner(userId)');
