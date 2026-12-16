@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Create versus add existing dishes
+
+Owner Menu distinguishes Create dish from Add existing dish to Top Dishes. The latter opens the existing Recommendations picker for the selected restaurant and changes nothing until recommendations are saved.
+
 ## 17 December · Recent owner service activity
 
 Service Monitor separates live work from recent activity. Last-24-hour completed dine-in orders, closed visits with orders, and table order details come from the same authorized queue; longer trends remain in Analytics.
