@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Recent owner service activity
+
+Service Monitor separates live work from recent activity. Last-24-hour completed dine-in orders, closed visits with orders, and table order details come from the same authorized queue; longer trends remain in Analytics.
+
 ## 17 December · Owner sidebar icons
 
 Owner navigation now shows aligned icons for Service Monitor, WhatsApp ordering, AI Menu Import, and Recommendations. Existing labels and role gates remain.
