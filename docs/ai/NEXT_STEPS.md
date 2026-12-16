@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Existing dishes in additional categories
+
+Verify the migration is present on protected staging and confirm with authorized synthetic data that one item appears in its original category and an additional one. Remove the placement only. Do not modify real menu dishes during verification.
+
 ## 17 December · Create versus add existing dishes
 
 In a signed-in owner test, open Menu → Add existing dish to Top Dishes. Verify search focus, select an eligible existing item in a draft, and discard without saving unless authorized. Verify Create dish still opens the editor separately.

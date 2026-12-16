@@ -516,6 +516,17 @@ function Application() {
     return () => { menuRequestId.current += 1; };
   }, [isCustomerRoute, loadMenu]);
 
+  const categoryPlacements = useMemo(() => {
+    const byCategory = new Map<string, Set<string>>();
+    if (Array.isArray(translatedMenu?.category_placements)) for (const link of translatedMenu.category_placements) {
+      if (typeof link?.category_id !== 'string' || typeof link.item_id !== 'string') continue;
+      const set = byCategory.get(link.category_id) ?? new Set<string>();
+      set.add(link.item_id);
+      byCategory.set(link.category_id, set);
+    }
+    return byCategory;
+  }, [translatedMenu]);
+
   // Group items by category (customer menu) with search filtering
   const categorizedItems = useMemo(() => {
     if (!translatedMenu) return [];
@@ -524,7 +535,8 @@ function Application() {
       .map((category) => ({
         category,
         items: translatedMenu.items.filter((item) => {
-          const matchesCategory = String(item.category_id) === String(category.id);
+          const matchesCategory = String(item.category_id) === String(category.id) ||
+            (!query && !favoritesSelected && categoryPlacements.get(String(category.id))?.has(String(item.id)));
           if (!matchesCategory) return false;
           if (favoritesSelected && !customerFavorites.includes(String(item.id))) return false;
           if (!query) return true;
@@ -535,13 +547,15 @@ function Application() {
         }),
       }))
       .filter((group) => group.items.length > 0);
-  }, [translatedMenu, customerSearchQuery, customerFavorites, favoritesSelected]);
+  }, [translatedMenu, customerSearchQuery, customerFavorites, favoritesSelected, categoryPlacements]);
 
   const fullMenuCategories = useMemo(() => {
     if (!translatedMenu) return [];
     const dishCategoryIds = new Set(translatedMenu.items.map(item => String(item.category_id)));
-    return translatedMenu.categories.filter(category => dishCategoryIds.has(String(category.id)));
-  }, [translatedMenu]);
+    const itemIds = new Set(translatedMenu.items.map(item => String(item.id)));
+    return translatedMenu.categories.filter(category => dishCategoryIds.has(String(category.id)) ||
+      [...(categoryPlacements.get(String(category.id)) ?? [])].some(id => itemIds.has(id)));
+  }, [translatedMenu, categoryPlacements]);
   const visibleSectionIds = useMemo(() => categorizedItems.map(({ category }) => String(category.id)), [categorizedItems]);
   const hasOffers = hasMenuOffers(offerSnapshot, translatedMenu?.items ?? []);
   const jumpToCategory = useMenuCategoryNavigation(

@@ -29,6 +29,7 @@ import {
   uploadDishPhoto,
   updateDishPosterPath,
 } from '../../lib/ownerApi';
+import { OwnerCategoryPlacements, useOwnerCategoryPlacements } from './OwnerCategoryPlacements';
 import { OwnerHeader } from './OwnerHeader';
 import { DishModal } from './DishModal';
 import { CategoryModal } from './CategoryModal';
@@ -216,6 +217,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canImportMenu = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canManageRecommendations = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
+  const placements = useOwnerCategoryPlacements(canManageRecommendations ? selectedRestaurantId : null);
   const activeOwnerTab = resolveOwnerDashboardTab(requestedOwnerTab, {
     canManageOrdering, canImportMenu, canManageRecommendations,
   });
@@ -283,14 +285,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         return {
           category: cat,
           items,
+          hasPlacedDishes: (placements.links ?? []).some(link => link.category_id === String(cat.id) &&
+            menuItems.some(dish => String(dish.id) === link.item_id && String(dish.category_id) !== String(cat.id) &&
+              (!query || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(query)))),
         };
       })
       .filter((group) => {
         // When searching, show categories with matching dishes
-        if (query) return group.items.length > 0;
+        if (query) return group.items.length > 0 || group.hasPlacedDishes;
         return true;
       });
-  }, [categories, menuItems, selectedCategoryFilter, dishSearchQuery, dishStatusFilter]);
+  }, [categories, menuItems, selectedCategoryFilter, dishSearchQuery, dishStatusFilter, placements.links]);
 
   // Publication readiness helpers (archived dishes do not count toward available active dishes)
   const availableDishesCount = useMemo(() => {
@@ -1385,7 +1390,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           </div>
         ) : (
           <div className="space-y-4 sm:space-y-6">
-            {categorizedItems.map(({ category, items }) => (
+            {categorizedItems.map(({ category, items, hasPlacedDishes }) => (
               <section
                 key={category.id}
                 className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-4 sm:p-5 shadow-xs transition-colors"
@@ -1449,7 +1454,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   </div>
                 </div>
 
-                {items.length === 0 ? (
+                {canManageRecommendations && selectedRestaurantId && <OwnerCategoryPlacements
+                  key={selectedRestaurantId + ':' + category.id}
+                  restaurantId={selectedRestaurantId} category={category} menu={menuItems}
+                  links={placements.links} retry={placements.reload} applyChange={placements.applyChange}
+                  searchFilter={dishSearchQuery.trim().toLowerCase()} />}
+                {items.length === 0 && !hasPlacedDishes ? (
                   <div className="py-4 text-center bg-[#FAF8F5] dark:bg-[#131714] rounded-2xl border border-dashed border-[#E6E2D8] dark:border-[#2F3B32] p-4">
                     <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-2">
                       No dishes in &ldquo;{category.name}&rdquo; yet.

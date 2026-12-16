@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Existing dishes in additional categories
+
+Owners can add an existing dish to any additional menu category while its original ID, price, options and primary category stay unchanged. Remove from category only removes the placement.
+
 ## 17 December · Create versus add existing dishes
 
 Owner Menu distinguishes Create dish from Add existing dish to Top Dishes. The latter opens the existing Recommendations picker for the selected restaurant and changes nothing until recommendations are saved.
