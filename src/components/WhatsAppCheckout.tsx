@@ -4,7 +4,6 @@ import {
   type ActiveOrdering, type HandoffDetails, type OrderingMode,
 } from '../lib/whatsappOrder';
 import type { CartItem } from '../types/cart';
-import { Bike, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 
 type Props = {
   ordering: ActiveOrdering;
@@ -16,7 +15,6 @@ type Props = {
 };
 
 const control = 'min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]';
-const modeIcons = { dine_in: UtensilsCrossed, takeaway: ShoppingBag, delivery: Bike };
 const emptyDetails: HandoffDetails = { customerName: '', contact: '', address: '' };
 
 export function CheckoutMethodPicker({ modes, mode, table, disabled, onChange }: {
@@ -26,26 +24,31 @@ export function CheckoutMethodPicker({ modes, mode, table, disabled, onChange }:
   disabled: boolean;
   onChange: (mode: OrderingMode) => void;
 }) {
-  const name = useId();
+  const id = useId();
+  const description = mode === 'dine_in' ? (table ? `Send to Table ${table}` : 'Send to the restaurant')
+    : mode === 'takeaway' ? 'Arrange pickup in WhatsApp'
+    : mode === 'delivery' ? 'Arrange delivery in WhatsApp' : '';
+  if (!modes.length) return null;
   return (
-    <fieldset disabled={disabled} className="space-y-2 text-sm">
-      <legend className="font-semibold">How would you like to order?</legend>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {modes.map(option => {
-          const Icon = modeIcons[option];
-          const selected = mode === option;
-          return <label key={option} className={`flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 transition-colors focus-within:ring-2 focus-within:ring-[#286855] dark:focus-within:ring-[#F6C66A] ${selected
-            ? 'border-[#C5A059] bg-[#C5A059]/15'
-            : 'border-current/15 hover:border-[#C5A059]/50'}`}>
-            <input type="radio" name={name} value={option} checked={selected} className="h-4 w-4 shrink-0 accent-[#286855] dark:accent-[#F6C66A]"
-              onChange={() => onChange(option)} />
-            <Icon className="h-4 w-4 shrink-0 text-[#86682C] dark:text-[#F6C66A]" aria-hidden="true" />
-            <span className="min-w-0"><span className="block font-bold">{orderingModes[option]}</span>
-              <span className="block text-xs text-[#636D64] dark:text-[#9BA69C]">{option === 'dine_in' ? table ? `Send to Table ${table}` : 'Arrange in WhatsApp chat' : option === 'takeaway' ? 'Arrange pickup in WhatsApp' : 'Arrange delivery in WhatsApp'}</span></span>
-          </label>;
-        })}
-      </div>
-    </fieldset>
+    <div className="space-y-1.5 text-sm">
+      {modes.length === 1 && mode ? (
+        <p className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl border border-current/15 px-3 py-2.5">
+          <span className="font-semibold">Order type</span><strong>{orderingModes[mode]}</strong>
+        </p>
+      ) : <>
+        <label htmlFor={id} className="block font-semibold">Order type</label>
+        <select id={id} value={mode ?? ''} disabled={disabled} aria-describedby={description ? id + '-hint' : undefined}
+          className={control + ' cursor-pointer bg-[#FAF8F5] font-semibold dark:bg-[#1A201B] disabled:cursor-not-allowed disabled:opacity-60'}
+          onChange={event => {
+            const selected = modes.find(option => option === event.currentTarget.value);
+            if (selected) onChange(selected);
+          }}>
+          {!mode && <option value="" disabled>Select order type</option>}
+          {modes.map(option => <option key={option} value={option}>{orderingModes[option]}</option>)}
+        </select>
+      </>}
+      {description && <p id={id + '-hint'} className="text-xs text-[#636D64] dark:text-[#9BA69C]">{description}</p>}
+    </div>
   );
 }
 
