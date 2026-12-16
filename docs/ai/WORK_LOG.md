@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Actual-size QR print PDFs
+
+Removed A4 margins from branded QR exports and tested the PDF page dimensions and artwork placement. QR destinations and fold geometry are unchanged.
+
 ## 17 December · Keep QR Codes focused
 
 Removed only the table-service navigation shortcut from the owner's QR section. QR generation, print formats, and table-service routes are unchanged.
