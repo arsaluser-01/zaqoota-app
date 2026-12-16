@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Separate kitchen stage timers
+
+To confirm measures time from placement; To serve starts over from the recorded confirmation time and stops when marked served. History shows the final stage duration. Missing timestamps do not substitute placement time for serving. No order transitions, database, access or checkout behavior changed. Hosted signed-in verification remains open.
+
 ## 15 December · Responsive guest table actions
 
 Table order and Request service sit by Search on handheld layouts; wide pointer desks get a sticky start-side rail. One set of controls keeps order and request state across resize. Table and service availability rules, scope, and data plumbing are unchanged.
