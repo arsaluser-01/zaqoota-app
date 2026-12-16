@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
+import { OwnerQrPrintDesigns } from './OwnerQrPrintDesigns';
 import { buildPublicMenuUrl, resolvePublicMenuOrigin } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant } from '../../types/owner';
 import {
@@ -27,6 +28,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const [tableInput, setTableInput] = useState<string>('');
   const [qrResult, setQrResult] = useState<{ target: string; image: string | null }>();
   const [copiedTarget, setCopiedTarget] = useState('');
+  const [showPrintDesigns,setShowPrintDesigns] = useState(false);
   const [generationAttempt, setGenerationAttempt] = useState(0);
 
   const origin = resolvePublicMenuOrigin(import.meta.env.VITE_PUBLIC_MENU_ORIGIN);
@@ -91,10 +93,16 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap gap-2">
       <a href={'/staff?restaurant=' + encodeURIComponent(restaurant.id)}
         className="inline-flex min-h-[44px] items-center rounded-xl border border-current/25 px-4 text-sm font-semibold">
         Manage table service
       </a>
+      <button type="button" aria-expanded={showPrintDesigns} aria-controls="owner-qr-print-designs"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-current/25 px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+        onClick={()=>setShowPrintDesigns(v=>!v)}><Printer className="size-4" aria-hidden="true" />{showPrintDesigns ? 'Hide print designs' : 'Print designs'}</button>
+      </div>
+      {showPrintDesigns && <OwnerQrPrintDesigns restaurant={restaurant} initialTable={tableInput} />}
       {/* Header */}
       <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs transition-colors">
         <div className="flex items-center gap-3 mb-2">
@@ -130,9 +138,9 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* Left: Scannable Code Display */}
         <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-6 rounded-3xl shadow-xs text-center flex flex-col items-center justify-center">
-          <div className="p-4 bg-[#FAF8F5] border border-[#E6E2D8] rounded-2xl shadow-inner mb-4 inline-block">
+          <div className="p-4 bg-[#FAF8F5] border border-[#E6E2D8] rounded-2xl shadow-inner mb-4 w-full max-w-72">
             {isGenerating ? (
-              <div className="w-64 h-64 flex flex-col items-center justify-center text-xs text-[#636D64] gap-2">
+              <div className="w-full aspect-square flex flex-col items-center justify-center text-xs text-[#636D64] gap-2">
                 <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
                 <span role="status">Generating code...</span>
               </div>
@@ -140,10 +148,10 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
               <img
                 src={qrDataUrl}
                 alt={`QR code for ${restaurant.name}`}
-                className="w-64 h-64 rounded-xl object-contain block"
+                className="w-full aspect-square rounded-xl object-contain block"
               />
             ) : (
-              <div className="flex h-64 w-64 flex-col items-center justify-center gap-2 text-sm">
+              <div className="flex w-full aspect-square flex-col items-center justify-center gap-2 text-sm">
                 <p role="alert">Could not generate this QR code.</p>
                 <button type="button" className="min-h-11 rounded-xl border border-current px-3 font-bold"
                   onClick={() => { setQrResult(undefined); setGenerationAttempt(attempt => attempt + 1); }}>Try again</button>
