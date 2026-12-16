@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Keep QR Codes focused
+
+On signed-in staging, verify Owner → QR Codes shows Print designs without a table service shortcut and that Live Operations remains accessible from the dashboard.
+
 ## 17 December · Print-ready table QR designs
 
 From a published owner's QR Codes screen, choose a configured table and print one A4 sample at 100%. Fold the tent and scan both faces on a real phone before a batch run.
