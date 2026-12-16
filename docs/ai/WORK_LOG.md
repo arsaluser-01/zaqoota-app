@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Recent owner service activity
+
+Added a recent activity log to the owner monitor using already-returned open and recently closed visits. Logged only recorded served/cancelled outcomes and kept completed work out of live counts. No backend, permissions, or payments changed.
+
 ## 17 December · Owner sidebar icons
 
 Matched the four previously text-only owner entries to the shared sidebar icon alignment, also visible in the mobile navigation. No route or permission changes.
