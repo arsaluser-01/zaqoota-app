@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Contextual order types
+
+Diner order type now uses a dropdown when there is a choice. Table QR allows dine-in and configured takeaway; no-table allows configured takeaway and delivery. The existing restaurant settings and order submission paths are unchanged.
+
 ## 17 December · Simpler diner checkout
 
 Removed the always-visible price-check button from diner checkout. Opening the cart still reconciles the menu automatically; unverified prices block dine-in submission and retain a retry. WhatsApp review and server validation are unchanged.

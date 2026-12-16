@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Contextual order types
+
+Check dropdown options from a table QR and a menu without a table, with both services enabled or disabled. Verify Dine-in points to the table and off-premise choices open the existing WhatsApp review form without sending.
+
 ## 17 December · Simpler diner checkout
 
 In the diner cart, verify that ordinary checkout has no standalone price button. If prices cannot be verified, confirm the cart stays intact, send stays disabled, and retry restores checkout only once the current prices are verified.

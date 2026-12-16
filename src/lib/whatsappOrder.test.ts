@@ -63,20 +63,31 @@ describe('checkout channel and draft details', () => {
   const settings = { ...enabled, modes: [...enabled.modes] };
   const details = { customerName: 'Example Diner', contact: '+92 (300) 000-0000', address: 'Example Street\nApartment 2' };
 
-  it('routes a table QR to central dine-in only and alternatives to WhatsApp only', () => {
-    expect(availableCheckoutModes(true, settings)).toEqual(['dine_in', 'takeaway', 'delivery']);
+  it('allows dine-in and enabled takeaway from a table, but never delivery', () => {
+    expect(availableCheckoutModes(true, settings)).toEqual(['dine_in', 'takeaway']);
     expect(checkoutChannel('dine_in', true, settings)).toBe('table');
     expect(checkoutChannel('takeaway', true, settings)).toBe('whatsapp');
-    expect(checkoutChannel('delivery', true, settings)).toBe('whatsapp');
+    expect(checkoutChannel('delivery', true, settings)).toBeNull();
     expect(availableCheckoutModes(true, null)).toEqual(['dine_in']);
     expect(checkoutChannel('delivery', true, null)).toBeNull();
   });
 
-  it('never exposes the central flow outside a table QR', () => {
+  it('only allows enabled off-premise types without a table QR', () => {
     expect(availableCheckoutModes(false, null)).toEqual([]);
     expect(checkoutChannel(null, true, settings)).toBeNull();
-    expect(checkoutChannel('dine_in', false, settings)).toBe('whatsapp');
+    expect(availableCheckoutModes(false, settings)).toEqual(['takeaway', 'delivery']);
+    expect(checkoutChannel('dine_in', false, settings)).toBeNull();
+    expect(checkoutChannel('delivery', false, settings)).toBe('whatsapp');
     expect(checkoutChannel('dine_in', false, { ...settings, modes: ['takeaway'] })).toBeNull();
+  });
+
+  it('honors settings without replacing hidden order types with unavailable alternatives', () => {
+    const deliveryOnly = { ...settings, modes: ['delivery'] as const };
+    const scoped = { ...deliveryOnly, modes: [...deliveryOnly.modes] };
+    expect(availableCheckoutModes(true, scoped)).toEqual(['dine_in']);
+    expect(availableCheckoutModes(false, scoped)).toEqual(['delivery']);
+    expect(availableCheckoutModes(false, { ...settings, modes: ['dine_in'] })).toEqual([]);
+    expect(checkoutChannel('takeaway', true, scoped)).toBeNull();
   });
 
   it('tests contact and allows only delivery to require an address', () => {

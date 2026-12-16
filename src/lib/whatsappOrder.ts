@@ -13,15 +13,13 @@ export type ActiveOrdering = { phone: string; modes: OrderingMode[] };
 export const defaultOrdering: OrderingSettings = { enabled: false, phone: null, modes: [] };
 
 export function availableCheckoutModes(hasTableQr: boolean, ordering: ActiveOrdering | null): OrderingMode[] {
-  return (Object.keys(orderingModes) as OrderingMode[]).filter(mode =>
-    (mode === 'dine_in' && hasTableQr) || ordering?.modes.includes(mode),
-  );
+  const choices: OrderingMode[] = hasTableQr ? ['dine_in', 'takeaway'] : ['takeaway', 'delivery'];
+  return choices.filter(mode => mode === 'dine_in' || ordering?.modes.includes(mode));
 }
 
 export function checkoutChannel(mode: OrderingMode | null, hasTableQr: boolean, ordering: ActiveOrdering | null) {
-  if (!mode) return null;
-  if (mode === 'dine_in' && hasTableQr) return 'table' as const;
-  return ordering?.modes.includes(mode) ? 'whatsapp' as const : null;
+  if (!mode || !availableCheckoutModes(hasTableQr, ordering).includes(mode)) return null;
+  return mode === 'dine_in' ? 'table' as const : 'whatsapp' as const;
 }
 
 export function normalizePakistaniMobile(value: string): string | null {
