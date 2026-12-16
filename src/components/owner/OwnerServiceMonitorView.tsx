@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { actions } from '../service/service';
-import type { MonitorTicket, summarizeOwnerService } from './ownerServiceMonitorData';
+import type { MonitorTicket, summarizeOwnerRoster, summarizeOwnerService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
 type Row = Summary['rows'][number];
@@ -50,10 +50,13 @@ function TicketDetails({ ticket, at }: { ticket: MonitorTicket; at: number }) {
   </li>;
 }
 
-export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable }: {
-  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean;
+export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable, roster = null }: {
+  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
+  const [availableStaffOpen, setAvailableStaffOpen] = useState(false);
+  const attentionHeading = useRef<HTMLHeadingElement>(null);
+  const floorHeading = useRef<HTMLHeadingElement>(null);
   const tableHeading = useRef<HTMLHeadingElement>(null);
   const [selected, setSelected] = useState<string>();
   const all = attentionRows(summary.rows, updatedAt);
@@ -63,6 +66,19 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
     summary.rows.find(row => row.open) ?? summary.rows[0];
   const filters: [Filter, string][] = [['all', 'All'], ['confirm', 'To confirm'], ['serve', 'To serve'],
     ['bill', 'Bills'], ['request', 'Requests']];
+  const focusPanel = (heading: HTMLHeadingElement | null) => {
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'nearest' });
+  };
+  const billCount = billingAvailable ? all.filter(item => item.filter === 'bill').length : null;
+  const count = { all: all.length, confirm: summary.incoming, serve: summary.toServe, bill: billCount, request: summary.pending };
+  const staffAvailable = !roster || roster.unknown > 0 ? 'Unavailable' : roster.available;
+  const summaryCards = [
+    { label: 'Open tables', value: summary.openTables, action: () => focusPanel(floorHeading.current) },
+    { label: 'To confirm', value: summary.incoming, action: () => { setFilter('confirm'); focusPanel(attentionHeading.current); } },
+    { label: 'To serve', value: summary.toServe, action: () => { setFilter('serve'); focusPanel(attentionHeading.current); } },
+    { label: 'Waiters available', value: staffAvailable, action: () => setAvailableStaffOpen(open => !open) },
+  ];
   return <div className="@container min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
       <span className="font-semibold">{stale ? 'Last confirmed' : 'Updated'} <time dateTime={new Date(updatedAt).toISOString()}>
@@ -70,22 +86,25 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
       </time></span>
       {!stale && <span>Refreshes every 15 seconds while visible</span>}
     </div>
-    <dl className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4">
-      {[
-        ['Open tables', summary.openTables],
-        ['Awaiting confirmation', summary.incoming],
-        ['Confirmed · not served', summary.toServe],
-        ['Oldest waiting ticket', summary.oldest ? ageText(summary.oldest, updatedAt) : summary.incoming ? 'Unavailable' : 'None'],
-      ].map(([label, value]) => <div key={label} className={panel}>
-        <dt className="text-xs">{label}</dt><dd className="font-heading text-xl font-bold tabular-nums">{value}</dd>
-      </div>)}
-    </dl>
+    <div className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4" role="group" aria-label="Live activity counts">
+      {summaryCards.map(({ label, value, action }) => <button key={label} type="button"
+        aria-expanded={label === 'Waiters available' ? availableStaffOpen : undefined}
+        aria-controls={label === 'Waiters available' ? 'monitor-waiter-status' : undefined}
+        className={control + ' min-w-0 bg-current/5 text-start hover:border-current'} onClick={action}>
+        <span className="block text-xs">{label}</span><strong className="block break-words font-heading text-lg tabular-nums sm:text-xl">{value}</strong>
+      </button>)}
+    </div>
+    <div id="monitor-waiter-status" className={panel} hidden={!availableStaffOpen}>
+      <h3 className="font-bold">Waiter availability</h3>
+      {roster ? <p className="text-sm">{roster.available} available · {roster.break} on break · {roster.off_shift} off shift{roster.unknown > 0 && ` · ${roster.unknown} status unknown`}</p>
+        : <p className="text-sm">Waiter availability couldn’t be loaded. Try Refresh now.</p>}
+    </div>
     <div className="grid min-w-0 items-start gap-4 @min-[50rem]:grid-cols-2">
       <section className={panel} aria-labelledby="monitor-attention">
-        <h3 id="monitor-attention" className="font-heading text-lg font-extrabold">Needs attention</h3>
-        <p className="mb-3 text-xs">Long waits first. Select a row to inspect its table below.</p>
+        <h3 ref={attentionHeading} tabIndex={-1} id="monitor-attention" className="font-heading text-lg font-extrabold">Needs attention</h3>
+        <p className="mb-3 text-xs">Long waits first. Select a row to inspect its table.</p>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter attention">
-          {filters.map(([key, label]) => <button className={control} aria-pressed={filter === key} key={key} type="button" onClick={() => setFilter(key)}>{label}</button>)}
+          {filters.map(([key, label]) => <button className={control} aria-pressed={filter === key} key={key} type="button" onClick={() => setFilter(key)}>{label}{count[key] !== null && <span className="ms-1.5 tabular-nums">{count[key]}</span>}</button>)}
         </div>
         {matching.length ? <ul className="mt-3 max-h-96 space-y-2 overflow-y-auto pr-1" aria-label="Current attention">
           {matching.map(item => <li key={item.key}>
@@ -97,11 +116,12 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
           </li>)}
         </ul> : <p className="mt-3 text-sm">{filter === 'bill' && !billingAvailable
           ? 'No bill status was returned for the current floor.' : 'Nothing needs attention in this view.'}</p>}
+        {summary.incoming > 0 && <p className="mt-3 text-xs">Oldest ticket awaiting confirmation: {summary.oldest ? ageText(summary.oldest, updatedAt) : 'Time unavailable'}</p>}
         <p className="mt-3 text-xs">{summary.pending} unresolved requests returned in the past four hours.
           {summary.requestLimitReached && ' The queue reached its 250-row limit. This count may be partial.'}</p>
       </section>
       <section className={panel} aria-labelledby="monitor-floor">
-        <h3 id="monitor-floor" className="font-heading text-lg font-extrabold">Live floor</h3>
+        <h3 ref={floorHeading} tabIndex={-1} id="monitor-floor" className="font-heading text-lg font-extrabold">Live floor</h3>
         <p className="mb-3 text-xs">{summary.configuredCount === null ? 'QR table configuration unavailable'
           : `${summary.configuredCount} configured QR tables`} · {summary.openTables} with open visits</p>
         {summary.rows.length ? <ul className="grid max-h-64 grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 overflow-y-auto pr-1" aria-label="Floor tables">
@@ -109,6 +129,7 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
             <button className={control + ' h-full w-full break-words text-start'} type="button" aria-pressed={table.table === row?.table} onClick={() => setSelected(table.table)}>
               <span className="block">Table {table.table}</span>
               <span className="block text-xs">{table.open ? 'Active visit' : table.configured ? 'Idle · no open visit' : 'No open visit'}</span>
+              <span className="block text-xs">{table.tickets.filter(ticket => ticket.status === 'submitted' || ticket.status === 'confirmed').length} active · {table.requests.length} requests</span>
               {!table.configured && <span className="block text-xs">{summary.configuredCount === null ? 'QR status unknown' : 'Outside QR list'}</span>}
             </button>
           </li>)}
