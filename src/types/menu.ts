@@ -91,7 +91,10 @@ export interface Promotion {
   sort_order?: number;
 }
 
+export type MenuCategoryPlacement = { category_id: string; item_id: string };
+
 export interface PublicMenuResponse {
+  category_placements?: MenuCategoryPlacement[];
   restaurant: Restaurant;
   categories: Category[];
   items: MenuItem[];
