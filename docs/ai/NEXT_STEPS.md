@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Recent owner service activity
+
+Check an existing closed visit in the signed-in owner monitor without creating or closing an order. Confirm that old orders show in Recent activity and do not inflate the live counts.
+
 ## 17 December · Owner sidebar icons
 
 Check desktop sidebar and horizontal phone navigation for icon alignment, keyboard focus and unchanged visible labels.
