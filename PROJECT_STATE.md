@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Print-ready table QR designs
+
+QR Codes now has separate Print designs for a 90 × 112 mm table card and a foldable, two-faced A4 stand. Both use the restaurant name/logo and same stable table link; existing plain PNG is unchanged.
+
 ## 17 December · Pair category dish actions
 
 Create dish and Add existing dish sit together in each category toolbar, with matching button styles. The picker still opens below the header.

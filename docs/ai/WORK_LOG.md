@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Print-ready table QR designs
+
+Added branded client-generated printable PDFs with cut and fold instructions. Browser fixtures downloaded both; A4 PDFs rasterized and both stand faces and card QR decoded to the exact table link.
+
 ## 17 December · Pair category dish actions
 
 Moved the placement opener into the category toolbar beside Create dish and removed the redundant separator. Existing placement, save and remove behavior is untouched.
