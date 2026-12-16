@@ -264,7 +264,10 @@ export async function fetchPublicMenu(code: string): Promise<MenuFetchResult> {
   }
 
   try {
-    const translated = await supabase.rpc('get_multilingual_menu', { p_code: code });
+    const withPlacements = await supabase.rpc('foodlantern_public_menu_with_placements', { p_code: code });
+    const translated = withPlacements.error?.code === 'PGRST202'
+      ? await supabase.rpc('get_multilingual_menu', { p_code: code })
+      : withPlacements;
     const { data, error } = translated.error?.code === 'PGRST202'
       ? await supabase.rpc('get_public_menu', { p_code: code })
       : translated;
