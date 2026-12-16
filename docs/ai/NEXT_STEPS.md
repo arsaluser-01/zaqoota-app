@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Diner account refresh
+
+Open Account from a QR menu and from unscoped browsing with already-authorized access. Confirm palette continuity, context on returning, and eligible order history. Email and reorder are tested in fixtures; genuine hosted delivery and customer authentication remain separate acceptance checks.
+
 ## 17 December · Kitchen stage timers
 
 In a signed-in staging rehearsal, confirm an order that has already waited and check that To serve shows only time since confirmation. Serve it and verify the duration is frozen in history. Do not place a real order for the check.

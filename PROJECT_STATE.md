@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Diner account refresh
+
+The diner account uses the shared guest menu palette in light and dark, a clearer sign-in prompt, and responsive recent-order cards. Existing restaurant scope, email link and table-only reorder behavior are unchanged.
+
 ## 17 December · Separate kitchen stage timers
 
 To confirm measures time from placement; To serve starts over from the recorded confirmation time and stops when marked served. History shows the final stage duration. Missing timestamps do not substitute placement time for serving. No order transitions, database, access or checkout behavior changed. Hosted signed-in verification remains open.

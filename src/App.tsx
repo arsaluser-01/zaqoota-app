@@ -586,7 +586,7 @@ function Application() {
   // Password recovery routes directly to a dedicated update form.
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
   if (route.type === 'customer-account') return <CustomerAccount
-    restaurantCode={route.code} table={route.tableId}
+    restaurantCode={route.code} table={route.tableId} palette={guestPalette}
     onBack={() => navigate(route.code ? `/m/${encodeURIComponent(route.code)}${route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''}` : '/')}
     onReorder={order => navigate(`/m/${encodeURIComponent(route.code)}${route.tableId ? `?t=${encodeURIComponent(route.tableId)}` : ''}`, { state: { customerReorder: order } })}
   />;
