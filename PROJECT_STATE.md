@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 17 December · Keep QR Codes focused
+
+QR Codes no longer links to table service. Basic QR tools and branded print designs remain; table operations stay in their dedicated workspace.
+
 ## 17 December · Print-ready table QR designs
 
 QR Codes now has separate Print designs for a 90 × 112 mm table card and a foldable, two-faced A4 stand. Both use the restaurant name/logo and same stable table link; existing plain PNG is unchanged.
