@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 17 December · Create versus add existing dishes
+
+In a signed-in owner test, open Menu → Add existing dish to Top Dishes. Verify search focus, select an eligible existing item in a draft, and discard without saving unless authorized. Verify Create dish still opens the editor separately.
+
 ## 17 December · Recent owner service activity
 
 Check an existing closed visit in the signed-in owner monitor without creating or closing an order. Confirm that old orders show in Recent activity and do not inflate the live counts.
