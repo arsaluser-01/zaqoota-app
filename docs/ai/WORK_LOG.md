@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Existing dishes in additional categories
+
+Added owner-only category placements and a public menu projection that reuses the publication gate. In-memory database checks covered add, duplicate retries, invalid roles, mismatched restaurants, original identity, remove, and linked category deletion.
+
 ## 17 December · Create versus add existing dishes
 
 Renamed menu creation actions and added a scoped shortcut to the existing Top Dishes search. No duplicate dish creation, new database association, or permissions change.
