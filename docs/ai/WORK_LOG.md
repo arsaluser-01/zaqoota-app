@@ -1,5 +1,9 @@
 # Work log
 
+## 17 December · Owner sidebar icons
+
+Matched the four previously text-only owner entries to the shared sidebar icon alignment, also visible in the mobile navigation. No route or permission changes.
+
 ## 17 December · Owner live counts and drilldowns
 
 Added owner monitor drilldowns, per-table activity totals, a manual refresh, and waiter presence from the existing scoped roster. No permissions, writes, or database changes.
