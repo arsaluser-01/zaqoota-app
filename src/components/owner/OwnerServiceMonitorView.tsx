@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { actions } from '../service/service';
-import type { MonitorTicket, summarizeOwnerRoster, summarizeOwnerService } from './ownerServiceMonitorData';
+import type { MonitorTicket, summarizeOwnerRoster, summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
 type Row = Summary['rows'][number];
@@ -50,8 +50,54 @@ function TicketDetails({ ticket, at }: { ticket: MonitorTicket; at: number }) {
   </li>;
 }
 
-export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable, roster = null }: {
-  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>;
+function RecentServiceActivity({ activity }: { activity: ReturnType<typeof summarizeRecentService> }) {
+  const [tableFilter, setTableFilter] = useState('');
+  const tables = [...new Set(activity.events.map(event => event.table))].sort((a,b) => a.localeCompare(b, undefined, { numeric: true }));
+  const table = tables.includes(tableFilter) ? tableFilter : '';
+  const matching = table ? activity.events.filter(event => event.table === table) : activity.events;
+  const served = matching.filter(event => event.status === 'served').length;
+  return <section className={panel} aria-labelledby="monitor-recent">
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h3 id="monitor-recent" className="font-heading text-lg font-extrabold">Recent activity</h3>
+        <p className="text-sm">Last 24 hours · Dine-in orders recorded in FoodLantern</p>
+      </div>
+      {tables.length > 0 && <label className="text-sm font-semibold">
+        <span className="sr-only">Filter recent activity by table</span>
+        <select className="min-h-11 rounded-xl border border-current/25 bg-white px-3 text-sm dark:bg-[#1A201B]"
+          value={table} onChange={event => setTableFilter(event.target.value)}>
+          <option value="">All tables</option>
+          {tables.map(key => <option key={key} value={key}>Table {key}</option>)}
+        </select>
+      </label>}
+    </div>
+    <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+      <span><strong className="tabular-nums">{served}</strong> served</span>
+      <span><strong className="tabular-nums">{matching.length - served}</strong> cancelled</span>
+      {!table && <span><strong className="tabular-nums">{activity.closedVisits}</strong> closed visits with orders</span>}
+    </p>
+    {matching.length ? <ul className="mt-3 min-w-0 divide-y divide-current/15 border-y border-current/15" aria-label="Recent completed orders">
+      {matching.slice(0, 12).map(event => <li key={event.key}>
+        <details className="min-w-0">
+          <summary className="min-h-11 cursor-pointer py-2.5 text-sm focus-visible:outline focus-visible:outline-offset-2">
+            <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 align-middle">
+              <strong>Table {event.table} · Order {event.batch}</strong>
+              <span>{event.status === 'served' ? 'Served' : 'Cancelled'}</span>
+              <time className="text-xs" dateTime={event.date}>{new Date(event.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</time>
+            </span>
+          </summary>
+          {event.items.length ? <ul className="pb-3 ps-4 text-sm">{event.items.map((item,index) =>
+            <li key={index} className="break-words">{item.quantity} × {item.name}</li>)}</ul> : <p className="pb-3 ps-4 text-sm">Dish details unavailable.</p>}
+        </details>
+      </li>)}
+    </ul> : <p className="mt-3 text-sm">No served or cancelled orders were returned for this period.</p>}
+    {matching.length > 12 && <p className="mt-2 text-xs">Showing the latest 12. Filter by table to narrow the list.</p>}
+    <p className="mt-2 text-xs">For longer trends, use Analytics. This is order activity, not sales or payment history.</p>
+  </section>;
+}
+
+export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable, roster = null, recent }: {
+  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>; recent?: ReturnType<typeof summarizeRecentService>;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
   const [availableStaffOpen, setAvailableStaffOpen] = useState(false);
@@ -99,6 +145,8 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
       {roster ? <p className="text-sm">{roster.available} available · {roster.break} on break · {roster.off_shift} off shift{roster.unknown > 0 && ` · ${roster.unknown} status unknown`}</p>
         : <p className="text-sm">Waiter availability couldn’t be loaded. Try Refresh now.</p>}
     </div>
+    <p className="text-xs">Live counts show work still open now. Completed orders are listed in Recent activity.</p>
+    {all.length === 0 && recent && <RecentServiceActivity activity={recent} />}
     <div className="grid min-w-0 items-start gap-4 @min-[50rem]:grid-cols-2">
       <section className={panel} aria-labelledby="monitor-attention">
         <h3 ref={attentionHeading} tabIndex={-1} id="monitor-attention" className="font-heading text-lg font-extrabold">Needs attention</h3>
@@ -144,5 +192,6 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
         </section>}
       </section>
     </div>
+    {all.length > 0 && recent && <RecentServiceActivity activity={recent} />}
   </div>;
 }

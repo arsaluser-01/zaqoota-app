@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { button, listenForQueueWake } from '../service/service';
 import { OwnerServiceMonitorView } from './OwnerServiceMonitorView';
-import { summarizeOwnerRoster, summarizeOwnerService } from './ownerServiceMonitorData';
+import { summarizeOwnerRoster, summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
-type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean; roster?: ReturnType<typeof summarizeOwnerRoster> };
+type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>; recent?: ReturnType<typeof summarizeRecentService> };
 
 export function OwnerServiceMonitor({ restaurantId, restaurantName }: { restaurantId: string; restaurantName: string }) {
   return <RestaurantMonitor key={restaurantId} restaurantId={restaurantId} restaurantName={restaurantName} />;
@@ -71,7 +71,9 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             : null;
           const configured = !floor?.error && Array.isArray(selected?.tables) &&
             selected.tables.every((table: unknown) => typeof table === 'string') ? selected.tables : null;
-          setView({ status: 'ready', updatedAt: Date.now(),
+          const updatedAt = Date.now();
+          setView({ status: 'ready', updatedAt,
+            recent: summarizeRecentService(queue.data.sessions, queue.data.orders, updatedAt),
             billingAvailable: queue.data.sessions.some((row: unknown) => row && typeof row === 'object' && 'bill_state' in row),
             roster: roster && !roster.error ? summarizeOwnerRoster(roster.data) : null,
             summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data, configured) });
@@ -120,6 +122,6 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
       <button type="button" className={button} onClick={() => setRetry(value => value + 1)}>Retry service monitor</button>
     </div>}
     {view.summary && view.updatedAt !== undefined && <OwnerServiceMonitorView summary={view.summary}
-      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} roster={view.roster ?? null} />}
+      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} roster={view.roster ?? null} recent={view.recent} />}
   </section>;
 }
