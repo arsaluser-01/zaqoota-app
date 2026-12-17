@@ -4,7 +4,7 @@ import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
 import { ThemeToggle } from './ThemeToggle';
 import { guestPalettes, parseGuestPalette, type GuestPalette } from '../lib/guestPalette';
-import { UtensilsCrossed, Share2, Check, Flame, UserRound } from 'lucide-react';
+import { UtensilsCrossed, Share2, Check, Flame, UserRound, Palette } from 'lucide-react';
 
 interface HeaderProps {
   restaurant: Restaurant;
@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
     const url = window.location.href;
     setShareFeedback(null);
     const shareData = {
-      title: `$<bdi>{restaurant.name}</bdi> | Menu`,
+      title: `${restaurant.name} | Menu`,
       text: `Explore the digital menu and 3D dishes at ${restaurant.name}`,
       url,
     };
@@ -85,37 +85,18 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
     if (current()) setShareFeedback({ url, copied });
   };
 
-  const tool = "inline-flex h-11 min-w-11 items-center justify-center rounded-xl border px-2.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+  const tool = "fl-header-control inline-flex h-11 min-w-11 items-center justify-center rounded-xl border px-2.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
   const guest = language === 'ur';
   const paletteLabel = guest ? 'مینو کے رنگ' : 'Menu colors';
   const contentLanguage = language === 'ur' ? 'ur' : 'en';
   return (
     <header className="menu-container relative pt-2 sm:pt-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2 sm:mb-3">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:mb-3" data-guest-toolbar>
         <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
           <span className="fl-menu-logo flex size-8 shrink-0 items-center justify-center rounded-lg"><Flame className="size-4" aria-hidden="true" /></span>
-          <bdi lang="en">FoodLantern</bdi>
+          <bdi className="sr-only sm:not-sr-only" lang="en">FoodLantern</bdi>
         </div>
-        {onGuestPaletteChange && <label className="flex min-w-0 items-center gap-2 text-xs font-bold">
-          <span className="fl-muted hidden sm:inline">{paletteLabel}</span>
-          <select value={guestPalette} aria-label={paletteLabel} onChange={event => onGuestPaletteChange(parseGuestPalette(event.target.value))}
-            className="fl-select min-h-11 max-w-[52vw] rounded-xl border px-2.5 text-sm font-bold">
-            {guestPalettes.map(palette => <option key={palette.id} value={palette.id} lang={contentLanguage}>{guest ? palette.urdu : palette.name}</option>)}
-          </select>
-        </label>}
-      </div>
-
-      <div className="fl-hero relative isolate rounded-2xl bg-[#283618] px-3.5 pb-4 pt-2.5 text-[#FAF8F5] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
-        {coverUrl && <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
-          <div className="fl-hero-venue-cover absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-20" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
-        </div>}
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="fl-hero-accent inline-flex min-w-0 max-w-full items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest">
-            <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
-          </div>
-          <div className="ms-auto flex flex-wrap items-center gap-1.5">
+        <div className="ms-auto flex flex-wrap items-center gap-0.5 sm:gap-1.5">
             {hasUrdu && onToggleLanguage && <button type="button" onClick={onToggleLanguage} className={tool}
               aria-label={guest ? 'مینو انگریزی میں دیکھیں' : 'Switch menu language to Urdu'} title={guest ? 'English' : 'اردو'}>
               <span lang={guest ? 'en' : 'ur'}>{guest ? 'English' : 'اردو'}</span>
@@ -125,8 +106,25 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
             <button type="button" onClick={handleShare} className={tool} aria-label={tr("Share menu")} title={tr("Share menu")}>
               {shareResult?.copied ? <Check className="size-4" aria-hidden="true" /> : <Share2 className="size-4" aria-hidden="true" />}
             </button>
-            <ThemeToggle className="h-11 w-11" />
-          </div>
+            <ThemeToggle className="fl-header-control h-11 w-11" />
+          {onGuestPaletteChange && <label title={paletteLabel} className={tool + ' relative cursor-pointer focus-within:outline-2 focus-within:outline-offset-2'}>
+            <Palette className="size-4" aria-hidden="true" />
+            <select value={guestPalette} aria-label={paletteLabel} onChange={event => onGuestPaletteChange(parseGuestPalette(event.target.value))}
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0">
+              {guestPalettes.map(palette => <option key={palette.id} value={palette.id} lang={contentLanguage}>{guest ? palette.urdu : palette.name}</option>)}
+            </select>
+          </label>}
+        </div>
+      </div>
+
+      <div data-has-cover={coverUrl ? 'true' : undefined} className="fl-hero relative isolate rounded-2xl bg-[#283618] px-3.5 pb-4 pt-3 text-[#FAF8F5] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
+        {coverUrl && <div className="fl-hero-image pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
+          <div className="fl-hero-venue-cover absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-35" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
+        </div>}
+
+        <div className="fl-hero-accent inline-flex min-w-0 max-w-full items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest">
+          <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
         </div>
 
         <div className="mt-2.5 flex items-center gap-3 sm:mt-4">

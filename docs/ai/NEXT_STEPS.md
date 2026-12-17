@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 18 December · Guest cover and offer cards
+
+Check the guest menu on a phone in English and Urdu, with/without a cover and in both themes. Verify one-photo and larger bundles, then expand inclusions before adding.
+
 ## 17 December · Actual-size QR print PDFs
 
 Print one full-size sample of each QR design at 100%, verify its dimensions, and scan the card and both folded stand faces.
