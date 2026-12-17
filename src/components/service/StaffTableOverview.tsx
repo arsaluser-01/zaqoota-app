@@ -84,9 +84,9 @@ export default function StaffTableOverview({ restaurant, requests, data, connect
           {toServe > 0 && <span className="text-sky-900 dark:text-sky-200">{toServe} to serve</span>}
         </p>}
         <div className="mt-auto flex flex-wrap gap-2">
-          <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
+          {tableVisits.length > 0 && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
             ref={node => { if (node) cardButtons.current.set(table, node); else cardButtons.current.delete(table); }}
-            aria-label={`View Table ${table} details`} onClick={() => onSelect?.(table)}>View table</button>
+            aria-label={`View Table ${table} details`} onClick={() => onSelect?.(table)}>View table</button>}
           <button type="button" className={button} onClick={() => onOrders(table)}>
             Build order <ChevronRight className="ml-1 inline" size={14} aria-hidden="true" />
           </button>
