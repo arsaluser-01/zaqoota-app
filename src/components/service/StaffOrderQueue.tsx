@@ -373,9 +373,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
             </div>
           </div>
         </div>}
-          {isSupervisor && session.status === 'open' && <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
-            {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
-          </button>}
+          {isSupervisor && visitOpen && !session.bill_state && <div className="space-y-1">
+            <button type="button" className={button} disabled={busy !== null || hasOpenOrders} onClick={() => void closeSession(session)}>
+              {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
+            </button>
+            {hasOpenOrders && <p className="text-xs">Serve or cancel open tickets before closing the visit.</p>}
+          </div>}
         </section> : <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>}
       </div>
       <details className="min-w-0 space-y-2 border-t border-current/15 pt-1" aria-label="Order history">
