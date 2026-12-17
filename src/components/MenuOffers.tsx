@@ -9,7 +9,7 @@ import { DishCardPhoto } from './DishCardPhoto';
 import type { MenuItem, OfferPresentation } from '../types/menu';
 import { MenuQuantityControls } from './MenuQuantityControls';
 import { menuTextAttributes, type MenuLanguage } from '../lib/menuLanguage';
-import { BadgePercent, Gift, Sparkles, Tag } from 'lucide-react';
+import { BadgePercent, ChevronDown, Gift, Sparkles, Tag } from 'lucide-react';
 
 export function DisplayOfferPrice({ price, offer, prominent = false }: {
   price: number; offer?: OfferPresentation; prominent?: boolean;
@@ -67,20 +67,13 @@ export function bundleArtwork(bundle: BundleOffer, available: ReadonlyMap<string
   return linked.length ? linked : bundle.poster_path?.trim() ? [bundle.poster_path.trim()] : [];
 }
 
-function OfferArtwork({ paths, unpictured = 0, language = 'original' }: {
-  paths: string[]; unpictured?: number; language?: MenuLanguage;
-}) {
-  const tr = getMenuCopy(language);
+function OfferArtwork({ paths }: { paths: string[] }) {
   const sources: (string | null)[] = paths.length ? paths : [null];
-  return <div data-offer-artwork className="fl-offer-art relative overflow-hidden rounded-xl border border-[#C5A059]/25">
-    <div data-offer-photo-grid className={`grid h-28 gap-1 sm:h-32 ${sources.length === 3 ? 'grid-cols-2 grid-rows-2' :
-      sources.length === 2 ? 'grid-cols-2 grid-rows-1' : 'grid-cols-1 grid-rows-1'}`}>
+  return <div data-offer-artwork className="fl-offer-art overflow-hidden rounded-xl border border-[#C5A059]/25">
+    <div data-offer-photo-grid data-photo-count={sources.length} className="grid gap-0.5">
       {sources.map((path, index) => <div className={`min-h-0 min-w-0 overflow-hidden ${sources.length === 3 && index === 0 ? 'row-span-2' : ''}`}
         key={path ?? 'placeholder'}><DishCardPhoto posterPath={path} /></div>)}
     </div>
-    {unpictured > 0 && <span className="absolute bottom-2 end-2 max-w-[calc(100%-1rem)] rounded-md bg-[#152E2B] px-2 py-1 text-xs font-semibold leading-snug text-white">
-      {tr(unpictured === 1 ? '+{count} more dish' : '+{count} more dishes', {count: unpictured})}
-    </span>}
   </div>;
 }
 
@@ -99,6 +92,7 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
   onAdd: (item: MenuItem) => void; onUpdate: (id: string | number, quantity: number) => void;
 }) {
   const ur = language === 'ur';
+  const tr = getMenuCopy(language);
   const title = ur ? 'موجودہ آفرز' : 'Current offers';
   const discounts = activeOfferDishes(snapshot, dishes);
   const bundles = snapshot?.bundles ?? [];
@@ -121,20 +115,33 @@ export function MenuOffers({ snapshot, dishes, quantities, onAdd, onUpdate, lang
         const item = bundleCartItem(bundle);
         const photos = linkedBundleArtwork(bundle, byId);
         const fallback = bundle.poster_path?.trim();
-        const unpictured = photos.length ? Math.max(0, bundle.contents.length - photos.length) : 0;
-        return <article key={item.id} className={inMenu
-          ? "fl-card fl-offer min-w-0 space-y-2 rounded-2xl border border-[#E6E2D8] bg-white p-3 shadow-xs dark:border-[#2F3B32] dark:bg-[#1A201B]"
+        return <article key={item.id} data-offer-bundle className={inMenu
+          ? "fl-card fl-offer grid min-w-0 gap-3 rounded-2xl border border-[#E6E2D8] bg-white p-3 shadow-xs dark:border-[#2F3B32] dark:bg-[#1A201B]"
           : "fl-card fl-offer min-w-0 space-y-2 rounded-2xl border border-[#C5A059]/45 p-3"}>
-          <OfferArtwork paths={photos.length ? photos : fallback ? [fallback] : []} unpictured={unpictured} language={language} />
-          <div className="min-w-0 space-y-2">
-          <div className="flex items-start justify-between gap-3"><div className="flex min-w-0 items-center gap-2"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C5A059]/20 text-[#7A5B22] dark:text-[#F3D48B]"><Gift className="h-5 w-5" aria-hidden="true" /></span><div className="min-w-0"><p className="text-[10px] font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{ur ? 'کھانے کا بنڈل' : 'Meal bundle'}</p><OfferBadge title={bundle.badge ?? undefined} /></div></div>{!inMenu && <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />}</div>
-          <div className="flex items-center gap-3">
-            <div className="min-w-0"><h3 className="break-words font-heading text-lg font-extrabold">{item.name}</h3><p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{ur ? 'آرڈر کے لیے تیار مجموعہ' : 'A ready-to-order combination'}</p></div>
-          </div>
-          <BundleContents contents={bundle.contents} showHeading language={language} />
-          <div className="flex flex-wrap items-end justify-between gap-2 border-t border-[#C5A059]/25 pt-2"><p className="text-sm font-semibold"><DisplayOfferPrice price={item.price} offer={item.offer} prominent /></p><p className="flex items-center gap-1 text-sm font-extrabold text-[#6D511B] dark:text-[#F3D48B]"><Sparkles className="h-4 w-4" aria-hidden="true" />{save(bundle)}</p>
-            {inMenu && <div className="ms-auto"><MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} /></div>}
-          </div>
+          <OfferArtwork paths={photos.length ? photos : fallback ? [fallback] : []} />
+          <div className="min-w-0 space-y-2.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#636D64] dark:text-[#9BA69C]">
+                <Gift className="size-3.5" aria-hidden="true" />{ur ? 'کھانے کا بنڈل' : 'Meal bundle'}
+              </span>
+              <OfferBadge title={bundle.badge ?? undefined} />
+            </div>
+            <h3 className="break-words font-heading text-lg leading-snug font-extrabold"><bdi>{item.name}</bdi></h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p><DisplayOfferPrice price={item.price} offer={item.offer} prominent /></p>
+                {save(bundle) && <p className="mt-1 flex items-center gap-1 text-xs font-extrabold text-[#6D511B] dark:text-[#F3D48B]"><Sparkles className="size-3.5" aria-hidden="true" />{save(bundle)}</p>}
+              </div>
+              <MenuQuantityControls item={item} quantity={quantities[String(item.id)] ?? 0} onAdd={onAdd} onUpdate={onUpdate} />
+            </div>
+            {bundle.contents.length > 0 && <details className="group min-w-0 border-t border-[#C5A059]/25">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+                <span>{tr('Included in this offer')}</span>
+                <bdi className="rounded-full bg-current/5 px-2 py-0.5 text-xs tabular-nums">{bundle.contents.length}</bdi>
+                <ChevronDown className="ms-auto size-4 shrink-0 group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <BundleContents contents={bundle.contents} language={language} />
+            </details>}
           </div>
         </article>;
       });
