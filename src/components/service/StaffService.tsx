@@ -12,7 +12,7 @@ import { playStaffAlertTone, resumeStaffAlertAudio } from '../../lib/staffAlertS
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
-import StaffOrderQueue from './StaffOrderQueue';
+import StaffOrderQueue, { type StaffBillAttention } from './StaffOrderQueue';
 import type { NewOrderTable } from './staffNewOrders';
 import StaffTableOverview from './StaffTableOverview';
 import { confirmedActiveSessions, evaluateWaiterRecommendation, isWorkloadCount } from '../../lib/staffWorkloadBalance';
@@ -170,14 +170,9 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const [dispatchTargets, setDispatchTargets] = useState<Record<string, string>>({});
   const [{ view, table: selectedTable }, setWorkspace] = useState<{ view: WorkspaceView; table: string }>({ view: 'tables', table: '' });
   const [newOrderTables, setNewOrderTables] = useState<NewOrderTable[]>([]);
+  const [billAttention, setBillAttention] = useState<StaffBillAttention[]>([]);
+  const [detailTable, setDetailTable] = useState('');
   const ordersFocus = useRef<HTMLDivElement>(null);
-  const focusTicketsOnOpen = useRef(false);
-  useEffect(() => {
-    if (view === 'tables' && focusTicketsOnOpen.current) {
-      focusTicketsOnOpen.current = false;
-      ordersFocus.current?.focus();
-    }
-  }, [view]);
   const navigateWorkspace = (nextView: WorkspaceView, table = '') => setWorkspace({ view: nextView, table });
   const profileHeading=useRef<HTMLHeadingElement|null>(null);
   useEffect(()=>{if(view==='profile')profileHeading.current?.focus();},[view]);
@@ -432,8 +427,16 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const [overviewTable, setOverviewTable] = useState('');
   const boardTable = restaurant.tables.includes(overviewTable) ? overviewTable : '';
   const showOrders = selectedTableAvailable && view === 'orders';
-  const newOrderCount = newOrderTables.reduce((total, table) => total + table.count, 0);
-  const newOrdersInView = selectedTable ? newOrderTables.find(row => row.table === selectedTable)?.count ?? 0 : newOrderCount;
+  const visibleOrderTables = newOrderTables.filter(row => restaurant.tables.includes(row.table));
+  const visibleBillTables = billAttention.filter(row => restaurant.tables.includes(row.table));
+  const newOrderCount = visibleOrderTables.reduce((total, table) => total + table.count, 0);
+  const orderAlerts = visibleOrderTables.filter(row => !selectedTable || row.table === selectedTable);
+  const billAlerts = visibleBillTables.filter(row => !selectedTable || row.table === selectedTable);
+  function openTableFromAlert(table: string) {
+    setDetailTable(table);
+    setOverviewMode('tables');
+    navigateWorkspace('tables');
+  }
   const visibleRequests = selectedTableAvailable ? forStaffTable(rows, selectedTable) : [];
   const pendingCount = visibleRequests.filter(row => row.status === 'pending').length;
   const activeCount = visibleRequests.filter(row => row.status === 'accepted' && (!isWaiter || waiterOwnsRequest(row,userId))).length;
@@ -528,10 +531,10 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             </div>)}
         </div>}
       <div className="grid gap-3 lg:grid-cols-[11rem_minmax(0,1fr)]">
-        <WorkspaceNavigation role={restaurant.role} view={view} pendingCount={attentionCount} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
+        <WorkspaceNavigation role={restaurant.role} view={view} pendingCount={attentionCount + newOrderCount + visibleBillTables.length} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
       <div className="min-w-0 overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
-          <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view === 'tables' ? 'Live Tickets' : view === 'profile' ? 'Waiter profile' : view === 'settings' ? 'Settings' : view === 'orders' ? 'Orders' : 'Service workspace'}</h2>
+          <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view === 'tables' ? 'Live Tickets' : view === 'profile' ? 'Waiter profile' : view === 'settings' ? 'Settings' : view === 'orders' ? 'Orders' : 'Alerts'}</h2>
             <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Live updates on</span><span className="hidden sm:inline">{connection}</span></> : connection}</p></div>
           {restaurant.role==='waiter'
             ? <button type="button" className={button+' inline-flex shrink-0 items-center gap-2'} aria-pressed={view==='profile'}
@@ -549,12 +552,22 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         {!selectedTableAvailable ? <div className="space-y-3 p-4 sm:p-6">{isWaiter ? scopedControls : supervisorTableFilter}<p role="status">Table {selectedTable} is no longer available in this workspace.</p></div>
           : view === 'requests' ? <div ref={requestRoot} className="space-y-3 p-4 sm:p-6">
           {isWaiter ? scopedControls : supervisorTableFilter}
-          {newOrdersInView > 0 && <section aria-label="New table orders" className="rounded-2xl border border-rose-200 bg-rose-50 p-3 text-rose-950 dark:border-rose-800 dark:bg-rose-950/40 dark:text-rose-100">
-            <button type="button" className="flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
-              onClick={() => { focusTicketsOnOpen.current = true; setOverviewMode('board'); setOverviewTable(selectedTable); navigateWorkspace('tables'); }}>
-              <span className="flex items-center gap-2 font-extrabold"><ClipboardList size={18} aria-hidden="true" /> {newOrdersInView} new {newOrdersInView === 1 ? 'order' : 'orders'} to confirm</span>
-              <span className="text-sm font-bold underline underline-offset-2">Open Live Tickets</span>
-            </button>
+          {(orderAlerts.length > 0 || billAlerts.length > 0) && <section aria-label="Order and checkout alerts" className="space-y-3">
+            <h3 className="font-heading font-extrabold">Orders and checkout</h3>
+            <div className="grid min-w-0 gap-2 sm:grid-cols-2">
+              {billAlerts.map(({ table, status }) => <button type="button" key={`bill-${table}`}
+                className="min-h-11 min-w-0 rounded-xl border border-sky-300 bg-sky-50 p-3 text-start text-sky-950 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-100"
+                onClick={() => openTableFromAlert(table)}>
+                <span className="block text-xs font-semibold">Table {table} · Checkout</span>
+                <span className="font-extrabold">{status === 'needs_review' ? 'Bill needs review' : 'Bill requested'}</span>
+              </button>)}
+              {orderAlerts.map(({ table, count }) => <button type="button" key={`order-${table}`}
+                className="min-h-11 min-w-0 rounded-xl border border-amber-300 bg-amber-50 p-3 text-start text-amber-950 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+                onClick={() => openTableFromAlert(table)}>
+                <span className="block text-xs font-semibold">Table {table} · New orders</span>
+                <span className="font-extrabold">{count} {count === 1 ? 'order' : 'orders'} to confirm</span>
+              </button>)}
+            </div>
           </section>}
           <h2 data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
           {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
@@ -588,16 +601,16 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             <MyWaiterRatings key={restaurant.id} restaurant={restaurant.id} />
             <button type="button" className={button} onClick={onLogout}>Sign out</button>
           </section>
-          : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} onOpenOrders={() => { setOverviewMode('tables'); navigateWorkspace('tables'); }} /></div>}
+          : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} onOpenOrders={() => { setOverviewMode('tables'); setDetailTable(''); navigateWorkspace('tables'); }} /></div>}
         <div ref={ordersFocus} tabIndex={showOrders || view === 'tables' ? -1 : undefined} aria-label={showOrders ? 'Order builder' : view === 'tables' ? 'Live Tickets content' : undefined} role={showOrders || view === 'tables' ? 'region' : undefined} hidden={!showOrders && view !== 'tables'} className="space-y-3 p-4 sm:p-6">
           {showOrders && (isWaiter ? scopedControls : supervisorTableFilter)}
           <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders}
             overview={view === 'tables' ? {
               mode: overviewMode, tables: restaurant.tables, table: overviewMode === 'board' ? boardTable : '',
               renderTables: (data, label, renderTickets) => <StaffTableOverview restaurant={restaurant} requests={rows}
-                data={data} connectionLabel={label} renderTickets={renderTickets}
+                data={data} connectionLabel={label} renderTickets={renderTickets} selected={detailTable} onSelect={setDetailTable}
                 onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} />,
-            } : undefined} onNewOrders={setNewOrderTables} />
+            } : undefined} onNewOrders={setNewOrderTables} onBillAttention={setBillAttention} />
         </div>
       </div>
       </div>

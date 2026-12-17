@@ -3,6 +3,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, it, vi } from 'vitest';
 import StaffTableOverview from './StaffTableOverview';
+import { staffBillAttention } from './StaffOrderQueue';
 import type { ServiceRestaurant } from './service';
 
 vi.mock('../../lib/supabase', () => ({ supabase: { rpc: vi.fn() } }));
@@ -29,12 +30,25 @@ it('keeps invalid payloads out of the shared floor snapshot', () => {
   expect(source).toContain('overview.renderTables(queue, connection, renderTickets)');
 });
 
-it('mounts selected table details after, not inside, the compact card grid and returns focus', () => {
-  const source = readFileSync(new URL('./StaffTableOverview.tsx', import.meta.url), 'utf8');
-  expect(source).toMatch(/tables\.map\(table[\s\S]*?<\/div>\s*<section id=\{detailId\}[\s\S]*?renderTickets\(activeTable\)/);
-  expect(source).toContain('tables.includes(selected) && visits.has(selected)');
-  expect(source).toContain('opener.current?.isConnected');
-  expect(source).toContain('data-work-focus-anchor');
+it('replaces the grid with one selected table and keeps the table switch nearby', () => {
+  const restaurant = { id: 'a', name: 'Synthetic dining room', role: 'manager', owner: false, tables: ['1','2'] } as ServiceRestaurant;
+  const html = renderToStaticMarkup(<StaffTableOverview restaurant={restaurant} requests={[]} data={{orders:[],sessions:[]}}
+    selected="2" connectionLabel="Refreshing automatically" renderTickets={table => <p>Tickets for {table}</p>} onAlerts={() => {}} onOrders={() => {}} />);
+  expect(html).toContain('All tables');
+  expect(html).toContain('Switch table');
+  expect(html).toContain('Tickets for 2');
+  expect(html).not.toContain('View Table 1 details');
+  expect(html).not.toContain('Tickets for 1');
+});
+
+it('only surfaces unresolved bills on open visits, with one entry per table', () => {
+  expect(staffBillAttention([
+    {table_key:'1',status:'open',bill_state:'requested'},
+    {table_key:'1',status:'open',bill_state:'needs_review'},
+    {table_key:'2',status:'closed',bill_state:'requested'},
+    {table_key:'3',status:'open',bill_state:'available'},
+    {table_key:'4',status:'open',bill_state:'requested'},
+  ])).toEqual([{table:'1',status:'needs_review'},{table:'4',status:'requested'}]);
 });
 
 it('keeps checkout, history and ticket actions accessible through the selected visit', () => {

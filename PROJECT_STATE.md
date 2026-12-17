@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 18 December · Staff action inbox and table workspace
+
+Staff Alerts brings table-specific new orders and unresolved bills together with service requests. Table-wise opens a single focused workspace that keeps active tickets, checkout, and history together.
+
 ## 18 December · Guest cover and offer cards
 
 Guest menu controls are off the cover; the palette is a compact icon. Meal bundles have consistent photo height and expandable inclusions.

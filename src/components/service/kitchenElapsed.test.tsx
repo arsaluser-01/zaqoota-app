@@ -42,5 +42,5 @@ it('keeps one card per table and defers mounting orders until a table is selecte
   expect(html).toContain('aria-label="View Table 1 details"');
   expect(html).not.toContain('aria-label="View Table 2 details"');
   expect(html).not.toMatch(/Confirm ticket|Serve ticket|<details/);
-  expect(html).toContain('hidden=""');
+  expect(html).not.toContain('Switch table');
 });
