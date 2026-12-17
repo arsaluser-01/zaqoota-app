@@ -19,12 +19,22 @@ import { staffOrderStatus } from './staffWorkspace';
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[]; waiter_can_close_visits?: boolean };
 
+export type StaffBillAttention = { table: string; status: 'requested' | 'needs_review' };
+export function staffBillAttention(sessions: readonly Pick<StaffSession, 'status' | 'table_key' | 'bill_state'>[]): StaffBillAttention[] {
+  const rows = new Map<string, StaffBillAttention['status']>();
+  for (const session of sessions) {
+    if (session.status !== 'open' || (session.bill_state !== 'requested' && session.bill_state !== 'needs_review')) continue;
+    if (rows.get(session.table_key) !== 'needs_review') rows.set(session.table_key, session.bill_state);
+  }
+  return [...rows].map(([table, status]) => ({ table, status }));
+}
+
 type OverviewPresentation = {
   mode: 'board' | 'tables'; tables: string[]; table: string;
   renderTables: (data: StaffTableData | null, connection: string, renderTickets: (table: string) => ReactNode) => ReactNode;
 };
 
-type QueueProps = { overview?: OverviewPresentation; restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number; showQueue?: boolean; onNewOrders?: (tables: NewOrderTable[]) => void };
+type QueueProps = { overview?: OverviewPresentation; restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number; showQueue?: boolean; onNewOrders?: (tables: NewOrderTable[]) => void; onBillAttention?: (tables: StaffBillAttention[]) => void };
 
 export function classifyWaiterOrderRows<T extends Pick<TableOrderBatch, 'status'>>(orders: readonly T[], sessionStatus: StaffSession['status']) {
   const toConfirm: T[] = [];
@@ -42,7 +52,7 @@ export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
 
-function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders, overview }: QueueProps) {
+function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders, onBillAttention, overview }: QueueProps) {
   const isOverviewVisible = Boolean(overview);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -95,6 +105,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         if (error.code === '42501') {
           setQueue(null);
           onNewOrders?.([]);
+          onBillAttention?.([]);
           setConnection('Restaurant access unavailable');
           finishRetry();
         } else {
@@ -111,6 +122,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       rememberCard();
       setQueue(data as StaffQueue);
       if (onNewOrders) onNewOrders(summarizeStaffNewOrders(data.sessions, data.orders));
+      onBillAttention?.(staffBillAttention(data.sessions));
       setConnection('Refreshing automatically');
       finishRetry();
       if (actionPhase.current === 'verifying') {
@@ -124,7 +136,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         setConnection('Could not refresh orders. Retrying…');
       }
     }
-  }, [rememberCard, finishRetry, refreshGate, restaurant, onNewOrders]);
+  }, [rememberCard, finishRetry, refreshGate, restaurant, onNewOrders, onBillAttention]);
 
   useLayoutEffect(() => {
     active.current = true;
@@ -324,7 +336,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time>
         </p>
       </header>
-      <div className={`grid min-w-0 items-start gap-3 ${canShowCheckout ? 'lg:grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)]' : ''}`}>
+      <div className={`grid min-w-0 items-start gap-3 ${canShowCheckout ? 'xl:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]' : ''}`}>
         <div className="min-w-0 space-y-3">
           {visitOpen && <section className="min-w-0 space-y-2" aria-label="Active tickets">
             <h5 className="font-bold">Active tickets</h5>
@@ -333,15 +345,6 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
               {toServe.map(order => renderCompactOrder(order, true, true))}
             </ul> : <p className="text-sm">No tickets waiting for confirmation or service.</p>}
           </section>}
-          <section className="min-w-0 space-y-2" aria-label="Order history">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-              <h5 className="font-bold">Order history ({orderHistory.length})</h5>
-              {orderHistory.length > 0 && <p className="text-xs">{orderHistory.filter(o => o.status === 'served').length} served · {orderHistory.filter(o => o.status === 'cancelled').length} cancelled</p>}
-            </div>
-            {orderHistory.length > 0 ? <ul aria-label="Past orders" className="min-w-0 divide-y divide-current/15 border-y border-current/15">
-              {orderHistory.map(order => renderHistoryOrder(order, !visitOpen))}
-            </ul> : <p className="text-sm">No orders in history for this visit.</p>}
-          </section>
         </div>
         {canShowCheckout ? <section aria-label="Visit checkout" className="min-w-0 space-y-2 rounded-xl border border-current/15 p-3">
           <h5 className="font-bold">Checkout</h5>
@@ -375,6 +378,12 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           </button>}
         </section> : <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>}
       </div>
+      <details className="min-w-0 space-y-2 border-t border-current/15 pt-1" aria-label="Order history">
+            <summary className="min-h-11 cursor-pointer py-2 font-bold">Order history ({orderHistory.length})</summary>
+            {orderHistory.length > 0 ? <ul aria-label="Past orders" className="min-w-0 divide-y divide-current/15 border-y border-current/15">
+              {orderHistory.map(order => renderHistoryOrder(order, !visitOpen))}
+            </ul> : <p className="text-sm">No orders in history for this visit.</p>}
+          </details>
     </article>;
   };
   if (overview) {
@@ -398,7 +407,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       </>;
     };
     return <section ref={queueRoot} aria-label="Staff tickets" className="staff-ticket-workspace space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      {overview.mode === 'board' && <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <div role="group" aria-label="Order channel" aria-describedby="staff-channel-availability" className="flex flex-wrap gap-2">
             <button type="button" className={button + ' staff-ticket-option'} aria-pressed={channel === 'all'} onClick={() => setChannel('all')}>All</button>
@@ -408,7 +417,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           </div>
           <p id="staff-channel-availability" className="staff-ticket-muted mt-1 text-xs">Only dine-in tickets appear here. Takeaway and delivery are unavailable in this queue.</p>
         </div>
-      </div>
+      </div>}
       {overview.mode === 'board' && <p role="status" ref={refreshStatus} tabIndex={-1} className="text-xs">{connection}</p>}
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
       {notice && <p role="alert">{notice}</p>}
