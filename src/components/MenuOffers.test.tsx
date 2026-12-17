@@ -103,9 +103,10 @@ it('keeps the first photo large, caps the collage at three, and still lists all 
     contents:more.map(item=>({id:String(item.id),name:item.name,quantity:2}))};
   const html=renderToStaticMarkup(<MenuOffers snapshot={{...snapshot,bundles:[bundle]}} dishes={more} {...actions}/>);
   expect(html.match(/src="\/test-media\//g)).toHaveLength(3);
-  expect(html).toContain('grid-cols-2 grid-rows-2');
+  expect(html).toContain('data-photo-count="3"');
   expect(html).toContain('row-span-2');
-  expect(html).toContain('+2 more dishes');
+  expect(html).toMatch(/<details[^>]*><summary[^>]*>.*Included in this offer.*<bdi[^>]*>5<\/bdi>/);
+  expect(html).not.toContain('<details open');
   expect(html).toContain('Dish 4');
   expect(html).not.toContain('dish-4.webp');
 });
@@ -115,7 +116,8 @@ it('counts a dish without a photo without adding an empty tile', () => {
   const bundle={id:'two',title:'Plate with side',price:70,original:100,separate:100,poster_path:null,
     contents:items.map(item=>({id:String(item.id),name:item.name,quantity:1}))};
   const html=renderToStaticMarkup(<MenuOffers snapshot={{...snapshot,bundles:[bundle]}} dishes={items} {...actions}/>);
-  expect(html).toContain('+1 more dish');
+  expect(html).toContain('data-photo-count="1"');
+  expect(html).toMatch(/<summary[^>]*>.*Included in this offer.*<bdi[^>]*>2<\/bdi>/);
   expect(html).not.toContain('data-photo-placeholder');
   expect(html).toContain('No-photo side');
 });
