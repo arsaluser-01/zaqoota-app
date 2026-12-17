@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 18 December · Guest cover and offer cards
+
+Guest menu controls are off the cover; the palette is a compact icon. Meal bundles have consistent photo height and expandable inclusions.
+
 ## 17 December · Actual-size QR print PDFs
 
 Branded QR PDFs match their physical formats: 90 × 112 mm table card and 94 × 257 mm unfolded stand. There is no A4 surround.
