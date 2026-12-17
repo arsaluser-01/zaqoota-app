@@ -1,5 +1,9 @@
 # Work log
 
+## 18 December · Guest cover and offer cards
+
+Separated guest controls from the cover and revised offer cards in All and Offers. Bundle variants, quantities, prices and cart behavior are preserved.
+
 ## 17 December · Actual-size QR print PDFs
 
 Removed A4 margins from branded QR exports and tested the PDF page dimensions and artwork placement. QR destinations and fold geometry are unchanged.
