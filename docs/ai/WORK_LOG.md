@@ -1,5 +1,9 @@
 # Work log
 
+## 18 December · Staff action inbox and table workspace
+
+Replaced below-grid detail panels with one selected-table workspace. Alerts deep-link to their table. Queue scope, POS attestation, and existing checkout roles and writes are unchanged.
+
 ## 18 December · Guest cover and offer cards
 
 Separated guest controls from the cover and revised offer cards in All and Offers. Bundle variants, quantities, prices and cart behavior are preserved.
