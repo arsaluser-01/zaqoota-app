@@ -216,7 +216,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
             <p className="font-semibold">{entry.kind === 'award' ? 'Stamp issued' : entry.kind === 'redeem' ? 'Reward redeemed' : 'Adjustment'} · {entry.delta} stamps</p>
             <p>Balance after: {entry.balance_after} · {new Date(entry.created_at ?? '').toLocaleString()}</p>
             <p>Transaction <code>{entry.id}</code> · Card <code>{entry.member_id}</code></p>
-            <p>Operator <code>{entry.actor_id}</code></p>
+            <p>{entry.actor_id === null ? 'Requested by diner' : <>Operator <code>{entry.actor_id}</code></>}</p>
             {entry.purchase_reference && <p>Receipt: {entry.purchase_reference}{entry.purchase_minor != null ? ' · ' + restaurant.currency + ' ' + (entry.purchase_minor / 100).toFixed(2) : ''}</p>}
             {entry.reward && <p>Reward: {entry.reward}</p>}
             {entry.adjustment_reason && <p>Reason: {entry.adjustment_reason}</p>}

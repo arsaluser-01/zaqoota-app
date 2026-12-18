@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parseRewardDishChoices } from './OwnerRewardDishes';
 
 describe('owner reward dish catalog', () => {
@@ -24,3 +24,5 @@ describe('owner reward dish catalog', () => {
     expect(() => parseRewardDishChoices({})).toThrow();
   });
 });
+
+vi.mock('../../lib/supabase', () => ({ supabase: null }));

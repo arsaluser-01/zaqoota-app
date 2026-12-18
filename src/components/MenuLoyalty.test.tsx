@@ -19,10 +19,10 @@ describe('loyalty card and operator', () => {
     expect(html).toContain('PKR 500.00');
     expect(html).toContain('[overflow-wrap:anywhere]');
   });
-  it('requires the operator to check a card before confirming', () => {
+  it('directs staff to complimentary tickets rather than checking a QR', () => {
     const html = renderToStaticMarkup(<LoyaltyOperator restaurant="restaurant" />);
-    expect(html).toContain('Check code');
-    expect(html).toContain('min-h-11');
+    expect(html).toContain('Open Live Tickets to serve complimentary rewards');
+    expect(html).not.toContain('Check code');
     expect(html).not.toContain('Confirm redemption');
   });
   it('validates v4 credentials and parses purchases without rounding', () => {
