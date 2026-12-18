@@ -146,14 +146,14 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
           <input id={id + '-name'} data-handoff-field="name" className={control} type="text" autoComplete="name" maxLength={100} required value={details.customerName}
             aria-invalid={Boolean(attempted && errors.customerName)} aria-describedby={attempted && errors.customerName ? id + '-name-error' : undefined}
             onChange={event => edit('customerName', event.target.value)} />
-          {attempted && errors.customerName && <p id={id + '-name-error'} className="text-xs text-rose-800 dark:text-rose-200">{errors.customerName}</p>}
+          {attempted && errors.customerName && <p id={id + '-name-error'} className="text-xs text-rose-800 dark:text-rose-200">{tr(errors.customerName)}</p>}
         </div>
         <div className="space-y-1">
           <label htmlFor={id + '-contact'} className="block text-sm font-semibold">{tr("Contact phone")}</label>
           <input id={id + '-contact'} data-handoff-field="contact" className={control} type="tel" autoComplete="tel" maxLength={32} required value={details.contact}
             aria-invalid={Boolean(attempted && errors.contact)} aria-describedby={attempted && errors.contact ? id + '-contact-error' : undefined}
             onChange={event => edit('contact', event.target.value)} />
-          {attempted && errors.contact && <p id={id + '-contact-error'} className="text-xs text-rose-800 dark:text-rose-200">{errors.contact}</p>}
+          {attempted && errors.contact && <p id={id + '-contact-error'} className="text-xs text-rose-800 dark:text-rose-200">{tr(errors.contact)}</p>}
         </div>
       </>}
       {delivery && <div className="space-y-1">
@@ -161,7 +161,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
         <textarea id={id + '-address'} data-handoff-field="address" className={control} autoComplete="street-address" rows={2} maxLength={300} required value={details.address}
           aria-invalid={Boolean(attempted && errors.address)} aria-describedby={attempted && errors.address ? id + '-address-error' : undefined}
           onChange={event => edit('address', event.target.value)} />
-        {attempted && errors.address && <p id={id + '-address-error'} className="text-xs text-rose-800 dark:text-rose-200">{errors.address}</p>}
+        {attempted && errors.address && <p id={id + '-address-error'} className="text-xs text-rose-800 dark:text-rose-200">{tr(errors.address)}</p>}
       </div>}
       <label className="block space-y-1 text-sm">
         <span className="font-semibold">{delivery ? tr("Delivery instructions") : tr("Order instructions")} {tr("(optional)")}</span>

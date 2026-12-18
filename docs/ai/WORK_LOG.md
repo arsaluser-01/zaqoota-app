@@ -1,5 +1,9 @@
 # Work log
 
+## 19 December · Resolve four remaining staging QA findings
+
+Follow-up from the four-role retest of 1ce1182575267a2ebd48bc4f59293a36e8360a9d: standalone account had no valid return, Urdu reset on reload and left checkout field errors in English, and cross-listed search used fewer fields than the primary category. Changes are app-side only. Test redirect routing without sending mail; keep guest, owner/staff and operator sessions separate. Production untouched.
+
 ## 19 December · Four-role staging QA follow-through
 
 Started from protected staging fed326ac7e9255a63d55c751f00551075e8714e2. Fixed initial/failing order-alert reads and bounded stalled requests, kept retry in Alerts, used the stable owner menu address and scoped clipboard fallback, localized Account and checkout, surfaced cancelled-order reasons, and shared full directory reset. No staff permissions, guest QR routes, WhatsApp handoff semantics, migrations or payment behavior changed. Pre-fix signed-in Admin reproduced both directory issues. The candidate is not deployed pending exact CI and release verification.

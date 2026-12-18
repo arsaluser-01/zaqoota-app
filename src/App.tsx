@@ -1,5 +1,6 @@
 import { getMenuCopy, MenuLanguageProvider } from './lib/menuCopy';
 import { CURRENCY_CODE } from './lib/currency';
+import { readGuestLanguage, storeGuestLanguage } from './lib/guestLanguagePreference';
 import { readGuestPalette, storeGuestPalette, type GuestPalette } from './lib/guestPalette';
 import { parseRoute, type RouteInfo } from './lib/routes';
 /**
@@ -82,7 +83,7 @@ function Application() {
   // Customer menu states
   const [menuData, setMenuData] = useState<PublicMenuResponse | null>(null);
   const [languageSelection, setLanguageSelection] = useState<{ code: string; language: MenuLanguage }>();
-  const menuLanguage = languageSelection?.code === route.code ? languageSelection.language : 'original';
+  const menuLanguage = languageSelection?.code === route.code ? languageSelection.language : readGuestLanguage(route.code);
   const translatedMenu = useMemo(() => menuData && localizeMenu(menuData, menuLanguage), [menuData, menuLanguage]);
   const tr = getMenuCopy(menuLanguage);
   const [offersSelected, setOffersSelected] = useState(false);
@@ -810,7 +811,9 @@ function Application() {
         guestPalette={guestPalette}
         onGuestPaletteChange={changeGuestPalette}
         onToggleLanguage={() => {
-          setLanguageSelection({ code: route.code, language: menuLanguage === 'ur' ? 'original' : 'ur' });
+          const nextLanguage = menuLanguage === 'ur' ? 'original' : 'ur';
+          storeGuestLanguage(route.code, nextLanguage);
+          setLanguageSelection({ code: route.code, language: nextLanguage });
           setCustomerSearchQuery('');
           setOffersSelected(false);
         }}

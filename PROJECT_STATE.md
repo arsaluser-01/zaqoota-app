@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Follow-up guest and owner QA fixes
+
+Candidate corrects standalone customer sign-in routing, retains the selected menu language on reload and sign-in return, translates checkout validation in Urdu, and applies the same owner dish search to primary and additional category listings. No database, role, billing or WhatsApp handoff change.
+
 ## 19 December · Four-role staging QA fixes
 
 Candidate addresses 11 findings: Urdu Account and checkout, checkout-option recovery, cancellation reasons, owner dish filters and sharing, Service Monitor timeout, truthful staff alert freshness and headings, plus the two admin directory problems. Live Tickets is explicitly dine-in. No SQL, role, billing, loyalty or dispatch behavior changed.

@@ -41,6 +41,14 @@ export function matchesOwnerDishStatus(dish: Pick<OwnerMenuItem, 'is_archived'>,
   return filter === 'all' || Boolean(dish.is_archived) === (filter === 'archived');
 }
 
+export function matchesOwnerDishSearch(dish: Pick<OwnerMenuItem, 'name' | 'name_ur' | 'description' | 'description_ur' | 'ingredients'>, search = '') {
+  const needle = search.trim().toLowerCase();
+  if (!needle) return true;
+  const ingredients = Array.isArray(dish.ingredients) ? dish.ingredients : [dish.ingredients];
+  return [dish.name, dish.name_ur, dish.description, dish.description_ur, ...ingredients]
+    .some(value => typeof value === 'string' && value.toLowerCase().includes(needle));
+}
+
 const control = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/25 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 
 export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter, statusFilter = 'all', open }: {
@@ -62,10 +70,10 @@ export function OwnerCategoryPlacements({ restaurantId, category, menu, links, r
   }, [open]);
   const linked = new Set((links ?? []).filter(link => link.category_id === categoryId).map(link => link.item_id));
   const scoped = menu.filter(dish => dish.restaurant_id === restaurantId && String(dish.category_id) !== categoryId);
-  const shown = scoped.filter(dish => matchesOwnerDishStatus(dish, statusFilter) && linked.has(String(dish.id)) && (!searchFilter || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(searchFilter)));
+  const shown = scoped.filter(dish => matchesOwnerDishStatus(dish, statusFilter) && linked.has(String(dish.id)) && matchesOwnerDishSearch(dish, searchFilter));
   const needle = query.trim().toLowerCase();
   const available = open && links ? scoped.filter(dish => !dish.is_archived && !linked.has(String(dish.id)) &&
-    (!needle || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(needle))) : [];
+    matchesOwnerDishSearch(dish, needle)) : [];
   async function change(dish: OwnerMenuItem, add: boolean) {
     if (write.current || !supabase || !links || dish.restaurant_id !== restaurantId) return;
     write.current = true;
