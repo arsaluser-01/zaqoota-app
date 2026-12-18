@@ -1,5 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {supabase} from '../../lib/supabase';
+import {withTableConnectionDeadline} from '../../lib/tableConnectionDeadline';
 import {isLoyaltyCredential} from '../../lib/loyalty';
 import LoyaltyQrScanner from '../LoyaltyQrScanner';
 import {ready,VisitBillTotals,type GuestBill} from './CustomerVisitBill';
@@ -30,36 +31,66 @@ export default function StaffVisitBill({restaurant,session,attest,canIssue,onCha
  const [verifyPayment,setVerifyPayment]=useState(false);
  const generation=useRef(0);
  const active=useRef(false);
+ const connection=useRef<AbortController|null>(null);
+ const needsReconcile=useRef(false);
+ const refreshed=useRef(onChanged);
+ const [checking,setChecking]=useState(true);
  const codeInput=useRef<HTMLInputElement>(null);
  const [refreshKey,setRefreshKey]=useState(0);
 
+ useEffect(()=>{refreshed.current=onChanged;},[onChanged]);
  useEffect(()=>{
+  const control=new AbortController();
+  connection.current=control;
   active.current=true;
   const epoch=++generation.current;
-  void supabase?.rpc('foodlantern_staff_bill',{p_restaurant:restaurant,p_session:session,p_action:'status',p_quote:null}).then(({data,error})=>{
-   if(!active.current||epoch!==generation.current)return;
-   if(error)setMessage('Couldn’t read the bill. Refresh before continuing.');
-   else setView(data as View);
-  });
-  return()=>{active.current=false;generation.current++;};
+  setChecking(true);
+  const client=supabase;
+  async function read(){
+   try{
+    if(!client)throw new Error('Bill connection unavailable');
+    const {data,error}=await withTableConnectionDeadline(async signal=>client.rpc('foodlantern_staff_bill',{
+     p_restaurant:restaurant,p_session:session,p_action:'status',p_quote:null,
+    }).abortSignal(signal),control.signal);
+    if(!active.current||epoch!==generation.current)return;
+    if(error||!data)throw error??new Error('Bill status unavailable');
+    setView(data as View);
+    if(needsReconcile.current){
+     needsReconcile.current=false;
+     setMessage('');
+     refreshed.current();
+    }
+   }catch{
+    if(active.current&&epoch===generation.current){
+     setView(null);
+     setMessage(needsReconcile.current
+      ? 'The previous action’s result is still unknown. Refresh the bill before trying again.'
+      : 'Couldn’t read the bill. Refresh before continuing.');
+    }
+   }finally{if(active.current&&epoch===generation.current)setChecking(false);}
+  }
+  void read();
+  return()=>{active.current=false;generation.current++;control.abort();};
  },[restaurant,session,refreshKey]);
 
  async function billAction(action:'issue'|'confirm'|'report_mismatch'|'resolve_mismatch'){
-  if(!supabase||busy)return;
+  const client=supabase,control=connection.current;
+  if(!client||!control||!view||busy||checking||needsReconcile.current)return;
   const epoch=++generation.current;
   const reviewed=view?.status==='issued'&&ready(view.bill)?view.bill:null;
   if(action==='confirm'&&(!reviewed||!verifyPayment||!(view?.can_confirm??attest)))return;
   setBusy(true);setMessage('');setVerifyPayment(false);
   try{
-   const {data,error}=await supabase.rpc('foodlantern_staff_bill',{p_restaurant:restaurant,p_session:session,
-    p_action:action,p_quote:action==='confirm'?reviewed:null});
+   const {data,error}=await withTableConnectionDeadline(async signal=>client.rpc('foodlantern_staff_bill',{p_restaurant:restaurant,p_session:session,
+    p_action:action,p_quote:action==='confirm'?reviewed:null}).abortSignal(signal),control.signal);
    if(!active.current||epoch!==generation.current)return;
-   if(error)throw error;
+   if(error||!data)throw error??new Error('Bill outcome unknown');
    if(data?.status==='paid'){setMessage('Payment confirmed and visit closed.');onChanged();setRefreshKey(x=>x+1);}
    else if(data?.status==='issued'||data?.status==='needs_review'){setView(data as View);onChanged();}
    else {setMessage(note[data?.status]??'Couldn’t confirm the bill.');if(data?.status==='quote_changed')setRefreshKey(x=>x+1);}
   }catch{
    if(active.current&&epoch===generation.current){
+    needsReconcile.current=true;
     setView(null);setMessage('Couldn’t verify the result. Refresh the bill before trying again.');
    }
   }finally{if(active.current&&epoch===generation.current)setBusy(false);}
@@ -71,12 +102,14 @@ export default function StaffVisitBill({restaurant,session,attest,canIssue,onCha
   closeScanner();
  },[updateCode,closeScanner]);
  async function award(confirm:boolean){
-  if(!supabase||busy||!isLoyaltyCredential(code.trim())||(confirm&&!awardReady))return;
+  const client=supabase,control=connection.current;
+  if(!client||!control||busy||checking||needsReconcile.current||!isLoyaltyCredential(code.trim())||(confirm&&!awardReady))return;
+  const epoch=++generation.current;
   setBusy(true);setMessage('');
   try{
-   const {data,error}=await supabase.rpc('foodlantern_staff_visit_award',{p_restaurant:restaurant,p_session:session,p_code:code.trim(),p_confirm:confirm});
-   if(!active.current)return;
-   if(error)throw error;
+   const {data,error}=await withTableConnectionDeadline(async signal=>client.rpc('foodlantern_staff_visit_award',{p_restaurant:restaurant,p_session:session,p_code:code.trim(),p_confirm:confirm}).abortSignal(signal),control.signal);
+   if(!active.current||epoch!==generation.current)return;
+   if(error||!data)throw error??new Error('Loyalty outcome unknown');
    if(data?.status==='valid')setAwardReady(true);
    else {
     setAwardReady(false);
@@ -85,8 +118,14 @@ export default function StaffVisitBill({restaurant,session,attest,canIssue,onCha
       setAwarded(true);setCode('');onChanged();
     }else setMessage(note[data?.status]??'Couldn’t verify this loyalty code.');
    }
-  }catch{if(active.current){setAwardReady(false);setMessage('Couldn’t verify the result. Check the code again before confirming.');}}
-  finally{if(active.current)setBusy(false);}
+  }catch{if(active.current&&epoch===generation.current){
+   setAwardReady(false);
+   if(confirm){
+    needsReconcile.current=true;
+    setView(null);
+    setMessage('Couldn’t verify whether a stamp was awarded. Refresh the bill before trying again.');
+   }else setMessage('Couldn’t check the code. Try checking it again before confirming.');
+  }}finally{if(active.current&&epoch===generation.current)setBusy(false);}
  }
  return <section className="space-y-3 rounded-xl border border-current/25 p-3 text-sm" aria-label="Visit bill">
   {message&&<p role="status">{message}</p>}
@@ -113,14 +152,14 @@ export default function StaffVisitBill({restaurant,session,attest,canIssue,onCha
    {ready(view)&&<VisitBillTotals bill={view}/>}
    {view.stamp_awarded||awarded?<p>One stamp was awarded for this visit.</p>:view.stamp_eligible&&<>
     <label className="block">Customer’s one-time Stamp code <input ref={codeInput} className="block min-h-11 w-full rounded-lg border border-current/25 px-3"
-      value={code} maxLength={36} autoComplete="off" onChange={e=>updateCode(e.target.value)}/></label>
+      value={code} disabled={busy} maxLength={36} autoComplete="off" onChange={e=>updateCode(e.target.value)}/></label>
     {scanning?<LoyaltyQrScanner onCode={scanCode} onClose={closeScanner}/>:
       <button type="button" className={button} disabled={busy} onClick={()=>setScanning(true)}>Scan loyalty QR</button>}
     <button type="button" className={button} disabled={busy||scanning||!isLoyaltyCredential(code.trim())}
       onClick={()=>void award(awardReady)}>{awardReady?'Award 1 stamp':'Check code'}</button>
    </>}
   </>}
-  {!view&&<button className={button} type="button" disabled={busy}
-    onClick={()=>setRefreshKey(x=>x+1)}>Refresh bill</button>}
+  {!view&&<button className={button} type="button" disabled={busy||checking}
+    onClick={()=>setRefreshKey(x=>x+1)}>{checking?'Checking bill…':'Refresh bill'}</button>}
  </section>;
 }

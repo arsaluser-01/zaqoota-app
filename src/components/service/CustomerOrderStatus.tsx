@@ -45,7 +45,6 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
   if (status.kind === 'closed-visit') return <div role="status" className="space-y-2">
     {refreshNotice && <p>{tr(refreshNotice)}</p>}
     <p className="font-semibold">{tr("Your table visit has closed.")}</p>
-    <p>{tr("Closing the table does not verify payment or award loyalty stamps.")}</p>
     {loyaltyAvailable && <a className="block font-semibold underline underline-offset-2" href="#restaurant-loyalty" onClick={openMenuRewards}>{tr("Find your loyalty card")}</a>}
     {feedbackAvailable && <a className="inline-flex min-h-11 items-center rounded-lg border border-current/30 px-3 font-semibold underline focus-visible:outline-2 focus-visible:outline-offset-2"
       href="#restaurant-feedback" onClick={()=>window.dispatchEvent(new Event('foodlantern:open-visit-feedback'))}>{tr("Leave private visit feedback")}</a>}

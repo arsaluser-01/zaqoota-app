@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 19 December · Verify the checkout recovery candidate
+
+Require exact-head application and handoff CI. Use fixtures for unknown-outcome refresh and paid/closed receipt rendering; do not repeat payments for staging acceptance. On protected staging, check the existing paid PKR 210 Table 1 receipt without writing. Qualifying loyalty, role-specific checkout and device verification remain separate.
+
 ## 19 December · Verify guest and owner follow-up fixes
 
 After exact-head CI passes, verify the approved protected staging deploy. Check English and Urdu, account navigation and reload, checkout field errors without sending, and cross-listed dish search by Urdu name and ingredient. Real sign-in email delivery, transactions and physical devices remain separate acceptance checks.
