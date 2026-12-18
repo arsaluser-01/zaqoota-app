@@ -1,4 +1,4 @@
-import React, { useState, type ReactNode } from 'react';
+import React, { useId, useState, type ReactNode } from 'react';
 
 type SupportSection = { id: string; title: string; content: ReactNode };
 
@@ -12,15 +12,14 @@ function SupportCheck({ title, content }: SupportSection) {
 }
 
 export default function AdminSupportChecks({ sections }: { sections: readonly SupportSection[] }) {
+  const id = useId();
   return (
-    <details className="rounded-2xl border border-[#E6E2D8] bg-white dark:border-[#2F3B32] dark:bg-[#1A201B]">
-      <summary className="min-h-11 cursor-pointer rounded-2xl p-5 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-        Restaurant support checks
-      </summary>
+    <section aria-labelledby={id} className="rounded-2xl border border-[#E6E2D8] bg-white dark:border-[#2F3B32] dark:bg-[#1A201B]">
+      <h3 id={id} className="p-5 font-bold">Restaurant support checks</h3>
       <div className="space-y-2 px-5 pb-5">
         <p className="pb-2 text-sm">Open a topic to find its read-only checks. You can keep more than one topic open.</p>
         {sections.map(section => <SupportCheck key={section.id} {...section} />)}
       </div>
-    </details>
+    </section>
   );
 }

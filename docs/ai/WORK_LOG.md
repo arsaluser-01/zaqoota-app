@@ -1,5 +1,9 @@
 # Work log
 
+## 18 December · Admin billing follow-through
+
+Reproduced the long preview with no visible bottom close. Added clear disclosure controls, lifecycle guidance, stale-charge warnings, and read-only history navigation during a stale billing refresh. Retained the same server mutations, guards and payment rules. Exercised the actual admin React route with mocked admin RPCs; hosted sign-in and real finance actions were not part of the fixture.
+
 ## 18 December · Staff action inbox and table workspace
 
 Replaced below-grid detail panels with one selected-table workspace. Alerts deep-link to their table. Queue scope, POS attestation, and existing checkout roles and writes are unchanged.

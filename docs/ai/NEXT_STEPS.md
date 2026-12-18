@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 18 December · Admin billing usability
+
+Verify the protected admin preview using an existing authorized session. Use isolated test restaurants for any assignment, verification, suspension, or void. Do not change real agreements or receipts for QA.
+
 ## 18 December · Staff action inbox and table workspace
 
 Verify signed-in staging with approved disposable visits: open a new-order alert, confirm and serve, then review the correct table's bill and check closure behavior without changing production.
