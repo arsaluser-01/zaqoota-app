@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Complimentary dish rewards without a redemption QR
+
+Candidate lets an owner select published dishes for redemption and a diner at a configured table spend earned stamps on one of those dishes. Kitchen staff see a complimentary ticket separate from payable orders. No food bill, payment record, tax, or extra stamp is created for the reward. Cancelling an unserved request returns its stamps once. Existing cards and earn history stay intact; owners must choose dishes before diners can redeem.
+
 ## 19 December · Automatic stamps for qualifying dine-in visits
 
 Candidate links the first submitted diner order to the existing loyalty card saved in that browser. Once staff confirm a qualifying paid visit, FoodLantern awards at most one stamp without a QR scan. Existing reward redemption stays separate. Missing or ineligible cards, unpaid or old visits, and non-dine-in orders are not automatically awarded. Database and frontend rollout to staging require explicit approval.

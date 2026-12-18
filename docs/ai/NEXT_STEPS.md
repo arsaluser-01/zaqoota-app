@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 19 December · Verify complimentary dish redemption before staging
+
+Require exact application and handoff checks plus a disposable SQL fixture. Keep the migration and frontend off hosted staging until explicitly approved. On an authorized test restaurant configure one published reward dish and use a disposable card and an idle table to prove one free ticket, duplicate protection, no bill and no payment, serve, and a separate cancel/recredit case. Verify one Android and iPhone guest flow and covered waiter plus manager visibility. Do not edit a live menu or alter existing card balances just to test.
+
 ## 19 December · Verify automatic loyalty candidate
 
 Run exact-head app, handoff and local database checks before approval. Deploy the migration to staging before the frontend; do not run it on production. Use a disposable card and visit to verify a qualifying first-batch diner earns one stamp after paid closure with no scan, duplicate confirmation does not award again, and no card or below minimum does not award. Do not mark an actual payment or modify any existing balance for QA.

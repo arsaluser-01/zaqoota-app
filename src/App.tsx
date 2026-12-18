@@ -920,7 +920,7 @@ function Application() {
         </>}
 
         <div className="mx-auto grid max-w-3xl gap-2 empty:hidden sm:has-[>:nth-child(2)]:grid-cols-2">
-          <MenuLoyalty key={route.code} code={route.code} onAvailabilityChange={setLoyaltyAvailability} />
+          <MenuLoyalty key={cartScope} code={route.code} table={route.tableId ?? undefined} onAvailabilityChange={setLoyaltyAvailability} />
           <MenuFeedback key={cartScope} code={route.code} table={route.tableId} available={feedbackAvailable} />
         </div>
 

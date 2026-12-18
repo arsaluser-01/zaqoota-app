@@ -2,6 +2,7 @@ import OwnerBillSettings from "./OwnerBillSettings";
 import React, { useEffect, useRef, useState } from 'react';
 import { LoyaltyCardView } from '../MenuLoyalty';
 import { LoyaltyOperator } from '../LoyaltyOperator';
+import { OwnerRewardDishes } from './OwnerRewardDishes';
 import { OwnerMessage } from './OwnerMessage';
 import { adjust, loyaltyButton, loyaltyField, loyaltyPanel, readReport, saveProgram, type Program, type Report } from '../../lib/loyalty';
 import type { OwnerRestaurant } from '../../types/owner';
@@ -192,6 +193,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
     <h2 className="font-heading text-2xl font-extrabold">Loyalty</h2>
     <OwnerBillSettings key={restaurant.id} restaurant={restaurant.id} />
     {initial && <ProgramSettings restaurant={restaurant} initial={initial} onSaved={update} />}
+    <OwnerRewardDishes key={restaurant.id} restaurantId={restaurant.id} />
     {initial && <LoyaltyOperator restaurant={restaurant.id} currency={restaurant.currency} onConfirmed={update} />}
     <section className={loyaltyPanel}>
       <h3 className="font-bold">Member and transaction history</h3>
