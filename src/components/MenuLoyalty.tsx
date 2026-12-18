@@ -1,10 +1,11 @@
+import { readLoyaltyCardCredential, rememberLoyaltyCardCredential } from '../lib/loyaltyCardAccess';
 import { GuestVisitDialog } from './GuestVisitDialog';
 import { useMenuCopy } from '../lib/menuCopy';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Gift } from 'lucide-react';
 import {
   isLoyaltyCredential, loyaltyButton, loyaltyField, presentCard, readCard, readCustomerLoyaltyHistory,
-  type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type LoyaltyAction, type Program,
+  type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type Program,
 } from '../lib/loyalty';
 
 import LoyaltyCodeCard from './LoyaltyCodeCard';
@@ -26,7 +27,7 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
     <p className="text-sm">{tr("Rewards available:")} {rewards}</p>
     </> : <p className="text-sm">{tr('Earn {count} {stamp} from eligible purchases for a reward.', {count: program.target, stamp: program.target === 1 ? 'stamp' : 'stamps'})}</p>}
     {program.minimum_minor > 0 && <p className="text-sm">{tr("Minimum purchase:")} {currency} {(program.minimum_minor / 100).toFixed(2)}</p>}
-    <p className="text-sm">{tr("Staff must verify an eligible paid purchase before adding a stamp.")}</p>
+    <p className="text-sm">{tr("Have your card saved in this browser before the first order of your visit. An eligible visit earns a stamp automatically once staff confirm payment.")}</p>
     {program.terms && <p className="whitespace-pre-wrap text-sm">{program.terms}</p>}
   </div>;
 }
@@ -67,11 +68,12 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
   const dialogId = useId();
   const [open, setOpen] = useState(false);
   const credential = useRef<string | null>(null);
+  const showRewards = useRef<() => void>(() => {});
   const pendingJoin = useRef<string | null>(null);
   // A confirmed card refresh replaces the activity feed, including in-flight pages.
   const activityRevision = useRef(0);
   const [card, setCard] = useState<Card | null>(null);
-  const [presented, setPresented] = useState<(Code & { action: LoyaltyAction }) | null>(null);
+  const [presented, setPresented] = useState<Code | null>(null);
   const [restore, setRestore] = useState('');
   const [showBackup, setShowBackup] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -91,10 +93,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     const revision = activityRevision.current;
     const isCurrent = () => mounted && activityRevision.current === revision;
     if (code.toLowerCase() === 'demo') return;
-    try {
-      const saved = localStorage.getItem(key);
-      credential.current = saved && isLoyaltyCredential(saved) ? saved : null;
-    } catch { /* The current tab can still use the card. */ }
+    credential.current = readLoyaltyCardCredential(code);
     readCard(code, credential.current).then(async value => {
       if (!isCurrent()) return;
       setCard(value);
@@ -120,6 +119,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     setActivityError(false);
     if (result?.member && secret) {
       credential.current = secret;
+      rememberLoyaltyCardCredential(code, secret);
       try { localStorage.setItem(key, secret); } catch { setMessage('This browser cannot save the card. Keep your recovery key before closing the page.'); }
       try {
         setActivity(await readCustomerLoyaltyHistory(code, secret));
@@ -153,48 +153,47 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     try { await work(); } catch { setMessage(error); } finally { setBusy(false); }
   }
 
-  async function generate(action: LoyaltyAction) {
+  async function generateReward() {
     if (!credential.current) return;
-    const result = await presentCard(code, credential.current, action);
+    const result = await presentCard(code, credential.current, 'redeem');
     if (!result) throw new Error('Code unavailable');
-    setPresented({ ...result, action });
+    setPresented(result);
   }
 
   useEffect(() => {
     if (!available) return;
-    const onRequest = (event: Event) => {
-      if (!(event instanceof CustomEvent) || event.detail?.code !== code) return;
-      setOpen(true);
-      if (card?.member && !busy) void run(() => generate('award'), 'Could not create a stamp code.');
-    };
-    const show = () => setOpen(true);
+    const show = () => showRewards.current();
     const onHash = () => { if (location.hash === '#restaurant-loyalty') show(); };
-    window.addEventListener('foodlantern:show-visit-stamp', onRequest);
     window.addEventListener('hashchange', onHash);
     onHash();
     return () => {
-      window.removeEventListener('foodlantern:show-visit-stamp', onRequest);
       window.removeEventListener('hashchange', onHash);
     };
-  }, [available, code, card?.member, busy]);
+  }, [available]);
+
+  // Refresh on a fresh open, not on every paid-bill poll or while a reward QR is being used.
+  const openRewards = () => {
+    if (!open && card?.member && credential.current) void run(() => load(credential.current), 'Could not refresh the card.');
+    setOpen(true);
+  };
+
+  useEffect(() => { showRewards.current = openRewards; });
 
   if (!card || !available) return null;
   const member = card.member;
   return <section id="restaurant-loyalty" className={visitPanel + ' text-start'}>
-    <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} dialogId={dialogId} onOpen={() => setOpen(true)} />
+    <LoyaltyEntrySummary program={card} memberBalance={member?.balance ?? null} dialogId={dialogId} onOpen={openRewards} />
     <GuestVisitDialog id={dialogId} open={open} onDismiss={() => { setOpen(false); setShowBackup(false); }} title={tr("Restaurant rewards")}>
     {member && <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member.balance} currency={card.currency} />}
     {member ? <>
-      <p className="text-sm">{tr("Show a code to staff after an eligible purchase or when claiming a reward. Each code is valid for five minutes and can only be used once.")}</p>
+      <p className="text-sm">{tr("To claim a reward, show its QR to staff. It is valid for five minutes and can only be used once.")}</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={primaryAction} disabled={busy}
-          onClick={() => run(() => generate('award'), 'Could not create a stamp code.')}>{tr("Stamp code")}</button>
         <button type="button" className={loyaltyButton} disabled={busy || member.balance < card.target}
-          onClick={() => run(() => generate('redeem'), 'Could not create a reward code. Refresh your card and try again.')}>{tr("Reward code")}</button>
+          onClick={() => run(generateReward, 'Could not create a reward code. Refresh your card and try again.')}>{tr("Reward code")}</button>
         <button type="button" className={loyaltyButton} disabled={busy}
           onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>{tr("Refresh card")}</button>
       </div>
-      {presented && <LoyaltyCodeCard key={presented.code} code={presented} action={presented.action} />}
+      {presented && <LoyaltyCodeCard key={presented.code} code={presented} action="redeem" />}
       {member.last_redemption_at && <p className="text-sm">{tr('Last reward redeemed {date}.', {date: new Date(member.last_redemption_at).toLocaleString()})}</p>}
       <section className="space-y-2" aria-labelledby="loyalty-activity-title">
         <h4 id="loyalty-activity-title" className="font-bold">{tr("Stamp and reward activity")}</h4>
@@ -217,6 +216,7 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
         <p className="mt-0.5 text-base font-bold"><bdi>{card.reward}</bdi></p>
         <p className="mt-1 text-sm">{tr('Earn {count} {stamp} on eligible paid visits to unlock this reward.', {count: card.target, stamp: card.target === 1 ? 'stamp' : 'stamps'})}</p>
       </div>
+      <p className="text-sm">{tr("Join or restore your card in this browser before your first order to earn an automatic stamp on eligible paid visits.")}</p>
       <button type="button" className={primaryAction} disabled={busy} onClick={() => run(async () => {
         pendingJoin.current ||= crypto.randomUUID();
         await load(pendingJoin.current, true);

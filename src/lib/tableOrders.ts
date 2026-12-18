@@ -1,3 +1,4 @@
+import { readLoyaltyCardCredential } from './loyaltyCardAccess';
 import { orderAccessToken } from './tableOrderAccess';
 import type { GuestBill } from '../components/service/CustomerVisitBill';
 import { customerSupabase, supabase } from './supabase';
@@ -138,10 +139,19 @@ export async function submitTableOrder(
   const key = idempotencyKey(code, table, lines);
   const customerSession = customerSupabase ? (await customerSupabase.auth.getSession()).data.session : null;
   const client = customerSession && customerSupabase ? customerSupabase : supabase;
-  const { data, error } = await client!.rpc(customerSession ? 'customer_submit_table_order' : 'submit_table_order', {
+  const orderRpc = customerSession ? 'customer_submit_table_order' : 'submit_table_order';
+  const request = {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
     p_idempotency_key: key, p_lines: lines,
-  });
+  };
+  const credential = readLoyaltyCardCredential(code);
+  let response = credential
+    ? await client!.rpc(`foodlantern_${orderRpc}_with_loyalty`, { ...request, p_loyalty_credential: credential })
+    : await client!.rpc(orderRpc, request);
+  // A missing RPC cannot have submitted anything. All other errors preserve
+  // the same attempt for a deliberate retry, never a second automatic submit.
+  if (credential && response.error?.code === 'PGRST202') response = await client!.rpc(orderRpc, request);
+  const { data, error } = response;
   if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
   const result = data as { status?: unknown; replayed?: unknown; batch?: Partial<TableOrderBatch> } | null;
   if (result?.status === 'unavailable') return { status: 'unavailable' } as const;

@@ -158,7 +158,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
         feedbackAvailable={!renderToolbar && feedbackAvailable} loyaltyAvailable={!renderToolbar && loyaltyAvailable} />}
       {expanded && (status.kind === 'ready' || status.kind === 'closed-visit') &&
-        <CustomerVisitBill code={code} table={table} loyaltyAvailable={Boolean(loyaltyAvailable)} />}
+        <CustomerVisitBill code={code} table={table} />}
       {expanded && readError && <button type="button" ref={retryButton} aria-disabled={refreshing}
         className="min-h-11 rounded-md border border-current/30 px-3 font-semibold aria-disabled:opacity-50"
         onClick={() => { if (!refreshing) refreshNow.current?.(); }}>{tr("Refresh order status")}</button>}

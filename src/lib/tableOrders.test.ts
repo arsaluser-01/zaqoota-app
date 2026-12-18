@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { submitStaffTableOrder, submitTableOrder, toTableOrderLines } from './tableOrders';
 import type { CartItem } from '../types/cart';
 
-const rpc = vi.hoisted(() => vi.fn());
-vi.mock('./supabase', () => ({ supabase: { rpc }, customerSupabase: null }));
-afterEach(() => { rpc.mockReset(); vi.unstubAllGlobals(); });
+const { rpc, getSession } = vi.hoisted(() => ({ rpc: vi.fn(), getSession: vi.fn(async () => ({ data: { session: null as object | null } })) }));
+vi.mock('./supabase', () => ({ supabase: { rpc }, customerSupabase: { rpc, auth: { getSession } } }));
+afterEach(() => { rpc.mockReset(); getSession.mockResolvedValue({ data: { session: null } }); vi.unstubAllGlobals(); });
 
 describe('table order submission payload', () => {
   it('sends dish identity, quantity and selected option IDs only, never client-supplied prices or labels', () => {
@@ -159,5 +159,56 @@ describe('deferred guest receipt handling', () => {
     expect(keys[0]).toBe(keys[1]);
     expect(keys[2]).not.toBe(keys[1]);
     expect(keys[3]).toBe(keys[2]);
+  });
+});
+
+describe('automatic stamp enrolment on dine-in orders', () => {
+  const credential = '00000000-0000-4000-8000-000000000001';
+  const items = [{ id: 'test-drink', quantity: 1 }];
+  const receipt = { data: { status: 'submitted', batch: { id: 'test-batch', batch_no: 1, status: 'submitted' } }, error: null };
+  const saveOnlyFor = (code: string) => vi.stubGlobal('localStorage', {
+    getItem: (key: string) => key === 'zaqoota-loyalty:' + code ? credential : null,
+  });
+
+  it.each([false, true])('attaches the existing card to the correct order channel (account=%s)', async useAccount => {
+    const code = 'qa-auto-loyalty-' + useAccount;
+    saveOnlyFor(code);
+    if (useAccount) getSession.mockResolvedValue({ data: { session: {} } });
+    rpc.mockResolvedValueOnce(receipt);
+    await expect(submitTableOrder(code, '1', items)).resolves.toMatchObject({ status: 'submitted' });
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith(
+      useAccount ? 'foodlantern_customer_submit_table_order_with_loyalty' : 'foodlantern_submit_table_order_with_loyalty',
+      expect.objectContaining({ p_loyalty_credential: credential, p_code: code, p_table: '1' }),
+    );
+  });
+
+  it('never attaches a card from a different restaurant', async () => {
+    saveOnlyFor('other-restaurant');
+    rpc.mockResolvedValueOnce(receipt);
+    await submitTableOrder('qa-auto-loyalty-different', '1', items);
+    expect(rpc.mock.calls[0][0]).toBe('submit_table_order');
+    expect(rpc.mock.calls[0][1]).not.toHaveProperty('p_loyalty_credential');
+  });
+
+  it('falls back only for a missing RPC and preserves the attempt identity', async () => {
+    const code = 'qa-auto-loyalty-old-server';
+    saveOnlyFor(code);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'PGRST202' } }).mockResolvedValueOnce(receipt);
+    await submitTableOrder(code, '1', items);
+    const [[, first], [nextRpc, next]] = rpc.mock.calls;
+    const { p_loyalty_credential: _, ...firstOrder } = first;
+    expect(nextRpc).toBe('submit_table_order');
+    expect(next).toEqual(firstOrder);
+  });
+
+  it('does not send another request after an uncertain result', async () => {
+    const code = 'qa-auto-loyalty-timeout';
+    saveOnlyFor(code);
+    rpc.mockResolvedValueOnce({ data: null, error: { code: 'TIMEOUT' } }).mockResolvedValueOnce(receipt);
+    await expect(submitTableOrder(code, '1', items)).rejects.toThrow();
+    expect(rpc).toHaveBeenCalledTimes(1);
+    await submitTableOrder(code, '1', items);
+    expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
   });
 });

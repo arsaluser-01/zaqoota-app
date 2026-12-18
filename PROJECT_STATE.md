@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Automatic stamps for qualifying dine-in visits
+
+Candidate links the first submitted diner order to the existing loyalty card saved in that browser. Once staff confirm a qualifying paid visit, FoodLantern awards at most one stamp without a QR scan. Existing reward redemption stays separate. Missing or ineligible cards, unpaid or old visits, and non-dine-in orders are not automatically awarded. Database and frontend rollout to staging require explicit approval.
+
 ## 19 December · Checkout recovery and receipt clarity
 
 Candidate bounds stalled staff bill and stamp requests. After an uncertain write, staff inspect a fresh server status before retrying rather than assuming the action failed or automatically resending it. The diner’s confirmed payment and closed-visit messages no longer contradict each other. No POS, production, payment, loyalty, or permissions rules changed.

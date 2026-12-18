@@ -16,10 +16,10 @@ it('offers an enabled loyalty card only after positively verified closure and do
  expect(render('closed-visit',false)).not.toContain('#restaurant-loyalty');
  expect(render('empty',true)).not.toContain('#restaurant-loyalty');
 });
-it('explains staff verification to both guests and cardholders without adding a stamp',()=>{
+it('explains automatic earning for joined and unjoined diners without claiming it occurred',()=>{
  for(const joined of [false,true]){
   const html=renderToStaticMarkup(<LoyaltyCardView program={program} restaurant="Fixture" balance={0} currency="PKR" joined={joined}/>);
-  expect(html).toContain('Staff must verify an eligible paid purchase before adding a stamp.');
+  expect(html).toContain('An eligible visit earns a stamp automatically once staff confirm payment.');
   expect(html).not.toContain('Stamp earned');
   expect(html).toContain('150.00');
  }

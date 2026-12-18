@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 19 December · Verify automatic loyalty candidate
+
+Run exact-head app, handoff and local database checks before approval. Deploy the migration to staging before the frontend; do not run it on production. Use a disposable card and visit to verify a qualifying first-batch diner earns one stamp after paid closure with no scan, duplicate confirmation does not award again, and no card or below minimum does not award. Do not mark an actual payment or modify any existing balance for QA.
+
 ## 19 December · Verify the checkout recovery candidate
 
 Require exact-head application and handoff CI. Use fixtures for unknown-outcome refresh and paid/closed receipt rendering; do not repeat payments for staging acceptance. On protected staging, check the existing paid PKR 210 Table 1 receipt without writing. Qualifying loyalty, role-specific checkout and device verification remain separate.
