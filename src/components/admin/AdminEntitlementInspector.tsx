@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { capacityComparison, entitlementBasis, entitlementGateInventory, type PreviewPlan } from '../../lib/adminEntitlementInspector';
 
 const pakistanTime = new Intl.DateTimeFormat('en-PK', {
@@ -8,14 +8,19 @@ export default function AdminEntitlementInspector({ effective, subscription, dis
   effective: unknown; subscription: unknown; dishes: unknown; plans: readonly PreviewPlan[];
 }) {
   const id = useId();
+  const disclosure = useRef<HTMLDetailsElement>(null);
+  const summary = useRef<HTMLElement>(null);
+  const [expanded, setExpanded] = useState(false);
   const [planId, setPlanId] = useState('');
   const chosen = plans.find(plan => plan.id === planId);
   const basis = entitlementBasis(effective, subscription);
   const comparison = chosen ? capacityComparison(dishes, chosen) : null;
 
-  return <details className="mt-4 rounded-xl border border-current/20 p-3">
-    <summary className="flex min-h-11 cursor-pointer items-center font-semibold focus-visible:outline focus-visible:outline-2">Package impact preview</summary>
-    {/* Native summary remains a single control. No assignment path is rendered here. */}
+  return <details ref={disclosure} onToggle={event => setExpanded(event.currentTarget.open)} className="mt-4 rounded-xl border border-current/20 p-3">
+    <summary ref={summary} className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 font-semibold focus-visible:outline focus-visible:outline-2">
+      <span>Package impact preview</span>
+      <span aria-hidden="true" className="text-sm underline underline-offset-4">{expanded ? 'Hide preview' : 'Show preview'}</span>
+    </summary>
     <div className="mt-2 space-y-3 text-sm">
       <p>Compare the current menu with a published package’s default limits. This does not assign a package, change access, or forecast a bill.</p>
       {basis.state === 'grace' && <p>{basis.graceUntil
@@ -57,6 +62,13 @@ export default function AdminEntitlementInspector({ effective, subscription, dis
           <dt className="font-semibold">{row.label}</dt><dd>{row.gate}. {row.note}</dd>
         </div>)}
       </dl>
+      <button type="button" className="min-h-11 rounded-lg border border-current/25 px-3 font-semibold"
+        onClick={() => {
+          if (disclosure.current) disclosure.current.open = false;
+          summary.current?.focus();
+        }}>
+        Close preview
+      </button>
     </div>
   </details>;
 }

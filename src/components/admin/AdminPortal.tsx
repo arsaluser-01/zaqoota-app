@@ -263,7 +263,6 @@ export default function AdminPortal() {
       let movingPage = false;
       setLoading(true);
       setError('');
-      setDetail(null);
       setRows([]);
       try {
         if (selected && !restaurantIdValid(selected))
@@ -538,7 +537,15 @@ export default function AdminPortal() {
             <AdminDirectoryFilters search={search} publication={publication} status={status} sort={sort}
               onSearch={value=>navigate(null,true,value,0)} onChange={changeControls} />
           ) : null}
-          {loading ? (
+          {selected && detail?.restaurant?.id === selected && (loading || error) && (
+            <div className="admin-surface">
+              {loading ? <p role="status">Refreshing the restaurant profile…</p> : <>
+                <p role="alert">Could not refresh the restaurant profile. Showing its last loaded details.</p>
+                <button type="button" className={button} onClick={() => setRetry(x => x + 1)}>Retry profile</button>
+              </>}
+            </div>
+          )}
+          {loading && !(selected && detail?.restaurant?.id === selected) ? (
             <div
               role="status"
               aria-label={selected ? 'Loading restaurant details' : view === 'overview' ? 'Loading platform overview' : 'Loading restaurants'}
@@ -549,7 +556,7 @@ export default function AdminPortal() {
                 <div key={x} />
               ))}
             </div>
-          ) : error ? (
+          ) : error && !(selected && detail?.restaurant?.id === selected) ? (
             <button className={button} onClick={() => {
               setLoading(true);
               setError('');

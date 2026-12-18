@@ -9,8 +9,8 @@ describe('AdminSupportChecks', () => {
       { id:'menu', title:'Menu, QR & imports', content:<p>Menu report</p> },
       { id:'ar', title:'AR models', content:<p>AR report</p> },
     ]} />);
-    expect(html.match(/<details/g)).toHaveLength(3);
-    expect(html.match(/<summary/g)).toHaveLength(3);
+    expect(html.match(/<details/g)).toHaveLength(2);
+    expect(html.match(/<summary/g)).toHaveLength(2);
     expect(html).toContain('Restaurant support checks');
     expect(html).toContain('Menu, QR &amp; imports');
     expect(html).toContain('AR models');

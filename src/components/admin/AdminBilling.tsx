@@ -91,6 +91,11 @@ export default function AdminBilling({
   const [method, setMethod] = useState('bank_transfer'),
     [reference, setReference] = useState(''),
     [received, setReceived] = useState(today());
+  const actionHeading = useRef<HTMLHeadingElement>(null);
+  const actionOpener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (action) actionHeading.current?.focus();
+  }, [action]);
   const pending = useRef<ReturnType<typeof operatorRequest> | null>(null),
     locked = useRef(false);
   useEffect(() => {
@@ -149,6 +154,7 @@ export default function AdminBilling({
   }, [restaurant, revision, financialRetry, onAccessLost]);
   function open(next: Action, id = '') {
     if (!writesReady || locked.current) return;
+    actionOpener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     pending.current = null;
     setError('');
     setNotice('');
@@ -268,6 +274,16 @@ export default function AdminBilling({
   }
   const selectedPlan = plans.find((p) => p.id === plan);
   const selectedCharge = data?.charges.find((c: any) => c.id === target);
+  const subscriptionStatus = data?.effective?.status;
+  const legacyAccess = subscriptionStatus === 'unassigned' && data?.effective?.menu === true;
+  const suspended = data?.subscription?.suspension_scope === 'full' || data?.subscription?.suspension_scope === 'ar_only';
+  const openTermCharge = (charge: any) => charge.kind === 'subscription' && !charge.applied && !charge.voided;
+  const isPastTerm = (charge: any) =>
+    charge && openTermCharge(charge) && typeof charge.period_end === 'string' && Date.parse(charge.period_end) <= Date.now();
+  const billingTab = (next: number) => {
+    setTab(next);
+    document.getElementById('detail-tab-' + next)?.focus();
+  };
   const toggle = (values: string[], id: string) =>
     values.includes(id) ? values.filter((x) => x !== id) : [...values, id];
   const financialCard = (
@@ -368,7 +384,7 @@ export default function AdminBilling({
             role="tab"
             id={'detail-tab-' + index}
             aria-controls={'billing-panel-' + index}
-            disabled={!writesReady || !!action || busy}
+            disabled={!!action || busy}
             className="min-h-11 rounded-xl border border-[#C5A059]/40 px-4 text-sm"
             onClick={() => setTab(index)}
             onKeyDown={(event) => {
@@ -415,10 +431,30 @@ export default function AdminBilling({
           start={date(data.subscription?.starts_at)}
           paidThrough={date(data.subscription?.paid_until)}
         />
+        {(subscriptionStatus === 'expired' || subscriptionStatus === 'unassigned' || subscriptionStatus === 'pending' || subscriptionStatus === 'suspended') && (
+          <div className="mt-4 space-y-2 rounded-xl border border-[#C5A059]/60 p-3 text-sm">
+            <h4 className="font-bold">What to do next</h4>
+            {subscriptionStatus === 'unassigned' ? (
+              <p>{legacyAccess
+                ? 'This restaurant still has legacy menu access. Assigning its first package can interrupt guest access until the paid term starts. Coordinate the change before assigning.'
+                : 'Assign a published package first. The agreement alone does not start paid access.'}
+                {' '}Then create the first subscription charge, record the actual receipt, and verify payment.</p>
+            ) : subscriptionStatus === 'suspended' ? (
+              <p>Renewal does not remove a suspension. Restore access only when the suspension should end; restoring does not extend the paid term.</p>
+            ) : (
+              <>
+                <p>{subscriptionStatus === 'expired' ? 'The paid term and any grace period have ended. Renewal does not delete or recreate the menu.' : 'A package is assigned, but the first paid term has not started.'}
+                  {' '}Review the charge dates, record the actual receipt, and verify enough payment to cover the charge in full.</p>
+                <button type="button" className="min-h-11 font-semibold underline underline-offset-4" disabled={!!action || busy}
+                  onClick={() => billingTab(1)}>Go to charges and renewals</button>
+              </>
+            )}
+          </div>
+        )}
         <AdminEntitlementInspector key={restaurant} effective={data.effective} subscription={data.subscription} dishes={data.dishes} plans={plans} />
         {data.subscription && (
           <div className="mt-4 flex flex-wrap gap-3">
-            {(['ar_only', 'full', 'restore'] as const).map((scope) => (
+            {(['ar_only', 'full', 'restore'] as const).filter(scope => scope === 'restore' ? suspended : scope !== data.subscription.suspension_scope).map((scope) => (
               <button
                 key={scope}
                 className="min-h-11 rounded-xl border border-[#C5A059] px-4 disabled:opacity-50"
@@ -429,7 +465,7 @@ export default function AdminBilling({
                   ? 'Restore subscription access'
                   : scope === 'full'
                     ? 'Suspend menu and AR'
-                    : 'Suspend AR only'}
+                    : data.subscription.suspension_scope === 'full' ? 'Reduce suspension to AR only' : 'Suspend AR only'}
               </button>
             ))}
           </div>
@@ -437,7 +473,7 @@ export default function AdminBilling({
       </section>
       {action && (
         <section className={panel} aria-labelledby="billing-action">
-          <h3 id="billing-action" className="text-lg font-bold">
+          <h3 id="billing-action" ref={actionHeading} tabIndex={-1} className="scroll-mt-4 text-lg font-bold">
             {
               {
                 package: agreementActionLabel(data.subscription),
@@ -508,6 +544,9 @@ export default function AdminBilling({
                       />
                     </label>
                   </div>
+                  {legacyAccess && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                    Assigning this agreement can turn off existing guest access until a paid term starts.
+                  </p>}
                   <p className="text-sm">{packageChangePreview(data.subscription, plan, Date.now())}</p>
                   <p className="text-sm">Blank limits use the selected package defaults. {hasUnappliedSubscriptionCharge(data.charges)
                     ? 'An open subscription charge blocks agreement changes. Settle or void it before continuing.'
@@ -653,6 +692,9 @@ export default function AdminBilling({
               )}
               {action === 'payment' && (
                 <>
+                  {isPastTerm(selectedCharge) && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                    This charge covers a past term. Recording or verifying its payment may leave current access expired. Review the dates and ledger before proceeding.
+                  </p>}
                   <p>
                     {selectedCharge?.description} · outstanding{' '}
                     {operatorMoney(
@@ -795,6 +837,11 @@ export default function AdminBilling({
                   pending.current = null;
                   setAction(null);
                   setRevision((x) => x + 1);
+                  requestAnimationFrame(() => {
+                    const opener = actionOpener.current;
+                    if (opener?.isConnected && !opener.matches(':disabled')) opener.focus();
+                    else document.getElementById('detail-tab-' + tab)?.focus();
+                  });
                 }}
               >
                 Cancel / reload
@@ -822,6 +869,12 @@ export default function AdminBilling({
             Create charge
           </button>
         </div>
+        {!data.subscription && (
+          <p className="mt-3 text-sm">A package agreement is required before a charge can be created.{' '}
+            <button type="button" className="min-h-11 font-semibold underline underline-offset-4" disabled={!!action || busy}
+              onClick={() => billingTab(0)}>Go to Subscription</button>
+          </p>
+        )}
         {!data.charges.length ? (
           <p className="mt-4">No charges recorded.</p>
         ) : (
@@ -846,8 +899,9 @@ export default function AdminBilling({
                       ? `· ${date(c.period_start)} → ${date(c.period_end)}`
                       : ''}
                   </p>
+                  {isPastTerm(c) && <p className="mt-1 text-sm font-semibold">Past term: payment may not restore current access.</p>}
                 </div>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   {!c.voided &&
                     c.status === 'posted' &&
                     c.allocated_paisa < c.amount_paisa && (

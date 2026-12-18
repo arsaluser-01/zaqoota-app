@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 18 December · Admin billing usability candidate
+
+Package impact preview can be closed from either end. Billing now distinguishes first setup, legacy access, expiry and suspension, warns before recording against a past term, and retains read-only tabs when a snapshot is stale. The restaurant profile refresh no longer resets the active Billing tool. No entitlement, ledger, or authentication logic changed.
+
 ## 18 December · Staff action inbox and table workspace
 
 Staff Alerts brings table-specific new orders and unresolved bills together with service requests. Table-wise opens a single focused workspace that keeps active tickets, checkout, and history together.
