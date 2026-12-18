@@ -31,7 +31,7 @@ import {
   uploadDishPhoto,
   updateDishPosterPath,
 } from '../../lib/ownerApi';
-import { OwnerCategoryPlacements, matchesOwnerDishStatus, useOwnerCategoryPlacements } from './OwnerCategoryPlacements';
+import { OwnerCategoryPlacements, matchesOwnerDishSearch, matchesOwnerDishStatus, useOwnerCategoryPlacements } from './OwnerCategoryPlacements';
 import { OwnerHeader } from './OwnerHeader';
 import { DishModal } from './DishModal';
 import { CategoryModal } from './CategoryModal';
@@ -278,23 +278,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           // Status filter: active (default, !is_archived), archived (is_archived), or all
           if (!matchesOwnerDishStatus(i, dishStatusFilter)) return false;
 
-          if (!query) return true;
-          return (
-            i.name.toLowerCase().includes(query) ||
-            (i.description && i.description.toLowerCase().includes(query)) ||
-            (i.ingredients && (
-              Array.isArray(i.ingredients)
-                ? i.ingredients.some((ing) => typeof ing === 'string' && ing.toLowerCase().includes(query))
-                : typeof i.ingredients === 'string' && i.ingredients.toLowerCase().includes(query)
-            ))
-          );
+          return matchesOwnerDishSearch(i, query);
         });
         return {
           category: cat,
           items,
           hasPlacedDishes: (placements.links ?? []).some(link => link.category_id === String(cat.id) &&
             menuItems.some(dish => matchesOwnerDishStatus(dish, dishStatusFilter) && String(dish.id) === link.item_id && String(dish.category_id) !== String(cat.id) &&
-              (!query || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(query)))),
+              matchesOwnerDishSearch(dish, query))),
         };
       })
       .filter((group) => {

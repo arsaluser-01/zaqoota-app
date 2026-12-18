@@ -2,6 +2,9 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "Enter your name.": "اپنا نام لکھیں۔",
+  "Enter a phone number with 7 to 15 digits.": "7 سے 15 ہندسوں والا فون نمبر لکھیں۔",
+  "Enter the address where the restaurant should deliver.": "ڈیلیوری کے لیے اپنا پتہ لکھیں۔",
   "+{count} more dish": "+{count} مزید ڈش",
   "+{count} more dishes": "+{count} مزید ڈشیں",
   "Original price {price}": "اصل قیمت {price}",

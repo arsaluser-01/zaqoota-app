@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 19 December · Verify guest and owner follow-up fixes
+
+After exact-head CI passes, verify the approved protected staging deploy. Check English and Urdu, account navigation and reload, checkout field errors without sending, and cross-listed dish search by Urdu name and ingredient. Real sign-in email delivery, transactions and physical devices remain separate acceptance checks.
+
 ## 19 December · Verify the four-role QA candidate
 
 Require exact-head application and handoff CI before protected staging. Retest Urdu Account, checkout options after a simulated failure, cancellation reason, owner category filters and menu link, stalled Service Monitor, independently failing order alerts, and both admin directory regressions. Real payments, physical phones and end-to-end order closure remain separate acceptance gates.

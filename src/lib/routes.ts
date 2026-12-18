@@ -15,6 +15,10 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   const searchParams = new URLSearchParams(search);
   const tableId = searchParams.get('t') || searchParams.get('table');
   const diningTable = readDiningTable(searchParams);
+  // Keep the physical callback on the customer-only menu path so Supabase can consume it.
+  if (pathname === '/m/demo' && searchParams.get('customer_auth') === '1' && searchParams.get('customer_return') === 'account') {
+    return { type: 'customer-account', code: '', tableId: null };
+  }
   if (pathname === '/account') return diningTable === undefined ? conflictingTables : {
     type: 'customer-account', code: searchParams.get('restaurant') || '', tableId: diningTable,
   };

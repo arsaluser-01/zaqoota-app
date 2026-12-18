@@ -1,3 +1,5 @@
+import { getAuthCallbackRouting, isCustomerAuthCallback } from './authCallbackRouting';
+import { parseRoute } from './routes';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { client } = vi.hoisted(() => ({
@@ -57,4 +59,17 @@ describe('optional customer accounts', () => {
     expect(buildCustomerAuthRedirect('https://codex-commercial-demo.zaqoota-app.pages.dev', 'fdf1f480', null))
       .toBe('https://codex-commercial-demo.zaqoota-app.pages.dev/m/fdf1f480?customer_auth=1');
   });
+});
+
+it('keeps standalone callbacks on the customer-only menu path and renders the account', () => {
+  const callback = new URL(buildCustomerAuthRedirect('https://preview.example', '', null));
+  expect(callback.origin).toBe('https://preview.example');
+  expect(callback.pathname).toBe('/m/demo');
+  expect(callback.searchParams.get('customer_auth')).toBe('1');
+  expect(callback.searchParams.has('t')).toBe(false);
+  expect(isCustomerAuthCallback(callback, { access_token: 'synthetic-token' })).toBe(true);
+  expect(getAuthCallbackRouting(callback.pathname).sharedDetectSessionInUrl).toBe(false);
+  expect(parseRoute(callback.pathname, callback.search)).toEqual({ type: 'customer-account', code: '', tableId: null });
+  expect(parseRoute('/m/demo', '?customer_return=account').type).toBe('menu');
+  expect(parseRoute('/m/actual', callback.search).type).toBe('menu');
 });

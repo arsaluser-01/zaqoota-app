@@ -13,8 +13,9 @@ export type CustomerOrderHistoryEntry = {
 };
 
 export function buildCustomerAuthRedirect(origin: string, restaurantCode: string, table: string | null): string {
-  const destination = new URL(`/m/${encodeURIComponent(restaurantCode)}`, origin);
-  if (table) destination.searchParams.set('t', table);
+  const destination = new URL(`/m/${encodeURIComponent(restaurantCode || 'demo')}`, origin);
+  if (!restaurantCode) destination.searchParams.set('customer_return', 'account');
+  if (restaurantCode && table) destination.searchParams.set('t', table);
   destination.searchParams.set('customer_auth', '1');
   return destination.href;
 }
