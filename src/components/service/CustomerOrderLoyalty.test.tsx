@@ -10,7 +10,9 @@ it('offers an enabled loyalty card only after positively verified closure and do
    <CustomerOrderStatusContent {...{status:{kind},loyaltyAvailable}}/>);
  const closed=render('closed-visit',true);
  expect(closed).toContain('href="#restaurant-loyalty"');
- expect(closed).toContain('Closing the table does not verify payment or award loyalty stamps.');
+ expect(closed).toContain('Your table visit has closed.');
+ expect(closed).not.toContain('Closing the table does not verify payment or award loyalty stamps.');
+ expect(closed).not.toContain('A loyalty stamp was awarded');
  expect(render('closed-visit',false)).not.toContain('#restaurant-loyalty');
  expect(render('empty',true)).not.toContain('#restaurant-loyalty');
 });

@@ -1,5 +1,9 @@
 # Work log
 
+## 19 December · Staff checkout recovery follow-through
+
+Started from protected staging `80a453108a0a649e21426c044538d2a2b9dd7e7f`. Isolated testing showed a stalled staff bill request left its UI busy, and the approved PKR 210 synthetic dine-in visit reproduced contradictory diner closure wording after successful payment attestation. Table 1 returned idle; Table 2, POS and production were untouched. Candidate changes are client-side only; no repeat payment is required in staging. Initial CI found a second rendering test tied to the contradictory copy; its replacement asserts closure without implying a reward.
+
 ## 19 December · Resolve four remaining staging QA findings
 
 Follow-up from the four-role retest of 1ce1182575267a2ebd48bc4f59293a36e8360a9d: standalone account had no valid return, Urdu reset on reload and left checkout field errors in English, and cross-listed search used fewer fields than the primary category. Changes are app-side only. Test redirect routing without sending mail; keep guest, owner/staff and operator sessions separate. Production untouched.

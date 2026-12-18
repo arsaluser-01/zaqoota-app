@@ -39,7 +39,7 @@ describe('read-only table order status', () => {
     const status = { kind: 'closed-visit' } as const;
     const ready = renderToStaticMarkup(<CustomerOrderStatusContent status={status} feedbackAvailable />);
     expect(ready).toContain('href="#restaurant-feedback"');
-    expect(ready).toContain('does not verify payment or award loyalty stamps');
+    expect(ready).not.toContain('does not verify payment or award loyalty stamps');
     expect(renderToStaticMarkup(<CustomerOrderStatusContent status={status} />)).not.toContain('#restaurant-feedback');
   });
 
@@ -66,7 +66,7 @@ describe('post-dining feedback handoff',()=>{
     const html=renderToStaticMarkup(<CustomerOrderStatusContent status={status} feedbackAvailable />);
     expect(status).toEqual({ kind:'closed-visit' });
     expect(html).toContain('Your table visit has closed');
-    expect(html).toContain('does not verify payment or award loyalty stamps');
+    expect(html).not.toContain('does not verify payment or award loyalty stamps');
     expect(html).toContain('href="#restaurant-feedback"');
     expect(html).not.toContain('Private previous dish');
     expect(html).not.toContain('450');

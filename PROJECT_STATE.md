@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Checkout recovery and receipt clarity
+
+Candidate bounds stalled staff bill and stamp requests. After an uncertain write, staff inspect a fresh server status before retrying rather than assuming the action failed or automatically resending it. The diner’s confirmed payment and closed-visit messages no longer contradict each other. No POS, production, payment, loyalty, or permissions rules changed.
+
 ## 19 December · Follow-up guest and owner QA fixes
 
 Candidate corrects standalone customer sign-in routing, retains the selected menu language on reload and sign-in return, translates checkout validation in Urdu, and applies the same owner dish search to primary and additional category listings. No database, role, billing or WhatsApp handoff change.
