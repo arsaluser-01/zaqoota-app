@@ -21,8 +21,8 @@ it('does not label a table unoccupied before the session query resolves', () => 
 it('applies shared queue reads only while mounted and ignores superseded results', () => {
   const source = readFileSync(new URL('./StaffOrderQueue.tsx', import.meta.url), 'utf8');
   expect(source).toContain('key={JSON.stringify([props.restaurant, props.role])}');
-  expect(source).toMatch(/const acceptResult = refreshGate\.begin\(\);[\s\S]*?await supabase\.rpc\('get_staff_order_queue'[\s\S]*?if \(!active\.current \|\| !acceptResult\(\)\) return;/);
-  expect(source).toMatch(/active\.current = false;\s*refreshGate\.invalidate\(\);/);
+  expect(source).toMatch(/const acceptResult = refreshGate\.begin\(\);[\s\S]*?await withTableConnectionDeadline\([\s\S]*?client\.rpc\('get_staff_order_queue', args\)\.abortSignal\(signal\)[\s\S]*?request\.signal, 10000\);[\s\S]*?if \(!active\.current \|\| !acceptResult\(\)\) return;/);
+  expect(source).toMatch(/active\.current = false;\s*currentRead\.current\?\.abort\(\);\s*refreshGate\.invalidate\(\);/);
 });
 
 it('keeps invalid payloads out of the shared floor snapshot', () => {
