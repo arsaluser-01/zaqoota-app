@@ -274,6 +274,12 @@ export default function AdminBilling({
   }
   const selectedPlan = plans.find((p) => p.id === plan);
   const selectedCharge = data?.charges.find((c: any) => c.id === target);
+  const intendedChargeId = action === 'verify'
+    ? data?.payments.find((payment: any) => payment.id === target)?.intended_charge_id
+    : null;
+  const intendedCharge = intendedChargeId
+    ? data?.charges.find((charge: any) => charge.id === intendedChargeId)
+    : null;
   const subscriptionStatus = data?.effective?.status;
   const legacyAccess = subscriptionStatus === 'unassigned' && data?.effective?.menu === true;
   const suspended = data?.subscription?.suspension_scope === 'full' || data?.subscription?.suspension_scope === 'ar_only';
@@ -761,6 +767,9 @@ export default function AdminBilling({
               )}
               {action === 'verify' && (
                 <>
+                  {isPastTerm(intendedCharge) && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                    This receipt is for a past subscription term. Verifying it may leave current access expired.
+                  </p>}
                   <p>
                     Verification allocates this receipt to its intended charge.
                     Only a fully allocated subscription charge updates paid-through, once. Verified payment does not lift suspension or open a term before its start. Check the bank or wallet statement, or the actual cash receipt, first.
