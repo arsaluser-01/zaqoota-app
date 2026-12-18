@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { matchesOwnerDishSearch, matchesOwnerDishStatus } from './OwnerCategoryPlacements';
+
+vi.mock('../../lib/supabase', () => ({ supabase: null }));
 
 describe('owner dish search across categories', () => {
   const dish = { name: 'Pilaf', name_ur: 'پلاؤ', description: 'Rice with herbs', ingredients: ['Saffron'], is_archived: false };
