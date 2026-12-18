@@ -1,5 +1,7 @@
 import { useOwnerMenuSnapshot } from '../../lib/useOwnerMenuSnapshot';
 import { resolveOwnerDashboardTab, type OwnerDashboardTab } from '../../lib/ownerDashboardTab';
+import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
+import { copyOwnerMenuLink } from './ownerMenuClipboard';
 import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
 import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
@@ -29,7 +31,7 @@ import {
   uploadDishPhoto,
   updateDishPosterPath,
 } from '../../lib/ownerApi';
-import { OwnerCategoryPlacements, useOwnerCategoryPlacements } from './OwnerCategoryPlacements';
+import { OwnerCategoryPlacements, matchesOwnerDishStatus, useOwnerCategoryPlacements } from './OwnerCategoryPlacements';
 import { OwnerHeader } from './OwnerHeader';
 import { DishModal } from './DishModal';
 import { CategoryModal } from './CategoryModal';
@@ -150,7 +152,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   // Publication Modal States
   const [isPublishModalOpen, setIsPublishModalOpen] = useState(false);
   const [targetPublishStatus, setTargetPublishStatus] = useState<boolean>(true);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [copyLinkResult, setCopyLinkResult] = useState<{ url: string; copied: boolean }>();
+  const shareLinkInput = useRef<HTMLInputElement>(null);
 
   // Load User & Memberships on mount
   const loadUserData = useCallback(async () => {
@@ -273,8 +276,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           if (!matchesCategory) return false;
 
           // Status filter: active (default, !is_archived), archived (is_archived), or all
-          if (dishStatusFilter === 'active' && i.is_archived) return false;
-          if (dishStatusFilter === 'archived' && !i.is_archived) return false;
+          if (!matchesOwnerDishStatus(i, dishStatusFilter)) return false;
 
           if (!query) return true;
           return (
@@ -291,7 +293,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           category: cat,
           items,
           hasPlacedDishes: (placements.links ?? []).some(link => link.category_id === String(cat.id) &&
-            menuItems.some(dish => String(dish.id) === link.item_id && String(dish.category_id) !== String(cat.id) &&
+            menuItems.some(dish => matchesOwnerDishStatus(dish, dishStatusFilter) && String(dish.id) === link.item_id && String(dish.category_id) !== String(cat.id) &&
               (!query || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(query)))),
         };
       })
@@ -355,13 +357,13 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   };
 
   // Copy customer menu URL using restaurant public_code
-  const handleCopyCustomerUrl = () => {
-    if (!activeRestaurant?.public_code) return;
-    const url = `${typeof window !== 'undefined' ? window.location.origin : ''}/m/${encodeURIComponent(activeRestaurant.public_code)}`;
-    navigator.clipboard.writeText(url).then(() => {
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2500);
-    });
+  const customerUrl = activeRestaurant?.public_code ? buildPublicMenuUrl(activeRestaurant.public_code) : '';
+  const copyLinkState = copyLinkResult?.url === customerUrl ? copyLinkResult : undefined;
+  const handleCopyCustomerUrl = async () => {
+    if (!customerUrl) return;
+    setCopyLinkResult(undefined);
+    const copied = await copyOwnerMenuLink(customerUrl, shareLinkInput.current);
+    setCopyLinkResult({ url: customerUrl, copied });
   };
 
   // Toggle availability action
@@ -1064,9 +1066,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                     <div className="flex items-center gap-1.5 bg-[#FFFFFF] dark:bg-[#1A201B] border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-3 py-2 text-xs font-mono text-[#1C2520] dark:text-[#F5F2EB] shadow-2xs">
                       <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span className="truncate max-w-[240px] sm:max-w-md">
-                        {`${typeof window !== 'undefined' ? window.location.origin : ''}/m/${activeRestaurant.public_code}`}
-                      </span>
+                      <input ref={shareLinkInput} aria-label="Customer menu address" readOnly value={customerUrl}
+                        className="min-w-0 w-full max-w-[240px] bg-transparent sm:max-w-md" />
                     </div>
 
                     <div className="flex items-center gap-2">
@@ -1075,7 +1076,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         className="min-h-[40px] px-3 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                         title="Copy customer menu URL"
                       >
-                        {copiedLink ? (
+                        {copyLinkState?.copied ? (
                           <>
                             <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             <span className="text-emerald-700 dark:text-emerald-300">Copied!</span>
@@ -1089,7 +1090,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                       </button>
 
                       <a
-                        href={`/m/${encodeURIComponent(activeRestaurant.public_code)}`}
+                        href={customerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="min-h-[40px] px-3 bg-emerald-600 hover:bg-emerald-700 text-[#FFFFFF] text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
@@ -1099,6 +1100,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                     </div>
+                    {copyLinkState && <p role="status" className="self-center text-xs">{copyLinkState.copied ? 'Menu link copied.' : 'Could not copy automatically. Select and copy the menu address.'}</p>}
                   </div>
                 )}
 
@@ -1473,7 +1475,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   key={selectedRestaurantId + ':' + category.id}
                   restaurantId={selectedRestaurantId} category={category} menu={menuItems}
                   open={openPlacementCategory === String(category.id)} links={placements.links} retry={placements.reload} applyChange={placements.applyChange}
-                  searchFilter={dishSearchQuery.trim().toLowerCase()} />}
+                  searchFilter={dishSearchQuery.trim().toLowerCase()} statusFilter={dishStatusFilter} />}
                 {items.length === 0 && !hasPlacedDishes ? (
                   <div className="py-4 text-center bg-[#FAF8F5] dark:bg-[#131714] rounded-2xl border border-dashed border-[#E6E2D8] dark:border-[#2F3B32] p-4">
                     <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-2">

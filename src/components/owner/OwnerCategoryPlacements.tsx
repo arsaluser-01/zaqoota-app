@@ -35,12 +35,18 @@ export function useOwnerCategoryPlacements(restaurantId: string | null) {
   };
 }
 
+export type OwnerDishStatusFilter = 'active' | 'archived' | 'all';
+
+export function matchesOwnerDishStatus(dish: Pick<OwnerMenuItem, 'is_archived'>, filter: OwnerDishStatusFilter) {
+  return filter === 'all' || Boolean(dish.is_archived) === (filter === 'archived');
+}
+
 const control = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/25 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 
-export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter, open }: {
+export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter, statusFilter = 'all', open }: {
   restaurantId: string; category: { id: string | number; name: string }; menu: OwnerMenuItem[];
   open: boolean; links: MenuCategoryPlacement[] | null | undefined; retry: () => void;
-  applyChange: (category: string, item: string, added: boolean) => void; searchFilter?: string;
+  applyChange: (category: string, item: string, added: boolean) => void; searchFilter?: string; statusFilter?: OwnerDishStatusFilter;
 }) {
   const categoryId = String(category.id);
   const [query, setQuery] = useState('');
@@ -56,7 +62,7 @@ export function OwnerCategoryPlacements({ restaurantId, category, menu, links, r
   }, [open]);
   const linked = new Set((links ?? []).filter(link => link.category_id === categoryId).map(link => link.item_id));
   const scoped = menu.filter(dish => dish.restaurant_id === restaurantId && String(dish.category_id) !== categoryId);
-  const shown = scoped.filter(dish => linked.has(String(dish.id)) && (!searchFilter || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(searchFilter)));
+  const shown = scoped.filter(dish => matchesOwnerDishStatus(dish, statusFilter) && linked.has(String(dish.id)) && (!searchFilter || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(searchFilter)));
   const needle = query.trim().toLowerCase();
   const available = open && links ? scoped.filter(dish => !dish.is_archived && !linked.has(String(dish.id)) &&
     (!needle || (dish.name + ' ' + (dish.name_ur ?? '')).toLowerCase().includes(needle))) : [];

@@ -1,3 +1,4 @@
+import { useMenuCopy } from '../lib/menuCopy';
 import { formatPrice } from '../lib/currency';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activateModal } from '../lib/modalLifecycle';
@@ -59,10 +60,13 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   pricesUnverified = false,
   recommendations,
 }) => {
+  const tr = useMenuCopy();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const restoreCloseFocus = useRef(false);
   const [orderingState, setOrderingState] = useState<{ code: string; settings: ActiveOrdering | null } | null>(null);
+  const [orderingAttempt, setOrderingAttempt] = useState(0);
+  const [orderingLoad, setOrderingLoad] = useState<{ code: string; phase: 'loading' | 'ready' | 'error' } | null>(null);
   const [modeChoice, setModeChoice] = useState<{ scope: string; mode: OrderingMode } | null>(null);
   const [checkoutNotice, setCheckoutNotice] = useState('');
   const [tableOrder, setTableOrder] = useState<CustomerTableOrder | null>(null);
@@ -84,6 +88,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const hasTableQr = Boolean(tableId && restaurantCode && restaurantCode.toLowerCase() !== 'demo');
   const modes = availableCheckoutModes(hasTableQr, ordering);
   const requested = modeChoice?.scope === scopeKey ? modeChoice.mode : null;
+  const orderingPhase = !restaurantCode ? 'ready' : orderingLoad?.code === restaurantCode ? orderingLoad?.phase : 'loading';
   const mode = requested ? modes.includes(requested) ? requested : null : modes[0] ?? null;
   const channel = checkoutChannel(mode, hasTableQr, ordering);
   useLayoutEffect(() => () => {
@@ -111,14 +116,31 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   useEffect(() => {
     setCheckoutNotice('');
     if (!isOpen || !restaurantCode) {
+      setOrderingLoad(null);
       setOrderingState(null);
       setModeChoice(null);
       return;
     }
-    let active = true;
-    void fetchPublicOrdering(restaurantCode).then(settings => { if (active) setOrderingState({ code: restaurantCode, settings }); });
-    return () => { active = false; };
-  }, [isOpen, restaurantCode]);
+    const control = new AbortController();
+    setOrderingLoad({ code: restaurantCode, phase: 'loading' });
+    void withTableConnectionDeadline(signal => fetchPublicOrdering(restaurantCode, { throwOnError: true, signal }), control.signal)
+      .then(settings => {
+        if (control.signal.aborted) return;
+        setOrderingState({ code: restaurantCode, settings });
+        setOrderingLoad({ code: restaurantCode, phase: 'ready' });
+      }).catch(() => {
+        if (control.signal.aborted) return;
+        setOrderingState({ code: restaurantCode, settings: null });
+        setOrderingLoad({ code: restaurantCode, phase: 'error' });
+      });
+    return () => { control.abort(); };
+  }, [isOpen, restaurantCode, orderingAttempt]);
+  useEffect(() => {
+    if (!isOpen || orderingPhase !== 'error') return;
+    const retryOnReconnect = () => setOrderingAttempt(attempt => attempt + 1);
+    window.addEventListener('online', retryOnReconnect);
+    return () => window.removeEventListener('online', retryOnReconnect);
+  }, [isOpen, orderingPhase]);
   useEffect(() => {
     setCanRetryTableConnection(false);
     if (!isOpen || !showTable || !restaurantCode || !tableId) {
@@ -143,7 +165,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           if (!active) return;
           if (result.status !== 'ready') {
             setTableOrderReady(false);
-            setTableOrderNotice('Table ordering is unavailable for this QR code.');
+            setTableOrderNotice("Table ordering is unavailable for this QR code.");
             setCanRetryTableConnection(false);
             connectionNotice = true;
             return;
@@ -170,8 +192,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       } catch {
         if (active) {
           setTableOrderNotice(connected
-            ? 'Could not refresh your table order. Check your connection.'
-            : 'Could not connect to this table. Check your connection and try again.');
+            ? "Could not refresh your table order. Check your connection."
+            : "Could not connect to this table. Check your connection and try again.");
           connectionNotice = true;
           setCanRetryTableConnection(true);
         }
@@ -180,7 +202,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setTableOrder(null);
     setTableOrderReady(false);
     setTableOrderScope(scopeKey);
-    setTableOrderNotice('Connecting to this table…');
+    setTableOrderNotice("Connecting to this table…");
     void refresh();
     const timer = window.setInterval(() => { void refresh(); }, 10000);
     window.addEventListener('online', refresh);
@@ -212,17 +234,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const sending = tableOrderBusy && inFlightTable.current === scopeKey;
 
   async function reviewOrder(): Promise<string | null> {
-    if (!restaurantCode || !onRefreshOrder || !ordering) return 'WhatsApp ordering is unavailable.';
+    if (!restaurantCode || !onRefreshOrder || !ordering) return tr("WhatsApp ordering is unavailable.");
     const sequence = ++whatsappReviewSequence.current;
-    const [latest, notice] = await Promise.all([fetchPublicOrdering(restaurantCode), onRefreshOrder(restaurantCode)]);
-    if (liveScope.current !== scopeKey || sequence !== whatsappReviewSequence.current) return 'Your checkout changed. Review the current selection.';
+    const [latest, notice] = await Promise.all([fetchPublicOrdering(restaurantCode, { throwOnError: true }), onRefreshOrder(restaurantCode)]);
+    if (liveScope.current !== scopeKey || sequence !== whatsappReviewSequence.current) return tr("Your checkout changed. Review the current selection.");
     setOrderingState({ code: restaurantCode, settings: latest });
     if (!latest) {
-      setCheckoutNotice('WhatsApp ordering is currently unavailable.');
-      return 'WhatsApp ordering is currently unavailable.';
+      setCheckoutNotice(tr("WhatsApp ordering is currently unavailable."));
+      return tr("WhatsApp ordering is currently unavailable.");
     }
     if (latest.phone !== ordering.phone || latest.modes.join() !== ordering.modes.join()) {
-      return 'The restaurant updated its ordering settings. Review the current options.';
+      return tr("The restaurant updated its ordering settings. Review the current options.");
     }
     return notice;
   }
@@ -234,30 +256,30 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     submittedItemsRemaining.current = items;
     setSentBatch(null);
     setTableOrderBusy(true);
-    setTableOrderNotice('Sending your order to the restaurant…');
+    setTableOrderNotice(tr("Sending your order to the restaurant…"));
     try {
       const result = await submitTableOrder(restaurantCode, tableId, items, { deferAttemptRelease: true });
       if (mountedScope.current !== originalScope) return;
       if (result.status === 'unavailable') {
         if (liveScope.current !== scopeKey) return;
         setTableOrderReady(false);
-        setTableOrderNotice('This table is no longer accepting orders.');
+        setTableOrderNotice(tr("This table is no longer accepting orders."));
         return;
       }
       if (result.status === 'limited') {
         if (liveScope.current !== scopeKey) return;
-        setTableOrderNotice('Please wait briefly before sending another table order.');
+        setTableOrderNotice(tr("Please wait briefly before sending another table order."));
         return;
       }
       if (result.batch.status === 'cancelled') {
         if (liveScope.current !== scopeKey) return;
         result.releaseAttempt?.();
-        setTableOrderNotice('A previous attempt with this selection was cancelled. Review the table order and submit again if needed.');
+        setTableOrderNotice(tr("A previous attempt with this selection was cancelled. Review the table order and submit again if needed."));
         return;
       }
       const notice = result.batch.status === 'submitted'
-        ? `Order batch ${result.batch.batch_no} sent. The restaurant will confirm it shortly.`
-        : `Order batch ${result.batch.batch_no} · ${tableOrderStatus(result.batch.status)}.`;
+        ? tr("Order batch {count} sent. The restaurant will confirm it shortly.", { count: result.batch.batch_no })
+        : tr("Order batch {count} · {status}.", { count: result.batch.batch_no, status: tr(tableOrderStatus(result.batch.status)) });
       setSentBatch({ scope: scopeKey, notice });
       onAcknowledgeTableOrder(submittedItemsRemaining.current, { session_id: result.batch.session_id, id: result.batch.id });
       result.releaseAttempt?.();
@@ -272,7 +294,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }
       catch { /* An interrupted details read doesn't change the acknowledged batch. */ }
     } catch (error) {
-      if (mountedScope.current === originalScope && liveScope.current === scopeKey) setTableOrderNotice(error instanceof Error ? error.message : 'Could not send this order. Try again.');
+      if (mountedScope.current === originalScope && liveScope.current === scopeKey) setTableOrderNotice(error instanceof Error ? error.message : tr("Could not send this order. Try again."));
     } finally {
       submittedItemsRemaining.current = [];
       inFlightTable.current = null;
@@ -305,15 +327,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             </div>
             <div>
               <h2 id="cart-drawer-title" className="text-base font-extrabold font-heading">
-                Order Selection
+                {tr("Order Selection")}
               </h2>
               <div className="flex items-center gap-2">
                 <span className="text-[11px] text-[#636D64] dark:text-[#9BA69C]">
-                  {totalCount} {totalCount === 1 ? 'item' : 'items'}
+                  {tr(totalCount === 1 ? '{count} item selected' : '{count} items selected', { count: totalCount })}
                 </span>
                 {showTable && tableId && (
                   <span className="text-[10px] font-bold px-1.5 py-0.2 bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] border border-[#C5A059]/30 rounded">
-                    Table {tableId}
+                    {tr("Table {table}", { table: tableId })}
                   </span>
                 )}
               </div>
@@ -326,7 +348,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             data-cart-close
             onClick={onClose}
             className="min-w-11 min-h-11 p-2 rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] cursor-pointer transition-colors"
-            aria-label="Close cart preview"
+            aria-label={tr("Close cart preview")}
           >
             <X className="w-5 h-5" />
           </button>
@@ -336,34 +358,38 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
           <p className="text-sm leading-relaxed">
-            {(runningOrder?.batches.length || (showTable && sentNotice)) ? 'You already have a table order. Send your selection to add another batch.'
-              : showTable ? 'Nothing from this selection has been sent. Send it when you are ready to order for this table.'
-              : channel === 'whatsapp' ? 'Your selection is saved on this device. Review your draft before opening WhatsApp.'
-              : 'Nothing has been sent. Show this selection to staff. It is saved only on this device.'}
+            {(runningOrder?.batches.length || (showTable && sentNotice)) ? tr("You already have a table order. Send your selection to add another batch.")
+              : showTable ? tr("Nothing from this selection has been sent. Send it when you are ready to order for this table.")
+              : orderingPhase === 'loading' ? tr("Checking order options…")
+              : orderingPhase === 'error' ? tr("Could not load order options. Your selection is still here.")
+              : channel === 'whatsapp' ? tr("Your selection is saved on this device. Review your draft before opening WhatsApp.")
+              : tr("Nothing has been sent. Show this selection to staff. It is saved only on this device.")}
           </p>
         </div>
 
         {/* Item List / Empty state */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
-          {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{checkoutNotice || cartNotice}</p>}
-          {(reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? 'Checking current prices…' : reviewNotice}</p>}
+          {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{tr(checkoutNotice || cartNotice || '')}</p>}
+          {(reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? tr("Checking current prices…") : tr(reviewNotice ?? '')}</p>}
           {pricesUnverified && !reviewing && restaurantCode && onRefreshOrder && items.length > 0 && (
             <button type="button" onClick={() => void onRefreshOrder(restaurantCode)}
-              className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">Retry price check</button>
+              className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">{tr("Retry price check")}</button>
           )}
+          {restaurantCode && orderingPhase === 'error' && <button type="button" onClick={() => setOrderingAttempt(attempt => attempt + 1)}
+            className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">{tr("Retry order options")}</button>}
           {items.length > 0 && modes.length > 0 && <CheckoutMethodPicker modes={modes} mode={mode} table={hasTableQr ? tableId : null} disabled={tableOrderBusy}
             onChange={choice => { if (!inFlightTable.current) { setCheckoutNotice(''); setModeChoice({ scope: scopeKey, mode: choice }); } }} />}
-          {showTable && <section aria-label="Table running order" className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
-            <div className="flex items-start justify-between gap-3"><div><h3 className="font-heading text-sm font-extrabold">Table {tableId} · Running order</h3>
-              <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Estimated summary only. Your restaurant’s POS provides the final bill.</p></div>
+          {showTable && <section aria-label={tr("Table running order")} className="space-y-2 rounded-2xl border border-[#C5A059]/45 bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
+            <div className="flex items-start justify-between gap-3"><div><h3 className="font-heading text-sm font-extrabold">{tr("Table {table} · Running order", { table: tableId ?? '' })}</h3>
+              <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Estimated summary only. Your restaurant’s POS provides the final bill.")}</p></div>
               {runningOrder && <span className="shrink-0 text-sm font-extrabold text-[#9E7B35] dark:text-[#C5A059]">{formatPrice(runningOrder.estimated_total)}</span>}
             </div>
             {sentNotice && <p role="status" className="text-xs">{sentNotice}</p>}
-            {tableOrderScope === scopeKey && tableOrderNotice && <p role="status" className="text-xs">{tableOrderNotice}</p>}
-            {tableOrderScope === scopeKey && canRetryTableConnection && <button type="button" className="min-h-11 rounded-lg border border-current/25 px-3 text-sm font-semibold" onClick={() => setTableConnectionAttempt(attempt => attempt + 1)}>Retry table connection</button>}
-            {!runningOrder?.batches.length && !sentNotice && tableReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">No submitted items yet. Add dishes below and send your first batch.</p>}
+            {tableOrderScope === scopeKey && tableOrderNotice && <p role="status" className="text-xs">{tr(tableOrderNotice)}</p>}
+            {tableOrderScope === scopeKey && canRetryTableConnection && <button type="button" className="min-h-11 rounded-lg border border-current/25 px-3 text-sm font-semibold" onClick={() => setTableConnectionAttempt(attempt => attempt + 1)}>{tr("Retry table connection")}</button>}
+            {!runningOrder?.batches.length && !sentNotice && tableReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("No submitted items yet. Add dishes below and send your first batch.")}</p>}
             {runningOrder?.batches.map(batch => <article key={batch.id} className="rounded-xl border border-current/15 p-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">Batch {batch.batch_no} · {tableOrderStatus(batch.status)}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>
+              <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">{tr('Batch {count}', { count: batch.batch_no })} · {tr(tableOrderStatus(batch.status))}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>
               <ul className="mt-1 space-y-1">{batch.lines.map(line => <li key={line.id} className="text-xs">{line.quantity} × {line.name}</li>)}</ul>
               {batch.status === 'cancelled' && batch.cancellation_reason && <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{batch.cancellation_reason}</p>}
             </article>)}
@@ -373,9 +399,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
                 <Utensils className="w-5 h-5" />
               </div>
-              <p className="text-sm font-bold font-heading">Your selection is empty</p>
+              <p className="text-sm font-bold font-heading">{tr("Your selection is empty")}</p>
               <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-xs mx-auto">
-                Explore the menu and tap &ldquo;+ Add&rdquo; on dishes you would like to order.
+                {tr("Explore the menu and tap + on dishes you would like to order.")}
               </p>
             </div>
           ) : (
@@ -395,7 +421,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   <div className="flex-1 min-w-0">
                     <h4 className="text-sm font-bold break-words [overflow-wrap:anywhere] font-heading">{item.name}</h4>
                     <p className="text-xs font-semibold text-[#9E7B35] dark:text-[#C5A059] mt-0.5">
-                      <DisplayOfferPrice price={item.price} offer={item.offer} /> each
+                      <DisplayOfferPrice price={item.price} offer={item.offer} /> {tr("each")}
                     </p>
                     {item.offer?.contents && <BundleContents contents={item.offer.contents} />}
                   </div>
@@ -410,7 +436,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="button"
                         onClick={() => { restoreCloseFocus.current = item.quantity === 1; onUpdateQuantity(item.lineKey ?? item.id, item.quantity - 1); }}
                         className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
-                        aria-label={`Decrease quantity of ${item.name}`}
+                        aria-label={tr('Decrease {dish} quantity', { dish: item.name })}
                       >
                         {item.quantity === 1 ? <Trash2 className="w-3 h-3 text-rose-500" /> : <Minus className="w-3 h-3" />}
                       </button>
@@ -419,7 +445,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         type="button"
                         onClick={() => onUpdateQuantity(item.lineKey ?? item.id, item.quantity + 1)}
                         className="w-11 h-11 rounded flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer"
-                        aria-label={`Increase quantity of ${item.name}`}
+                        aria-label={tr('Increase {dish} quantity', { dish: item.name })}
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -439,7 +465,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {items.length > 0 && (
           <div className="shrink-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FFFFFF] dark:bg-[#151A16] space-y-3">
             <div className="flex items-center justify-between text-xs sm:text-sm">
-              <span className="text-[#636D64] dark:text-[#9BA69C]">{pricesUnverified ? 'Unverified total' : 'Estimated total'} ({totalCount} items)</span>
+              <span className="text-[#636D64] dark:text-[#9BA69C]">{pricesUnverified ? tr("Unverified total") : tr("Estimated total")}  ({tr(totalCount === 1 ? '{count} item selected' : '{count} items selected', { count: totalCount })})</span>
               <span className="text-base sm:text-lg font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
                 {formatPrice(totalAmount)}
               </span>
@@ -451,7 +477,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 aria-describedby={pricesUnverified && reviewNotice ? 'cart-price-review' : orderLimitNotice ? 'dine-in-order-limit' : undefined}
                 onClick={() => void sendTableOrder()}
                 className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
-                {sending ? 'Sending to restaurant…' : 'Send dine-in order'}
+                {sending ? tr("Sending to restaurant…") : tr("Send dine-in order")}
               </button>}
               <button
                 type="button"

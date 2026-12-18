@@ -24,7 +24,7 @@ describe('staff order queue post-action verification', () => {
 
   it('remounts the queue per restaurant and role without resetting for a table filter', () => {
     expect(queue).toContain('key={JSON.stringify([props.restaurant, props.role])}');
-    expect(queue).toMatch(/useLayoutEffect\(\(\) => \{\s*active\.current = true;\s*return \(\) => \{\s*active\.current = false;\s*refreshGate\.invalidate\(\);/);
+    expect(queue).toMatch(/useLayoutEffect\(\(\) => \{\s*active\.current = true;\s*return \(\) => \{\s*active\.current = false;\s*currentRead\.current\?\.abort\(\);\s*refreshGate\.invalidate\(\);/);
   });
 
   it('only returns keyboard focus to the queue status when the disappearing Retry owns it', () => {

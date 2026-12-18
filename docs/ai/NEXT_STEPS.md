@@ -1,5 +1,9 @@
 # Next · deploy the combined protected staging candidate
 
+## 19 December · Verify the four-role QA candidate
+
+Require exact-head application and handoff CI before protected staging. Retest Urdu Account, checkout options after a simulated failure, cancellation reason, owner category filters and menu link, stalled Service Monitor, independently failing order alerts, and both admin directory regressions. Real payments, physical phones and end-to-end order closure remain separate acceptance gates.
+
 ## 18 December · Admin billing usability
 
 Verify the protected admin preview using an existing authorized session. Use isolated test restaurants for any assignment, verification, suspension, or void. Do not change real agreements or receipts for QA.

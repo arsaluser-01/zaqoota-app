@@ -12,7 +12,7 @@ import { playStaffAlertTone, resumeStaffAlertAudio } from '../../lib/staffAlertS
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
 import { LoyaltyOperator } from '../LoyaltyOperator';
-import StaffOrderQueue, { type StaffBillAttention } from './StaffOrderQueue';
+import StaffOrderQueue, { type StaffBillAttention, type StaffOrderFeedHealth } from './StaffOrderQueue';
 import type { NewOrderTable } from './staffNewOrders';
 import StaffTableOverview from './StaffTableOverview';
 import { confirmedActiveSessions, evaluateWaiterRecommendation, isWorkloadCount } from '../../lib/staffWorkloadBalance';
@@ -171,6 +171,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const [{ view, table: selectedTable }, setWorkspace] = useState<{ view: WorkspaceView; table: string }>({ view: 'tables', table: '' });
   const [newOrderTables, setNewOrderTables] = useState<NewOrderTable[]>([]);
   const [billAttention, setBillAttention] = useState<StaffBillAttention[]>([]);
+  const [orderFeedHealth, setOrderFeedHealth] = useState<StaffOrderFeedHealth>('loading');
+  const [orderFeedRetry, setOrderFeedRetry] = useState(0);
   const [detailTable, setDetailTable] = useState('');
   const ordersFocus = useRef<HTMLDivElement>(null);
   const navigateWorkspace = (nextView: WorkspaceView, table = '') => setWorkspace({ view: nextView, table });
@@ -427,8 +429,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
   const [overviewTable, setOverviewTable] = useState('');
   const boardTable = restaurant.tables.includes(overviewTable) ? overviewTable : '';
   const showOrders = selectedTableAvailable && view === 'orders';
-  const visibleOrderTables = newOrderTables.filter(row => restaurant.tables.includes(row.table));
-  const visibleBillTables = billAttention.filter(row => restaurant.tables.includes(row.table));
+  const visibleOrderTables = orderFeedHealth === 'ready' ? newOrderTables.filter(row => restaurant.tables.includes(row.table)) : [];
+  const visibleBillTables = orderFeedHealth === 'ready' ? billAttention.filter(row => restaurant.tables.includes(row.table)) : [];
   const newOrderCount = visibleOrderTables.reduce((total, table) => total + table.count, 0);
   const orderAlerts = visibleOrderTables.filter(row => !selectedTable || row.table === selectedTable);
   const billAlerts = visibleBillTables.filter(row => !selectedTable || row.table === selectedTable);
@@ -534,8 +536,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         <WorkspaceNavigation role={restaurant.role} view={view} pendingCount={attentionCount + newOrderCount + visibleBillTables.length} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
       <div className="min-w-0 overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
-          <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{view === 'tables' ? 'Live Tickets' : view === 'profile' ? 'Waiter profile' : view === 'settings' ? 'Settings' : view === 'orders' ? 'Orders' : 'Alerts'}</h2>
-            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Live updates on</span><span className="hidden sm:inline">{connection}</span></> : connection}</p></div>
+          <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{staffWorkspaceTitle(view)}</h2>
+            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Service requests live</span><span className="hidden sm:inline">Service requests: {connection}</span></> : `Service requests: ${connection}`}</p></div>
           {restaurant.role==='waiter'
             ? <button type="button" className={button+' inline-flex shrink-0 items-center gap-2'} aria-pressed={view==='profile'}
               onClick={()=>navigateWorkspace(view==='profile'?'tables':'profile')}><UserRoundCog size={16} aria-hidden="true" />
@@ -552,6 +554,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         {!selectedTableAvailable ? <div className="space-y-3 p-4 sm:p-6">{isWaiter ? scopedControls : supervisorTableFilter}<p role="status">Table {selectedTable} is no longer available in this workspace.</p></div>
           : view === 'requests' ? <div ref={requestRoot} className="space-y-3 p-4 sm:p-6">
           {isWaiter ? scopedControls : supervisorTableFilter}
+          <StaffOrderFeedStatus health={orderFeedHealth} onRetry={() => { setOrderFeedHealth('loading'); setOrderFeedRetry(attempt => attempt + 1); }} />
           {(orderAlerts.length > 0 || billAlerts.length > 0) && <section aria-label="Order and checkout alerts" className="space-y-3">
             <h3 className="font-heading font-extrabold">Orders and checkout</h3>
             <div className="grid min-w-0 gap-2 sm:grid-cols-2">
@@ -610,7 +613,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
               renderTables: (data, label, renderTickets) => <StaffTableOverview restaurant={restaurant} requests={rows}
                 data={data} connectionLabel={label} renderTickets={renderTickets} selected={detailTable} onSelect={setDetailTable}
                 onAlerts={table => navigateWorkspace('requests', table)} onOrders={table => navigateWorkspace('orders', table)} />,
-            } : undefined} onNewOrders={setNewOrderTables} onBillAttention={setBillAttention} />
+            } : undefined} onNewOrders={setNewOrderTables} onBillAttention={setBillAttention} onFeedHealth={setOrderFeedHealth} feedRetry={orderFeedRetry} />
         </div>
       </div>
       </div>
@@ -628,6 +631,20 @@ function Timestamp({ value }: { value: string }) {
 }
 
 type WorkspaceView = 'requests' | 'orders' | 'tables' | 'loyalty' | 'team' | 'settings' | 'shift' | 'profile';
+
+export function staffWorkspaceTitle(view: WorkspaceView) {
+  return { tables: 'Live Tickets', requests: 'Alerts', orders: 'Orders', team: 'Team', shift: 'My shift', loyalty: 'Loyalty', settings: 'Settings', profile: 'Waiter profile' }[view];
+}
+
+export function StaffOrderFeedStatus({ health, onRetry }: { health: StaffOrderFeedHealth; onRetry: () => void }) {
+  if (health === 'ready') return null;
+  return <section aria-label="Orders and checkout availability" className="space-y-2 rounded-xl border border-current/20 p-3">
+    <p role="status" className="text-sm">{health === 'loading' ? 'Checking new orders and bill requests…' :
+      health === 'denied' ? 'Order and checkout alerts are unavailable: restaurant access could not be confirmed.' :
+      'Order and checkout alerts could not refresh. New orders or bill requests may be waiting.'}</p>
+    {health === 'retrying' && <button className={button} type="button" onClick={onRetry}>Retry order and checkout alerts</button>}
+  </section>;
+}
 
 export function WorkspaceNavigation({ role, view, pendingCount, newOrderCount = 0, onChange }: { role: ServiceRestaurant['role']; owner?: boolean; view: WorkspaceView; pendingCount: number; newOrderCount?: number; onChange: (view: WorkspaceView) => void }) {
   const items: { key: WorkspaceView; label: string; icon: ReactNode; badge?: number }[] = [

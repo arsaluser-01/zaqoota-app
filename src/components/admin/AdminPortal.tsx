@@ -81,11 +81,13 @@ export default function AdminPortal() {
     p.delete('restaurant');
     if (resetPage) p.delete('offset');
     const url = '/admin' + (p.size ? '?' + p.toString() : '');
-    window.history.pushState(
-      { ...window.history.state, zaqootaAdmin: true },
-      '',
-      url,
-    );
+    if (url !== window.location.pathname + window.location.search) {
+      window.history.pushState(
+        { ...window.history.state, zaqootaAdmin: true },
+        '',
+        url,
+      );
+    }
     const c = controls();
     setSearch(readAdminLocation(url.split('?')[1] ?? '').search);
     setView(c.view);
@@ -159,6 +161,8 @@ export default function AdminPortal() {
       setSelected(next.restaurant);
       setSearch(next.search);
       setOffset(next.offset);
+      // Back or Forward can land on a different entry with identical controls.
+      setRetry((x) => x + 1);
     };
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
@@ -652,13 +656,7 @@ export default function AdminPortal() {
                     <p>Try another name or change your filters.</p>
                     <button
                       className="mt-4 min-h-11 underline"
-                      onClick={() => {
-                        changeControls({
-                          search: '',
-                          publication: 'all',
-                          status: 'all',
-                        });
-                      }}
+                      onClick={() => changeControls(adminOverviewFilter('all'))}
                     >
                       Clear search and filters
                     </button>
