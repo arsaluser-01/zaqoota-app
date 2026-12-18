@@ -1,7 +1,7 @@
 import OwnerBillSettings from "./OwnerBillSettings";
 import React, { useEffect, useRef, useState } from 'react';
 import { LoyaltyCardView } from '../MenuLoyalty';
-import { LoyaltyOperator } from '../LoyaltyOperator';
+import { OwnerRewardDishes } from './OwnerRewardDishes';
 import { OwnerMessage } from './OwnerMessage';
 import { adjust, loyaltyButton, loyaltyField, loyaltyPanel, readReport, saveProgram, type Program, type Report } from '../../lib/loyalty';
 import type { OwnerRestaurant } from '../../types/owner';
@@ -192,7 +192,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
     <h2 className="font-heading text-2xl font-extrabold">Loyalty</h2>
     <OwnerBillSettings key={restaurant.id} restaurant={restaurant.id} />
     {initial && <ProgramSettings restaurant={restaurant} initial={initial} onSaved={update} />}
-    {initial && <LoyaltyOperator restaurant={restaurant.id} currency={restaurant.currency} onConfirmed={update} />}
+    <OwnerRewardDishes key={restaurant.id} restaurantId={restaurant.id} />
     <section className={loyaltyPanel}>
       <h3 className="font-bold">Member and transaction history</h3>
       <div className="flex flex-wrap gap-2">
@@ -216,7 +216,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
             <p className="font-semibold">{entry.kind === 'award' ? 'Stamp issued' : entry.kind === 'redeem' ? 'Reward redeemed' : 'Adjustment'} · {entry.delta} stamps</p>
             <p>Balance after: {entry.balance_after} · {new Date(entry.created_at ?? '').toLocaleString()}</p>
             <p>Transaction <code>{entry.id}</code> · Card <code>{entry.member_id}</code></p>
-            <p>Operator <code>{entry.actor_id}</code></p>
+            <p>{entry.actor_id === null ? 'Requested by diner' : <>Operator <code>{entry.actor_id}</code></>}</p>
             {entry.purchase_reference && <p>Receipt: {entry.purchase_reference}{entry.purchase_minor != null ? ' · ' + restaurant.currency + ' ' + (entry.purchase_minor / 100).toFixed(2) : ''}</p>}
             {entry.reward && <p>Reward: {entry.reward}</p>}
             {entry.adjustment_reason && <p>Reason: {entry.adjustment_reason}</p>}

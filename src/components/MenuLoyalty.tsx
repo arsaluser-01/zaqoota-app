@@ -4,11 +4,11 @@ import { useMenuCopy } from '../lib/menuCopy';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { ChevronRight, Gift } from 'lucide-react';
 import {
-  isLoyaltyCredential, loyaltyButton, loyaltyField, presentCard, readCard, readCustomerLoyaltyHistory,
-  type Card, type Code, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type Program,
+  isLoyaltyCredential, loyaltyButton, loyaltyField, readCard, readCustomerLoyaltyHistory,
+  type Card, type CustomerLoyaltyEntry, type CustomerLoyaltyHistory, type Program,
 } from '../lib/loyalty';
 
-import LoyaltyCodeCard from './LoyaltyCodeCard';
+import { GuestRewardDish } from './GuestRewardDish';
 import { primaryAction, quietAction, visitIcon, visitPanel, visitSubtext, visitTrigger } from './menuVisitPanel';
 
 export function LoyaltyCardView({ program, restaurant, balance, currency, joined = true }: {
@@ -62,7 +62,7 @@ export function LoyaltyEntrySummary({ program, memberBalance, dialogId, onOpen }
   </button>;
 }
 
-export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
+export function MenuLoyalty({ code, table, onAvailabilityChange }: { code: string; table?: string | null; onAvailabilityChange?: (state: { code: string; available: boolean }) => void }) {
   const tr = useMenuCopy();
   const key = 'zaqoota-loyalty:' + code;
   const dialogId = useId();
@@ -73,7 +73,6 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
   // A confirmed card refresh replaces the activity feed, including in-flight pages.
   const activityRevision = useRef(0);
   const [card, setCard] = useState<Card | null>(null);
-  const [presented, setPresented] = useState<Code | null>(null);
   const [restore, setRestore] = useState('');
   const [showBackup, setShowBackup] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -112,7 +111,6 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     if (result && !result.member) throw new Error('Card not found');
     activityRevision.current += 1;
     setCard(result);
-    setPresented(null);
     setActivity(null);
     setActivityPage(0);
     setActivityBusy(false);
@@ -153,13 +151,6 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     try { await work(); } catch { setMessage(error); } finally { setBusy(false); }
   }
 
-  async function generateReward() {
-    if (!credential.current) return;
-    const result = await presentCard(code, credential.current, 'redeem');
-    if (!result) throw new Error('Code unavailable');
-    setPresented(result);
-  }
-
   useEffect(() => {
     if (!available) return;
     const show = () => showRewards.current();
@@ -186,14 +177,14 @@ export function MenuLoyalty({ code, onAvailabilityChange }: { code: string; onAv
     <GuestVisitDialog id={dialogId} open={open} onDismiss={() => { setOpen(false); setShowBackup(false); }} title={tr("Restaurant rewards")}>
     {member && <LoyaltyCardView program={card} restaurant={card.restaurant_name} balance={member.balance} currency={card.currency} />}
     {member ? <>
-      <p className="text-sm">{tr("To claim a reward, show its QR to staff. It is valid for five minutes and can only be used once.")}</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={loyaltyButton} disabled={busy || member.balance < card.target}
-          onClick={() => run(generateReward, 'Could not create a reward code. Refresh your card and try again.')}>{tr("Reward code")}</button>
-        <button type="button" className={loyaltyButton} disabled={busy}
-          onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>{tr("Refresh card")}</button>
-      </div>
-      {presented && <LoyaltyCodeCard key={presented.code} code={presented} action="redeem" />}
+      {credential.current && <GuestRewardDish key={JSON.stringify([code, table, activityRevision.current])} code={code} table={table} credential={credential.current}
+        open={open} eligible={member.balance >= card.target} onQueued={balance => {
+          if (balance !== undefined) setCard(previous => previous?.member
+            ? { ...previous, member: { ...previous.member, balance } } : previous);
+          void run(() => load(credential.current), 'Could not refresh the card.');
+        }} />}
+      <button type="button" className={loyaltyButton} disabled={busy}
+        onClick={() => run(() => load(credential.current), 'Could not refresh the card.')}>{tr("Refresh card")}</button>
       {member.last_redemption_at && <p className="text-sm">{tr('Last reward redeemed {date}.', {date: new Date(member.last_redemption_at).toLocaleString()})}</p>}
       <section className="space-y-2" aria-labelledby="loyalty-activity-title">
         <h4 id="loyalty-activity-title" className="font-bold">{tr("Stamp and reward activity")}</h4>

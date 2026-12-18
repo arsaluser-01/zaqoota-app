@@ -2,6 +2,23 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "Redeem a reward dish": "انعامی ڈش حاصل کریں",
+  "{dish} was sent to the kitchen as your free reward.": "{dish} آپ کی مفت انعامی ڈش کے طور پر کچن کو بھیج دی گئی ہے۔",
+  "Your free reward, {dish}, was served.": "آپ کا مفت انعام، {dish}، پیش کر دیا گیا۔",
+  "Your reward request was cancelled and the stamps were returned.": "آپ کے انعام کی درخواست منسوخ ہو گئی اور مہریں واپس کر دی گئیں۔",
+  "Scan your table’s menu QR to choose a free reward dish.": "مفت انعامی ڈش منتخب کرنے کے لیے اپنی میز کا مینو QR اسکین کریں۔",
+  "Could not confirm the reward. Retry the same request to check what happened.": "انعام کی تصدیق نہیں ہو سکی۔ نتیجہ جاننے کے لیے وہی درخواست دوبارہ بھیجیں۔",
+  "This card does not have enough stamps now.": "اس کارڈ پر اب کافی مہریں نہیں ہیں۔",
+  "This reward request could not be matched. Ask staff to check the reward ticket before trying again.": "انعام کی یہ درخواست نہیں مل سکی۔ دوبارہ کوشش سے پہلے عملے سے انعام کا ٹکٹ چیک کروائیں۔",
+  "This reward dish or table is no longer available.": "یہ انعامی ڈش یا میز اب دستیاب نہیں۔",
+  "Sending reward…": "انعامی آرڈر بھیجا جا رہا ہے…",
+  "Retry same reward request": "وہی انعامی درخواست دوبارہ بھیجیں",
+  "Checking reward dishes…": "انعامی ڈشیں چیک ہو رہی ہیں…",
+  "Retry reward dishes": "انعامی ڈشیں دوبارہ چیک کریں",
+  "Choose one free dish": "ایک مفت ڈش منتخب کریں",
+  "Select a reward dish": "انعامی ڈش منتخب کریں",
+  "Send free dish to kitchen": "مفت ڈش کا آرڈر کچن کو بھیجیں",
+  "No reward dishes are currently available.": "ابھی کوئی انعامی ڈش دستیاب نہیں۔",
   "Have your card saved in this browser before the first order of your visit. An eligible visit earns a stamp automatically once staff confirm payment.": "پہلا آرڈر دینے سے پہلے اپنا کارڈ اس براؤزر میں محفوظ رکھیں۔ ادائیگی کی تصدیق پر اہل وزٹ کی مہر خود بخود ملے گی۔",
   "To claim a reward, show its QR to staff. It is valid for five minutes and can only be used once.": "انعام لینے کے لیے عملے کو اس کا QR دکھائیں۔ یہ پانچ منٹ تک اور صرف ایک بار استعمال ہو سکتا ہے۔",
   "Join or restore your card in this browser before your first order to earn an automatic stamp on eligible paid visits.": "اہل وزٹ کی خودکار مہر کے لیے پہلا آرڈر دینے سے پہلے اس براؤزر میں شامل ہوں یا اپنا کارڈ بحال کریں۔",

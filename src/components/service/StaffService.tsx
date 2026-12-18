@@ -11,6 +11,7 @@ import { supabase } from '../../lib/supabase';
 import { playStaffAlertTone, resumeStaffAlertAudio } from '../../lib/staffAlertSound';
 import { classifyStaffQueueAlerts, getStaffNotificationPermission, requestStaffNotificationPermission, sendStaffBrowserAlertTest, showStaffNotification, type StaffNotificationPermission } from '../../lib/staffNotifications';
 import { actions, button, countServiceRequestsNeedingAttention, input, isOpenServiceRequest, listenForQueueWake, requestAgeMinutes, serviceRequestUrgency, staffWorkspaceKey, supportedServiceRequests, type ServiceRequest, type ServiceRestaurant } from './service';
+import StaffRewardTickets from './StaffRewardTickets';
 import { LoyaltyOperator } from '../LoyaltyOperator';
 import StaffOrderQueue, { type StaffBillAttention, type StaffOrderFeedHealth } from './StaffOrderQueue';
 import type { NewOrderTable } from './staffNewOrders';
@@ -607,6 +608,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           : <div className="p-4 sm:p-6"><LoyaltyOperator restaurant={restaurant.id} onOpenOrders={() => { setOverviewMode('tables'); setDetailTable(''); navigateWorkspace('tables'); }} /></div>}
         <div ref={ordersFocus} tabIndex={showOrders || view === 'tables' ? -1 : undefined} aria-label={showOrders ? 'Order builder' : view === 'tables' ? 'Live Tickets content' : undefined} role={showOrders || view === 'tables' ? 'region' : undefined} hidden={!showOrders && view !== 'tables'} className="space-y-3 p-4 sm:p-6">
           {showOrders && (isWaiter ? scopedControls : supervisorTableFilter)}
+          {view === 'tables' && <StaffRewardTickets key={restaurant.id + ':' + restaurant.role} restaurant={restaurant.id}
+            table={overviewMode === 'board' ? boardTable : detailTable} canCancel={!isWaiter} />}
           <StaffOrderQueue restaurant={restaurant.id} role={restaurant.role} tableScope={showOrders ? selectedTable : ''} coverageRevision={coverageRevision} showQueue={showOrders}
             overview={view === 'tables' ? {
               mode: overviewMode, tables: restaurant.tables, table: overviewMode === 'board' ? boardTable : '',
