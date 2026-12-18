@@ -119,9 +119,15 @@ describe('last confirmed status rendering', () => {
 });
 
 it('shows a canceled batch’s reason in the standalone table panel', () => {
-  const order = { session_status: 'open', estimated_total: 0, batches: [
-    { id: 'batch', batch_no: 1, status: 'cancelled', estimated_total: 0, cancellation_reason: 'Dish sold out', lines: [] },
-  ] } as CustomerTableOrder;
+  const at = '2026-12-19T00:00:00Z';
+  const order: CustomerTableOrder = {
+    session_id: 'visit', table_key: '1', session_status: 'open', opened_at: at, currency: 'PKR', estimated_total: 0,
+    batches: [{
+      id: 'batch', session_id: 'visit', table_key: '1', batch_no: 1, status: 'cancelled', created_at: at,
+      confirmed_at: null, served_at: null, cancelled_at: at, currency: 'PKR', estimated_total: 0,
+      cancellation_reason: 'Dish sold out', lines: [],
+    }],
+  };
   const html = renderToStaticMarkup(<CustomerOrderStatusContent status={currentCustomerOrderStatus(order)} />);
   expect(html).toContain('Cancelled');
   expect(html).toContain('Cancellation reason: Dish sold out');
