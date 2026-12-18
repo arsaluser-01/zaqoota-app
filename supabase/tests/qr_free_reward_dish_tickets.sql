@@ -144,15 +144,19 @@ begin
    raise exception 'Legacy staff redeem path remains open';
  end if;
  update zaqoota_loyalty.programs set target=7 where restaurant_id=rid;
- if (public.foodlantern_staff_reward_ticket_action(rid,ticket,'cancel'))->>'status' is distinct from 'cancelled'
-    or (public.foodlantern_staff_reward_ticket_action(rid,ticket,'cancel'))->>'replayed' is distinct from 'true'
+ response:=public.foodlantern_staff_reward_ticket_action(rid,ticket,'cancel');
+ if response->>'status' is distinct from 'cancelled' then raise exception 'Could not cancel queued reward: %',response; end if;
+ response:=public.foodlantern_staff_reward_ticket_action(rid,ticket,'cancel');
+ if response->>'replayed' is distinct from 'true'
     or (select balance from zaqoota_loyalty.members where restaurant_id=rid and id=card)<>9 then
    raise exception 'Cancel did not restore the exact original five stamps once';
  end if;
  response:=public.foodlantern_redeem_reward_dish('here','1',credential,dish,second_req);
  second_ticket:=(response->>'ticket_id')::uuid;
- if second_ticket is null or (public.foodlantern_staff_reward_ticket_action(rid,second_ticket,'serve'))->>'status' is distinct from 'served'
-   or (public.foodlantern_staff_reward_ticket_action(rid,second_ticket,'cancel'))->>'status' is distinct from 'conflict'
+ response:=public.foodlantern_staff_reward_ticket_action(rid,second_ticket,'serve');
+ if second_ticket is null or response->>'status' is distinct from 'served' then raise exception 'Could not serve queued reward: %',response; end if;
+ response:=public.foodlantern_staff_reward_ticket_action(rid,second_ticket,'cancel');
+ if response->>'status' is distinct from 'conflict'
    or (select balance from zaqoota_loyalty.members where restaurant_id=rid and id=card)<>2 then
    raise exception 'Serving a reward did not finalize exactly one debit';
  end if;

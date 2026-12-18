@@ -3,7 +3,6 @@ import { findLoyaltyRestaurant, loyaltyButton, loyaltyPanel } from '../lib/loyal
 
 export function LoyaltyOperator({ onOpenOrders }: {
   restaurant: string;
-  onConfirmed?: () => void;
   onOpenOrders?: () => void;
 }) {
   return <section className={loyaltyPanel} aria-label="Dish rewards">
