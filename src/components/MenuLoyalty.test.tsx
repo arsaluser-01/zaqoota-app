@@ -5,6 +5,7 @@ const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock('../lib/supabase', () => ({ supabase: { rpc } }));
 
 import { LoyaltyActivity, LoyaltyCardView, LoyaltyEntrySummary } from './MenuLoyalty';
+import { VisitStampAwarded } from './service/CustomerVisitBill';
 import { LoyaltyOperator } from './LoyaltyOperator';
 import { isLoyaltyCredential, readCard, readCustomerLoyaltyHistory, operate, toMinorUnits } from '../lib/loyalty';
 
@@ -70,4 +71,9 @@ describe('loyalty entry states', () => {
     expect(progress).toContain('3 of 5 stamps');
     expect(reward).toContain('You have a reward to claim');
   });
+});
+
+it('shows an earned stamp only when the paid bill reports it', () => {
+  expect(renderToStaticMarkup(<VisitStampAwarded awarded={false} />)).toBe('');
+  expect(renderToStaticMarkup(<VisitStampAwarded awarded />)).toContain('A loyalty stamp was awarded for this visit.');
 });

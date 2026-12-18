@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type Ref} from 'react';
 import {withTableConnectionDeadline} from '../../lib/tableConnectionDeadline';
+import {useMenuCopy} from '../../lib/menuCopy';
 import {getGuestVisitBill} from '../../lib/tableOrders';
 
 export type Bill = {
@@ -45,7 +46,12 @@ export function GuestBillRecovery({ failure, hasBill, checking, onRetry, buttonR
 const hasVisibleBill = (bill:GuestBill|null): boolean =>
  !!bill && bill.status!=='unavailable' && bill.status!=='closed_unpaid';
 
-export default function CustomerVisitBill({code,table,loyaltyAvailable}: {code:string;table:string;loyaltyAvailable:boolean}){
+export function VisitStampAwarded({ awarded }: { awarded: boolean }) {
+ const tr = useMenuCopy();
+ return awarded ? <p>{tr("A loyalty stamp was awarded for this visit.")}</p> : null;
+}
+
+export default function CustomerVisitBill({code,table}: {code:string;table:string}){
  const [status,setStatus]=useState<GuestBill|null>(null);
  const [checking,setChecking]=useState(false);
  const [failure,setFailure]=useState<BillFailure|null>(null);
@@ -115,9 +121,7 @@ export default function CustomerVisitBill({code,table,loyaltyAvailable}: {code:s
   </>}
   {status?.status==='paid'&&<><p role="status" className="font-semibold">Payment confirmed by restaurant staff.</p>
    {ready(status)&&<VisitBillTotals bill={status}/>}
-   {status.stamp_awarded?<p>A loyalty stamp was awarded for this visit.</p>:
-    status.stamp_eligible&&loyaltyAvailable&&<button type="button" className="min-h-11 rounded-lg border border-current/30 px-3 font-semibold"
-      onClick={()=>window.dispatchEvent(new CustomEvent('foodlantern:show-visit-stamp',{detail:{code}}))}>Show loyalty QR</button>}
+   <VisitStampAwarded awarded={status.stamp_awarded === true} />
   </>}
   {failure&&<GuestBillRecovery failure={failure} hasBill={visibleBill} checking={checking}
     onRetry={()=>load.current(false,true)} buttonRef={retryButton}/>}

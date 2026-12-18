@@ -2,6 +2,10 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "Have your card saved in this browser before the first order of your visit. An eligible visit earns a stamp automatically once staff confirm payment.": "پہلا آرڈر دینے سے پہلے اپنا کارڈ اس براؤزر میں محفوظ رکھیں۔ ادائیگی کی تصدیق پر اہل وزٹ کی مہر خود بخود ملے گی۔",
+  "To claim a reward, show its QR to staff. It is valid for five minutes and can only be used once.": "انعام لینے کے لیے عملے کو اس کا QR دکھائیں۔ یہ پانچ منٹ تک اور صرف ایک بار استعمال ہو سکتا ہے۔",
+  "Join or restore your card in this browser before your first order to earn an automatic stamp on eligible paid visits.": "اہل وزٹ کی خودکار مہر کے لیے پہلا آرڈر دینے سے پہلے اس براؤزر میں شامل ہوں یا اپنا کارڈ بحال کریں۔",
+  "A loyalty stamp was awarded for this visit.": "اس وزٹ کی انعامی مہر مل گئی۔",
   "Enter your name.": "اپنا نام لکھیں۔",
   "Enter a phone number with 7 to 15 digits.": "7 سے 15 ہندسوں والا فون نمبر لکھیں۔",
   "Enter the address where the restaurant should deliver.": "ڈیلیوری کے لیے اپنا پتہ لکھیں۔",

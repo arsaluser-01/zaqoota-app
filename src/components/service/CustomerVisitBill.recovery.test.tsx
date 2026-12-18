@@ -9,7 +9,7 @@ const renderError = (failure: 'read' | 'request', hasBill: boolean, checking = f
 
 describe('diner bill recovery', () => {
   it('keeps billing unobtrusive until there is a result or a failure', () => {
-    expect(renderToStaticMarkup(<CustomerVisitBill code="sample" table="3" loyaltyAvailable={false} />)).toBe('');
+    expect(renderToStaticMarkup(<CustomerVisitBill code="sample" table="3" />)).toBe('');
   });
   it('puts a read-only retry within reach after the very first failed bill read', () => {
     const initial = renderError('read', false);
