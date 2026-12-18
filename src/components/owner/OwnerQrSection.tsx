@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
+import { copyOwnerMenuLink } from './ownerMenuClipboard';
 import { OwnerQrPrintDesigns } from './OwnerQrPrintDesigns';
 import { buildPublicMenuUrl, resolvePublicMenuOrigin } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant } from '../../types/owner';
@@ -27,7 +28,8 @@ export const OwnerQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) =>
 const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const [tableInput, setTableInput] = useState<string>('');
   const [qrResult, setQrResult] = useState<{ target: string; image: string | null }>();
-  const [copiedTarget, setCopiedTarget] = useState('');
+  const [copyResult, setCopyResult] = useState<{ url: string; copied: boolean }>();
+  const shareLinkInput = React.useRef<HTMLInputElement>(null);
   const [showPrintDesigns, setShowPrintDesigns] = useState(false);
   const [generationAttempt, setGenerationAttempt] = useState(0);
 
@@ -41,7 +43,8 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   const currentResult = qrResult?.target === fullPublicUrl ? qrResult : undefined;
   const qrDataUrl = currentResult?.image;
   const isGenerating = currentResult === undefined;
-  const copied = copiedTarget === fullPublicUrl;
+  const currentCopy = copyResult?.url === fullPublicUrl ? copyResult : undefined;
+  const copied = currentCopy?.copied === true;
 
   // Generate a QR only for the currently displayed public URL.
   useEffect(() => {
@@ -69,13 +72,9 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
   }, [fullPublicUrl, generationAttempt]);
 
   const handleCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(fullPublicUrl);
-      setCopiedTarget(fullPublicUrl);
-      setTimeout(() => setCopiedTarget(target => target === fullPublicUrl ? '' : target), 2000);
-    } catch {
-      // Fallback
-    }
+    setCopyResult(undefined);
+    const copied = await copyOwnerMenuLink(fullPublicUrl, shareLinkInput.current);
+    setCopyResult({ url: fullPublicUrl, copied });
   };
 
   const handleDownload = () => {
@@ -259,6 +258,8 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
               <input
                 type="text"
                 readOnly
+                ref={shareLinkInput}
+                aria-label="QR menu address"
                 value={fullPublicUrl}
                 className="flex-1 min-h-[42px] px-3.5 text-xs font-mono rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#283618] dark:text-[#EADCB9] select-all"
               />
@@ -271,6 +272,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
                 <span>{copied ? 'Copied' : 'Copy'}</span>
               </button>
             </div>
+            {currentCopy && <p role="status" className="mt-2 text-xs">{copied ? 'Menu link copied.' : 'Could not copy automatically. Select and copy the menu address.'}</p>}
           </div>
 
           {/* Direct link test */}

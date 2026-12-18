@@ -1,5 +1,9 @@
 # Work log
 
+## 19 December · Four-role staging QA follow-through
+
+Started from protected staging fed326ac7e9255a63d55c751f00551075e8714e2. Fixed initial/failing order-alert reads and bounded stalled requests, kept retry in Alerts, used the stable owner menu address and scoped clipboard fallback, localized Account and checkout, surfaced cancelled-order reasons, and shared full directory reset. No staff permissions, guest QR routes, WhatsApp handoff semantics, migrations or payment behavior changed. Pre-fix signed-in Admin reproduced both directory issues. The candidate is not deployed pending exact CI and release verification.
+
 ## 18 December · Admin billing follow-through
 
 Reproduced the long preview with no visible bottom close. Added clear disclosure controls, lifecycle guidance, stale-charge warnings, and read-only history navigation during a stale billing refresh. Retained the same server mutations, guards and payment rules. Exercised the actual admin React route with mocked admin RPCs; hosted sign-in and real finance actions were not part of the fixture.

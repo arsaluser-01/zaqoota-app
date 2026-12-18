@@ -1,10 +1,14 @@
 import { supabase } from './supabase';
 import { defaultOrdering, getActiveOrdering, type OrderingSettings } from './whatsappOrder';
 
-export async function fetchPublicOrdering(code: string) {
+export async function fetchPublicOrdering(code: string, options: { throwOnError?: boolean; signal?: AbortSignal } = {}) {
   if (!supabase || code.toLowerCase() === 'demo') return null;
-  const { data, error } = await supabase.rpc('get_public_whatsapp_ordering', { p_code: code });
-  if (error) return null;
+  const query = supabase.rpc('get_public_whatsapp_ordering', { p_code: code });
+  const { data, error } = await (options.signal ? query.abortSignal(options.signal) : query);
+  if (error) {
+    if (options.throwOnError) throw new Error('Could not load order options. Your selection is still here.');
+    return null;
+  }
   return getActiveOrdering(data);
 }
 

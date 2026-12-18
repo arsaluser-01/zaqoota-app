@@ -26,6 +26,13 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
       inFlight = controller;
       const signal = controller.signal;
       const apply = () => !closed && !signal.aborted && !document.hidden;
+      const deadline = window.setTimeout(() => {
+        if (inFlight !== controller || !apply()) return;
+        controller.abort();
+        inFlight = undefined;
+        // A timed-out refresh hasn't completed the authorization recheck.
+        setView({ status: 'error' });
+      }, 10000);
       async function checkOwner(expectedUser?: string) {
         if (!client || !apply()) return null;
         const { data: { user }, error: authError } = await client.auth.getUser();
@@ -79,8 +86,10 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data, configured) });
         }
       } catch {
+        // A failed authorization check must not leave a previous snapshot visible.
         if (apply()) setView({ status: 'error' });
       } finally {
+        window.clearTimeout(deadline);
         if (inFlight === controller) inFlight = undefined;
       }
     }

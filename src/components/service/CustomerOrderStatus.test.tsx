@@ -117,3 +117,12 @@ describe('last confirmed status rendering', () => {
     for (const html of [errored, retrying]) expect(html).not.toMatch(/last confirmed|No current order/);
   });
 });
+
+it('shows a canceled batch’s reason in the standalone table panel', () => {
+  const order = { session_status: 'open', estimated_total: 0, batches: [
+    { id: 'batch', batch_no: 1, status: 'cancelled', estimated_total: 0, cancellation_reason: 'Dish sold out', lines: [] },
+  ] } as CustomerTableOrder;
+  const html = renderToStaticMarkup(<CustomerOrderStatusContent status={currentCustomerOrderStatus(order)} />);
+  expect(html).toContain('Cancelled');
+  expect(html).toContain('Cancellation reason: Dish sold out');
+});

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Four-role staging QA fixes
+
+Candidate addresses 11 findings: Urdu Account and checkout, checkout-option recovery, cancellation reasons, owner dish filters and sharing, Service Monitor timeout, truthful staff alert freshness and headings, plus the two admin directory problems. Live Tickets is explicitly dine-in. No SQL, role, billing, loyalty or dispatch behavior changed.
+
 ## 18 December · Admin billing usability candidate
 
 Package impact preview can be closed from either end. Billing now distinguishes first setup, legacy access, expiry and suspension, warns before recording against a past term, and retains read-only tabs when a snapshot is stale. The restaurant profile refresh no longer resets the active Billing tool. No entitlement, ledger, or authentication logic changed.

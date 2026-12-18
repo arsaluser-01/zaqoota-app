@@ -8,6 +8,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
 import { createOrderQueueRefreshGate } from '../../lib/orderQueueRefresh';
+import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import type { TableOrderBatch } from '../../lib/tableOrders';
 import type { ServiceRole } from './service';
 import { button } from './service';
@@ -19,6 +20,7 @@ import { staffOrderStatus } from './staffWorkspace';
 type StaffSession = { id: string; table_key: string; status: 'open' | 'closed'; opened_at: string; estimated_total: number; bill_state?: 'available'|'requested'|'issued'|'needs_review'|'paid'|'closed_unpaid'|null };
 type StaffQueue = { orders: TableOrderBatch[]; sessions: StaffSession[]; waiter_can_close_visits?: boolean };
 
+export type StaffOrderFeedHealth = 'loading' | 'ready' | 'retrying' | 'denied';
 export type StaffBillAttention = { table: string; status: 'requested' | 'needs_review' };
 export function staffBillAttention(sessions: readonly Pick<StaffSession, 'status' | 'table_key' | 'bill_state'>[]): StaffBillAttention[] {
   const rows = new Map<string, StaffBillAttention['status']>();
@@ -34,7 +36,7 @@ type OverviewPresentation = {
   renderTables: (data: StaffTableData | null, connection: string, renderTickets: (table: string) => ReactNode) => ReactNode;
 };
 
-type QueueProps = { overview?: OverviewPresentation; restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number; showQueue?: boolean; onNewOrders?: (tables: NewOrderTable[]) => void; onBillAttention?: (tables: StaffBillAttention[]) => void };
+type QueueProps = { overview?: OverviewPresentation; feedRetry?: number; restaurant: string; role: ServiceRole; tableScope?: string; coverageRevision?: number; showQueue?: boolean; onNewOrders?: (tables: NewOrderTable[]) => void; onBillAttention?: (tables: StaffBillAttention[]) => void; onFeedHealth?: (health: StaffOrderFeedHealth) => void };
 
 export function classifyWaiterOrderRows<T extends Pick<TableOrderBatch, 'status'>>(orders: readonly T[], sessionStatus: StaffSession['status']) {
   const toConfirm: T[] = [];
@@ -52,7 +54,7 @@ export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
 
-function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders, onBillAttention, overview }: QueueProps) {
+function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevision, showQueue = true, onNewOrders, onBillAttention, onFeedHealth, overview, feedRetry }: QueueProps) {
   const isOverviewVisible = Boolean(overview);
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
@@ -68,7 +70,6 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     document.addEventListener('visibilitychange', syncClock);
     return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', syncClock); };
   }, [isOverviewVisible]);
-  const [channel, setChannel] = useState<'all' | 'dine_in'>('all');
   const [queue, setQueue] = useState<StaffQueue | null>(null);
   const [connection, setConnection] = useState('Loading orders…');
   const [notice, setNotice] = useState('');
@@ -80,6 +81,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   const [reasons, setReasons] = useState<Record<string, string>>({});
   const [refreshGate] = useState(createOrderQueueRefreshGate);
   const active = useRef(false);
+  const currentRead = useRef<AbortController | null>(null);
   const actionPhase = useRef<'writing' | 'verifying' | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [canRetry, setCanRetry] = useState(false);
@@ -97,25 +99,37 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   const refresh = useCallback(async () => {
     if (!supabase || document.hidden || !active.current) return;
     const acceptResult = refreshGate.begin();
+    currentRead.current?.abort();
+    const request = new AbortController();
+    currentRead.current = request;
+    const client = supabase;
     try {
-      let { data, error } = await supabase.rpc('foodlantern_staff_order_queue', { p_restaurant: restaurant });
-      if (error?.code === 'PGRST202') ({ data, error } = await supabase.rpc('get_staff_order_queue', { p_restaurant: restaurant }));
+      const { data, error } = await withTableConnectionDeadline(async signal => {
+        const args = { p_restaurant: restaurant };
+        const modern = await client.rpc('foodlantern_staff_order_queue', args).abortSignal(signal);
+        return modern.error?.code === 'PGRST202' && !signal.aborted
+          ? client.rpc('get_staff_order_queue', args).abortSignal(signal)
+          : modern;
+      }, request.signal, 10000);
       if (!active.current || !acceptResult()) return;
       if (error) {
         if (error.code === '42501') {
+          onFeedHealth?.('denied');
           setQueue(null);
           onNewOrders?.([]);
           onBillAttention?.([]);
           setConnection('Restaurant access unavailable');
           finishRetry();
         } else {
+          onFeedHealth?.('retrying');
           setCanRetry(true);
           setConnection('Could not refresh orders. Retrying…');
         }
         return;
       }
       if (!Array.isArray(data?.orders) || !Array.isArray(data?.sessions)) {
-        setCanRetry(true);
+        onFeedHealth?.('retrying');
+          setCanRetry(true);
         setConnection('Could not refresh orders. Retrying…');
         return;
       }
@@ -123,6 +137,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       setQueue(data as StaffQueue);
       if (onNewOrders) onNewOrders(summarizeStaffNewOrders(data.sessions, data.orders));
       onBillAttention?.(staffBillAttention(data.sessions));
+      onFeedHealth?.('ready');
       setConnection('Refreshing automatically');
       finishRetry();
       if (actionPhase.current === 'verifying') {
@@ -131,17 +146,21 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         setBusy(null);
       }
     } catch {
-      if (active.current && acceptResult()) {
-        setCanRetry(true);
+      if (!request.signal.aborted && active.current && acceptResult()) {
+        onFeedHealth?.('retrying');
+          setCanRetry(true);
         setConnection('Could not refresh orders. Retrying…');
       }
+    } finally {
+      if (currentRead.current === request) currentRead.current = null;
     }
-  }, [rememberCard, finishRetry, refreshGate, restaurant, onNewOrders, onBillAttention]);
+  }, [rememberCard, finishRetry, refreshGate, restaurant, onNewOrders, onBillAttention, onFeedHealth]);
 
   useLayoutEffect(() => {
     active.current = true;
     return () => {
       active.current = false;
+      currentRead.current?.abort();
       refreshGate.invalidate();
     };
   }, [refreshGate]);
@@ -156,7 +175,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       window.removeEventListener('online', refresh);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [refresh]);
+  }, [refresh, feedRetry]);
 
   function startAction(id: string) {
     actionPhase.current = 'writing';
@@ -410,17 +429,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       </>;
     };
     return <section ref={queueRoot} aria-label="Staff tickets" className="staff-ticket-workspace space-y-3">
-      {overview.mode === 'board' && <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <div role="group" aria-label="Order channel" aria-describedby="staff-channel-availability" className="flex flex-wrap gap-2">
-            <button type="button" className={button + ' staff-ticket-option'} aria-pressed={channel === 'all'} onClick={() => setChannel('all')}>All</button>
-            <button type="button" className={button + ' staff-ticket-option'} aria-pressed={channel === 'dine_in'} onClick={() => setChannel('dine_in')}>Dine-in</button>
-            <button type="button" className={button + ' staff-ticket-option'} disabled>Takeaway</button>
-            <button type="button" className={button + ' staff-ticket-option'} disabled>Delivery</button>
-          </div>
-          <p id="staff-channel-availability" className="staff-ticket-muted mt-1 text-xs">Only dine-in tickets appear here. Takeaway and delivery are unavailable in this queue.</p>
-        </div>
-      </div>}
+      {overview.mode === 'board' && <p className="staff-ticket-muted text-xs">Dine-in tickets only. Check your separate ordering channel for takeaway and delivery.</p>}
       {overview.mode === 'board' && <p role="status" ref={refreshStatus} tabIndex={-1} className="text-xs">{connection}</p>}
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
       {notice && <p role="alert">{notice}</p>}

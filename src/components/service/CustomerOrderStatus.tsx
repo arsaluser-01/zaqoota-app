@@ -60,6 +60,7 @@ export function CustomerOrderStatusContent({ status, feedbackAvailable = false, 
     <p className="text-xs text-[#526057] dark:text-[#ABB7AB]">{tr("Estimated total, not your final bill:")} <strong>{formatPrice(status.order.estimated_total)}</strong></p>
     <ul className="space-y-2">{status.order.batches.map(batch => <li key={batch.id} className="rounded-xl border border-current/20 p-3">
       <p className="font-semibold">{tr('Batch {count}', {count: batch.batch_no})} · {tr(labels[batch.status] ?? "Status unavailable")} <span className="font-normal">· {formatPrice(batch.estimated_total)}</span></p>
+      {batch.status === 'cancelled' && batch.cancellation_reason?.trim() && <p className="mt-1 text-sm text-rose-700 dark:text-rose-300" dir="auto">{tr('Cancellation reason: {reason}', { reason: batch.cancellation_reason })}</p>}
       <ul className="mt-1 list-inside list-disc">{batch.lines.map(line => <li key={line.id}>{line.quantity} × {line.name}<FixedBundleOrderDetails line={line} /></li>)}</ul>
     </li>)}</ul>
   </>;
