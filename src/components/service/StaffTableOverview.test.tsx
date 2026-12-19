@@ -60,7 +60,9 @@ it('keeps checkout, history and ticket actions accessible through the selected v
   expect(source).toContain('aria-label="Visit checkout"');
   expect(source).toContain('orderHistory.map(order => renderHistoryOrder');
   expect(source).toContain('visits.history.some(({ session }) => session.id === openBill)');
-  expect(source).toContain("isSupervisor ? 'close_table_order_session' : 'foodlantern_waiter_close_visit'");
+  expect(source).toMatch(/isSupervisor\s*\? \(cancelledVisit \? 'foodlantern_close_cancelled_visit' : 'close_table_order_session'\)\s*: 'foodlantern_waiter_close_visit'/);
+  expect(source).toContain('Close visit without payment');
+  expect(source).toContain('closeSession(session, true)');
   expect(source).toContain('attest={isSupervisor} canIssue={!hasOpenOrders}');
 });
 

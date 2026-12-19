@@ -1,3 +1,7 @@
+## 20 December · Close all-cancelled visits
+
+Require exact Application and Handoff CI, isolated SQL fixture, and staging approval for the additive migration and frontend. Retest only the existing disposable all-cancelled visit on Table 3, confirm it is available without a bill, payment or stamp, and verify Table 2 is unchanged. No production changes.
+
 ## 20 December · Diner cart batch receipt
 
 After exact Application and Handoff CI and protected staging approval, verify the diner cart on one separately authorized disposable order. Keep it open through confirmation and service; the live batch state must replace the send receipt. No production changes.

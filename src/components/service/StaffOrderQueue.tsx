@@ -50,6 +50,16 @@ export function classifyWaiterOrderRows<T extends Pick<TableOrderBatch, 'status'
   return { toConfirm, toServe, orderHistory };
 }
 
+export function canCloseCancelledVisit(
+  isSupervisor: boolean,
+  session: Pick<StaffSession, 'status' | 'bill_state'>,
+  orders: readonly Pick<TableOrderBatch, 'status'>[],
+): boolean {
+  return isSupervisor && session.status === 'open'
+    && (session.bill_state === 'available' || session.bill_state === 'requested')
+    && orders.length > 0 && orders.every(order => order.status === 'cancelled');
+}
+
 export default function StaffOrderQueue(props: QueueProps) {
   return <ScopedStaffOrderQueue key={JSON.stringify([props.restaurant, props.role])} {...props} />;
 }
@@ -222,11 +232,14 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     }
   }
 
-  async function closeSession(session: StaffSession) {
+  async function closeSession(session: StaffSession, cancelledVisit = false) {
     if (!supabase || actionPhase.current || !active.current) return;
     startAction(session.id);
     try {
-      const { data, error } = await supabase.rpc(isSupervisor ? 'close_table_order_session' : 'foodlantern_waiter_close_visit', { p_restaurant: restaurant, p_session: session.id });
+      const method = isSupervisor
+        ? (cancelledVisit ? 'foodlantern_close_cancelled_visit' : 'close_table_order_session')
+        : 'foodlantern_waiter_close_visit';
+      const { data, error } = await supabase.rpc(method, { p_restaurant: restaurant, p_session: session.id });
       if (active.current) {
         if (error || !data) setNotice(
           error?.code === '42501' ? 'You no longer have access to close this table.' :
@@ -348,6 +361,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
       session.status === 'open' && session.bill_state === null && orders.length > 0 && !hasOpenOrders;
     const visitOpen = session.status === 'open';
     const canShowCheckout = Boolean(session.bill_state) || waiterCanClose || (isSupervisor && visitOpen);
+    const closeCancelled = canCloseCancelledVisit(isSupervisor, session, orders);
     return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="min-w-0 space-y-3">
       <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-current/15 pb-2">
         <h4 className="font-heading font-extrabold">{visitOpen ? 'Current visit' : 'Closed visit'}</h4>
@@ -368,7 +382,18 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         {canShowCheckout ? <section aria-label="Visit checkout" className="min-w-0 space-y-2 rounded-xl border border-current/15 p-3">
           <h5 className="font-bold">Checkout</h5>
           <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>
-        {session.bill_state && <div className="space-y-2">
+        {closeCancelled && <div className="space-y-2">
+          <p className="text-sm">All orders were cancelled. There is no bill to pay.</p>
+          <button type="button" className={button} disabled={busy !== null}
+            aria-expanded={confirmClose === session.id} aria-controls={`cancelled-close-${session.id}`}
+            onClick={() => setConfirmClose(confirmClose === session.id ? null : session.id)}>Close visit without payment</button>
+          <div id={`cancelled-close-${session.id}`} className="space-y-2" hidden={confirmClose !== session.id}>
+            <p className="text-xs">Free Table {session.table_key}. This does not record payment or award a stamp.</p>
+            <button type="button" className={button} disabled={busy !== null}
+              onClick={() => void closeSession(session, true)}>{busy === session.id ? 'Checking closure…' : `Confirm close Table ${session.table_key}`}</button>
+          </div>
+        </div>}
+        {session.bill_state && !closeCancelled && <div className="space-y-2">
           <button type="button" className={button} aria-expanded={openBill===session.id}
             onClick={()=>setOpenBill(openBill===session.id?null:session.id)}>
             {session.bill_state==='requested'?'Bill requested':session.bill_state==='needs_review'?'Bill needs review':session.bill_state==='paid'?'Payment recorded':'Visit bill'}
