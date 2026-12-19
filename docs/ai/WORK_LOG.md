@@ -1034,3 +1034,8 @@ Cloudflare Pages API reports preview deployment `d818e8f5-21d5-446f-9dc6-0dc205b
 ## 20 December · Versioned package feature checklist
 
 Added an operator-MFA checklist for unpublished package versions. It uses the existing immutable draft version and audit reason, and displays selected features and changes from the parent draft. Explicit empty and legacy unconfigured are distinct. No publishing RPC, package assignment, restaurant access, paid term, or production change is part of this candidate.
+
+
+## 20 December · Admin Overview and billing follow-up
+
+Consolidated duplicated Overview shortcuts and put media/package counts and recent actions under More overview details. Billing prioritizes recorded receipts and stale or existing renewal charges before new follow-up. The receipt guard protects unverified linked payments in the database, not merely the latest payment-history display. Existing audit, entitlement, posting, verification and allocation rules stay in force. Background outbound renewal reminders and automatic charging are not part of this change.

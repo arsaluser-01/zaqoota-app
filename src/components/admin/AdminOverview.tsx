@@ -32,92 +32,43 @@ export default function AdminOverview({
           Live agreements, capacity and payment records · Pakistan time
         </p>
       </div>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Restaurant filters" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          ['Restaurants', c.restaurants, 'all', Store],
-          ['Active subscriptions', c.active, 'active', BadgeCheck],
-          ['Pending payment', c.pending, 'pending', Clock3],
-          ['Expired', c.expired, 'expired', CalendarClock],
-        ].map(([label, value, status, Icon]: any) => (
-          <button
-            key={label}
-            className="admin-kpi"
-            onClick={() => onFilter(String(status))}
-          >
+          { label: 'Restaurants', value: c.restaurants, status: 'all', Icon: Store },
+          { label: 'Active subscriptions', value: c.active, status: 'active', Icon: BadgeCheck },
+          { label: 'Pending payment', value: c.pending, status: 'pending', Icon: Clock3 },
+          { label: 'Expired', value: c.expired, status: 'expired', Icon: CalendarClock },
+        ].map(({ label, value, status, Icon }) => {
+          const content = <>
             <span className="admin-kpi-top">
               <span>{label}</span>
-              <span className="admin-kpi-icon">
-                <Icon size={17} />
-              </span>
+              <span className="admin-kpi-icon"><Icon size={17} aria-hidden="true" /></span>
             </span>
             <strong className="mt-2 block text-3xl">{value}</strong>
-            <span className="admin-kpi-link">
-              View restaurants <ArrowUpRight size={13} />
-            </span>
-          </button>
-        ))}
-      </div>
-      <AdminAttentionQueue client={attentionClient} onOpen={onOpen} onViewAll={() => onFilter('all')}>
-        {(c.expired > 0 || c.unassigned > 0 || c.over_capacity > 0) && (
-          <div className="mt-3 flex flex-wrap gap-x-4 text-sm" aria-label="Portfolio totals">
-            {c.expired > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('expired')}>{c.expired} expired agreements</button>}
-            {c.unassigned > 0 && <button type="button" className="min-h-11 underline" onClick={() => onFilter('unassigned')}>{c.unassigned} restaurants without an agreement</button>}
-            {c.over_capacity > 0 && <span className="self-center">{c.over_capacity} restaurants over recorded capacity</span>}
-          </div>
-        )}
-      </AdminAttentionQueue>
-      <div className="grid gap-5 lg:grid-cols-3">
-        <section className={panel}>
-          <h3 className="font-bold">Publication & access</h3>
-          <dl className="mt-4 space-y-3 text-sm">
-            {[
-              ['Published menus', c.published],
-              ['Draft menus', c.draft],
-              ['Suspended agreements', c.suspended],
-              ['Upcoming agreements', c.upcoming],
-              ['In grace period', c.grace],
-              ['Package unassigned', c.unassigned],
-              ['Active dishes', c.active_dishes],
-              ['Active AR dishes', c.active_ar],
-            ].map(([label, value]) => (
-              <div key={label} className="flex justify-between gap-3">
-                <dt>{label}</dt>
-                <dd className="font-semibold">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-4 text-xs opacity-70">
-            Publication does not guarantee access. Paid dates and suspension are
-            enforced separately.
-          </p>
-        </section>
-        <section className={panel + ' lg:col-span-2'}>
-          <h3 className="font-bold">Billing position · PKR</h3>
-          <dl className="mt-4 grid grid-cols-2 gap-5">
-            {[
-              ['Outstanding charges', f.outstanding_paisa],
-              ['Verified receipts', f.verified_receipts_paisa],
-              ['Awaiting verification', f.unverified_receipts_paisa],
-              ['Unallocated credit', f.unallocated_credit_paisa],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm opacity-70">{label}</dt>
-                <dd className="mt-1 text-xl font-bold">
-                  {operatorMoney(Number(value))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-5 text-xs opacity-70">
-            All-time recorded amounts. Charges are not revenue. Unverified
-            receipts do not reduce balances or renew service. No overdue-payment
-            claim is made without a reliable due date.
-          </p>
-        </section>
-      </div>
-      <div className="grid gap-5 lg:grid-cols-2">
+            <span className="admin-kpi-link">View restaurants <ArrowUpRight size={13} aria-hidden="true" /></span>
+          </>;
+          return status === 'all' ? (
+            <div key={status} className="admin-kpi">
+              <button type="button" className="block w-full text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                onClick={() => onFilter('all')}>{content}</button>
+              <button type="button"
+                className="mt-2 flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border border-white/35 px-2 text-left text-xs font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
+                onClick={() => onFilter('unassigned')}>
+                <span>Without an agreement</span><span className="tabular-nums">{c.unassigned}</span>
+              </button>
+            </div>
+          ) : (
+            <button key={status} type="button" className="admin-kpi" onClick={() => onFilter(status)}>
+              {content}
+            </button>
+          );
+        })}
+      </section>
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <AdminAttentionQueue compact client={attentionClient} onOpen={onOpen} onViewAll={() => onFilter('all')} />
         <section className={panel}>
           <h3 className="font-bold">Renewals in the next 7 days</h3>
+          <p className="mt-1 text-sm opacity-75">Review paid-through dates before service lapses.</p>
           {!data.renewals.length ? (
             <p className="mt-4 text-sm opacity-70">
               No active agreements expire in this window.
@@ -135,7 +86,7 @@ export default function AdminOverview({
                       {new Date(r.paid_until).toLocaleDateString('en-PK', {
                         timeZone: 'Asia/Karachi',
                       })}{' '}
-                      →
+                      <span aria-hidden="true">→</span>
                     </span>
                   </button>
                 </li>
@@ -143,7 +94,55 @@ export default function AdminOverview({
             </ul>
           )}
         </section>
-        <section className={panel}>
+      </div>
+      <section className={panel}>
+          <h3 className="font-bold">Billing position · PKR</h3>
+          <dl className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4">
+            {[
+              ['Outstanding charges', f.outstanding_paisa],
+              ['Verified receipts', f.verified_receipts_paisa],
+              ['Awaiting verification', f.unverified_receipts_paisa],
+              ['Unallocated credit', f.unallocated_credit_paisa],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-sm opacity-70">{label}</dt>
+                <dd className="mt-1 break-words text-base font-bold tabular-nums sm:text-lg">
+                  {operatorMoney(Number(value))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-xs opacity-75">All-time records. Charges are not revenue. Unverified receipts do not renew service.</p>
+        </section>
+      <details className={panel}>
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold">More overview details</summary>
+        <p className="text-sm opacity-75">Publication, package distribution and operator history.</p>
+        <div className="mt-4 grid gap-5 sm:grid-cols-2">
+        <section className="min-w-0">
+          <h3 className="font-bold">Publication & access</h3>
+          <dl className="mt-4 space-y-3 text-sm">
+            {[
+              ['Published menus', c.published],
+              ['Draft menus', c.draft],
+              ['Suspended agreements', c.suspended],
+              ['Upcoming agreements', c.upcoming],
+              ['In grace period', c.grace],
+              ['Active dishes', c.active_dishes],
+              ['Active AR dishes', c.active_ar],
+              ['Over recorded capacity', c.over_capacity],
+            ].map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-3">
+                <dt>{label}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-4 text-xs opacity-70">
+            Publication does not guarantee access. Paid dates and suspension are
+            enforced separately.
+          </p>
+        </section>
+        <section className="min-w-0">
           <h3 className="font-bold">Package distribution</h3>
           {!data.packages.length ? (
             <p className="mt-4 text-sm">No restaurants yet.</p>
@@ -164,8 +163,8 @@ export default function AdminOverview({
             </ul>
           )}
         </section>
-      </div>
-      <section className={panel}>
+        </div>
+      <section className="mt-5 border-t border-current/15 pt-4">
         <h3 className="font-bold">Recent operator actions</h3>
         <p className="mt-1 text-xs opacity-70">
           Latest 10 platform actions. Restaurant details show up to 100 recent actions.
@@ -190,6 +189,7 @@ export default function AdminOverview({
           </ul>
         )}
       </section>
+      </details>
     </div>
   );
 }

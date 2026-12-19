@@ -1,3 +1,7 @@
+## 20 December · Verify Admin Overview and billing follow-up
+
+Require exact-head Application and Handoff checks, isolated receipt-guard verification, and explicit protected staging approval. Apply only the additive recorded-receipt guard migration to staging before the frontend. In a signed-in session check all/both targeted directory filters, collapsed overview details, the Billing next-action view and safe controls for missing/expired agreements and recorded receipts; use disposable fixtures for any writes. Do not create or change real charges, receipts, agreements, billing, suspension, subscriptions, or production.
+
 ## 20 December · Versioned package feature checklist
 
 Admin → Package drafts can define and compare optional features for each unpublished version. Existing versions, restaurant access, billing and subscriptions do not change. Verify the isolated database fixture and exact-head Application and Handoff CI before protected staging. Apply only the additive checklist migration to staging, then verify the deployed version and the Admin form. Publishing, subscription changes, and feature enforcement are separate work; do not represent checklist values as effective permissions.
