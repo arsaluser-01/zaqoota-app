@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Production recovery coverage candidate
+
+Format-2 backup now recognizes the reviewed shared-floor, support and visit-billing schemas found in protected staging, without treating unknown application schemas as safe. No runner, hosted export, database migration, provider setting or production deployment is authorized by this candidate.
+
 ## 20 December · Close all-cancelled visits
 
 An owner or manager can close an open billing-enabled visit whose orders were all cancelled and for which no bill was issued. This records only visit closure and keeps cancellation and request history. It does not change paid or billing-off checkout, or award loyalty.

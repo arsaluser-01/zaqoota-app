@@ -1,5 +1,9 @@
 # Work log
 
+## 20 December · Prepare a four-role production release
+
+Read-only preflight found production lacks current shared-floor, visit-billing and support backends. The tracked production branch differs from staging in 62 added SQL files; this is not an instruction to apply all 62. Historical hosted versions and repo files are not a one-to-one release plan. Added the three observed schemas to the format-2 manifest allowlist and kept future unknown-schema rejection. Existing snapshots and current hosted recovery state are unchanged.
+
 ## 20 December · Close all-cancelled visits
 
 The hosted three-table rehearsal recovered the third order after a kitchen-tab outage. Paid simulation closed Tables 1 and 4 separately. Table 3's only order was cancelled, but Checkout could not issue a bill or clear the table. Add a guarded no-payment close action for supervisors. The RPC locks the visit, rejects any other order status or previously issued/recorded bill or payment, and preserves the close audit. Deployment and staging cleanup are separate.

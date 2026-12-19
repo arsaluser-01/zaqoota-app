@@ -133,7 +133,8 @@ await test('freshness authenticates encrypted latest metadata and rejects stale 
 await test('the format-2 application dump covers the staged product schemas, not managed Auth or Storage', () => {
   const privateSchemas = [
     'zaqoota_analytics','zaqoota_billing','zaqoota_feedback','zaqoota_loyalty','zaqoota_menu_import',
-    'zaqoota_offers','zaqoota_ordering','zaqoota_orders','zaqoota_recommendations','zaqoota_service','zaqoota_traffic',
+    'zaqoota_offers','zaqoota_ordering','zaqoota_orders','zaqoota_recommendations','zaqoota_service',
+    'zaqoota_shared_floor','zaqoota_support','zaqoota_traffic','zaqoota_visit_billing',
   ];
   const expected = ['public', ...privateSchemas];
   const current = selectApplicationSchemas(['auth', 'storage', ...privateSchemas.slice().reverse(), 'public', 'extensions']);

@@ -1,3 +1,7 @@
+## 20 December · Prepare the four-role production release
+
+Prove a native application-schema archive round trip on synthetic rows, reconcile the exact production catalog and migration history against the staging release candidate, and rehearse the ordered upgrade on an isolated production-shaped schema. Verify current Auth, storage and provider recovery separately; a synthetic database dump is not a full restore. No hosted write, real export, off-site upload, runner activation, or customer traffic before exact release scope is approved.
+
 ## 20 December · Close all-cancelled visits
 
 Require exact Application and Handoff CI, isolated SQL fixture, and staging approval for the additive migration and frontend. Retest only the existing disposable all-cancelled visit on Table 3, confirm it is available without a bill, payment or stamp, and verify Table 2 is unchanged. No production changes.
