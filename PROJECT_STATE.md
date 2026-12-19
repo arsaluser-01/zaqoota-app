@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Versioned Admin package feature checklists
+
+The operator can select nine optional features, compare the checklist with its parent version, and review it in immutable draft history. The server validates selections and preserves existing idempotency and MFA. Existing published packages, restaurant agreements, billing, and application entitlements do not change. The isolated database test is runnable from scripts/admin/cart-session-qa. Protected staging requires exact CI and review of the additive migration; no production activity is part of this release.
+
 ## 19 December · Restore the staff service-request feed after stalled reads
 
 A stalled service-request read now has an eight-second deadline. The staff workspace shows Reconnecting and labels retained requests as the last confirmed list, then retries automatically or on demand. A late response cannot update the active view. The ticket, checkout and reward feeds, server permissions, and alert deduplication are unchanged. Protected staging approval is required; no database changes. Current backup/restore work was deferred at the owner's direction and remains a live-rollout risk.
