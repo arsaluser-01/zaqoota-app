@@ -1,5 +1,9 @@
 # Work log
 
+## 20 December · Close all-cancelled visits
+
+The hosted three-table rehearsal recovered the third order after a kitchen-tab outage. Paid simulation closed Tables 1 and 4 separately. Table 3's only order was cancelled, but Checkout could not issue a bill or clear the table. Add a guarded no-payment close action for supervisors. The RPC locks the visit, rejects any other order status or previously issued/recorded bill or payment, and preserves the close audit. Deployment and staging cleanup are separate.
+
 ## 20 December · Diner cart batch receipt
 
 The Table 1 staging rehearsal showed Served beside an obsolete promise of confirmation. The send receipt is now neutral and hidden once the exact batch and visit are in the live list. Scope, cancellation, and connection-error handling stay separate. No new hosted order or deployment.

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Close all-cancelled visits
+
+An owner or manager can close an open billing-enabled visit whose orders were all cancelled and for which no bill was issued. This records only visit closure and keeps cancellation and request history. It does not change paid or billing-off checkout, or award loyalty.
+
 ## 20 December · Diner cart batch receipt
 
 Diner cart acknowledges that an order batch was sent until its live status appears. No checkout, payment, loyalty or database behavior changed.
