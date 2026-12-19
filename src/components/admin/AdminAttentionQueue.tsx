@@ -11,9 +11,10 @@ const labels = {
   no_agreement: 'No agreement assigned',
 } as const;
 
-export default function AdminAttentionQueue({ client, children, onOpen, onViewAll }: {
+export default function AdminAttentionQueue({ client, children, compact = false, onOpen, onViewAll }: {
   client?: Parameters<typeof readAdminAttention>[0] | null;
   children?: ReactNode;
+  compact?: boolean;
   onOpen: (id: string) => void;
   onViewAll: () => void;
 }) {
@@ -33,6 +34,19 @@ export default function AdminAttentionQueue({ client, children, onOpen, onViewAl
     return () => { current = false; };
   }, [client, retry]);
 
+  const row = ({ id, name, issues }: AdminAttentionReport['rows'][number]) => (
+    <li key={id}>
+      <button type="button" onClick={() => onOpen(id)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2 text-left">
+        <span className="min-w-0 break-words">
+          <span className="block font-semibold">{name}</span>
+          <span className="block text-sm opacity-80">{issues.map(issue => labels[issue]).join(' · ')}</span>
+        </span>
+        <ArrowUpRight size={17} aria-hidden="true" className="shrink-0" />
+      </button>
+    </li>
+  );
+  const preview = state.kind === 'ready' && compact ? state.report.rows.slice(0, 3) : null;
+  const more = state.kind === 'ready' && compact ? state.report.rows.slice(3) : [];
   return (
     <section className="rounded-2xl border border-[#C5A059] bg-white p-5 dark:bg-[#1A201B]" aria-labelledby="admin-attention-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -59,21 +73,15 @@ export default function AdminAttentionQueue({ client, children, onOpen, onViewAl
         {state.kind === 'ready' && (state.report.total === 0 ? <p className="text-sm">No restaurants flagged by these checks.</p> : (
           <>
             <p className="text-sm opacity-75">
-              Showing {state.report.rows.length} of {state.report.total} flagged {state.report.total === 1 ? 'restaurant' : 'restaurants'}.
+              Showing {preview?.length ?? state.report.rows.length} of {state.report.total} flagged {state.report.total === 1 ? 'restaurant' : 'restaurants'}.
             </p>
             <ul className="mt-2 divide-y divide-[#C5A059]/20">
-              {state.report.rows.map(({ id, name, issues }) => (
-                <li key={id}>
-                  <button type="button" onClick={() => onOpen(id)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2 text-left">
-                    <span className="min-w-0 break-words">
-                      <span className="block font-semibold">{name}</span>
-                      <span className="block text-sm opacity-80">{issues.map(issue => labels[issue]).join(' · ')}</span>
-                    </span>
-                    <ArrowUpRight size={17} aria-hidden="true" className="shrink-0" />
-                  </button>
-                </li>
-              ))}
+              {(preview ?? state.report.rows).map(row)}
             </ul>
+            {more.length > 0 && <details className="border-t border-[#C5A059]/20">
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Show {more.length} more in this queue</summary>
+              <ul className="divide-y divide-[#C5A059]/20">{more.map(row)}</ul>
+            </details>}
           </>
         ))}
       </div>

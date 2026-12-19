@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Admin Overview and billing follow-up
+
+The four top cards remain in place. The Restaurants card links to unassigned agreements; the Expired card is the only expired total shortcut. The middle shows priority responses, upcoming renewals and billing totals; secondary metrics and history are expandable. Published packages and package drafts stay unchanged. Billing suggests the next action, refreshes while visible and idle, and highlights renewal follow-up by Pakistan calendar day. The additive database migration protects a charge from being voided while a linked recorded receipt awaits verification, and serializes receipt entry and void processing on the same charge. No change to the calculation of a payable term or existing charges, receipts, billing status, access, or production. There is no unattended collection, suspension, receipt verification, or restaurant messaging.
+
 ## 20 December · Versioned Admin package feature checklists
 
 The operator can select nine optional features, compare the checklist with its parent version, and review it in immutable draft history. The server validates selections and preserves existing idempotency and MFA. Existing published packages, restaurant agreements, billing, and application entitlements do not change. The isolated database test is runnable from scripts/admin/cart-session-qa. Protected staging requires exact CI and review of the additive migration; no production activity is part of this release.

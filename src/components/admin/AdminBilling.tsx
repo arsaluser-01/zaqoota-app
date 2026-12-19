@@ -1,3 +1,4 @@
+import { nextBillingAction } from '../../lib/adminBillingNextAction';
 import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlementSummary';
 import AdminEntitlementInspector from './AdminEntitlementInspector';
 import AdminRestaurantReadiness from './AdminRestaurantReadiness';
@@ -59,6 +60,7 @@ export default function AdminBilling({
   onAccessLost: () => void;
 }) {
   const [tab, setTab] = useState(0);
+  const [followUpTime, setFollowUpTime] = useState(Date.now);
   const [data, setData] = useState<any>(null),
     [error, setError] = useState(''),
     [notice, setNotice] = useState(''),
@@ -93,6 +95,18 @@ export default function AdminBilling({
     [received, setReceived] = useState(today());
   const actionHeading = useRef<HTMLHeadingElement>(null);
   const actionOpener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (action || busy) return;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      setFollowUpTime(Date.now());
+      setSnapshotCurrent(false);
+      setBillingRetry(x => x + 1);
+      setFinancialRetry(x => x + 1);
+    };
+    const timer = window.setInterval(refresh, 5 * 60_000);
+    return () => window.clearInterval(timer);
+  }, [action, busy]);
   useEffect(() => {
     if (action) actionHeading.current?.focus();
   }, [action]);
@@ -342,6 +356,9 @@ export default function AdminBilling({
         {financialCard}
       </div>
     );
+  const next = writesReady
+    ? nextBillingAction(data, Math.max(followUpTime, Date.now()), financialState === 'ready' ? Number(financial?.unverified_receipts_paisa) || 0 : null)
+    : null;
   return (
     <div className="space-y-5" aria-busy={busy || loading}>
       {billingError && (
@@ -363,14 +380,17 @@ export default function AdminBilling({
           {notice}
         </p>
       )}
-      <AdminRestaurantReadiness
-        members={membershipCount}
-        published={published}
-        dishes={data.dishes}
-        menuAccess={data.effective?.menu}
-        arAccess={data.effective?.ar}
-      />
-      {financialCard}
+      <section className={panel} aria-label="Next billing action">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide opacity-70">Next billing action</p>
+            <h3 className="mt-1 font-bold">{next?.title ?? 'Checking the latest billing details'}</h3>
+            <p className="mt-1 text-sm">{next?.detail ?? 'Follow-up guidance is paused until the current billing snapshot is confirmed.'}</p>
+          </div>
+          {next?.tab !== undefined && <button type="button" className={button} disabled={!!action || busy}
+            onClick={() => billingTab(next.tab!)}>{next.label}</button>}
+        </div>
+      </section>
       <nav
         aria-label="Restaurant detail sections"
         role="tablist"
@@ -415,6 +435,14 @@ export default function AdminBilling({
           </button>
         ))}
       </nav>
+      <details className={panel}>
+        <summary className="flex min-h-11 cursor-pointer items-center font-semibold">Financial totals and restaurant readiness</summary>
+        <div className="mt-3 space-y-3">
+          {financialCard}
+          <AdminRestaurantReadiness members={membershipCount} published={published} dishes={data.dishes}
+            menuAccess={data.effective?.menu} arAccess={data.effective?.ar} />
+        </div>
+      </details>
       <section
         hidden={tab !== 0}
         role="tabpanel"
@@ -795,7 +823,7 @@ export default function AdminBilling({
               )}
               {action === 'void' && (
                 <p>
-                  Only unallocated charges can be voided. The original charge
+                  Only unallocated charges with no recorded receipt awaiting review can be voided. The original charge
                   stays in audit history. Verified allocations need a separately
                   reviewed financial correction.
                 </p>
@@ -888,7 +916,8 @@ export default function AdminBilling({
           <p className="mt-4">No charges recorded.</p>
         ) : (
           <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
-            {data.charges.map((c: any) => (
+            {[...data.charges].sort((a, b) => Number(isPastTerm(b)) - Number(isPastTerm(a))
+              || Number(openTermCharge(b)) - Number(openTermCharge(a))).map((c: any) => (
               <li
                 key={c.id}
                 className="flex flex-wrap items-center justify-between gap-3 py-4"
@@ -922,7 +951,8 @@ export default function AdminBilling({
                         Record receipt
                       </button>
                     )}
-                  {!c.voided && !c.allocated_paisa && (
+                  {!c.voided && c.has_recorded_receipt === true && <span className="text-xs opacity-75">Review the recorded receipt before voiding.</span>}
+                  {!c.voided && !c.allocated_paisa && c.has_recorded_receipt === false && (
                     <button
                       className="min-h-11 underline"
                       disabled={!writesReady || busy || !!action}
@@ -955,7 +985,7 @@ export default function AdminBilling({
           <p className="mt-4">No receipts recorded.</p>
         ) : (
           <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
-            {data.payments.map((p: any) => (
+            {[...data.payments].sort((a, b) => Number(b.status === 'recorded') - Number(a.status === 'recorded')).map((p: any) => (
               <li
                 key={p.id}
                 className="flex flex-wrap items-center justify-between gap-3 py-4"

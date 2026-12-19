@@ -49,8 +49,13 @@ describe('Admin operations overview', () => {
     const html = renderToStaticMarkup(
       <AdminOverview data={data} onOpen={() => {}} onFilter={() => {}} />,
     );
-    expect(html).toContain('2 expired agreements');
-    expect(html).toContain('4 restaurants without an agreement');
+    const top = html.slice(html.indexOf('aria-label="Restaurant filters"'), html.indexOf('Needs attention'));
+    expect(top).toContain('Without an agreement');
+    expect(top).toContain('Expired');
+    expect((html.match(/Without an agreement/g) ?? [])).toHaveLength(1);
+    expect(html).not.toContain('2 expired agreements');
+    expect(html).toContain('<details');
+    expect(html).toContain('More overview details');
     expect(html).toContain('No operator activity recorded');
     expect(html).not.toContain('Sales');
   });
