@@ -3,6 +3,19 @@ import type { MenuItem } from '../types/menu';
 import { toMinor } from './offers';
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './dishOptions';
 
+type TableBatchReceipt = { scope: string; session_id: string; id: string; batch_no: number };
+
+/** Use the receipt only until the same batch has a live status in the cart. */
+export function unlistedTableBatchNumber(
+  receipt: TableBatchReceipt | null,
+  scope: string,
+  order: { session_id: string; batches: readonly { id: string }[] } | null,
+): number | null {
+  if (!receipt || receipt.scope !== scope) return null;
+  if (order?.session_id === receipt.session_id && order.batches.some(batch => batch.id === receipt.id)) return null;
+  return receipt.batch_no;
+}
+
 const STORAGE_PREFIX = 'zaqoota_local_cart_';
 const TABLE_STORAGE_PREFIX = 'zaqoota_local_table_cart_';
 

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Diner cart batch receipt
+
+Diner cart acknowledges that an order batch was sent until its live status appears. No checkout, payment, loyalty or database behavior changed.
+
 ## 20 December · Compact Admin attention panel
 
 The Needs attention card now shows one count, clear issue badges, and compact tappable rows. The directory shortcut, queue order, check rules, loading/retry/empty states, and fuller list are retained. Browser fixture checks covered desktop light and phone-width dark, including keyboard expansion and navigation. No billing, access, database, or package changes.
