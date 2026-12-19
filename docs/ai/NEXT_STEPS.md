@@ -1,3 +1,7 @@
+## 20 December · Diner cart batch receipt
+
+After exact Application and Handoff CI and protected staging approval, verify the diner cart on one separately authorized disposable order. Keep it open through confirmation and service; the live batch state must replace the send receipt. No production changes.
+
 ## 20 December · Verify the compact attention panel
 
 After exact Application and Handoff CI and protected staging approval, open signed-in Admin Overview and try a restaurant row and All restaurants. Confirm red expiry and neutral setup labels, unchanged counts, and wrapping at narrow widths. No migrations, data writes, or production changes.

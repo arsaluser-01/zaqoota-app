@@ -1,5 +1,9 @@
 # Work log
 
+## 20 December · Diner cart batch receipt
+
+The Table 1 staging rehearsal showed Served beside an obsolete promise of confirmation. The send receipt is now neutral and hidden once the exact batch and visit are in the live list. Scope, cancellation, and connection-error handling stay separate. No new hosted order or deployment.
+
 ## 20 December · Compact Admin attention panel
 
 Removed redundant instructions and moved the restaurant total beside the heading. Kept the first three entries visible with a clear disclosure and preserved all issue labels. Focused automated checks and desktop/light and 390px/dark synthetic browser navigation passed. Hosted staging acceptance is separate.

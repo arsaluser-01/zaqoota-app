@@ -3,7 +3,7 @@ import { formatPrice } from '../lib/currency';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { activateModal } from '../lib/modalLifecycle';
 import { CartItem } from '../types/cart';
-import { calculateCartTotals, remainingSubmittedCartItems } from '../lib/cart';
+import { calculateCartTotals, remainingSubmittedCartItems, unlistedTableBatchNumber } from '../lib/cart';
 import { BundleContents, DisplayOfferPrice } from './MenuOffers';
 import { getPosterUrl } from '../lib/supabase';
 import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
@@ -72,7 +72,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [tableOrder, setTableOrder] = useState<CustomerTableOrder | null>(null);
   const [tableOrderReady, setTableOrderReady] = useState(false);
   const [tableOrderNotice, setTableOrderNotice] = useState('');
-  const [sentBatch, setSentBatch] = useState<{ scope: string; notice: string } | null>(null);
+  const [sentBatch, setSentBatch] = useState<({ scope: string } & Pick<TableOrderBatch, 'session_id' | 'id' | 'batch_no'>) | null>(null);
   const [tableOrderBusy, setTableOrderBusy] = useState(false);
   const inFlightTable = useRef<string | null>(null);
   const submittedItemsRemaining = useRef<CartItem[]>([]);
@@ -98,7 +98,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const showTable = channel === 'table';
   const tableReady = showTable && tableOrderReady && tableOrderScope === scopeKey;
   const runningOrder = showTable && tableOrderScope === scopeKey ? tableOrder : null;
-  const sentNotice = sentBatch?.scope === scopeKey ? sentBatch.notice : '';
+  const sentBatchNumber = unlistedTableBatchNumber(sentBatch, scopeKey, runningOrder);
+  const sentNotice = sentBatchNumber !== null ? tr("Order batch {count} sent.", { count: sentBatchNumber }) : '';
   useLayoutEffect(() => {
     mountedScope.current = {};
     setSentBatch(null);
@@ -277,10 +278,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         setTableOrderNotice(tr("A previous attempt with this selection was cancelled. Review the table order and submit again if needed."));
         return;
       }
-      const notice = result.batch.status === 'submitted'
-        ? tr("Order batch {count} sent. The restaurant will confirm it shortly.", { count: result.batch.batch_no })
-        : tr("Order batch {count} · {status}.", { count: result.batch.batch_no, status: tr(tableOrderStatus(result.batch.status)) });
-      setSentBatch({ scope: scopeKey, notice });
+      setSentBatch({ scope: scopeKey, session_id: result.batch.session_id, id: result.batch.id, batch_no: result.batch.batch_no });
       onAcknowledgeTableOrder(submittedItemsRemaining.current, { session_id: result.batch.session_id, id: result.batch.id });
       result.releaseAttempt?.();
       submittedItemsRemaining.current = [];

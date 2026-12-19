@@ -333,8 +333,7 @@ const urdu: Readonly<Record<string, string>> = {
   "This table is no longer accepting orders.": "یہ میز اب آرڈر قبول نہیں کر رہی۔",
   "Please wait briefly before sending another table order.": "میز کا دوسرا آرڈر بھیجنے سے پہلے ذرا انتظار کریں۔",
   "A previous attempt with this selection was cancelled. Review the table order and submit again if needed.": "اس انتخاب کی پچھلی کوشش منسوخ ہوئی تھی۔ میز کا آرڈر دیکھیں اور ضرورت ہو تو دوبارہ بھیجیں۔",
-  "Order batch {count} sent. The restaurant will confirm it shortly.": "آرڈر کا حصہ {count} بھیج دیا گیا۔ ریستوران جلد تصدیق کرے گا۔",
-  "Order batch {count} · {status}.": "آرڈر کا حصہ {count} · {status}۔",
+  "Order batch {count} sent.": "آرڈر کا حصہ {count} بھیج دیا گیا۔",
   "Could not send this order. Try again.": "آرڈر نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں۔",
   "Could not check the latest menu. Try again.": "تازہ مینو چیک نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
 };
