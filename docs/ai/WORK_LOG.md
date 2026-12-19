@@ -1030,3 +1030,7 @@ Cloudflare Pages API reports preview deployment `d818e8f5-21d5-446f-9dc6-0dc205b
 - Read-only `/owner` asset inventory: 9 scripts, 2 stylesheets, one Supabase token resource, no image/font/video assets observed. Deferred model-viewer remains in source. One-hour staging edge log counts: 29 service queue, 14 staff order queue, 7 manager settings. Response byte metadata and browser Resource Timing were unavailable/incomplete; no egress total or mobile speed is claimed.
 - Operator code review found package/capacity/expiry and charge/receipt verification controls; the reviewed operator route did not expose restaurant creation, and per-feature entitlements for all eight feature groups were not evidenced. No operator MFA, billing or package action was performed.
 - No staging data/schema, Access policy, production or deployment configuration changed. Customer account/loyalty acceptance remains founder-assisted; PR #58 remains draft and unmerged.
+
+## 20 December · Versioned package feature checklist
+
+Added an operator-MFA checklist for unpublished package versions. It uses the existing immutable draft version and audit reason, and displays selected features and changes from the parent draft. Explicit empty and legacy unconfigured are distinct. No publishing RPC, package assignment, restaurant access, paid term, or production change is part of this candidate.
