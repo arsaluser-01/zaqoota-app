@@ -1,5 +1,9 @@
 # Work log
 
+## 19 December · Staff service-request reconnect recovery
+
+Baseline protected staging `9091ef34aa609240053573b7365cea9988d86457`. The staff service feed previously left its in-flight lock held indefinitely by a stalled read. Reused the existing abortable deadline, bounded concurrent wakes, and added visible stale/retry state with automatic foreground recovery. Polling/realtime, working scope, alerts, and access-denied behavior are preserved. Five focused tests and a 390px Chromium fixture of the actual Staff Alerts view passed (mock transport/browser notifications): stale label, timeout, retry, one alert, ignored late response, offline and access denial. No hosted acceptance, SQL, production or backup changes.
+
 ## 19 December · Replace redemption scans with complimentary dish requests
 
 Started from protected staging `5b0d567be1df498373b2d1a8a5dba79ee465c543`. A separate queue keeps reward-only service out of bills and paid-order analytics. The menu route uses the restaurant and configured table context, not a redemption QR or payment link. A configured table URL is not proof of physical presence; staff confirm the diner is present before serving. Checkout, stamp earning, historical balances and production are unchanged. The exact candidate migration passed its disposable PostgreSQL fixture in PGlite; a first fixture attempt exposed an SQL expression-order dependency, so mutations and assertions now run as separate steps. Initial CI found the old owner scanner prop; the obsolete scanner mount was removed.

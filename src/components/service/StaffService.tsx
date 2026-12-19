@@ -1,3 +1,4 @@
+import { createServiceQueueRefresh } from '../../lib/serviceQueueRefresh';
 import MyWaiterRatings from './MyWaiterRatings';
 import SharedFloorQueue from './SharedFloorQueue';
 import {usePreserveWaiterCardFocus} from './usePreserveWaiterCardFocus';
@@ -107,7 +108,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
       {!restaurant && !notice && !restaurantLoadFailed && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
       {restaurant && (
         <>
-          <Queue key={staffWorkspaceKey(restaurant)} restaurant={restaurant} userId={userId} onCoverageChanged={loadRestaurants} onLogout={onLogout} />
+          <Queue key={JSON.stringify([userId, staffWorkspaceKey(restaurant)])} restaurant={restaurant} userId={userId} onCoverageChanged={loadRestaurants} onLogout={onLogout} />
         </>
       )}
       </div>
@@ -155,7 +156,8 @@ function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant;
 
 function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant: ServiceRestaurant; userId: string; onCoverageChanged: () => Promise<void>; onLogout:()=>void }) {
   const [requests, setRequests] = useState<ServiceRequest[] | null>(null);
-  const [connection, setConnection] = useState('Connecting…');
+  const [queueConnection, setQueueConnection] = useState<{ health: 'loading' | 'ready' | 'retrying' | 'denied'; realtime: boolean }>({ health: 'loading', realtime: false });
+  const connection = queueConnection.health === 'loading' ? 'Connecting…' : queueConnection.health === 'denied' ? 'Restaurant access unavailable' : queueConnection.health === 'retrying' ? 'Reconnecting…' : queueConnection.realtime ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background';
   const [message, setMessage] = useState('');
   const [busyIds, setBusyIds] = useState<Set<string>>(new Set());
   const [sound, setSound] = useState(false);
@@ -187,41 +189,29 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
 
   useEffect(() => {
     let active = true;
-    let loading = false;
-    let refreshAgain = false;
     let knownUrgency: Map<string, string> | undefined;
     let live = false;
     let queueHealth: 'loading' | 'ready' | 'retrying' | 'denied' = 'loading';
     const client = supabase!;
-    const showConnection = () => {
-      if (queueHealth === 'retrying') setConnection('Queue could not refresh. Retrying…');
-      else if (queueHealth === 'denied') setConnection('Restaurant access unavailable');
-      else if (queueHealth === 'ready') setConnection(live ? 'Realtime subscribed · polling fallback 15s active / 60s background' : 'Polling · 15s active / 60s background');
+    const showConnection = () => setQueueConnection(previous =>
+      previous.health === queueHealth && previous.realtime === live ? previous : { health: queueHealth, realtime: live });
+    const markRetrying = () => {
+      if (queueHealth !== 'denied') queueHealth = 'retrying';
+      showConnection();
     };
-    const load = async (allowHidden = false) => {
-      if (!active || (document.hidden && !allowHidden)) return;
-      if (loading) {
-        refreshAgain = true;
-        return;
-      }
-      loading = true;
-      try {
-        const { data, error } = await client.rpc('service_queue', { p_restaurant: restaurant.id });
-        if (!active) return;
-        if (error) {
-          if (error.code === '42501') {
-            knownUrgency = undefined;
-            setRequests(null);
-            queueHealth = 'denied';
-          } else if (queueHealth !== 'denied') queueHealth = 'retrying';
+    const queue = createServiceQueueRefresh({
+      canRead: allowHidden => navigator.onLine !== false && (allowHidden || !document.hidden),
+      read: async signal => await client.rpc('service_queue', { p_restaurant: restaurant.id }).abortSignal(signal),
+      onFailure: markRetrying,
+      apply: ({ data, error }) => {
+        if (error?.code === '42501') {
+          knownUrgency = undefined;
+          setRequests(null);
+          queueHealth = 'denied';
           showConnection();
-          return;
+          return true; // Do not fast-retry an access denial.
         }
-        if (!Array.isArray(data)) {
-          if (queueHealth !== 'denied') queueHealth = 'retrying';
-          showConnection();
-          return;
-        }
+        if (error || !Array.isArray(data)) return false;
         const rows = supportedServiceRequests(data);
         const activeRows = rows.filter(isOpenServiceRequest);
         const urgency = new Map(activeRows.map(row => [row.id, serviceRequestUrgency(row)]));
@@ -259,19 +249,13 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         setRequests(rows);
         queueHealth = 'ready';
         showConnection();
-      } catch {
-        if (active && queueHealth !== 'denied') {
-          queueHealth = 'retrying';
-          showConnection();
-        }
-      } finally {
-        loading = false;
-        if (refreshAgain) {
-          refreshAgain = false;
-          void load();
-        }
-      }
-    };
+        return true;
+      },
+    });
+    const load = queue.refresh;
+    const onOffline = markRetrying;
+    window.addEventListener('offline', onOffline);
+    if (navigator.onLine === false) onOffline();
     refresh.current = () => { void load(); };
     const channel = client.channel('table-service:' + restaurant.id, { config: { private: true } })
       .on('broadcast', { event: 'queue_changed' }, refresh.current)
@@ -290,6 +274,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
     const stopWakeListener = listenForQueueWake(window, document, () => { void load(); });
     return () => {
       active = false;
+      queue.stop();
+      window.removeEventListener('offline', onOffline);
       refresh.current = () => {};
       void client.removeChannel(channel);
       window.clearInterval(timer);
@@ -538,7 +524,11 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
       <div className="min-w-0 overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
         <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
           <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{staffWorkspaceTitle(view)}</h2>
-            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Service requests live</span><span className="hidden sm:inline">Service requests: {connection}</span></> : `Service requests: ${connection}`}</p></div>
+            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Service requests live</span><span className="hidden sm:inline">Service requests: {connection}</span></> : `Service requests: ${connection}`}</p>
+            {queueConnection.health === 'retrying' && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
+              <span>{requests ? 'Showing the last confirmed requests. New requests may not be visible yet.' : 'Waiting for the first confirmed list.'}</span>
+              <button type="button" className={button} onClick={() => refresh.current()}>Retry requests</button>
+            </div>}</div>
           {restaurant.role==='waiter'
             ? <button type="button" className={button+' inline-flex shrink-0 items-center gap-2'} aria-pressed={view==='profile'}
               onClick={()=>navigateWorkspace(view==='profile'?'tables':'profile')}><UserRoundCog size={16} aria-hidden="true" />
@@ -574,8 +564,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
             </div>
           </section>}
           <h2 data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
-          {requests === null && <p role="status" className="text-sm">Loading requests…</p>}
-          {requests && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
+          {requests === null && queueConnection.health === 'loading' && <p role="status" className="text-sm">Loading requests…</p>}
+          {requests && queueConnection.health === 'ready' && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
           {openRequests.length > 0 && <section aria-label="Open service requests" className="space-y-3">
             {requestLanes.map(lane=>{
               const entries=openRequests.filter(row=>laneForRequest(row)===lane.id);
