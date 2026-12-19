@@ -1,4 +1,8 @@
-# Next · deploy the combined protected staging candidate
+# Next · verify staff service-request recovery
+
+## 19 December · Staff service reconnect acceptance
+
+Require exact Application and Project handoff checks and explicit approval before protected staging. In an authorized signed-in staging waiter session, interrupt only the service-request read, confirm Reconnecting with clearly labeled cached data, restore connectivity and verify one new disposable request appears without reloading. Confirm access loss clears the list, and no duplicate notification or write occurs. Keep backup scheduling, data, schema and production unchanged.
 
 ## 19 December · Verify complimentary dish redemption before staging
 

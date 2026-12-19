@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 19 December · Restore the staff service-request feed after stalled reads
+
+A stalled service-request read now has an eight-second deadline. The staff workspace shows Reconnecting and labels retained requests as the last confirmed list, then retries automatically or on demand. A late response cannot update the active view. The ticket, checkout and reward feeds, server permissions, and alert deduplication are unchanged. Protected staging approval is required; no database changes. Current backup/restore work was deferred at the owner's direction and remains a live-rollout risk.
+
 ## 19 December · Complimentary dish rewards without a redemption QR
 
 Candidate lets an owner select published dishes for redemption and a diner at a configured table spend earned stamps on one of those dishes. Kitchen staff see a complimentary ticket separate from payable orders. No food bill, payment record, tax, or extra stamp is created for the reward. Cancelling an unserved request returns its stamps once. Existing cards and earn history stay intact; owners must choose dishes before diners can redeem.
@@ -477,8 +481,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-04T14:14:09.496Z
-- Reviewed source baseline: 1c7dca8f8f001be83c639679926e45a7c38dac48
+- Verified state date: 2026-12-19T00:14:46.000Z
+- Reviewed source baseline: 9091ef34aa609240053573b7365cea9988d86457
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

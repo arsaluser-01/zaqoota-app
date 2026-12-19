@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-04T14:14:09.496Z",
+  "updatedAt": "2026-12-19T00:14:46.000Z",
   "source": {
-    "commit": "1c7dca8f8f001be83c639679926e45a7c38dac48",
-    "description": "Reviewed commercial-demo staging baseline before cart connection and deep-link recovery changes. Staging queue migration verified; frontend CI and deployment pending."
+    "commit": "9091ef34aa609240053573b7365cea9988d86457",
+    "description": "Reviewed protected staging after complimentary dish redemption. Staff service request recovery candidate passed isolated tests; protected staging and production unchanged."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
