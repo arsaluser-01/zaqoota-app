@@ -1,25 +1,101 @@
-import React, { type ReactNode, useEffect, useState } from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { type ReactNode, useEffect, useId, useState } from 'react';
+import { ArrowUpRight, Check, ChevronRight, ClipboardList, TriangleAlert } from 'lucide-react';
 import { readAdminAttention, type AdminAttentionReport } from '../../lib/adminAttention';
 
 const labels = {
   expired: 'Agreement expired',
   capacity: 'Over plan capacity',
-  empty_menu: 'Published menu has no available dishes',
-  renewal: 'Agreement ends within 7 days',
-  ar_setup: 'AR dishes missing an approved model',
+  empty_menu: 'Published menu is empty',
+  renewal: 'Renewal within 7 days',
+  ar_setup: 'AR needs an approved model',
   no_agreement: 'No agreement assigned',
 } as const;
+const tones = {
+  critical: 'bg-red-50 text-red-800 dark:bg-red-950/70 dark:text-red-200',
+  warning: 'bg-amber-50 text-amber-950 dark:bg-amber-950/70 dark:text-amber-200',
+  neutral: 'bg-[#EEF2EB] text-[#334B3B] dark:bg-[#29392E] dark:text-[#D2E1D3]',
+} as const;
+const tone = {
+  expired: 'critical', capacity: 'warning', empty_menu: 'warning', renewal: 'warning',
+  ar_setup: 'neutral', no_agreement: 'neutral',
+} as const;
 
-export default function AdminAttentionQueue({ client, children, compact = false, onOpen, onViewAll }: {
-  client?: Parameters<typeof readAdminAttention>[0] | null;
+type QueueState = { kind: 'loading' | 'error' } | { kind: 'ready'; report: AdminAttentionReport };
+type PanelProps = {
   children?: ReactNode;
   compact?: boolean;
   onOpen: (id: string) => void;
   onViewAll: () => void;
+};
+
+export function AdminAttentionPanel({ state, children, compact = false, onOpen, onViewAll, onRetry }: PanelProps & {
+  state: QueueState;
+  onRetry: () => void;
+}) {
+  const heading = useId();
+  const report = state.kind === 'ready' ? state.report : null;
+  const rows = report?.rows ?? [];
+  const preview = compact ? rows.slice(0, 3) : rows;
+  const more = compact ? rows.slice(3) : [];
+  const entry = ({ id, name, issues }: AdminAttentionReport['rows'][number]) => (
+    <li key={id} className="min-w-0">
+      <button type="button" onClick={() => onOpen(id)} className="flex min-h-12 w-full items-center gap-3 rounded-lg px-2 py-2 text-left hover:bg-[#F2F5EF] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#526B58] dark:hover:bg-[#25332B] sm:px-3">
+        <span className="flex min-w-0 grow flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="min-w-0 break-words text-sm font-semibold [overflow-wrap:anywhere]">{name}</span>
+          <span className="flex min-w-0 flex-wrap gap-1">
+            {issues.map(issue => <span key={issue} className={`rounded-full px-2 py-0.5 text-xs font-semibold ${tones[tone[issue]]}`}>{labels[issue]}</span>)}
+          </span>
+        </span>
+        <ChevronRight size={17} aria-hidden="true" className="shrink-0 opacity-70" />
+      </button>
+    </li>
+  );
+
+  return (
+    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-3 dark:border-[#2F3B32] dark:bg-[#1A201B] sm:p-4" aria-labelledby={heading}>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EEF2EB] text-[#334B3B] dark:bg-[#29392E] dark:text-[#D2E1D3]">
+            <ClipboardList size={16} aria-hidden="true" />
+          </span>
+          <h3 id={heading} className="font-bold">Needs attention</h3>
+          {report && report.total > 0 && <span className="rounded-full bg-[#F4F1E8] px-2 py-0.5 text-xs font-semibold text-[#624C26] dark:bg-[#382F1D] dark:text-[#F3DEA5]">{report.total} flagged</span>}
+        </div>
+        <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#334B3B] hover:bg-[#F2F5EF] focus-visible:outline-2 focus-visible:outline-[#526B58] dark:text-[#D2E1D3] dark:hover:bg-[#25332B]" onClick={onViewAll}>
+          All restaurants <ArrowUpRight size={14} aria-hidden="true" />
+        </button>
+      </div>
+      {children}
+      <div className="mt-1" aria-live="polite">
+        {state.kind === 'loading' && <p role="status" className="px-2 py-2 text-sm opacity-75">Checking restaurants…</p>}
+        {state.kind === 'error' && (
+          <div className="flex flex-wrap items-center justify-between gap-x-2 rounded-lg bg-amber-50 px-3 text-amber-950 dark:bg-amber-950/70 dark:text-amber-200">
+            <p className="flex items-center gap-2 py-2 text-sm"><TriangleAlert size={16} aria-hidden="true" /> Couldn’t load the queue.</p>
+            <button type="button" className="min-h-11 px-2 text-sm font-semibold underline" onClick={onRetry}>Retry</button>
+          </div>
+        )}
+        {report && (report.total === 0 ? (
+          <p className="flex items-center gap-2 rounded-lg bg-[#F2F5EF] px-3 py-3 text-sm text-[#334B3B] dark:bg-[#25332B] dark:text-[#D2E1D3]"><Check size={17} aria-hidden="true" /> No issues flagged.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">{preview.map(entry)}</ul>
+            {more.length > 0 && <details className="border-t border-[#E6E2D8] dark:border-[#2F3B32]">
+              <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm font-semibold">Show {more.length} more</summary>
+              <ul className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">{more.map(entry)}</ul>
+            </details>}
+            {report.total > rows.length && <p className="px-2 pt-2 text-xs opacity-75">Queue limited to {rows.length} restaurants. Open the directory for the full list.</p>}
+          </>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export default function AdminAttentionQueue({ client, ...panelProps }: PanelProps & {
+  client?: Parameters<typeof readAdminAttention>[0] | null;
 }) {
   const [retry, setRetry] = useState(0);
-  const [state, setState] = useState<{kind: 'loading' | 'error'} | {kind: 'ready'; report: AdminAttentionReport}>({kind: 'loading'});
+  const [state, setState] = useState<QueueState>({kind: 'loading'});
   useEffect(() => {
     if (!client) {
       setState({kind: 'error'});
@@ -34,58 +110,8 @@ export default function AdminAttentionQueue({ client, children, compact = false,
     return () => { current = false; };
   }, [client, retry]);
 
-  const row = ({ id, name, issues }: AdminAttentionReport['rows'][number]) => (
-    <li key={id}>
-      <button type="button" onClick={() => onOpen(id)} className="flex min-h-14 w-full items-center justify-between gap-4 py-2 text-left">
-        <span className="min-w-0 break-words">
-          <span className="block font-semibold">{name}</span>
-          <span className="block text-sm opacity-80">{issues.map(issue => labels[issue]).join(' · ')}</span>
-        </span>
-        <ArrowUpRight size={17} aria-hidden="true" className="shrink-0" />
-      </button>
-    </li>
-  );
-  const preview = state.kind === 'ready' && compact ? state.report.rows.slice(0, 3) : null;
-  const more = state.kind === 'ready' && compact ? state.report.rows.slice(3) : [];
-  return (
-    <section className="rounded-2xl border border-[#C5A059] bg-white p-5 dark:bg-[#1A201B]" aria-labelledby="admin-attention-heading">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 id="admin-attention-heading" className="font-bold">Needs attention</h3>
-          <p className="mt-1 text-sm opacity-75">Review agreement, capacity and setup issues by restaurant.</p>
-        </div>
-        <button type="button" className="inline-flex min-h-11 items-center gap-2 underline" onClick={onViewAll}>
-          View all restaurants <ArrowUpRight size={15} aria-hidden="true" />
-        </button>
-      </div>
-      {children}
-      <div className="mt-3" aria-live="polite">
-        {state.kind === 'loading' && <p className="text-sm">Checking restaurants…</p>}
-        {state.kind === 'error' && (
-          <div>
-            <p className="text-sm">The attention queue couldn’t load. You can still open the restaurant directory.</p>
-            <button type="button" className="min-h-11 underline" onClick={() => {
-              setState({kind:'loading'});
-              setRetry(n => n + 1);
-            }}>Retry attention queue</button>
-          </div>
-        )}
-        {state.kind === 'ready' && (state.report.total === 0 ? <p className="text-sm">No restaurants flagged by these checks.</p> : (
-          <>
-            <p className="text-sm opacity-75">
-              Showing {preview?.length ?? state.report.rows.length} of {state.report.total} flagged {state.report.total === 1 ? 'restaurant' : 'restaurants'}.
-            </p>
-            <ul className="mt-2 divide-y divide-[#C5A059]/20">
-              {(preview ?? state.report.rows).map(row)}
-            </ul>
-            {more.length > 0 && <details className="border-t border-[#C5A059]/20">
-              <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Show {more.length} more in this queue</summary>
-              <ul className="divide-y divide-[#C5A059]/20">{more.map(row)}</ul>
-            </details>}
-          </>
-        ))}
-      </div>
-      <p className="mt-3 text-xs opacity-75">Setup checks don’t verify device playback or whether an import succeeded.</p>
-    </section>
-  );
+  return <AdminAttentionPanel {...panelProps} state={state} onRetry={() => {
+    setState({kind: 'loading'});
+    setRetry(n => n + 1);
+  }} />;
 }

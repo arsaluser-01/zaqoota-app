@@ -1,3 +1,7 @@
+## 20 December · Verify the compact attention panel
+
+After exact Application and Handoff CI and protected staging approval, open signed-in Admin Overview and try a restaurant row and All restaurants. Confirm red expiry and neutral setup labels, unchanged counts, and wrapping at narrow widths. No migrations, data writes, or production changes.
+
 ## 20 December · Verify Admin Overview and billing follow-up
 
 Require exact-head Application and Handoff checks, isolated receipt-guard verification, and explicit protected staging approval. Apply only the additive recorded-receipt guard migration to staging before the frontend. In a signed-in session check all/both targeted directory filters, collapsed overview details, the Billing next-action view and safe controls for missing/expired agreements and recorded receipts; use disposable fixtures for any writes. Do not create or change real charges, receipts, agreements, billing, suspension, subscriptions, or production.

@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 20 December · Compact Admin attention panel
+
+The Needs attention card now shows one count, clear issue badges, and compact tappable rows. The directory shortcut, queue order, check rules, loading/retry/empty states, and fuller list are retained. Browser fixture checks covered desktop light and phone-width dark, including keyboard expansion and navigation. No billing, access, database, or package changes.
+
 ## 20 December · Admin Overview and billing follow-up
 
 The four top cards remain in place. The Restaurants card links to unassigned agreements; the Expired card is the only expired total shortcut. The middle shows priority responses, upcoming renewals and billing totals; secondary metrics and history are expandable. Published packages and package drafts stay unchanged. Billing suggests the next action, refreshes while visible and idle, and highlights renewal follow-up by Pakistan calendar day. The additive database migration protects a charge from being voided while a linked recorded receipt awaits verification, and serializes receipt entry and void processing on the same charge. No change to the calculation of a payable term or existing charges, receipts, billing status, access, or production. There is no unattended collection, suspension, receipt verification, or restaurant messaging.
