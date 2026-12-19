@@ -1,3 +1,7 @@
+## 20 December · Versioned package feature checklist
+
+Admin → Package drafts can define and compare optional features for each unpublished version. Existing versions, restaurant access, billing and subscriptions do not change. Verify the isolated database fixture and exact-head Application and Handoff CI before protected staging. Apply only the additive checklist migration to staging, then verify the deployed version and the Admin form. Publishing, subscription changes, and feature enforcement are separate work; do not represent checklist values as effective permissions.
+
 # Next · verify staff service-request recovery
 
 ## 19 December · Staff service reconnect acceptance

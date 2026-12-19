@@ -1,7 +1,9 @@
+import { isPackageChecklist, type PackageFeature } from './packageChecklist';
+
 export type PackageVersion = {
   id: string; code: string; version: number; name: string; monthly_price_paisa: number;
   setup_price_paisa: number; standard_model_price_paisa: number; dish_limit: number;
-  ar_limit: number; published_at: string | null;
+  ar_limit: number; published_at: string | null; package_checklist?: PackageFeature[] | null;
 };
 type DraftHistory = PackageVersion & { reason: string; created_at: string };
 export type DraftCatalog = { latest: PackageVersion[]; history: DraftHistory[] };
@@ -54,6 +56,7 @@ export function validDraftReceipt(value: unknown): value is Record<string, unkno
 function validVersion(value: unknown): value is Record<string, unknown> & PackageVersion {
   return isObject(value) && validDraftReceipt(value) && typeof value.name === 'string'
     && (value.published_at === null || (typeof value.published_at === 'string' && Number.isFinite(Date.parse(value.published_at))))
+    && (value.package_checklist == null || isPackageChecklist(value.package_checklist))
     && [value.monthly_price_paisa, value.setup_price_paisa, value.standard_model_price_paisa, value.dish_limit, value.ar_limit].every(n => integer(n, 0));
 }
 function validHistory(value: unknown): value is DraftHistory {
