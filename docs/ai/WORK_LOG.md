@@ -1,5 +1,9 @@
 # Work log
 
+## 20 December · Compact Admin attention panel
+
+Removed redundant instructions and moved the restaurant total beside the heading. Kept the first three entries visible with a clear disclosure and preserved all issue labels. Focused automated checks and desktop/light and 390px/dark synthetic browser navigation passed. Hosted staging acceptance is separate.
+
 ## 19 December · Staff service-request reconnect recovery
 
 Baseline protected staging `9091ef34aa609240053573b7365cea9988d86457`. The staff service feed previously left its in-flight lock held indefinitely by a stalled read. Reused the existing abortable deadline, bounded concurrent wakes, and added visible stale/retry state with automatic foreground recovery. Polling/realtime, working scope, alerts, and access-denied behavior are preserved. Five focused tests and a 390px Chromium fixture of the actual Staff Alerts view passed (mock transport/browser notifications): stale label, timeout, retry, one alert, ignored late response, offline and access denial. No hosted acceptance, SQL, production or backup changes.
