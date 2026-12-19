@@ -19,7 +19,10 @@ export const applicationSchemas = Object.freeze([
   'zaqoota_orders',
   'zaqoota_recommendations',
   'zaqoota_service',
+  'zaqoota_shared_floor',
+  'zaqoota_support',
   'zaqoota_traffic',
+  'zaqoota_visit_billing',
 ]);
 
 export function selectApplicationSchemas(inventory) {
