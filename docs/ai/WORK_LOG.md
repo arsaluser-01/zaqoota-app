@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Separate owner Offers and Promotions
+
+Based on `cad4221ad37bb1d186525e42a190019b0070b7a6`. QA 2 generated and verified a patch; the eight committed blob hashes matched the exact patch. Local tests (61) and disposable PostgreSQL verified independent selections, legacy retry and preserved draft history and published version; owner navigation used real navigation with panel stubs. Full hosted signed-in acceptance is not claimed. Candidate `92b8ca971e175e6fea6dca6b30d07d62dc96cced` in PR #284; no migration applied and no deployment.
+
 ## 20 December · Close all-cancelled visits
 
 The hosted three-table rehearsal recovered the third order after a kitchen-tab outage. Paid simulation closed Tables 1 and 4 separately. Table 3's only order was cancelled, but Checkout could not issue a bill or clear the table. Add a guarded no-payment close action for supervisors. The RPC locks the visit, rejects any other order status or previously issued/recorded bill or payment, and preserves the close audit. Deployment and staging cleanup are separate.
