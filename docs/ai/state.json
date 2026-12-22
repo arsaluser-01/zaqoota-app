@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T21:43:30.000Z",
+  "updatedAt": "2026-12-22T22:27:30.198Z",
   "source": {
-    "commit": "92b8ca971e175e6fea6dca6b30d07d62dc96cced",
-    "description": "Reviewed PR #284 code candidate: separate owner Offers and Promotions; independent draft package checklist keys. 61 focused tests and disposable PostgreSQL fixture passed; exact committed blobs match QA patch. Hosted acceptance and CI pending. No deployment, production or entitlement changes."
+    "commit": "11370e8957ecd7ecd21a8f416e307c4e2fc5582f",
+    "description": "Admin-only candidate for proposed dish-photo caps. Exact QA patch blobs verified, eleven unit tests and disposable PostgreSQL passed; Admin synthetic form verified. Runtime media enforcement blocked on upload-intent lifecycle. No hosted migration, deployment or activation."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -68,7 +68,8 @@
     "docs/ai/evidence/2026-12-01-customer-retention.json",
     "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json",
     "docs/ai/evidence/2026-12-04-staging-order-recovery.json",
-    "docs/ai/evidence/2026-12-23-offers-promotions-candidate.json"
+    "docs/ai/evidence/2026-12-23-offers-promotions-candidate.json",
+    "docs/ai/evidence/2026-12-23-dish-photo-proposal.json"
   ],
   "environments": [
     {

@@ -3,12 +3,12 @@ import { isPackageChecklist, type PackageFeature } from './packageChecklist';
 export type PackageVersion = {
   id: string; code: string; version: number; name: string; monthly_price_paisa: number;
   setup_price_paisa: number; standard_model_price_paisa: number; dish_limit: number;
-  ar_limit: number; published_at: string | null; package_checklist?: PackageFeature[] | null;
+  ar_limit: number; published_at: string | null; package_checklist?: PackageFeature[] | null; dish_photo_limit?: 1 | 3 | null;
 };
 type DraftHistory = PackageVersion & { reason: string; created_at: string };
 export type DraftCatalog = { latest: PackageVersion[]; history: DraftHistory[] };
 export type PackageDraftInput = {
-  code: string; name: string; monthly: string; setup: string; model: string; dishes: string; ar: string; reason: string;
+  code: string; name: string; monthly: string; setup: string; model: string; dishes: string; ar: string; reason: string; photoLimit?: string;
 };
 export const emptyPackageDraft: PackageDraftInput = {
   code: '', name: '', monthly: '', setup: '0', model: '3000', dishes: '', ar: '0', reason: '',
@@ -35,18 +35,20 @@ export function draftFields(input: PackageDraftInput) {
   const p_model = currency(input.model);
   const p_dishes = count(input.dishes);
   const p_ar = count(input.ar);
+  const photoLimit = input.photoLimit ?? '';
+  if (photoLimit !== '' && photoLimit !== '1' && photoLimit !== '3') return { error: 'Choose 1 or 3 photos per dish, or leave the limit unset.' } as const;
   if (!code.test(p_code)) return { error: 'Use a package code of 2–40 lowercase letters, numbers or underscores, starting with a letter.' } as const;
   if (Array.from(p_name).length < 2 || Array.from(p_name).length > 80 || !noControls(p_name)) return { error: 'Enter a package name of 2–80 characters.' } as const;
   if ([p_monthly, p_setup, p_model].some(value => value === null)) return { error: 'Enter non-negative PKR amounts up to 10,000,000, with at most two decimals.' } as const;
   if (p_dishes === null || p_ar === null || p_ar > p_dishes) return { error: 'Enter whole-number limits up to 100,000. The AR limit cannot exceed the dish limit.' } as const;
   if (Array.from(p_reason).length < 5 || Array.from(p_reason).length > 500 || !noControls(p_reason)) return { error: 'Enter an audit reason of 5–500 characters.' } as const;
-  return { args: { p_code, p_name, p_monthly: p_monthly!, p_setup: p_setup!, p_model: p_model!, p_dishes, p_ar, p_reason } } as const;
+  return { args: { p_code, p_name, p_monthly: p_monthly!, p_setup: p_setup!, p_model: p_model!, p_dishes, p_ar, p_reason, ...(input.photoLimit !== undefined ? { p_photo_limit: photoLimit === '' ? null : Number(photoLimit) } : {}) } } as const;
 }
 
 export function fromPackageVersion(row: PackageVersion): PackageDraftInput {
   return { code: row.code, name: row.name, monthly: (row.monthly_price_paisa / 100).toFixed(2),
     setup: (row.setup_price_paisa / 100).toFixed(2), model: (row.standard_model_price_paisa / 100).toFixed(2),
-    dishes: String(row.dish_limit), ar: String(row.ar_limit), reason: '' };
+    dishes: String(row.dish_limit), ar: String(row.ar_limit), reason: '', ...(row.dish_photo_limit == null ? {} : { photoLimit: String(row.dish_photo_limit) }) };
 }
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const integer = (value: unknown, min: number): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= min;
@@ -56,6 +58,7 @@ export function validDraftReceipt(value: unknown): value is Record<string, unkno
 function validVersion(value: unknown): value is Record<string, unknown> & PackageVersion {
   return isObject(value) && validDraftReceipt(value) && typeof value.name === 'string'
     && (value.published_at === null || (typeof value.published_at === 'string' && Number.isFinite(Date.parse(value.published_at))))
+    && (value.dish_photo_limit == null || value.dish_photo_limit === 1 || value.dish_photo_limit === 3)
     && (value.package_checklist == null || isPackageChecklist(value.package_checklist))
     && [value.monthly_price_paisa, value.setup_price_paisa, value.standard_model_price_paisa, value.dish_limit, value.ar_limit].every(n => integer(n, 0));
 }

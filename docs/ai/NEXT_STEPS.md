@@ -1,3 +1,7 @@
+## 23 December · Versioned dish-photo proposal
+
+Require exact CI, compare the additive draft migration with the current staging RPCs, and founder approval before staging. Verify Admin form without saving real drafts. Separately prove the committed upload-intent lifecycle against a disposable Storage instance with concurrency, expiry, and lost-response tests; no enforcement or existing photo cleanup until safe. See [handoff](DISH_PHOTO_DRAFT_HANDOFF.md).
+
 ## 23 December · Verify independent Offers and Promotions
 
 Require exact Application and Handoff CI, validate the additive package checklist migration against the existing staging schema, and obtain explicit protected staging approval. Apply only the new draft validation migration before frontend; verify actual owner navigation, Offers and Promotions separation, and Admin independent selections without saving or changing published versions. Any disposable write requires its own scope. No package activation, production changes, or restaurant billing.
