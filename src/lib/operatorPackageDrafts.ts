@@ -1,14 +1,35 @@
 import { isPackageChecklist, type PackageFeature } from './packageChecklist';
 
+export const analyticsDraftOptions = [
+  ['none', 'None (Menu)'],
+  ['limited', 'Limited (Service · Overview only)'],
+  ['full', 'Full (Growth · all Analytics tabs)'],
+] as const;
+export type AnalyticsDraftLevel = typeof analyticsDraftOptions[number][0];
+
+export function parseAnalyticsDraftLevel(value: unknown): AnalyticsDraftLevel | null | undefined {
+  if (value === '' || value === null) return null;
+  return analyticsDraftOptions.find(([key]) => key === value)?.[0];
+}
+
+export function analyticsDraftLabel(row: Pick<PackageVersion, 'analytics_level' | 'package_checklist' | 'legacy_analytics_flag'>): string {
+  if (row.analytics_level) return analyticsDraftOptions.find(([key]) => key === row.analytics_level)![1];
+  if (row.package_checklist?.includes('analytics')) return 'Level unspecified (legacy Analytics selected)';
+  if (row.package_checklist) return 'Level unspecified (legacy Analytics unchecked)';
+  if (typeof row.legacy_analytics_flag === 'boolean') return row.legacy_analytics_flag
+    ? 'Level unspecified (legacy Analytics flag on)' : 'Level unspecified (legacy Analytics flag off)';
+  return 'Level unspecified (no prior checklist)';
+}
+
 export type PackageVersion = {
   id: string; code: string; version: number; name: string; monthly_price_paisa: number;
   setup_price_paisa: number; standard_model_price_paisa: number; dish_limit: number;
-  ar_limit: number; published_at: string | null; package_checklist?: PackageFeature[] | null; dish_photo_limit?: 1 | 3 | null;
+  ar_limit: number; published_at: string | null; package_checklist?: PackageFeature[] | null; dish_photo_limit?: 1 | 3 | null; analytics_level?: AnalyticsDraftLevel | null; legacy_analytics_flag?: boolean | null;
 };
 type DraftHistory = PackageVersion & { reason: string; created_at: string };
 export type DraftCatalog = { latest: PackageVersion[]; history: DraftHistory[] };
 export type PackageDraftInput = {
-  code: string; name: string; monthly: string; setup: string; model: string; dishes: string; ar: string; reason: string; photoLimit?: string;
+  code: string; name: string; monthly: string; setup: string; model: string; dishes: string; ar: string; reason: string; photoLimit?: string; analyticsLevel?: string;
 };
 export const emptyPackageDraft: PackageDraftInput = {
   code: '', name: '', monthly: '', setup: '0', model: '3000', dishes: '', ar: '0', reason: '',
@@ -48,7 +69,7 @@ export function draftFields(input: PackageDraftInput) {
 export function fromPackageVersion(row: PackageVersion): PackageDraftInput {
   return { code: row.code, name: row.name, monthly: (row.monthly_price_paisa / 100).toFixed(2),
     setup: (row.setup_price_paisa / 100).toFixed(2), model: (row.standard_model_price_paisa / 100).toFixed(2),
-    dishes: String(row.dish_limit), ar: String(row.ar_limit), reason: '', ...(row.dish_photo_limit == null ? {} : { photoLimit: String(row.dish_photo_limit) }) };
+    dishes: String(row.dish_limit), ar: String(row.ar_limit), reason: '', ...(row.analytics_level == null ? {} : { analyticsLevel: row.analytics_level }), ...(row.dish_photo_limit == null ? {} : { photoLimit: String(row.dish_photo_limit) }) };
 }
 const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object' && !Array.isArray(value);
 const integer = (value: unknown, min: number): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= min;
@@ -58,6 +79,8 @@ export function validDraftReceipt(value: unknown): value is Record<string, unkno
 function validVersion(value: unknown): value is Record<string, unknown> & PackageVersion {
   return isObject(value) && validDraftReceipt(value) && typeof value.name === 'string'
     && (value.published_at === null || (typeof value.published_at === 'string' && Number.isFinite(Date.parse(value.published_at))))
+    && (value.legacy_analytics_flag == null || typeof value.legacy_analytics_flag === 'boolean')
+    && (value.analytics_level == null || typeof parseAnalyticsDraftLevel(value.analytics_level) === 'string')
     && (value.dish_photo_limit == null || value.dish_photo_limit === 1 || value.dish_photo_limit === 3)
     && (value.package_checklist == null || isPackageChecklist(value.package_checklist))
     && [value.monthly_price_paisa, value.setup_price_paisa, value.standard_model_price_paisa, value.dish_limit, value.ar_limit].every(n => integer(n, 0));

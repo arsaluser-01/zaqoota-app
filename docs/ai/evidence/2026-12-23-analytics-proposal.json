@@ -1,0 +1,26 @@
+{
+  "checkedAt": "2026-12-22T22:44:58.539Z",
+  "base": "626b15944f839428547a0dea8c03faf6909a7005",
+  "candidate": "990cc684b2eaedbbe100c367200b1fa1c6915b12",
+  "tests": {
+    "focused": 20,
+    "disposablePostgres": "passed",
+    "adminFormSynthetic": "passed",
+    "fullCI": "pending",
+    "hosted": "not run"
+  },
+  "priorStaging": {
+    "pr": 285,
+    "commit": "626b15944f839428547a0dea8c03faf6909a7005",
+    "deployment": "06f6c69b-59f3-407c-a156-72cfc25abab5",
+    "migration": "20261222223434",
+    "adminSelector": "verified without saving",
+    "productionUnchanged": true
+  },
+  "limitations": [
+    "Draft metadata only",
+    "No runtime Analytics permission changes",
+    "No price or plan activation",
+    "No hosted Analytics migration or deployment"
+  ]
+}

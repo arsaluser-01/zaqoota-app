@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Analytics access proposal
+
+From protected staging 626b15944f839428547a0dea8c03faf6909a7005, QA2 verified explicit None/Limited/Full, legacy state, history, comparison, restoration, lost receipt/retry, MFA and photo proposal preservation. Code candidate 990cc684b2eaedbbe100c367200b1fa1c6915b12; six exact patch blobs verified, twenty focused tests and disposable PGlite and synthetic Admin checks passed. #285 deployment 06f6c69b-59f3-407c-a156-72cfc25abab5 verified and signed-in Admin selector inspected; protected staging only. No plan activation, hosted migration for Analytics, or production changes.
+
 ## 23 December · Versioned dish-photo proposal
 
 From protected staging a82161c6dab7947917797b760b5bb39f368fcfd1, QA2 verified Admin draft save/restore, invalid values, MFA, receipt retries and historical version preservation. Code candidate 11370e8957ecd7ecd21a8f416e307c4e2fc5582f; exact five blobs match the patch. The attempted enforcement design was withdrawn: rolled-back Storage authorization probes cannot serve as durable upload intents. No production, hosted storage or published plan mutations.

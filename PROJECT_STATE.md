@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Analytics access proposal
+
+Admin Package Drafts replaces the Analytics checkbox with None, Limited (Overview only) and Full (all tabs). Historical boolean levels remain unspecified; no existing package access changes. Preserve photo proposals, MFA, immutable published versions and prior RPC receipts. Twenty focused tests, disposable PGlite and synthetic real Admin component passed. Full CI and hosted verification pending. #285 was deployed to protected staging with photo selector confirmed; active photo enforcement remains deferred. See [handoff](docs/ai/PACKAGE_DRAFT_ANALYTICS_HANDOFF.md).
+
 ## 23 December · Versioned dish-photo proposal
 
 Admin Package Drafts can propose one or three total images per dish, or leave the field unset, independently of AR limits. The exact candidate preserves existing published versions and access. Runtime upload enforcement is not implemented: interrupted and late uploads require durable reservation and abandonment fencing. See [handoff](docs/ai/DISH_PHOTO_DRAFT_HANDOFF.md). Eleven focused tests and disposable PostgreSQL and synthetic Admin form checks passed. No hosted changes or production approval.
@@ -509,8 +513,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-22T22:27:30.198Z
-- Reviewed source baseline: 11370e8957ecd7ecd21a8f416e307c4e2fc5582f
+- Verified state date: 2026-12-22T22:44:58.539Z
+- Reviewed source baseline: 990cc684b2eaedbbe100c367200b1fa1c6915b12
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

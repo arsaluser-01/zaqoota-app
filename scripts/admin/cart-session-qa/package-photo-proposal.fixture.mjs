@@ -28,7 +28,7 @@ try {
       features jsonb not null default '{}'::jsonb, published_at timestamptz, unique(code,version)
     );
     insert into zaqoota_billing.plan_versions values
-      ('${base}','example',1,'Example',160000,0,0,12,0,'{"ordering":true,"preserve_me":true}',now());
+      ('${base}','example',1,'Example',160000,0,0,12,0,'{"ordering":true,"preserve_me":true,"analytics":true}',now());
   `);
   for (const path of ['20261208043000_admin_package_drafts.sql','20261220213000_versioned_package_checklist.sql']) {
     await db.exec(await readFile(new URL('../../../supabase/migrations/' + path,import.meta.url),'utf8'));
@@ -76,13 +76,47 @@ try {
   assert.equal(result.latest[0].dish_photo_limit,null);
   assert.deepEqual(result.history.filter(row => [menu.id,service.id,cleared.id].includes(row.id)).map(row => row.dish_photo_limit).sort(),[1,3,null]);
   await db.exec('reset role');
+  await db.exec(await readFile(new URL('../../../supabase/migrations/20261223150000_draft_analytics_access_proposal.sql', import.meta.url), 'utf8'));
+  await db.exec('set role authenticated');
+  assert.deepEqual(await create(1,base,['analytics','loyalty']),v2);
+  assert.deepEqual(await propose(5,menu.id,3),service);
+  const afterUpgrade = await catalog();
+  assert.equal(afterUpgrade.history.find(row => row.id === v2.id).analytics_level,null);
+  assert.equal(afterUpgrade.history.find(row => row.id === v2.id).legacy_analytics_flag,true);
+  assert.deepEqual(afterUpgrade.history.find(row => row.id === v2.id).package_checklist,['analytics','loyalty']);
+  const analytics = async (request, prior, level, checklist=['offers']) => (await db.query(
+    'select public.create_operator_package_draft_v4($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12,$13) as result',
+    [id(request), prior, 'example', 'Example', 160000, 0, 0, 12, 0, 'Analytics proposal fixture', JSON.stringify(checklist), 3, level]
+  )).rows[0].result;
+  await db.exec("select set_config('fixture.mfa','false',false)");
+  await assert.rejects(() => analytics(7,cleared.id,'limited'), {code:'42501'});
+  await assert.rejects(() => catalog(), {code:'42501'});
+  await db.exec("select set_config('fixture.mfa','true',false)");
+  await assert.rejects(() => analytics(7,cleared.id,'overview'), {code:'22023'});
+  await assert.rejects(() => analytics(7,cleared.id,'none',['analytics']), {code:'22023'});
+  const unspecified = await analytics(7,cleared.id,null,['analytics']);
+  assert.equal(unspecified.analytics_level,null);
+  assert.deepEqual(unspecified.package_checklist,['analytics']);
+  const none = await analytics(8,unspecified.id,'none');
+  const limited = await analytics(9,none.id,'limited');
+  assert.deepEqual(await analytics(9,none.id,'limited'),limited);
+  await assert.rejects(() => analytics(9,none.id,'full'), {code:'23514'});
+  await assert.rejects(() => analytics(10,none.id,'full'), {code:'40001'});
+  const full = await analytics(10,limited.id,'full');
+  const analyticsCatalog = await catalog();
+  assert.equal(analyticsCatalog.latest[0].analytics_level,'full');
+  assert.equal(analyticsCatalog.latest[0].dish_photo_limit,3);
+  assert.deepEqual([none,limited,full].map(({id})=>analyticsCatalog.history.find(row=>row.id===id).analytics_level),['none','limited','full']);
+  await db.exec('reset role');
   const rows = (await db.query('select version,features,published_at from zaqoota_billing.plan_versions order by version')).rows;
   assert.equal(rows.filter(row => row.published_at !== null).length,1);
-  assert.deepEqual(rows[0].features,{ordering:true,preserve_me:true});
+  assert.deepEqual(rows[0].features,{ordering:true,preserve_me:true,analytics:true});
   assert.equal(rows.find(row => row.version===menu.version).features.proposed_dish_photo_limit,1);
   assert.equal(rows.some(row => 'dish_photo_limit' in row.features),false);
+  assert.equal(rows.find(row => row.version===full.version).features.proposed_analytics_level,'full');
+  assert.ok(rows.every(row => row.features.analytics===true));
   assert.equal((await db.query("select to_regclass('storage.objects') as object_table")).rows[0].object_table,null);
-  console.log('PASS: Admin MFA, legacy V2 retry, proposed 1/3/unset, lost receipt, conflict, history, no active key or Storage dependency.');
+  console.log('PASS: Admin MFA, legacy V2 retry, proposed 1/3/unset, lost receipt, conflict, Analytics levels, chronology, photo preservation, no active key or Storage dependency.');
 } finally {
   await db.close();
 }
