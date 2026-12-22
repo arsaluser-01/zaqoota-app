@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-22T21:43:30.000Z",
+  "base": "cad4221ad37bb1d186525e42a190019b0070b7a6",
+  "codeCandidate": "92b8ca971e175e6fea6dca6b30d07d62dc96cced",
+  "pr": 284,
+  "local": {
+    "focusedTests": 61,
+    "status": "passed",
+    "scope": [
+      "legacy guest offer tests",
+      "owner navigation with stubbed panels",
+      "actual Admin Package Builder controls",
+      "disposable PostgreSQL feature selections, draft history, legacy retry and published version preservation"
+    ],
+    "blobHashesVerified": true
+  },
+  "limitations": [
+    "full repository exact-head CI pending at evidence creation",
+    "signed-in protected staging not verified",
+    "no staging migration or hosted writes",
+    "no entitlement activation, production rollout or billing changes"
+  ],
+  "next": "Exact CI, explicit authorized protected staging only."
+}

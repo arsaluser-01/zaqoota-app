@@ -1,3 +1,7 @@
+## 23 December · Verify independent Offers and Promotions
+
+Require exact Application and Handoff CI, validate the additive package checklist migration against the existing staging schema, and obtain explicit protected staging approval. Apply only the new draft validation migration before frontend; verify actual owner navigation, Offers and Promotions separation, and Admin independent selections without saving or changing published versions. Any disposable write requires its own scope. No package activation, production changes, or restaurant billing.
+
 ## 20 December · Close all-cancelled visits
 
 Require exact Application and Handoff CI, isolated SQL fixture, and staging approval for the additive migration and frontend. Retest only the existing disposable all-cancelled visit on Table 3, confirm it is available without a bill, payment or stamp, and verify Table 2 is unchanged. No production changes.

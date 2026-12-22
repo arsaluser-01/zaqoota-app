@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Separate Offers and Promotions
+
+Owner dashboard now has separate Offers (existing deal and meal bundle editor) and Promotions (existing public menu banners) sections. Existing offer permissions, diner rendering and price/order logic remain unchanged. Admin draft checklist has independent Offers and Promotions keys, with additive validation and untouched historical/published versions. No subscriptions, actual entitlements, billing or hosted data change. Exact code candidate `92b8ca971e175e6fea6dca6b30d07d62dc96cced`, 61 focused tests passed; owner synthetic navigation uses panel stubs; Admin controls and disposable PostgreSQL fixture verified. Signed-in staging and full CI pending. Production approval is not granted for this work.
+
 ## 20 December · Close all-cancelled visits
 
 An owner or manager can close an open billing-enabled visit whose orders were all cancelled and for which no bill was issued. This records only visit closure and keeps cancellation and request history. It does not change paid or billing-off checkout, or award loyalty.
@@ -501,8 +505,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-19T00:14:46.000Z
-- Reviewed source baseline: 9091ef34aa609240053573b7365cea9988d86457
+- Verified state date: 2026-12-22T21:43:30.000Z
+- Reviewed source baseline: 92b8ca971e175e6fea6dca6b30d07d62dc96cced
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

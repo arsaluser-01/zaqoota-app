@@ -5,7 +5,7 @@ const owner = { canManageOrdering: true, canImportMenu: true, canManageRecommend
 const limited = { canManageOrdering: false, canImportMenu: false, canManageRecommendations: false };
 
 describe('restaurant-specific owner dashboard navigation', () => {
-  it.each(['ordering','import','recommendations'] as const)('returns to Overview if the next restaurant does not offer %s', tab => {
+  it.each(['ordering','import','recommendations','offers'] as const)('returns to Overview if the next restaurant does not offer %s', tab => {
     expect(resolveOwnerDashboardTab(tab, owner)).toBe(tab);
     expect(resolveOwnerDashboardTab(tab, limited)).toBe('overview');
   });
