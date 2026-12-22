@@ -74,7 +74,7 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
     event.preventDefault();
     if (inFlight.current || conflict || loadState !== 'ready') return;
     setResult(''); setError('');
-    const fields = draftFields(input);
+    const fields = draftFields({ ...input, photoLimit: input.photoLimit ?? '' });
     if ('error' in fields && fields.error) { setError(fields.error); return; }
     if (!fields.args) return;
     const args = fields.args;
@@ -88,7 +88,7 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const token = request.current ?? (request.current = crypto.randomUUID());
-      const { data: receipt, error: failure } = await client.rpc('create_operator_package_draft_v2', {
+      const { data: receipt, error: failure } = await client.rpc('create_operator_package_draft_v3', {
         ...args, p_checklist: checklist, p_base: base?.id ?? null, p_request: token,
       }).abortSignal(controller.signal);
       if (!current.current) return;
@@ -99,7 +99,7 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
         reload();
         return;
       }
-      if (failure || !validDraftReceipt(receipt) || !checklistMatches(receipt.package_checklist, checklist) || receipt.code !== args.p_code || receipt.version !== (base?.version ?? 0) + 1) throw failure ?? new Error('Invalid draft receipt');
+      if (failure || !validDraftReceipt(receipt) || receipt.dish_photo_limit !== args.p_photo_limit || !checklistMatches(receipt.package_checklist, checklist) || receipt.code !== args.p_code || receipt.version !== (base?.version ?? 0) + 1) throw failure ?? new Error('Invalid draft receipt');
       setResult('Saved ' + receipt.code + ' v' + receipt.version + ' as an unpublished draft.');
       setBase(null); setInput(emptyPackageDraft); setChecklist([]); request.current = null;
       reload();
@@ -139,6 +139,14 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
         </div>
         <fieldset className="rounded-lg border border-current/20 p-3">
           <legend className="px-1 font-semibold">Proposed package features</legend>
+          <label className="my-2 block text-sm">Proposed photos per dish (cover included)
+            <select className={control} value={input.photoLimit ?? ''} onChange={event => edit('photoLimit', event.target.value)}>
+              <option value="">Unset</option>
+              <option value="1">1 photo · Menu proposal</option>
+              <option value="3">3 photos · Service and Growth proposal</option>
+            </select>
+            <span className="block text-xs">For review only. This field does not enforce a photo limit.</span>
+          </label>
           <p className="text-sm">Select what this version should include. These choices are saved for review and do not turn features on or off.</p>
           {base && base.package_checklist == null && <p className="mt-1 text-sm">The previous version has no checklist. Unchecked does not describe its current access.</p>}
           <div className="mt-2 grid gap-x-3 sm:grid-cols-2">
@@ -168,6 +176,7 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
           <strong>{row.name} · v{row.version} · Draft</strong>
           <p>{row.code} · {money.format(row.monthly_price_paisa / 100)}/month · {row.dish_limit} dishes · {row.ar_limit} AR</p>
           <p>Setup: {money.format(row.setup_price_paisa / 100)} · Model: {money.format(row.standard_model_price_paisa / 100)}</p>
+          <p>Proposed photos per dish: {row.dish_photo_limit ?? 'Unset'}</p>
           <p>Proposed features: {row.package_checklist == null ? 'Not configured' : packageFeatureOptions.filter(([key]) => row.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None selected'}</p>
           <p>Reason: {row.reason}</p>
         </li>
