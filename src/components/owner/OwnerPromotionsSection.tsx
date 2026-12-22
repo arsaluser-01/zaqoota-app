@@ -125,7 +125,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
       setErrorMsg(`Failed to create promotion: ${error || 'Unknown error'}`);
     } else {
       setPromotions((prev) => [...prev, data]);
-      setSuccessMsg('Promotion created and visible on customer menus!');
+      setSuccessMsg('Menu banner promotion created.');
       setTimeout(() => setSuccessMsg(null), 3000);
       setIsModalOpen(false);
       setNewTitle('');
@@ -180,8 +180,9 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
           </div>
           <div>
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
-              Special Offers & Promotions
+              Menu banner promotions
             </h2>
+            <p className="mt-1 text-xs">Publish or pause messages on the guest menu. Use Offers to configure deals, bundles and prices.</p>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
               Broadcast seasonal specials, tasting menus, and discounts directly to diners on their phones.
             </p>
@@ -245,7 +246,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
               <Tag className="w-6 h-6 text-[#C5A059]" />
             </div>
             <p className="text-sm font-bold font-heading text-[#1C2520] dark:text-[#F5F2EB]">
-              No promotions active yet
+              No menu banner promotions yet
             </p>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-sm mx-auto">
               Create a special offer, weekend combo, or seasonal highlight to feature at the top of your digital menu.
@@ -361,7 +362,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#E6E2D8] dark:border-[#2F3B32]">
-              <h3 id={createId + '-heading'} className="text-base font-bold font-heading">Add Special Offer / Promotion</h3>
+              <h3 id={createId + '-heading'} className="text-base font-bold font-heading">Add menu banner promotion</h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}

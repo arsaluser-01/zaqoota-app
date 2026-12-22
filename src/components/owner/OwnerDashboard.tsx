@@ -822,6 +822,22 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <span>Branding</span>
               </button>
 
+              {canManageOrdering && (
+              <button
+                type="button"
+                onClick={() => setActiveOwnerTab('offers')}
+                aria-current={activeOwnerTab === 'offers' ? 'page' : undefined}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                  activeOwnerTab === 'offers'
+                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
+                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                }`}
+              >
+                <Tag className="w-4 h-4 shrink-0" />
+                <span>Offers</span>
+              </button>
+              )}
+
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('promotions')}
@@ -913,7 +929,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           {/* Main Content Area */}
           <div className="flex-1 w-full min-w-0 space-y-6">
             {activeRestaurant && !menuReady && (['overview', 'menu', 'import', 'recommendations'].includes(activeOwnerTab)
-              || (activeOwnerTab === 'promotions' && canManageOrdering)) && (
+              || (activeOwnerTab === 'offers' && canManageOrdering)) && (
               <div className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-center dark:border-[#2F3B32] dark:bg-[#1A201B]">
                 {menuStatus === 'error' ? <>
                   <p role="alert" className="text-sm">Could not load the menu for this restaurant.</p>
@@ -964,12 +980,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               />
             )}
 
+            {activeOwnerTab === 'offers' && activeRestaurant && canManageOrdering && menuReady && (
+              <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} publicCode={activeRestaurant.public_code} dishes={menuItems} />
+            )}
+
             {activeOwnerTab === 'promotions' && activeRestaurant && (
-              <div className="space-y-6">
-                {menuReady && canManageOrdering &&
-                  <OwnerMenuOffers key={'offers:' + activeRestaurant.id} restaurantId={activeRestaurant.id} publicCode={activeRestaurant.public_code} dishes={menuItems} />}
-                <OwnerPromotionsSection key={'banners:' + activeRestaurant.id} restaurant={activeRestaurant} />
-              </div>
+              <OwnerPromotionsSection key={'banners:' + activeRestaurant.id} restaurant={activeRestaurant} />
             )}
 
             {activeOwnerTab === 'qr' && activeRestaurant && (

@@ -3,6 +3,8 @@ export const packageFeatureOptions = [
   ['table_service', 'Guest table service requests'],
   ['service_monitor', 'Owner Service Monitor'],
   ['analytics', 'Analytics'],
+  ['offers', 'Offers (deals and meal bundles)'],
+  ['promotions', 'Promotions (guest menu banners)'],
   ['feedback', 'Feedback'],
   ['loyalty', 'Loyalty and rewards'],
   ['whatsapp_ordering', 'WhatsApp ordering'],

@@ -1,0 +1,72 @@
+begin;
+
+-- Extend draft checklist validation only. Existing versions, grants and entitlements are unchanged.
+create or replace function public.create_operator_package_draft_v2(
+  p_request uuid, p_base uuid, p_code text, p_name text, p_monthly bigint,
+  p_setup bigint, p_model bigint, p_dishes integer, p_ar integer, p_reason text, p_checklist jsonb
+) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare
+  v_code text := lower(btrim(p_code));
+  v_name text := btrim(p_name);
+  v_reason text := btrim(p_reason);
+  v_actor uuid := auth.uid();
+  v_payload jsonb;
+  v_checklist jsonb;
+  v_prior_reason text;
+  v_existing zaqoota_billing.package_draft_requests%rowtype;
+  v_base zaqoota_billing.plan_versions%rowtype;
+  v_new zaqoota_billing.plan_versions%rowtype;
+begin
+  if not public.is_admin() then raise exception 'Operator MFA required' using errcode='42501'; end if;
+  if p_request is null or v_code is null or v_code !~ '^[a-z][a-z0-9_]{1,39}$'
+    or v_name is null or length(v_name) not between 2 and 80 or v_name ~ '[[:cntrl:]]'
+    or v_reason is null or length(v_reason) not between 5 and 500 or v_reason ~ '[[:cntrl:]]'
+    or p_monthly is null or p_monthly not between 0 and 1000000000
+    or p_setup is null or p_setup not between 0 and 1000000000
+    or p_model is null or p_model not between 0 and 1000000000
+    or p_dishes is null or p_dishes not between 0 and 100000
+    or p_ar is null or p_ar not between 0 and p_dishes
+  then raise exception 'Invalid package draft fields' using errcode='22023'; end if;
+  if p_checklist is null or jsonb_typeof(p_checklist) <> 'array' then
+    raise exception 'Package checklist must be an array' using errcode='22023';
+  end if;
+  if jsonb_array_length(p_checklist) > 11 or not (p_checklist <@ '["ordering","table_service","analytics","feedback","loyalty","whatsapp_ordering","menu_import","recommendations","service_monitor","offers","promotions"]'::jsonb)
+  then raise exception 'Unknown package checklist feature' using errcode='22023'; end if;
+  select coalesce(jsonb_agg(k order by k collate "C"),'[]'::jsonb) into v_checklist
+    from (select distinct value as k from jsonb_array_elements_text(p_checklist)) keys;
+  if jsonb_array_length(v_checklist) <> jsonb_array_length(p_checklist) then
+    raise exception 'Duplicate package checklist feature' using errcode='22023';
+  end if;
+  v_payload := jsonb_build_object('base', p_base, 'code', v_code, 'name', v_name, 'monthly', p_monthly,
+    'setup', p_setup, 'model', p_model, 'dishes', p_dishes, 'ar', p_ar, 'reason', v_reason, 'package_checklist', v_checklist);
+  perform pg_advisory_xact_lock(hashtextextended('package_draft_request:' || p_request::text, 0));
+  select * into v_existing from zaqoota_billing.package_draft_requests where request_id=p_request;
+  if found then
+    if v_existing.actor is distinct from v_actor or v_existing.payload is distinct from v_payload then
+      raise exception 'Draft request does not match' using errcode='23514';
+    end if;
+    return (select jsonb_build_object('id', id, 'code', code, 'version', version, 'package_checklist', features->'package_checklist')
+      from zaqoota_billing.plan_versions where id=v_existing.draft_id);
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('package_draft_code:' || v_code, 0));
+  select * into v_base from zaqoota_billing.plan_versions where code=v_code order by version desc limit 1;
+  if v_base.id is distinct from p_base then
+    raise exception 'Package changed; load the latest version' using errcode='40001';
+  end if;
+  v_prior_reason := current_setting('zaqoota.audit_reason', true);
+  perform set_config('zaqoota.audit_reason', v_reason, true);
+  insert into zaqoota_billing.plan_versions
+    (code, version, name, monthly_price_paisa, setup_price_paisa, standard_model_price_paisa,
+     dish_limit, ar_limit, features, published_at)
+    values(v_code, coalesce(v_base.version,0)+1, v_name, p_monthly, p_setup, p_model, p_dishes, p_ar,
+      coalesce(v_base.features, '{"ordering":false}'::jsonb) || jsonb_build_object('package_checklist',v_checklist), null)
+    returning * into v_new;
+  perform set_config('zaqoota.audit_reason', coalesce(v_prior_reason,''), true);
+  insert into zaqoota_billing.package_draft_requests(request_id, actor, draft_id, payload)
+    values(p_request, v_actor, v_new.id, v_payload);
+  return jsonb_build_object('id', v_new.id, 'code', v_new.code, 'version', v_new.version, 'package_checklist', v_new.features->'package_checklist');
+end;
+$$;
+
+commit;
