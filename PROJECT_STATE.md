@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Versioned dish-photo proposal
+
+Admin Package Drafts can propose one or three total images per dish, or leave the field unset, independently of AR limits. The exact candidate preserves existing published versions and access. Runtime upload enforcement is not implemented: interrupted and late uploads require durable reservation and abandonment fencing. See [handoff](docs/ai/DISH_PHOTO_DRAFT_HANDOFF.md). Eleven focused tests and disposable PostgreSQL and synthetic Admin form checks passed. No hosted changes or production approval.
+
 ## 23 December · Separate Offers and Promotions
 
 Owner dashboard now has separate Offers (existing deal and meal bundle editor) and Promotions (existing public menu banners) sections. Existing offer permissions, diner rendering and price/order logic remain unchanged. Admin draft checklist has independent Offers and Promotions keys, with additive validation and untouched historical/published versions. No subscriptions, actual entitlements, billing or hosted data change. Exact code candidate `92b8ca971e175e6fea6dca6b30d07d62dc96cced`, 61 focused tests passed; owner synthetic navigation uses panel stubs; Admin controls and disposable PostgreSQL fixture verified. Signed-in staging and full CI pending. Production approval is not granted for this work.
@@ -505,8 +509,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-22T21:43:30.000Z
-- Reviewed source baseline: 92b8ca971e175e6fea6dca6b30d07d62dc96cced
+- Verified state date: 2026-12-22T22:27:30.198Z
+- Reviewed source baseline: 11370e8957ecd7ecd21a8f416e307c4e2fc5582f
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

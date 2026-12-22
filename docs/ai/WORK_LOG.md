@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Versioned dish-photo proposal
+
+From protected staging a82161c6dab7947917797b760b5bb39f368fcfd1, QA2 verified Admin draft save/restore, invalid values, MFA, receipt retries and historical version preservation. Code candidate 11370e8957ecd7ecd21a8f416e307c4e2fc5582f; exact five blobs match the patch. The attempted enforcement design was withdrawn: rolled-back Storage authorization probes cannot serve as durable upload intents. No production, hosted storage or published plan mutations.
+
 ## 23 December · Separate owner Offers and Promotions
 
 Based on `cad4221ad37bb1d186525e42a190019b0070b7a6`. QA 2 generated and verified a patch; the eight committed blob hashes matched the exact patch. Local tests (61) and disposable PostgreSQL verified independent selections, legacy retry and preserved draft history and published version; owner navigation used real navigation with panel stubs. Full hosted signed-in acceptance is not claimed. Candidate `92b8ca971e175e6fea6dca6b30d07d62dc96cced` in PR #284; no migration applied and no deployment.
