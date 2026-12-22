@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { draftFields, emptyPackageDraft, fromPackageVersion, parseDraftCatalog, validDraftReceipt,
+import { analyticsDraftLabel, analyticsDraftOptions, parseAnalyticsDraftLevel, draftFields, emptyPackageDraft, fromPackageVersion, parseDraftCatalog, validDraftReceipt,
   type DraftCatalog, type PackageDraftInput, type PackageVersion } from '../../lib/operatorPackageDrafts';
 
 import { checklistMatches, packageFeatureOptions, type PackageFeature } from '../../lib/packageChecklist';
@@ -8,6 +8,7 @@ import { checklistMatches, packageFeatureOptions, type PackageFeature } from '..
 const control = 'min-h-11 w-full rounded-lg border border-current/25 bg-transparent px-3 py-2 disabled:opacity-55';
 const action = 'min-h-11 rounded-lg border border-current/25 px-3 py-2 font-semibold disabled:opacity-55';
 const money = new Intl.NumberFormat('en-PK', { style: 'currency', currency: 'PKR', currencyDisplay: 'code' });
+const checklistOptions = packageFeatureOptions.filter(([key]) => key !== 'analytics');
 const fields = [
   ['code', 'Package code', 'text', 40], ['name', 'Package name', 'text', 80], ['monthly', 'Proposed monthly price (PKR)', 'decimal', 11],
   ['setup', 'Proposed setup price (PKR)', 'decimal', 11], ['model', 'Proposed model price (PKR)', 'decimal', 11],
@@ -21,6 +22,8 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
   const [base, setBase] = useState<PackageVersion | null>(null);
   const [input, setInput] = useState<PackageDraftInput>(emptyPackageDraft);
   const [checklist, setChecklist] = useState<PackageFeature[]>([]);
+  const analyticsSelection = input.analyticsLevel ?? (base ? '' : 'none');
+  const selectedFeatures = checklist.filter(key => key !== 'analytics').length;
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState('');
   const [error, setError] = useState('');
@@ -78,6 +81,9 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
     if ('error' in fields && fields.error) { setError(fields.error); return; }
     if (!fields.args) return;
     const args = fields.args;
+    const analyticsLevel = parseAnalyticsDraftLevel(analyticsSelection);
+    if (analyticsLevel === undefined) { setError('Choose a valid Analytics proposal.'); return; }
+    const savedChecklist = analyticsLevel === null ? checklist : checklist.filter(key => key !== 'analytics');
     if (!base && data?.latest.some(row => row.code === args.p_code)) {
       setError('This package code already exists. Choose the package to create a new version.');
       return;
@@ -88,8 +94,8 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
     const timer = setTimeout(() => controller.abort(), 10000);
     try {
       const token = request.current ?? (request.current = crypto.randomUUID());
-      const { data: receipt, error: failure } = await client.rpc('create_operator_package_draft_v3', {
-        ...args, p_checklist: checklist, p_base: base?.id ?? null, p_request: token,
+      const { data: receipt, error: failure } = await client.rpc('create_operator_package_draft_v4', {
+        ...args, p_analytics_level: analyticsLevel, p_checklist: savedChecklist, p_base: base?.id ?? null, p_request: token,
       }).abortSignal(controller.signal);
       if (!current.current) return;
       if (failure?.code === '42501') { setData(null); setLoadState('denied'); return; }
@@ -99,7 +105,7 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
         reload();
         return;
       }
-      if (failure || !validDraftReceipt(receipt) || receipt.dish_photo_limit !== args.p_photo_limit || !checklistMatches(receipt.package_checklist, checklist) || receipt.code !== args.p_code || receipt.version !== (base?.version ?? 0) + 1) throw failure ?? new Error('Invalid draft receipt');
+      if (failure || !validDraftReceipt(receipt) || receipt.dish_photo_limit !== args.p_photo_limit || receipt.analytics_level !== analyticsLevel || !checklistMatches(receipt.package_checklist, savedChecklist) || receipt.code !== args.p_code || receipt.version !== (base?.version ?? 0) + 1) throw failure ?? new Error('Invalid draft receipt');
       setResult('Saved ' + receipt.code + ' v' + receipt.version + ' as an unpublished draft.');
       setBase(null); setInput(emptyPackageDraft); setChecklist([]); request.current = null;
       reload();
@@ -139,6 +145,13 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
         </div>
         <fieldset className="rounded-lg border border-current/20 p-3">
           <legend className="px-1 font-semibold">Proposed package features</legend>
+          <label className="my-2 block text-sm">Analytics
+            <select className={control} value={analyticsSelection} onChange={event => edit('analyticsLevel', event.target.value)}>
+              {base && base.analytics_level == null && <option value="">{analyticsDraftLabel(base)}</option>}
+              {analyticsDraftOptions.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select>
+          </label>
+          {base && <p className="text-xs">Previous Analytics proposal: {analyticsDraftLabel(base)}</p>}
           <label className="my-2 block text-sm">Proposed photos per dish (cover included)
             <select className={control} value={input.photoLimit ?? ''} onChange={event => edit('photoLimit', event.target.value)}>
               <option value="">Unset</option>
@@ -150,15 +163,15 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
           <p className="text-sm">Select what this version should include. These choices are saved for review and do not turn features on or off.</p>
           {base && base.package_checklist == null && <p className="mt-1 text-sm">The previous version has no checklist. Unchecked does not describe its current access.</p>}
           <div className="mt-2 grid gap-x-3 sm:grid-cols-2">
-            {packageFeatureOptions.map(([key, label]) => <label key={key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+            {checklistOptions.map(([key, label]) => <label key={key} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
               <input type="checkbox" checked={checklist.includes(key)} onChange={event => toggleFeature(key, event.target.checked)} />
               {label}
             </label>)}
           </div>
-          <p className="mt-1 text-sm" role="status">{checklist.length} of {packageFeatureOptions.length} features selected.</p>
+          <p className="mt-1 text-sm" role="status">{selectedFeatures} of {checklistOptions.length} other features selected.</p>
           {base?.package_checklist != null && <dl className="mt-2 space-y-1 text-sm">
-            <div><dt className="inline font-semibold">Added: </dt><dd className="inline">{packageFeatureOptions.filter(([key]) => checklist.includes(key) && !base.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None'}</dd></div>
-            <div><dt className="inline font-semibold">Removed: </dt><dd className="inline">{packageFeatureOptions.filter(([key]) => !checklist.includes(key) && base.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None'}</dd></div>
+            <div><dt className="inline font-semibold">Added: </dt><dd className="inline">{checklistOptions.filter(([key]) => checklist.includes(key) && !base.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None'}</dd></div>
+            <div><dt className="inline font-semibold">Removed: </dt><dd className="inline">{checklistOptions.filter(([key]) => !checklist.includes(key) && base.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None'}</dd></div>
           </dl>}
         </fieldset>
         <label className="block text-sm">Audit reason (required)
@@ -176,8 +189,9 @@ export default function AdminPackageBuilder({ client }: { client: SupabaseClient
           <strong>{row.name} · v{row.version} · Draft</strong>
           <p>{row.code} · {money.format(row.monthly_price_paisa / 100)}/month · {row.dish_limit} dishes · {row.ar_limit} AR</p>
           <p>Setup: {money.format(row.setup_price_paisa / 100)} · Model: {money.format(row.standard_model_price_paisa / 100)}</p>
+          <p>Proposed Analytics: {analyticsDraftLabel(row)}</p>
           <p>Proposed photos per dish: {row.dish_photo_limit ?? 'Unset'}</p>
-          <p>Proposed features: {row.package_checklist == null ? 'Not configured' : packageFeatureOptions.filter(([key]) => row.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None selected'}</p>
+          <p>Proposed features: {row.package_checklist == null ? 'Not configured' : checklistOptions.filter(([key]) => row.package_checklist?.includes(key)).map(([, label]) => label).join(', ') || 'None selected'}</p>
           <p>Reason: {row.reason}</p>
         </li>
       ))}</ul>}

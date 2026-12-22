@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { draftFields, emptyPackageDraft, fromPackageVersion, parseDraftCatalog, validDraftReceipt } from './operatorPackageDrafts';
+import { analyticsDraftLabel, parseAnalyticsDraftLevel, draftFields, emptyPackageDraft, fromPackageVersion, parseDraftCatalog, validDraftReceipt } from './operatorPackageDrafts';
 
 const valid = { ...emptyPackageDraft, code:' TEST_1 ', name:'Example package', monthly:'123.45', dishes:'10', ar:'2', reason:'Operator trial' };
 const row = { id:'a0000000-0000-0000-0000-000000000001', code:'test_1', version:1, name:'Example package',
@@ -21,5 +21,30 @@ describe('package draft records', () => {
     expect(() => parseDraftCatalog({ latest:[{ ...row, dish_limit:'999' }], history:[] })).toThrow();
     expect(() => parseDraftCatalog({ latest:[], history:[row] })).toThrow();
     expect(parseDraftCatalog({ latest:[row], history:[] }).latest).toEqual([row]);
+  });
+});
+
+describe('draft Analytics levels', () => {
+  it.each(['none','limited','full'] as const)('round trips %s without affecting photo limits', level => {
+    const version = { ...row, analytics_level: level, dish_photo_limit: 3 as const };
+    expect(parseAnalyticsDraftLevel(level)).toBe(level);
+    expect(fromPackageVersion(parseDraftCatalog({ latest:[version], history:[] }).latest[0])).toMatchObject({
+      analyticsLevel: level, photoLimit: '3', reason: '',
+    });
+  });
+  it('distinguishes explicit None from a historical checkbox or boolean', () => {
+    expect(parseAnalyticsDraftLevel('')).toBeNull();
+    expect(analyticsDraftLabel({ analytics_level:'none' })).toBe('None (Menu)');
+    expect(analyticsDraftLabel({ package_checklist:['analytics'] })).toMatch(/unspecified.*selected/);
+    expect(analyticsDraftLabel({ package_checklist:[] })).toMatch(/unspecified.*unchecked/);
+    expect(analyticsDraftLabel({ legacy_analytics_flag:true })).toMatch(/unspecified.*flag on/);
+    expect(analyticsDraftLabel({ legacy_analytics_flag:false })).toMatch(/unspecified.*flag off/);
+    expect(fromPackageVersion({ ...row, package_checklist:['analytics'] }).analyticsLevel).toBeUndefined();
+  });
+  it('rejects an unexpected selector or catalog value', () => {
+    for (const value of ['overview', 'Limited', true, 1]) {
+      expect(parseAnalyticsDraftLevel(value)).toBeUndefined();
+      expect(() => parseDraftCatalog({ latest:[{ ...row, analytics_level:value }], history:[] })).toThrow();
+    }
   });
 });
