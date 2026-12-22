@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-22T22:27:30.198Z",
+  "updatedAt": "2026-12-22T22:44:58.539Z",
   "source": {
-    "commit": "11370e8957ecd7ecd21a8f416e307c4e2fc5582f",
-    "description": "Admin-only candidate for proposed dish-photo caps. Exact QA patch blobs verified, eleven unit tests and disposable PostgreSQL passed; Admin synthetic form verified. Runtime media enforcement blocked on upload-intent lifecycle. No hosted migration, deployment or activation."
+    "commit": "990cc684b2eaedbbe100c367200b1fa1c6915b12",
+    "description": "Admin-only draft Analytics scope selector; exact six QA patch blobs verified. Twenty focused tests, disposable PGlite, synthetic Admin passed. Full CI and hosted acceptance pending. Photo control #285 staged; enforcement deferred."
   },
   "release": {
     "candidateCommit": "0dc4e5fb229caf4ecd5789dde9e62e4262801003",
@@ -69,7 +69,8 @@
     "docs/ai/evidence/2026-12-01-m4-loyalty-duplicate-guard.json",
     "docs/ai/evidence/2026-12-04-staging-order-recovery.json",
     "docs/ai/evidence/2026-12-23-offers-promotions-candidate.json",
-    "docs/ai/evidence/2026-12-23-dish-photo-proposal.json"
+    "docs/ai/evidence/2026-12-23-dish-photo-proposal.json",
+    "docs/ai/evidence/2026-12-23-analytics-proposal.json"
   ],
   "environments": [
     {

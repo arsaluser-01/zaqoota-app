@@ -1,3 +1,7 @@
+## 23 December · Analytics access proposal
+
+Require exact Application/Handoff CI, additive migration preflight, and approval for protected staging only. Verify signed-in Admin dropdown and legacy state without saving real packages. Runtime Analytics gating and package publishing are separate; do not activate. Photo enforcement remains deferred with Docker off. See [handoff](PACKAGE_DRAFT_ANALYTICS_HANDOFF.md).
+
 ## 23 December · Versioned dish-photo proposal
 
 Require exact CI, compare the additive draft migration with the current staging RPCs, and founder approval before staging. Verify Admin form without saving real drafts. Separately prove the committed upload-intent lifecycle against a disposable Storage instance with concurrency, expiry, and lost-response tests; no enforcement or existing photo cleanup until safe. See [handoff](DISH_PHOTO_DRAFT_HANDOFF.md).
