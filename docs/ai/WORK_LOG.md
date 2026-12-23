@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Owner Analytics V2
+
+Founder authorized Analytics V2 implementation and protected staging deployment. Exact base e2af8095417ecb3dbe6c6c7167606da3821b3c62. New read-only owner/admin RPC uses explicit tenant joins, fixed search_path, bounded report and rows, previous period and current Karachi day. Anonymous, waiter and cross-tenant calls denied in PGlite. Real SQL result validated through 17 presentation views, formula-safe CSV and synthetic mounted React navigation. Real owner browser and CI remain pending. No package access changes. See [handoff](OWNER_ANALYTICS_V2_HANDOFF.md).
+
 ## 23 December · Analytics access proposal
 
 From protected staging 626b15944f839428547a0dea8c03faf6909a7005, QA2 verified explicit None/Limited/Full, legacy state, history, comparison, restoration, lost receipt/retry, MFA and photo proposal preservation. Code candidate 990cc684b2eaedbbe100c367200b1fa1c6915b12; six exact patch blobs verified, twenty focused tests and disposable PGlite and synthetic Admin checks passed. #285 deployment 06f6c69b-59f3-407c-a156-72cfc25abab5 verified and signed-in Admin selector inspected; protected staging only. No plan activation, hosted migration for Analytics, or production changes.
