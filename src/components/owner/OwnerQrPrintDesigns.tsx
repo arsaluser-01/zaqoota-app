@@ -4,7 +4,7 @@ import daavaroLogoUrl from '../../assets/daavaro-y2h-print.svg?inline';
 import { getLogoUrl } from '../../lib/supabase';
 import type { OwnerRestaurant } from '../../types/owner';
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
-import { qrPrintFilename, qrPrintLayout, qrPrintPdf, renderQrPrint, type QrPrintFormat } from '../../lib/qrPrintDesign';
+import { qrPrintFilename, qrPrintLayout, qrPrintPdf, renderQrPrint, type QrPrintFormat, type QrPrintLanguage } from '../../lib/qrPrintDesign';
 
 const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-current/25 px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
 const formats: { id: QrPrintFormat; name: string; note: string }[] = [
@@ -17,6 +17,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
   const [brand,setBrand] = useState<HTMLImageElement | null>(null);
   const [brandFailed,setBrandFailed] = useState(false);
   const [format,setFormat] = useState<QrPrintFormat>('card');
+  const [language,setLanguage] = useState<QrPrintLanguage>('english');
   const [logoResult,setLogoResult] = useState<{ source: string; image: HTMLImageElement | null }>();
   const [preview,setPreview] = useState<{ key: string; image: string | null }>();
   const [exporting,setExporting] = useState(false);
@@ -26,9 +27,9 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
   const waitingForLogo = !!logoSource && logoResult?.source !== logoSource;
   const image = logoResult?.source === logoSource ? logoResult.image : null;
   const design = useMemo(() => ({
-    restaurant: restaurant.name, table, url: buildPublicMenuUrl(restaurant.public_code, table), format, logo: image, brand,
-  }), [restaurant.name,restaurant.public_code,table,format,image,brand]);
-  const key = JSON.stringify([design.url, design.restaurant, format, image ? logoSource : '', waitingForLogo, !!brand]);
+    restaurant: restaurant.name, table, url: buildPublicMenuUrl(restaurant.public_code, table), format, language, logo: image, brand,
+  }), [restaurant.name,restaurant.public_code,table,format,language,image,brand]);
+  const key = JSON.stringify([design.url, design.restaurant, format, language, image ? logoSource : '', waitingForLogo, !!brand]);
   const currentPreview = preview?.key === key ? preview : undefined;
 
   useEffect(() => {
@@ -75,7 +76,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
       const href = URL.createObjectURL(pdf);
       const link = document.createElement('a');
       link.href = href;
-      link.download = qrPrintFilename(restaurant.public_code, table, format);
+      link.download = qrPrintFilename(restaurant.public_code, table, format, language);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -89,7 +90,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
     <div className="flex items-start gap-3">
       <Printer className="mt-1 size-5 shrink-0" aria-hidden="true" />
       <div><h2 id="qr-print-heading" className="font-heading text-xl font-extrabold">Print designs</h2>
-      <p className="text-sm">Ready-to-print, bilingual table cards and foldable stands, with your restaurant branding and the Daavaro endorsement.</p></div>
+      <p className="text-sm">Ready-to-print table cards and foldable stands, with your restaurant branding and the Daavaro endorsement.</p></div>
     </div>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)]">
       <div className="space-y-4">
@@ -99,6 +100,15 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
             className="mt-1 block min-h-11 w-full rounded-xl border border-current/25 px-3 text-sm" placeholder="Example: 4 or Patio 2" />
         </label>
         <p className="text-xs">Use the exact label of an existing table.</p>
+        <label className="block text-sm font-semibold">Print language
+          <select value={language} disabled={exporting}
+            onChange={event=>{setLanguage(event.target.value as QrPrintLanguage);setMessage('');}}
+            className="mt-1 block min-h-11 w-full rounded-xl border border-current/25 bg-transparent px-3 text-sm">
+            <option value="english">English only</option>
+            <option value="bilingual">English + Urdu</option>
+          </select>
+        </label>
+        <p className="text-xs">Applies to both print designs. Restaurant name and the QR destination remain unchanged.</p>
         <fieldset disabled={exporting} className="space-y-1.5">
           <legend className="mb-1 text-sm font-semibold">Choose a design</legend>
           {formats.map(f => <label className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border p-3 ${format===f.id?'border-[#97600F] bg-[#F6C66A]/15':'border-current/20'}`} key={f.id}>
@@ -121,7 +131,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
       </div>
       <div className="rounded-2xl border border-current/15 bg-current/5 p-3 text-center" aria-label="Print design preview">
         {currentPreview?.image ? <img src={currentPreview.image} className="mx-auto max-h-[29rem] max-w-full object-contain shadow-sm"
-          alt={`${format==='card'?'Table card':'Two-sided table stand'} print layout for ${restaurant.name}, table ${table}`}/>
+          alt={`${format==='card'?'Table card':'Two-sided table stand'} print layout for ${restaurant.name}, table ${table}, ${language==='bilingual'?'English and Urdu':'English only'}`}/>
           : <p role="status" className="p-6 text-sm">{!table?'Enter a table label to preview the design.':brandFailed?'Brand artwork unavailable.':currentPreview?'Could not generate a preview for this design.':'Preparing print preview…'}</p>}
       </div>
     </div>

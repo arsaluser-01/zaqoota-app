@@ -1,7 +1,8 @@
 import QRCode from 'qrcode';
 
 export type QrPrintFormat = 'card' | 'stand';
-type Design = { restaurant: string; table: string; url: string; format: QrPrintFormat; logo?: HTMLImageElement | null; brand: HTMLImageElement; };
+export type QrPrintLanguage = 'english' | 'bilingual';
+type Design = { restaurant: string; table: string; url: string; format: QrPrintFormat; language: QrPrintLanguage; logo?: HTMLImageElement | null; brand: HTMLImageElement; };
 const point = (mm: number) => (mm * 72 / 25.4).toFixed(3);
 const ink = '#152e2b', amber = '#f6c66a', cream = '#f8f3e8';
 
@@ -62,6 +63,12 @@ function drawQr(ctx: CanvasRenderingContext2D, code: ReturnType<typeof QRCode.cr
 }
 
 // The endorsement is a small, separate lockup; the restaurant is always the primary identity.
+export function qrPrintLanguageCopy(language: QrPrintLanguage) {
+  return language === 'bilingual'
+    ? { subtitle: 'مینو دیکھنے کے لیے اسکین کریں', direction: 'rtl' as const }
+    : { subtitle: 'Explore our digital menu', direction: 'ltr' as const };
+}
+
 export function qrPrintFaceLayout(height: number) {
   const card = height > 100;
   const header = card ? 24 : 21;
@@ -90,24 +97,25 @@ function drawFace(ctx: CanvasRenderingContext2D, d: Design, code: ReturnType<typ
     nameCenter = (26+w-6)/2;
     nameWidth = w-32;
   }
-  text(ctx,d.restaurant,nameCenter,header/2,nameWidth,5.7,'#fff9ee',800,2);
-  text(ctx,'Scan to view menu',w/2,cta,w-12,4.8,ink,800);
-  // Natural RTL shaping in browser canvas, without forcing Latin glyph order.
+  text(ctx,d.restaurant,nameCenter,header/2,nameWidth,6.0,'#fff9ee',800,2);
+  text(ctx,'Scan to view menu',w/2,cta,w-12,5.1,ink,800);
+  const subtitle = qrPrintLanguageCopy(d.language);
+  // Keep direction limited to the subtitle so table labels and the logo stay stable.
   ctx.save();
-  ctx.direction = 'rtl';
-  text(ctx,'مینو دیکھنے کے لیے اسکین کریں',w/2,cta+6,w-12,3.3,ink,600);
+  ctx.direction = subtitle.direction;
+  text(ctx,subtitle.subtitle,w/2,cta+6,w-12,d.language==='bilingual'?3.5:3.2,ink,d.language==='bilingual'?600:500);
   ctx.restore();
   const label = /^table\s/i.test(d.table) ? d.table : `Table ${d.table}`;
   ctx.fillStyle = amber;
   ctx.beginPath();
   ctx.roundRect(10,labelY-3.7,w-20,7.4,3.7);
   ctx.fill();
-  text(ctx,label,w/2,labelY,w-24,3.7,ink,750);
+  text(ctx,label,w/2,labelY,w-24,4.2,ink,750);
   drawQr(ctx,code,(w-qrSize)/2,qrY,qrSize);
   // Use the exact approved Daavaro Y2H logo asset, not a retyped wordmark.
   const brandWidth=29;
   const brandHeight=brandWidth*d.brand.naturalHeight/d.brand.naturalWidth;
-  text(ctx,'Powered by',w/2-16,footerY,21,2.6,'#455b51',500);
+  text(ctx,'Powered by',w/2-16,footerY,21,2.8,'#455b51',500);
   ctx.drawImage(d.brand,w/2-3,footerY-brandHeight/2,brandWidth,brandHeight);
 }
 export function renderQrPrint(d: Design, dpi = 100): HTMLCanvasElement {
@@ -184,7 +192,7 @@ export async function qrPrintPdf(canvas: HTMLCanvasElement, format: QrPrintForma
   return new Blob([out.buffer],{type:'application/pdf'});
 }
 
-export function qrPrintFilename(code: string, table: string, format: QrPrintFormat) {
+export function qrPrintFilename(code: string, table: string, format: QrPrintFormat, language?: QrPrintLanguage) {
   const slug = (value: string, fallback: string) => value.trim().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,64) || fallback;
-  return `${slug(code,'restaurant')}-table-${slug(table,'qr')}-${format}.pdf`;
+  return `${slug(code,'restaurant')}-table-${slug(table,'qr')}-${format}${language ? (language === 'bilingual' ? '-en-ur' : '-en') : ''}.pdf`;
 }

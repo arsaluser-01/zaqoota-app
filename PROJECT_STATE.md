@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Owner printable QR language selection
+
+Print designs now default to English only and optionally render English + Urdu independently on both card and foldable stand. Improved text prominence and language-specific file names; original QR destination, table label, approved Daavaro SVG, and physical dimensions are preserved. Eight local targeted tests and mounted Chromium downloads for all four combinations passed; six independently raster-decoded faces returned the same reserved, non-live Table 1 URL. Hosted/physical print acceptance pending. Source candidate rebased on #293; QR source unchanged by #293. See [QR language handoff](docs/ai/QR_PRINT_LANGUAGE_HANDOFF.md).
+
 ## 23 December · Explicit Analytics entitlements · Publish, Assign and owner access
 
 Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Actual Admin publication/assignment flows and Owner None/Limited/Full screens wired. Disposable exact-base PGlite, mounted Admin flows, all 17 full views/limited Print, downgrade guard and 18 parser/regression tests passed. Exact integration CI and separately approved protected staging still required. No activation, billing or hosted DB changes. See [backend handoff](docs/ai/ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
