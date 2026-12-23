@@ -1,8 +1,8 @@
 # Zaqoota project state
 
-## 23 December · Analytics entitlements backend candidate (not deployable alone)
+## 23 December · Explicit Analytics entitlements · Publish, Assign and owner access
 
-Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Isolated PGlite exact-base core fixture passed; Admin/Owner frontend integration and exact CI remain required. No activation, billing or hosted DB changes. See [backend handoff](docs/ai/ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
+Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Actual Admin publication/assignment flows and Owner None/Limited/Full screens wired. Disposable exact-base PGlite, mounted Admin flows, all 17 full views/limited Print, downgrade guard and 18 parser/regression tests passed. Exact integration CI and separately approved protected staging still required. No activation, billing or hosted DB changes. See [backend handoff](docs/ai/ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
 
 ## 23 December · Branded printable table QR designs
 

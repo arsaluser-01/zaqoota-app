@@ -42,6 +42,53 @@ export function parseAnalyticsV2(raw:unknown,restaurantId:string,days:Days,end:s
   const timing=(v:unknown):Timing=>{const z=object(v);const nullable=(n:unknown)=>n===null?null:number(n);return {median_confirm:nullable(z.median_confirm),median_serve:nullable(z.median_serve),p90_serve:nullable(z.p90_serve)}};
   return {timing:timing(x.timing),prior_timing:timing(x.prior_timing),restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:'Asia/Karachi',generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns,team:{confirmers:number(t.confirmers,true),servers:number(t.servers,true),responders:number(t.responders,true)},promotions,visit_explorer:visits,recent_activity:recent,rating_dimensions:dimensions};
 }
+
+export const overviewMetricKeys=['batches','served','cancelled','submitted','confirmed','order_value_pkr','attested_minor'] as const;
+export type OverviewMetricKey=typeof overviewMetricKeys[number];
+export type OverviewDaily=Record<OverviewMetricKey,number>&{day:string};
+export type OverviewReport=Pick<Report,'restaurant_id'|'days'|'start_date'|'end_date'|'previous_start'|'time_zone'|'generated_at'|'today_included'>&{daily:OverviewDaily[];breakdowns:Pick<Report['breakdowns'],'hours'|'items'|'tables'>};
+const exactKeys=(x:Record<string,unknown>,keys:readonly string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
+export function parseAnalyticsOverview(raw:unknown,restaurantId:string,days:Days,end:string):OverviewReport{
+ const x=object(raw);
+ if(!exactKeys(x,['restaurant_id','days','start_date','end_date','previous_start','time_zone','generated_at','today_included','daily','breakdowns'])||x.restaurant_id!==restaurantId||x.days!==days||x.time_zone!=='Asia/Karachi'||typeof x.today_included!=='boolean')throw Error('Mismatched Overview report');
+ const start=date(x.start_date),last=date(x.end_date),previous=date(x.previous_start);
+ if(last!==end||start!==plusDays(last,1-days)||previous!==plusDays(start,-days))throw Error('Mismatched dates');
+ const daily=rows(x.daily,2*days).map((raw,i)=>{
+  const r=object(raw),day=date(r.day);if(!exactKeys(r,['day',...overviewMetricKeys])||day!==plusDays(previous,i))throw Error('Invalid Overview bucket');
+  const counts=Object.fromEntries(overviewMetricKeys.map(k=>[k,number(r[k],k!=='order_value_pkr')])) as Record<OverviewMetricKey,number>;
+  if(counts.batches!==counts.served+counts.cancelled+counts.submitted+counts.confirmed)throw Error('Inconsistent Overview counts');
+  return {day,...counts};
+ });
+ if(daily.length!==2*days)throw Error('Incomplete Overview dates');
+ const rawBreakdowns=object(x.breakdowns);if(!exactKeys(rawBreakdowns,['hours','items','tables']))throw Error('Invalid Overview breakdown');
+ const breakdowns=Object.fromEntries(['hours','items','tables'].map(k=>[k,rows(rawBreakdowns[k],30).map(p=>{const value=object(p);if(!exactKeys(value,['label','value']))throw Error('Invalid Overview group');return {label:str(value.label,400),value:number(value.value,true)}})])) as OverviewReport['breakdowns'];
+ return {restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:'Asia/Karachi',generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns};
+}
+export async function fetchAnalyticsOverview(restaurantId:string,days:Days,end:string,signal:AbortSignal){
+ const {supabase}=await import('./supabase');if(!supabase)throw Error('Analytics unavailable');
+ const {data,error}=await supabase.rpc('get_owner_analytics_overview',{p_restaurant:restaurantId,p_days:days,p_end:end}).abortSignal(signal);
+ if(error)throw Error(error.code==='42501'?'You do not have access to Analytics Overview.':'Overview could not be loaded.');
+ return parseAnalyticsOverview(data,restaurantId,days,end);
+}
+export function overviewReportView(report:OverviewReport):View{
+ const now=report.daily.slice(report.days),before=report.daily.slice(0,report.days);
+ const sum=(rows:OverviewDaily[],key:OverviewMetricKey)=>rows.reduce((acc,r)=>acc+r[key],0);
+ const m=(label:string,key:OverviewMetricKey,unit:Measure['unit']='count',scale=1):Measure=>({label,value:sum(now,key)/scale,previous:sum(before,key)/scale,unit});
+ return {metrics:[m('Recorded order value','order_value_pkr','PKR'),m('Order batches','batches'),m('Served batches','served'),m('Staff-attested bill value','attested_minor','PKR',100)],
+ charts:[
+ {title:'Order performance over time',unit:'PKR',style:'line',points:now.map(r=>({label:r.day,value:r.order_value_pkr})),prior:before.map(r=>({label:r.day,value:r.order_value_pkr}))},
+ {title:'Current batch status',unit:'count',style:'donut',points:([{label:'Awaiting confirmation',key:'submitted'},{label:'Confirmed',key:'confirmed'},{label:'Served',key:'served'},{label:'Cancelled',key:'cancelled'}] as const).map(k=>({label:k.label,value:sum(now,k.key)}))},
+ {title:'Demand by hour',unit:'count',style:'heat',points:Array.from({length:24},(_,i)=>{const label=String(i).padStart(2,'0')+':00';return {label,value:report.breakdowns.hours.find(p=>p.label===label)?.value??0}})},
+ {title:'Most ordered dishes',unit:'count',points:report.breakdowns.items}],
+ note:'Counts refer to records in Daavaro, not cash in the POS. Bill values are recorded amounts; order statuses show the current state of batches created in the selected period.'};
+}
+export function analyticsOverviewCsv(report:OverviewReport){
+ const view=overviewReportView(report),all:unknown[][]=[['Report','overview'],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,'Asia/Karachi'],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
+ for(const chart of view.charts)all.push([],['Chart',chart.title],['Label','Value','Unit'],...chart.points.map(p=>[p.label,p.value,chart.unit]));
+ all.push([],['Table','Visits opened'],...report.breakdowns.tables.slice(0,5).map(x=>[x.label,x.value]));
+ return all.map(row=>row.map(csvField).join(',')).join('\r\n');
+}
+
 export function localToday(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function currentRows(report:Report){return report.daily.slice(report.days)}
 export function previousRows(report:Report){return report.daily.slice(0,report.days)}
@@ -78,7 +125,7 @@ export function reportView(report:Report,id:ReportId):View{
   const common='Counts refer to records in Daavaro, not cash in the POS. ';
   const statuses=mix('Current batch status',[{label:'Awaiting confirmation',key:'submitted'},{label:'Confirmed',key:'confirmed'},{label:'Served',key:'served'},{label:'Cancelled',key:'cancelled'}]);
   switch(id){
-    case 'overview':return {metrics:[m('Recorded order value','order_value_pkr','PKR'),m('Order batches','batches'),m('Served batches','served'),m('Staff-attested bill value','attested_minor','PKR',100)],charts:[trend('Order performance over time','order_value_pkr','PKR'),statuses,heat,rank('Most ordered dishes','items')],note:common+'Bill values are recorded amounts; order statuses show the current state of batches created in the selected period.'};
+    case 'overview':return overviewReportView(report);
     case 'bills':return {metrics:[m('Recorded order value','order_value_pkr','PKR'),m('Billed total','bill_minor','PKR',100),m('Staff-confirmed value','attested_minor','PKR',100),m('Recorded tax','tax_minor','PKR',100)],charts:[trend('Daily recorded order value','order_value_pkr','PKR'),rank('Billed value breakdown','bill_mix','PKR','donut')],note:'Staff attestation is not independently verified payment, bank settlement, official receipts or POS revenue. The bill and payment cohorts use different dates.'};
     case 'visits':return {metrics:[m('All orders','batches'),m('Served','served'),m('Cancelled','cancelled'),{label:'Open orders',value:total(now,'submitted')+total(now,'confirmed'),previous:total(before,'submitted')+total(before,'confirmed'),unit:'count'}],charts:[{...trend('Orders by day','batches'),style:'line',prior:before.map(r=>({label:r.day,value:r.batches}))},{...statuses,title:'Status mix',style:'donut'}],note:'Orders are recorded batches, grouped by creation date. Status is current; historical line values are not POS payments. Order numbers repeat across visits, so table and time distinguish each order.',detail:'orders'};
     case 'cancellations':return {metrics:[m('Cancelled batches','cancelled'),avg('Cancellation share','cancelled','batches','percent',100),m('Excluded order value','cancelled_value_pkr','PKR'),],charts:[trend('Cancelled batches by creation date','cancelled'),rank('Cancellation reasons','cancellation_reasons','count','donut')],note:'Cancelled batches are not refunded payments; status is current for the creation-date cohort. Review operational activity for recorded events.'};
@@ -100,6 +147,7 @@ export function reportView(report:Report,id:ReportId):View{
 // Quote every CSV field and neutralize spreadsheet formulas, including leading whitespace.
 export function csvField(value:unknown):string{let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 export function analyticsCsv(report:Report,id:ReportId){
+  if(id==='overview')return analyticsOverviewCsv(report);
   const view=reportView(report,id);const rows:unknown[][]=[['Report',id],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,'Asia/Karachi'],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
   for(const chart of view.charts){rows.push([],['Chart',chart.title],['Label','Value','Unit'],...chart.points.map(p=>[p.label,p.value,chart.unit]))}
   if(id==='tables')rows.push([],['Table','Visits opened'],...report.breakdowns.tables.map(v=>[v.label,v.value]));

@@ -1,6 +1,7 @@
 type Client = { rpc: (name: string, args: any) => PromiseLike<{ data: any; error: any }> };
 export type OperatorCommand =
   | 'operator_assign_package'
+  | 'operator_assign_analytics_package'
   | 'operator_create_charge'
   | 'operator_record_payment'
   | 'operator_verify_payment'
@@ -34,7 +35,7 @@ export async function submitOperatorRequest(
     const message =
       error.code === '42501'
         ? 'Operator access requires a fresh MFA sign-in.'
-        : ['23514', '22023', '23503', '23505', 'P0002'].includes(error.code)
+        : ['23514', '22023', '23503', '23505', 'P0002','40001'].includes(error.code)
           ? error.message
           : 'The result could not be confirmed. Retry this same request before creating another.';
     throw Object.assign(Error(message), { code: error.code });

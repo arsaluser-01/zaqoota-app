@@ -826,7 +826,7 @@ export default function AdminPortal() {
               </p>
             )}
           </section>
-          {supabase && <AdminPackageBuilder client={supabase} />}
+          {supabase && <AdminPackageBuilder client={supabase} onPublished={()=>setPlanRetry(x=>x+1)} />}
         </>
       )}
     </AdminShell>

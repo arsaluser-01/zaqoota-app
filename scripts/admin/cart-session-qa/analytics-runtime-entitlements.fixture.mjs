@@ -98,7 +98,7 @@ create table zaqoota_traffic.engagement_coverage(singleton boolean,installed_at 
 insert into zaqoota_traffic.engagement_coverage values(true,now()-interval '10 days');
 insert into public.restaurants select unnest(array[${restaurants.map(r=>"'"+r+"'::uuid").join(',')}]);
 insert into public.restaurant_members select id,'${owner}','owner' from restaurants;
-insert into public.restaurant_members values('${restaurants[1]}','${waiter}','waiter'),('${restaurants[4]}','${foreign}','owner');
+insert into public.restaurant_members values('${restaurants[0]}','${waiter}','waiter'),('${restaurants[1]}','${waiter}','waiter'),('${restaurants[3]}','${waiter}','waiter'),('${restaurants[4]}','${foreign}','owner');
 insert into zaqoota_billing.plan_versions values('${legacy}','legacy',1,'Legacy',100000,0,0,10,0,'{}',now());
 insert into zaqoota_billing.legacy_access values('${restaurants[0]}');
 insert into zaqoota_billing.restaurant_subscriptions(restaurant_id,plan_version_id,starts_at,paid_until,status,billing_anchor_day) values('${restaurants[4]}','${legacy}',${startSql},now()+interval '10 days','active',1);
@@ -123,6 +123,7 @@ await db.exec(await migration('20261223170000_analytics_runtime_entitlements.sql
 // Legacy and unpublished proposals continue to access all previous report endpoints.
 await auth(owner);assert.equal((await mode(restaurants[0])).level,'legacy');
 for(let i=0;i<fullRpcs.length;i++)assert.equal((await full(restaurants[0],i)).restaurant_id,restaurants[0]);
+await auth(waiter);assert.equal((await full(restaurants[0],0)).restaurant_id,restaurants[0]);await denied(()=>full(restaurants[0],2));await auth(owner);
 await denied(()=>publish(0));await denied(()=>query('select public.get_operator_analytics_published_versions() r'));
 await auth(operator,true);
 await denied(()=>publish(0,190,'full'),'22023');const plans=[];
@@ -158,7 +159,7 @@ assert.deepEqual(Object.keys(ov.breakdowns).sort(),['hours','items','tables']);
 for(const row of ov.daily)assert.deepEqual(Object.keys(row).sort(),['day','batches','served','cancelled','submitted','confirmed','order_value_pkr','attested_minor'].sort());
 assert.equal(ov.daily.reduce((a,b)=>a+b.order_value_pkr,0),1000);
 for(let i=0;i<fullRpcs.length;i++)assert.equal((await full(restaurants[3],i)).restaurant_id,restaurants[3]);
-await auth(waiter);await denied(()=>overview(restaurants[1]));for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(restaurants[1],i));
+await auth(waiter);await denied(()=>overview(restaurants[3]));await denied(()=>full(restaurants[3],0));await denied(()=>overview(restaurants[1]));for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(restaurants[1],i));
 await auth(foreign);await denied(()=>overview(restaurants[2]));await denied(()=>full(restaurants[3],2));
 await auth(operator,true);assert.equal((await mode(restaurants[1])).level,'full');assert.ok(await full(restaurants[1],2));
 await auth(owner);await denied(()=>query('select zaqoota_billing.analytics_level($1) r',[restaurants[2]]));
@@ -171,5 +172,8 @@ await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set p
 await auth(owner);assert.equal((await mode(restaurants[2])).level,'limited');
 await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set suspension_scope='full' where restaurant_id='"+restaurants[2]+"'");
 await auth(owner);assert.equal((await mode(restaurants[2])).level,'none');
+// Direct synthetic corruption without an explicit receipt is fail-closed, not legacy.
+await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set plan_version_id='"+plans[2]+"' where restaurant_id='"+restaurants[4]+"'");await auth(owner);assert.equal((await mode(restaurants[4])).level,'none');await denied(()=>full(restaurants[4],2));
+await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set plan_version_id='"+legacy+"' where restaurant_id='"+restaurants[4]+"'");await auth(owner);assert.equal((await mode(restaurants[4])).level,'legacy');
 console.log('PASS: exact-base private cores and seven public RPCs; immutable publish, explicit assignment, replay, stale/role/tenant denial, pending/grace/expire/suspend, legacy unchanged, limited overview payload allowlist and positive order value.');
 }catch(e){console.error(e.code,e.message,e.query?.slice(0,100),e.where);throw new Error('Fixture failed');}finally{await db.close();}

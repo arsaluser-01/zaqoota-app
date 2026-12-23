@@ -4,6 +4,7 @@ import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { copyOwnerMenuLink } from './ownerMenuClipboard';
 import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
 import { OwnerAnalyticsV2 } from './OwnerAnalyticsV2';
+import { useOwnerAnalyticsAccess } from '../../lib/ownerAnalyticsAccess';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
 import { OwnerLoyaltySection } from './OwnerLoyaltySection';
 import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
@@ -222,6 +223,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const activeRestaurant = useMemo(() => {
     return memberships.find((m) => m.restaurant.id === selectedRestaurantId)?.restaurant;
   }, [memberships, selectedRestaurantId]);
+  const analyticsAccess=useOwnerAnalyticsAccess(activeRestaurant?.id);
   const canManageOrdering = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canImportMenu = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
   const canManageRecommendations = memberships.some(m => m.restaurant.id === selectedRestaurantId && m.membership.role === 'owner');
@@ -229,6 +231,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const activeOwnerTab = resolveOwnerDashboardTab(requestedOwnerTab, {
     canManageOrdering, canImportMenu, canManageRecommendations,
   });
+  useEffect(()=>{if(analyticsAccess.level==='none'&&requestedOwnerTab==='analytics')setActiveOwnerTab('overview');},[analyticsAccess.level,requestedOwnerTab]);
   useEffect(() => {
     if (requestedOwnerTab !== activeOwnerTab) setActiveOwnerTab(activeOwnerTab);
   }, [requestedOwnerTab, activeOwnerTab]);
@@ -766,7 +769,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 <span>Service Monitor</span>
               </button>}
 
-              <button
+              {analyticsAccess.level!=='none'&&<button
                 type="button"
                 onClick={() => setActiveOwnerTab('analytics')}
                 aria-current={activeOwnerTab === 'analytics' ? 'page' : undefined}
@@ -774,7 +777,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               >
                 <BarChart3 className="w-4 h-4 shrink-0" />
                 <span>Analytics</span>
-              </button>
+              </button>}
 
               <button
                 type="button"
@@ -964,7 +967,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <OwnerServiceMonitor key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />
             )}
 
-            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsV2 key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />}
+            {activeOwnerTab === 'analytics' && activeRestaurant && (analyticsAccess.level&&analyticsAccess.level!=='none'?<OwnerAnalyticsV2 key={activeRestaurant.id+':'+analyticsAccess.level} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} level={analyticsAccess.level} onAccessChanged={analyticsAccess.refresh}/>:<section className="p-4" role="status">{analyticsAccess.error?<><p>Analytics access could not be verified.</p><button type="button" onClick={analyticsAccess.refresh} className="underline">Retry access check</button></>:analyticsAccess.level==='none'?'Analytics is not included in this agreement.':'Checking Analytics access…'}</section>)}
 
             {activeOwnerTab === 'feedback' && activeRestaurant && (
               <OwnerFeedbackSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />

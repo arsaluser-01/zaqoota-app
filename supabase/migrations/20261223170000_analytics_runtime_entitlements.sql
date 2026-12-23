@@ -311,7 +311,7 @@ begin
   'restaurant_id',data->'restaurant_id','days',data->'days','start_date',data->'start_date','end_date',data->'end_date','previous_start',data->'previous_start',
   'time_zone',data->'time_zone','generated_at',data->'generated_at','today_included',data->'today_included',
   'daily',(select jsonb_agg(jsonb_build_object('day',d->'day','batches',d->'batches','served',d->'served','cancelled',d->'cancelled','submitted',d->'submitted','confirmed',d->'confirmed','order_value_pkr',d->'order_value_pkr','attested_minor',d->'attested_minor') order by i) from jsonb_array_elements(data->'daily') with ordinality as x(d,i)),
-  'breakdowns',jsonb_build_object('hours',data->'breakdowns'->'hours','items',data->'breakdowns'->'items','tables',data->'breakdowns'->'tables'));
+  'breakdowns',jsonb_build_object('hours',coalesce((select jsonb_agg(jsonb_build_object('label',b->'label','value',b->'value') order by i) from jsonb_array_elements(data->'breakdowns'->'hours') with ordinality as p(b,i)),'[]'::jsonb),'items',coalesce((select jsonb_agg(jsonb_build_object('label',b->'label','value',b->'value') order by i) from jsonb_array_elements(data->'breakdowns'->'items') with ordinality as p(b,i)),'[]'::jsonb),'tables',coalesce((select jsonb_agg(jsonb_build_object('label',b->'label','value',b->'value') order by i) from jsonb_array_elements(data->'breakdowns'->'tables') with ordinality as p(b,i)),'[]'::jsonb)));
 end$$;
 revoke all on function public.get_owner_analytics_overview(uuid,integer,date) from public,anon,service_role;
 grant execute on function public.get_owner_analytics_overview(uuid,integer,date) to authenticated;
