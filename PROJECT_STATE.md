@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Branded printable table QR designs
+
+Owner print designs use the approved Daavaro Y2H SVG, restaurant-first bilingual cards and stands, sharply rendered quiet-zone QR, unchanged destination builder and actual physical PDF dimensions. Seven targeted tests and a local mounted Chromium download passed, including independent raster decode of all three QR faces. Rebased unchanged QR source on top of #291. Hosted/physical acceptance pending exact CI and protected staging approval. See [QR branding handoff](docs/ai/QR_PRINT_BRANDING_HANDOFF.md).
+
 ## 23 December · Owner Analytics report printing
 
 Print now produces a branded, scoped report snapshot, not the dashboard page. Source-only change, all 17 synthetic mounted report print actions passed. Pending exact CI and protected staging approval. See [print handoff](docs/ai/OWNER_ANALYTICS_PRINT_HANDOFF.md).
