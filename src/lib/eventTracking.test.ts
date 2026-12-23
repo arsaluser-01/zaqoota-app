@@ -30,3 +30,20 @@ describe('validated analytics client',()=>{
   await recordMenuEvent(c,'pilot','menu_open',null);expect(c.functions.invoke).toHaveBeenCalledTimes(1);
  });
 });
+
+describe('engagement traffic',()=>{
+ it('uses explicit engagement action with only subject ID, never table or item ID',async()=>{
+  const {recordEngagementEvent}=await import('./eventTracking');const c=client();
+  await recordEngagementEvent(c,'pilot','promotion_impression',session);
+  const body=c.functions.invoke.mock.calls.find(([,v])=>v.body.action==='engagement')?.[1].body;
+  expect(body).toMatchObject({event_type:'promotion_impression',subject_id:session});
+  expect(body).not.toHaveProperty('table_context');expect(body).not.toHaveProperty('item_id');
+ });
+ it('retries uncertain engagement submission with the same receipt',async()=>{
+  const {recordEngagementEvent}=await import('./eventTracking');const c=client();let count=0;
+  c.functions.invoke.mockImplementation(async(_n,{body})=>({data:body.action==='session'?{session_token:session,expires_at:new Date(Date.now()+1800000).toISOString()}:null,error:body.action==='engagement'&&count++===0?{message:'transport'}:null}));
+  await recordEngagementEvent(c,'pilot','inline_3d_view',session);
+  const calls=c.functions.invoke.mock.calls.filter(([,v])=>v.body.action==='engagement');
+  expect(calls).toHaveLength(2);expect(calls[0][1].body.event_id).toBe(calls[1][1].body.event_id);
+ });
+});

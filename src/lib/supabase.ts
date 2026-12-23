@@ -1,5 +1,5 @@
 import { invokePublicMedia } from './publicMedia';
-import { recordMenuEvent } from './eventTracking';
+import { recordMenuEvent, recordEngagementEvent, type EngagementEvent } from './eventTracking';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import {
   PublicMenuResponse,
@@ -359,6 +359,9 @@ export async function logEvent(
   return recordMenuEvent(supabase, code, event, table, item);
 }
 
+export async function logEngagement(code:string,event:EngagementEvent,subject:string|number):Promise<void>{
+  return recordEngagementEvent(supabase,code,event,subject);
+}
 /**
  * Fetches gallery photos from 'item_photos' table for a given dish.
  */

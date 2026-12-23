@@ -1,18 +1,31 @@
 import { useMenuCopy } from '../lib/menuCopy';
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Promotion } from '../types/menu';
-import { getPromotionImageUrl } from '../lib/supabase';
+import { getPromotionImageUrl, logEngagement } from '../lib/supabase';
 import { Megaphone, X } from 'lucide-react';
 
+import { observeVisibleOnce } from '../lib/visibleExposure';
+
 interface PromotionsBannerProps {
+  code?: string;
   promotions?: Promotion[];
 }
 
-export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }) => {
+export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions, code }) => {
   const tr = useMenuCopy();
   const [dismissed, setDismissed] = useState(false);
   const activePromotions = (promotions || []).filter((p) => p.is_active !== false);
 
+  const bannerRef=useRef<HTMLDivElement>(null), seen=useRef(new Set<string>());
+  const shown=activePromotions.slice(0,2).map(p=>String(p.id)).join(',');
+  useEffect(()=>{
+    if(!code||dismissed||!bannerRef.current)return;
+    const cleanups=[...bannerRef.current.querySelectorAll<HTMLElement>('[data-promotion-id]')].flatMap(el=>{
+      const id=el.dataset.promotionId;if(!id||seen.current.has(id))return [];
+      return [observeVisibleOnce(el,()=>{if(seen.current.has(id))return;seen.current.add(id);void logEngagement(code,'promotion_impression',id)})];
+    });
+    return ()=>cleanups.forEach(f=>f());
+  },[code,dismissed,shown]);
   if (dismissed || activePromotions.length === 0) return null;
 
   return (
@@ -31,11 +44,11 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions }
           <X className="w-3.5 h-3.5" />
         </button>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div ref={bannerRef} className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activePromotions.slice(0, 2).map((promo) => {
             const imgUrl = getPromotionImageUrl(promo.image_path);
             return (
-              <div key={promo.id} className="flex items-center gap-3">
+              <div key={promo.id} data-promotion-id={String(promo.id)} className="flex items-center gap-3">
                 {imgUrl && (
                   <div className="size-12 sm:size-14 rounded-lg overflow-hidden shrink-0 border border-[#C5A059]/40 bg-[#182019]">
                     <img

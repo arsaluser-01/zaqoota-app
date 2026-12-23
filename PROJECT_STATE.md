@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Promotion and 3D visibility candidate
+
+Candidate adds privacy-minimal daily visibility aggregates and independent interactive promotion/inline 3D reports. Existing tracking remains unchanged; no hosted or production mutations. Local focused tests and disposable SQL passed. See [engagement handoff](docs/ai/ENGAGEMENT_ANALYTICS_HANDOFF.md).
+
 ## 23 December · Owner Analytics prototype parity
 
 Prototype parity correction after #287: order-number history with server paging and filters, interactive line/donut/hour charts across all 17 views, compact table counts, additional read-only recorded analytics metrics. Nine focused tests and isolated SQL/mounted UI passed; CI and protected staging pending. No production or data mutations. See [parity handoff](docs/ai/ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).

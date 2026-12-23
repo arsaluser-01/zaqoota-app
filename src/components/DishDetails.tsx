@@ -10,8 +10,10 @@ import {
   getLogoUrl,
   getPosterUrl,
   logEvent,
+  logEngagement,
   fetchPublicGalleryPhotos,
 } from '../lib/supabase';
+import { observeVisibleOnce } from '../lib/visibleExposure';
 import { useModelDelivery } from '../lib/useModelDelivery';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';
 import { arAccessDeniedGuidance, isArAccessDenied } from '../lib/arPermissionRecovery';
@@ -92,6 +94,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   const modelViewerRef = useRef<any>(null);
   const viewerWrapperRef = useRef<HTMLDivElement>(null);
+  const explicitlyOpened3D=useRef(false), logged3D=useRef(false);
   const photoLayerRef = useRef<HTMLDivElement>(null);
   const arLaunchPendingRef = useRef<boolean>(false);
   const arLaunchGuard = useRef(createArLaunchGuard());
@@ -802,9 +805,15 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   // Action B: "View in 3D" always opens inline interactive 3D viewer
   const handleStart3D = useCallback(() => {
     if (!has3D || modelError) return;
+    explicitlyOpened3D.current=true;
     logDiagnostic('SWITCH_TO_3D', { previousMode: viewMode });
     setViewMode('3d');
   }, [has3D, modelError, viewMode, logDiagnostic]);
+
+  useEffect(()=>{
+    if(!explicitlyOpened3D.current||logged3D.current||viewMode!=='3d'||!isModelReady||modelError||!glbUrl||!viewerWrapperRef.current)return;
+    return observeVisibleOnce(viewerWrapperRef.current,()=>{if(logged3D.current)return;logged3D.current=true;void logEngagement(code,'inline_3d_view',item.id)});
+  },[viewMode,isModelReady,modelError,glbUrl,code,item.id]);
 
   // Retry only the failed 3D viewer instance; keep the dish, gallery, and AR setup intact.
   const handleRetryModel = useCallback(() => {

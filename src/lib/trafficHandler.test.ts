@@ -31,3 +31,16 @@ describe('public traffic boundary',()=>{
   expect((await handler(new Request('https://test.invalid/',{method:'OPTIONS'}))).status).toBe(204);
  });
 });
+
+describe('engagement boundary',()=>{
+ const engagement={action:'engagement',p_code:'pilot',session_token:id,event_id:id,event_type:'promotion_impression',subject_id:id};
+ it('routes explicit typed subject only through the new service writer',async()=>{
+  const rpc=vi.fn().mockResolvedValue({data:{status:'recorded'}});
+  expect((await createTrafficHandler({rpc},config)(request({...engagement,restaurant_id:'foreign'}))).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith('record_engagement_event',expect.objectContaining({p_subject:id,p_event:'promotion_impression',p_code:'pilot'}));
+  expect(rpc.mock.calls[0][1]).not.toHaveProperty('restaurant_id');
+ });
+ it.each([{...engagement,subject_id:'bad'},{...engagement,event_type:'promotion_click'},{...engagement,item_id:id},{...engagement,table_context:'1'},{...body,event_type:'inline_3d_view'}])('rejects wrong event or ambiguous subject',async data=>{
+  const rpc=vi.fn();expect((await createTrafficHandler({rpc},config)(request(data))).status).toBe(400);expect(rpc).not.toHaveBeenCalled();
+ });
+});
