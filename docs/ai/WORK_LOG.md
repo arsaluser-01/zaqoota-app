@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Complete audit activity history
+
+Implemented all-time activity scope, exact counts, stable timestamp/ID pagination, owner-only data, action filters and page CSV. Isolated SQL, parser and mounted UI passed; no hosted writes. See [activity handoff](OWNER_ACTIVITY_HISTORY_HANDOFF.md).
+
 ## 23 December · Engagement analytics candidate
 
 Prepared privacy-minimal engagement writer and report, using existing traffic admission, quotas and idempotency. Foreground visibility and explicit ready 3D activation are measured. Local tests and isolated SQL pass. No hosted writes. See [engagement handoff](ENGAGEMENT_ANALYTICS_HANDOFF.md).

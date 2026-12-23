@@ -94,7 +94,7 @@ export function reportView(report:Report,id:ReportId):View{
     case 'feedback':return {metrics:[m('Private feedback responses','feedback'),avg('Mean overall rating','rating_sum','feedback','rating'),m('1–2 star responses','low_ratings'),m('Reviewed responses','reviewed')],charts:[rank('Overall rating distribution','ratings'),trend('Feedback responses','feedback'),trend('Low ratings','low_ratings'),{title:'Average by feedback dimension (sample count shown)',unit:'rating',points:report.rating_dimensions.flatMap(d=>d.value===null?[]:[{label:d.label+' (n='+d.samples+')',value:d.value}])}],note:'Private submitted responses are not representative of every guest. This report does not expose private comments, names or contact information.'};
     case 'loyalty':return {metrics:[m('Award events','awards'),m('Redemption events','redemptions'),m('Points awarded','points_awarded'),m('Reward dishes served','completed_rewards')],charts:[trend('Awards by day','awards'),mix('Loyalty event mix',[{label:'Awards',key:'awards'},{label:'Redemptions',key:'redemptions'}]),rank('Requested reward dishes','reward_dishes')],note:'Award and redemption ledger events are gross activity; cancellations or adjustments may reverse a redemption. Reward tickets shown by creation date.'};
     case 'promotions':return {metrics:[val('Active banners now',report.promotions.active),val('Configured banners now',report.promotions.total)],charts:[],note:'Configuration counts reflect current settings. Visibility tracking below is separate; clicks and attributed orders are not recorded.'};
-    case 'audit':return {metrics:[m('Recorded order activity events','activity_count'),m('Cancelled batches','cancelled'),m('Staff-attested payments','payments'),m('Escalated requests','escalated_requests')],charts:[trend('Order activity by day','activity_count'),rank('Action breakdown','events','count','donut')],note:'Order activity audit only; not an immutable complete audit of every platform action. Latest 100 recorded order events.',detail:'activity'};
+    case 'audit':return {metrics:[m('Recorded order activity events','activity_count'),m('Cancelled batches','cancelled'),m('Staff-attested payments','payments'),m('Escalated requests','escalated_requests')],charts:[trend('Order activity by day','activity_count'),rank('Action breakdown','events','count','donut')],note:'The charts above cover the selected reporting period. The complete recorded order-event history below can be viewed across all time or the same period. This is not an audit of every platform action.',detail:'activity'};
   }
 }
 // Quote every CSV field and neutralize spreadsheet formulas, including leading whitespace.
@@ -104,7 +104,7 @@ export function analyticsCsv(report:Report,id:ReportId){
   for(const chart of view.charts){rows.push([],['Chart',chart.title],['Label','Value','Unit'],...chart.points.map(p=>[p.label,p.value,chart.unit]))}
   if(id==='tables')rows.push([],['Table','Visits opened'],...report.breakdowns.tables.map(v=>[v.label,v.value]));
   if(view.detail==='orders')rows.push([],['Order history','Export the visible filtered order page separately from the history panel.']);
-  if(view.detail==='activity')rows.push([],['Action','Recorded at'],...report.recent_activity.map(e=>[e.action,e.created_at]));
+  if(view.detail==='activity')rows.push([],['Activity history','Export the visible page from the complete history panel.']);
   return rows.map(row=>row.map(csvField).join(',')).join('\r\n');
 }
 
@@ -151,3 +151,28 @@ export async function fetchEngagementAnalytics(restaurantId:string,days:Days,end
  if(error)throw Error(error.code==='42501'?'You do not have access to engagement analytics.':'Engagement data could not be loaded.');
  return parseEngagementAnalytics(data,restaurantId,days,end);
 }
+
+export type ActivityCursor={time:string;id:string};
+export type FullActivityRow={activity_id:string;action:string;created_at:string;table_key:string|null;order_no:number|null;order_reference:string|null};
+export type ActivityHistory={restaurant_id:string;days:Days;end_date:string;all_time:boolean;snapshot_at:string;total_all_time:number;scope_total:number;filtered_total:number;actions:Point[];events:FullActivityRow[];next_cursor:ActivityCursor|null};
+export function parseActivityHistory(raw:unknown,restaurantId:string,days:Days,end:string,allTime:boolean):ActivityHistory {
+ const x=object(raw);
+ if(x.restaurant_id!==restaurantId||x.days!==days||x.end_date!==end||x.all_time!==allTime)throw Error('Mismatched activity history');
+ const snapshot=timestamp(x.snapshot_at);
+ const count=number(x.total_all_time,true),scope=number(x.scope_total,true),filtered=number(x.filtered_total,true);
+ if(scope>count||filtered>scope||(allTime&&scope!==count))throw Error('Invalid activity totals');
+ const id=(x:unknown)=>{const value=str(x,19);if(!/^\d{1,19}$/.test(value)||!/[1-9]/.test(value)||(value.length===19&&value>'9223372036854775807'))throw Error('Invalid activity ID');return value};
+ const rowsResult=rows(x.events,25).map(v=>{const r=object(v);const at=timestamp(r.created_at);if(Date.parse(at)>Date.parse(snapshot))throw Error('Unexpected activity date');return {activity_id:id(r.activity_id),action:str(r.action),created_at:at,table_key:r.table_key===null?null:str(r.table_key,64),order_no:r.order_no===null?null:number(r.order_no,true),order_reference:r.order_reference===null?null:str(r.order_reference,64)}});
+ const actions=rows(x.actions,100).map(v=>{const r=object(v);return {label:str(r.label),value:number(r.value,true)}});
+ if(rowsResult.length>filtered||new Set(rowsResult.map(r=>r.activity_id)).size!==rowsResult.length||actions.reduce((sum,a)=>sum+a.value,0)!==scope)throw Error('Invalid activity breakdown');
+ const cursor=x.next_cursor===null?null:(()=>{const r=object(x.next_cursor);return {time:timestamp(r.time),id:id(r.id)}})();
+ if(cursor&&(rowsResult.length!==25||cursor.id!==rowsResult.at(-1)?.activity_id||cursor.time!==rowsResult.at(-1)?.created_at))throw Error('Invalid activity cursor');
+ return {restaurant_id:restaurantId,days,end_date:end,all_time:allTime,snapshot_at:snapshot,total_all_time:count,scope_total:scope,filtered_total:filtered,actions,events:rowsResult,next_cursor:cursor};
+}
+export async function fetchActivityHistory(report:Report,allTime:boolean,action:string,snapshot:string|null,before:ActivityCursor|null,signal:AbortSignal){
+ const {supabase}=await import('./supabase');if(!supabase)throw Error('Analytics unavailable');
+ const {data,error}=await supabase.rpc('get_owner_activity_history',{p_restaurant:report.restaurant_id,p_days:report.days,p_end:report.end_date,p_all_time:allTime,p_action:action||null,p_snapshot:snapshot,p_before_time:before?.time??null,p_before_id:before?.id??null}).abortSignal(signal);
+ if(error)throw Error(error.code==='42501'?'You do not have access to activity history.':'Activity history could not be loaded.');
+ return parseActivityHistory(data,report.restaurant_id,report.days,report.end_date,allTime);
+}
+export function activityHistoryCsv(history:ActivityHistory){return [['Activity scope',history.all_time?'All recorded time':history.end_date],['Snapshot',history.snapshot_at],['Matching records',history.filtered_total],['Event ID','Action','Recorded at','Table','Order number','Order reference'],...history.events.map(r=>[r.activity_id,r.action,r.created_at,r.table_key,r.order_no,r.order_reference])].map(row=>row.map(csvField).join(',')).join('\r\n');}
