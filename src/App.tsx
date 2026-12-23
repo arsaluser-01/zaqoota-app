@@ -872,7 +872,7 @@ function Application() {
             onAdd={handleAddToCart} onUpdate={handleUpdateCartQuantity} />
         ) : <>
         {!customerSearchQuery && !favoritesSelected &&
-          <PromotionsBanner key={route.code} promotions={menuData.promotions} />
+          <PromotionsBanner key={route.code} code={route.code} promotions={menuData.promotions} />
         }
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
         <div className="hidden items-center justify-between border-b border-[#E6E2D8]/70 pb-1 text-xs dark:border-[#2F3B32]/70 sm:flex">

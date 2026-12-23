@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Engagement analytics candidate
+
+Prepared privacy-minimal engagement writer and report, using existing traffic admission, quotas and idempotency. Foreground visibility and explicit ready 3D activation are measured. Local tests and isolated SQL pass. No hosted writes. See [engagement handoff](ENGAGEMENT_ANALYTICS_HANDOFF.md).
+
 ## 23 December · Owner Analytics prototype parity correction
 
 Prototype parity correction after #287: order-number history with server paging and filters, interactive line/donut/hour charts across all 17 views, compact table counts, additional read-only recorded analytics metrics. Nine focused tests and isolated SQL/mounted UI passed; CI and protected staging pending. No production or data mutations. See [parity handoff](ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).

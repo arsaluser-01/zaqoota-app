@@ -1,4 +1,8 @@
 
+## 23 December · Verify engagement visibility candidate
+
+Require exact CI and safe protected-staging approval before migration, edge deployment and frontend. Verify user-visible events and role denial; preserve existing traffic configuration. No claims of conversions or production rollout. See [engagement handoff](ENGAGEMENT_ANALYTICS_HANDOFF.md).
+
 ## 23 December · Verify Analytics prototype parity
 
 Require exact Application and Handoff CI, read-only catalog preflight and protected staging approval before additive migration, then verify real owner API, order-number filters and responsive interactive chart visuals. Continue honest telemetry and tier guards separately; no production or subscription changes. See [parity handoff](ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).
