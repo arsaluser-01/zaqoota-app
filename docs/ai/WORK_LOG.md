@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Owner Analytics prototype parity correction
+
+Prototype parity correction after #287: order-number history with server paging and filters, interactive line/donut/hour charts across all 17 views, compact table counts, additional read-only recorded analytics metrics. Nine focused tests and isolated SQL/mounted UI passed; CI and protected staging pending. No production or data mutations. See [parity handoff](ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).
+
 ## 23 December · Owner Analytics V2
 
 Founder authorized Analytics V2 implementation and protected staging deployment. Exact base e2af8095417ecb3dbe6c6c7167606da3821b3c62. New read-only owner/admin RPC uses explicit tenant joins, fixed search_path, bounded report and rows, previous period and current Karachi day. Anonymous, waiter and cross-tenant calls denied in PGlite. Real SQL result validated through 17 presentation views, formula-safe CSV and synthetic mounted React navigation. Real owner browser and CI remain pending. No package access changes. See [handoff](OWNER_ANALYTICS_V2_HANDOFF.md).

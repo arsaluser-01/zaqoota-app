@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Owner Analytics prototype parity
+
+Prototype parity correction after #287: order-number history with server paging and filters, interactive line/donut/hour charts across all 17 views, compact table counts, additional read-only recorded analytics metrics. Nine focused tests and isolated SQL/mounted UI passed; CI and protected staging pending. No production or data mutations. See [parity handoff](docs/ai/ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).
+
 ## 23 December · Owner Analytics V2
 
 Owner Analytics V2 uses the existing dashboard sidebar and a compact six-section horizontal navigation with 17 report views, Karachi date selection and comparison, verified read-only aggregate data, visit and activity drilldowns and scoped CSV. Isolated PostgreSQL fixture tests passed for tenant/role guards, midnight boundary, bill/loyalty arithmetic, variant coverage; mounted synthetic UI tested every report. Promotion engagement and inline 3D tracking are not available, and package draft levels are not live entitlements. No active package, payment, data or production mutation. Full CI and protected staging verification pending. See [handoff](docs/ai/OWNER_ANALYTICS_V2_HANDOFF.md).
@@ -517,8 +521,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-23T00:30:28.880Z
-- Reviewed source baseline: e2af8095417ecb3dbe6c6c7167606da3821b3c62
+- Verified state date: 2026-12-23T00:52:45.306Z
+- Reviewed source baseline: 1a84c1ad7625fbf6f9c33ab00ebaf436dc58c2a3
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive
@@ -779,3 +783,4 @@ The platform overview and tenant directory now request only their own reports. T
 
 ## Guardrails
 No production deployment, staging schema change, hosting or Access policy change, merge, payment, paid AI, real WhatsApp send, backup, Hostinger, DNS or R2 operation occurred. One synthetic staging service request was created and completed. The documentation-only branch update was not manually deployed; automatic preview build status was not checked.
+
