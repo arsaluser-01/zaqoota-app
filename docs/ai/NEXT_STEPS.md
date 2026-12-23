@@ -1,3 +1,7 @@
+
+## 23 December · Verify Analytics prototype parity
+
+Require exact Application and Handoff CI, read-only catalog preflight and protected staging approval before additive migration, then verify real owner API, order-number filters and responsive interactive chart visuals. Continue honest telemetry and tier guards separately; no production or subscription changes. See [parity handoff](ANALYTICS_PROTOTYPE_PARITY_HANDOFF.md).
 ## 23 December · Owner Analytics V2
 
 Require full Application and Handoff CI for the exact candidate. Recheck staging project/catalog, apply only additive read-only report RPC, verify owner authorization/anonymous denial and actual protected staging entry point. Preserve original published packages, no production/data changes. Promotion impressions/clicks and inline 3D events not yet collected; package activation and tier enforcement require separate safe publishing/legacy RPC policy. See [handoff](OWNER_ANALYTICS_V2_HANDOFF.md).
@@ -747,3 +751,4 @@ For the staff assignment guard, run `node assignment-proof.mjs` in `scripts/admi
 ## Parked / Later
 - Reliable background/locked-phone notifications, Web Push, final POS billing, recommendation attribution, physical-phone acceptance and genuine menu photos.
 - Do not merge PR #58 or modify production. No staging migration was applied in this checkpoint.
+
