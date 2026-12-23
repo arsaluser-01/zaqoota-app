@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · QR print language selector
+
+Candidate rebased on #293: English default and bilingual option, visible selection, language-specific exports and larger text. Eight targeted tests passed, mounted OwnerQrSection Chromium downloaded four PDFs sized 90 × 112 and 94 × 257 mm, separately decoded six QR faces to the same example.invalid synthetic Table 1 URL. No hosted data, deployment, or production changes; physical proof and exact CI pending. See [QR language handoff](QR_PRINT_LANGUAGE_HANDOFF.md).
+
 ## 23 December · Explicit Analytics entitlements · Publish, Assign and owner access
 
 Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Actual Admin publication/assignment flows and Owner None/Limited/Full screens wired. Disposable exact-base PGlite, mounted Admin flows, all 17 full views/limited Print, downgrade guard and 18 parser/regression tests passed. Exact integration CI and separately approved protected staging still required. No activation, billing or hosted DB changes. See [backend handoff](ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).

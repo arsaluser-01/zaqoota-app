@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { qrPrintFilename, qrPrintFaceLayout, qrPrintLayout, qrPrintPdf, type QrPrintFormat } from './qrPrintDesign';
+import { qrPrintFilename, qrPrintFaceLayout, qrPrintLanguageCopy, qrPrintLayout, qrPrintPdf, type QrPrintFormat } from './qrPrintDesign';
 
 describe('table QR print designs', () => {
   it('keeps the actual card and unfolded stand dimensions and aligns the folds', () => {
@@ -42,8 +42,15 @@ describe('table QR print designs', () => {
     }
   );
 
+  it('uses only English by default and shapes the Urdu subtitle right-to-left for bilingual print', () => {
+    expect(qrPrintLanguageCopy('english')).toEqual({ subtitle: 'Explore our digital menu', direction: 'ltr' });
+    expect(qrPrintLanguageCopy('bilingual')).toEqual({ subtitle: 'مینو دیکھنے کے لیے اسکین کریں', direction: 'rtl' });
+  });
+
   it('generates safe format-specific filenames without changing the QR label', () => {
     expect(qrPrintFilename('Cafe 2', 'Patio / 2', 'stand')).toBe('Cafe-2-table-Patio-2-stand.pdf');
     expect(qrPrintFilename('Cafe', '../', 'card')).toBe('Cafe-table-qr-card.pdf');
+    expect(qrPrintFilename('Cafe','1','card','english')).toBe('Cafe-table-1-card-en.pdf');
+    expect(qrPrintFilename('Cafe','1','stand','bilingual')).toBe('Cafe-table-1-stand-en-ur.pdf');
   });
 });
