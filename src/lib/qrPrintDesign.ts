@@ -1,7 +1,7 @@
 import QRCode from 'qrcode';
 
 export type QrPrintFormat = 'card' | 'stand';
-type Design = { restaurant: string; table: string; url: string; format: QrPrintFormat; logo?: CanvasImageSource | null; };
+type Design = { restaurant: string; table: string; url: string; format: QrPrintFormat; logo?: HTMLImageElement | null; brand: HTMLImageElement; };
 const point = (mm: number) => (mm * 72 / 25.4).toFixed(3);
 const ink = '#152e2b', amber = '#f6c66a', cream = '#f8f3e8';
 
@@ -43,40 +43,75 @@ function text(ctx: CanvasRenderingContext2D, value: string, x: number, y: number
 
 function drawQr(ctx: CanvasRenderingContext2D, code: ReturnType<typeof QRCode.create>, x: number, y: number, size: number) {
   const n = code.modules.size;
-  const pitch = size / (n + 8);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(x,y,size,size);
-  ctx.fillStyle = '#0a1615';
+  // Build one exact pixel per module, then scale without interpolation. The
+  // four-module quiet zone is included on every edge, with no logo overlay.
+  const bitmap = document.createElement('canvas');
+  bitmap.width = bitmap.height = n + 8;
+  const pixels = bitmap.getContext('2d');
+  if (!pixels) throw new Error('QR rendering unavailable');
+  pixels.fillStyle = '#ffffff';
+  pixels.fillRect(0,0,n+8,n+8);
+  pixels.fillStyle = '#000000';
   for (let row=0;row<n;row++) for (let col=0;col<n;col++) {
-    if (code.modules.get(row,col)) ctx.fillRect(x+(col+4)*pitch,y+(row+4)*pitch,pitch+.012,pitch+.012);
+    if (code.modules.get(row,col)) pixels.fillRect(col+4,row+4,1,1);
   }
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(bitmap,x,y,size,size);
+  ctx.restore();
+}
+
+// The endorsement is a small, separate lockup; the restaurant is always the primary identity.
+export function qrPrintFaceLayout(height: number) {
+  const card = height > 100;
+  const header = card ? 24 : 21;
+  const cta = card ? 31 : 28;
+  const labelY = cta+12;
+  const qrSize = card ? 49 : 44;
+  return {header, cta, labelY, qrSize, qrY: labelY+5, footerY: height-6};
 }
 
 function drawFace(ctx: CanvasRenderingContext2D, d: Design, code: ReturnType<typeof QRCode.create>, w: number, h: number) {
+  const {header, cta, labelY, qrSize, qrY, footerY} = qrPrintFaceLayout(h);
   ctx.fillStyle = cream;
   ctx.fillRect(0,0,w,h);
   ctx.fillStyle = ink;
-  ctx.fillRect(0,0,w,24);
+  ctx.fillRect(0,0,w,header);
   ctx.fillStyle = amber;
-  ctx.fillRect(0,24,w,1);
+  ctx.fillRect(0,header,w,.8);
   let nameCenter = w/2;
   let nameWidth = w-12;
-  if (d.logo instanceof HTMLImageElement && d.logo.naturalWidth && d.logo.naturalHeight) {
+  if (d.logo?.naturalWidth && d.logo.naturalHeight) {
     const ratio = Math.min(14/d.logo.naturalWidth, 14/d.logo.naturalHeight);
     const lw=d.logo.naturalWidth*ratio, lh=d.logo.naturalHeight*ratio;
-    ctx.fillStyle='#ffffff';ctx.fillRect(5,4,16,16);
-    ctx.drawImage(d.logo, 13-lw/2, 12-lh/2, lw, lh);
+    const cy = header/2;
+    ctx.fillStyle='#ffffff';ctx.fillRect(5,cy-8,16,16);
+    ctx.drawImage(d.logo, 13-lw/2, cy-lh/2, lw, lh);
     nameCenter = (26+w-6)/2;
     nameWidth = w-32;
   }
-  text(ctx,d.restaurant,nameCenter,12,nameWidth,5.3,'#fff9ee',800,2);
-  text(ctx,'Scan for the menu',w/2,34,w-12,5.2,ink,800);
-  text(ctx,/^table\s/i.test(d.table) ? d.table : `Table ${d.table}`,w/2,42.5,w-12,3.9,ink,700);
-  drawQr(ctx,code,(w-44)/2,47,44);
-  text(ctx,'Powered by FoodLantern',w/2,h-4.7,w-10,2.7,'#455b51');
+  text(ctx,d.restaurant,nameCenter,header/2,nameWidth,5.7,'#fff9ee',800,2);
+  text(ctx,'Scan to view menu',w/2,cta,w-12,4.8,ink,800);
+  // Natural RTL shaping in browser canvas, without forcing Latin glyph order.
+  ctx.save();
+  ctx.direction = 'rtl';
+  text(ctx,'مینو دیکھنے کے لیے اسکین کریں',w/2,cta+6,w-12,3.3,ink,600);
+  ctx.restore();
+  const label = /^table\s/i.test(d.table) ? d.table : `Table ${d.table}`;
+  ctx.fillStyle = amber;
+  ctx.beginPath();
+  ctx.roundRect(10,labelY-3.7,w-20,7.4,3.7);
+  ctx.fill();
+  text(ctx,label,w/2,labelY,w-24,3.7,ink,750);
+  drawQr(ctx,code,(w-qrSize)/2,qrY,qrSize);
+  // Use the exact approved Daavaro Y2H logo asset, not a retyped wordmark.
+  const brandWidth=29;
+  const brandHeight=brandWidth*d.brand.naturalHeight/d.brand.naturalWidth;
+  text(ctx,'Powered by',w/2-16,footerY,21,2.6,'#455b51',500);
+  ctx.drawImage(d.brand,w/2-3,footerY-brandHeight/2,brandWidth,brandHeight);
 }
-
 export function renderQrPrint(d: Design, dpi = 100): HTMLCanvasElement {
+  if (!d.brand.naturalWidth || !d.brand.naturalHeight) throw new Error('Brand artwork unavailable');
   const canvas = document.createElement('canvas');
   const l = qrPrintLayout(d.format);
   const scale = dpi / 25.4;

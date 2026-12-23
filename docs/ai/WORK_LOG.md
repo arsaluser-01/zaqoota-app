@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Branded owner print designs
+
+Updated restaurant-first bilingual QR print templates to use the exact approved Daavaro Y2H asset. Local 7/7 targeted tests passed. Mounted actual QR component, downloaded both PDFs, verified 90 × 112 mm card and 94 × 257 mm stand page sizes, and independently decoded rasterized card plus both stand faces to the exact synthetic menu and table URL. #291 changed no QR files; candidate based on latest staging 971e6ae57f053687259188ac3a312031a89ed86c. No changes to live environment or data; physical print proof and signed-in owner acceptance remain pending. See [QR branding handoff](QR_PRINT_BRANDING_HANDOFF.md).
+
 ## 23 December · Owner Analytics report printing
 
 Prepared isolated report-only print document with restaurant, report title, date scope and displayed content. All 17 synthetic mounted report actions passed; hosted verification pending. No production or database changes. See [print handoff](OWNER_ANALYTICS_PRINT_HANDOFF.md).

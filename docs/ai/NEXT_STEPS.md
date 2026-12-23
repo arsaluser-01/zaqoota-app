@@ -1,4 +1,8 @@
 
+## 23 December · Verify branded QR prints
+
+After exact CI and founder approval to deploy to protected staging, verify signed-in Owner QR Print designs, both PDF dimensions, restaurant/table destination and plain QR preservation; physically print and scan one at actual size before bulk copies. See [QR branding handoff](QR_PRINT_BRANDING_HANDOFF.md).
+
 ## 23 December · Verify Owner Analytics print
 
 Require exact CI and protected staging approval, then use the signed-in owner Print button and check browser print preview, chart legibility, page breaks and current detail scope. No backend changes. See [print handoff](OWNER_ANALYTICS_PRINT_HANDOFF.md).

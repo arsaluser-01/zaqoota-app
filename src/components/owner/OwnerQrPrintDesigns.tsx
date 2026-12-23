@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Download, Printer } from 'lucide-react';
+import daavaroLogoUrl from '../../assets/daavaro-y2h-print.svg?inline';
 import { getLogoUrl } from '../../lib/supabase';
 import type { OwnerRestaurant } from '../../types/owner';
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
@@ -13,6 +14,8 @@ const formats: { id: QrPrintFormat; name: string; note: string }[] = [
 
 export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: OwnerRestaurant; initialTable: string }) {
   const [tableInput,setTableInput] = useState(initialTable.slice(0,64));
+  const [brand,setBrand] = useState<HTMLImageElement | null>(null);
+  const [brandFailed,setBrandFailed] = useState(false);
   const [format,setFormat] = useState<QrPrintFormat>('card');
   const [logoResult,setLogoResult] = useState<{ source: string; image: HTMLImageElement | null }>();
   const [preview,setPreview] = useState<{ key: string; image: string | null }>();
@@ -23,10 +26,18 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
   const waitingForLogo = !!logoSource && logoResult?.source !== logoSource;
   const image = logoResult?.source === logoSource ? logoResult.image : null;
   const design = useMemo(() => ({
-    restaurant: restaurant.name, table, url: buildPublicMenuUrl(restaurant.public_code, table), format, logo: image,
-  }), [restaurant.name,restaurant.public_code,table,format,image]);
-  const key = JSON.stringify([design.url, design.restaurant, format, image ? logoSource : '', waitingForLogo]);
+    restaurant: restaurant.name, table, url: buildPublicMenuUrl(restaurant.public_code, table), format, logo: image, brand,
+  }), [restaurant.name,restaurant.public_code,table,format,image,brand]);
+  const key = JSON.stringify([design.url, design.restaurant, format, image ? logoSource : '', waitingForLogo, !!brand]);
   const currentPreview = preview?.key === key ? preview : undefined;
+
+  useEffect(() => {
+    const logo = new Image();
+    logo.onload = () => setBrand(logo);
+    logo.onerror = () => setBrandFailed(true);
+    logo.src = daavaroLogoUrl;
+    return () => { logo.onload = null; logo.onerror = null; };
+  }, []);
 
   useEffect(() => {
     if (!logoSource) return;
@@ -47,20 +58,20 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
   }, [logoSource]);
 
   useEffect(() => {
-    if (!table || waitingForLogo) return;
+    if (!table || waitingForLogo || !brand) return;
     const timer = window.setTimeout(() => {
-      try { setPreview({ key,image:renderQrPrint(design).toDataURL('image/png') }); }
+      try { setPreview({ key,image:renderQrPrint({ ...design, brand }).toDataURL('image/png') }); }
       catch { setPreview({ key,image:null }); }
     }, 100);
     return () => window.clearTimeout(timer);
-  }, [design,key,table,waitingForLogo]);
+  }, [design,key,table,waitingForLogo,brand]);
 
   async function download() {
-    if (exporting || !table || !currentPreview?.image || waitingForLogo) return;
+    if (exporting || !table || !currentPreview?.image || waitingForLogo || !brand) return;
     setExporting(true);
     setMessage('');
     try {
-      const pdf = await qrPrintPdf(renderQrPrint(design, 300), format);
+      const pdf = await qrPrintPdf(renderQrPrint({ ...design, brand }, 300), format);
       const href = URL.createObjectURL(pdf);
       const link = document.createElement('a');
       link.href = href;
@@ -78,7 +89,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
     <div className="flex items-start gap-3">
       <Printer className="mt-1 size-5 shrink-0" aria-hidden="true" />
       <div><h2 id="qr-print-heading" className="font-heading text-xl font-extrabold">Print designs</h2>
-      <p className="text-sm">Print-size PDFs with your restaurant branding, table label, and QR code.</p></div>
+      <p className="text-sm">Ready-to-print, bilingual table cards and foldable stands, with your restaurant branding and the Daavaro endorsement.</p></div>
     </div>
     <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,.8fr)]">
       <div className="space-y-4">
@@ -90,16 +101,17 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
         <p className="text-xs">Use the exact label of an existing table.</p>
         <fieldset disabled={exporting} className="space-y-1.5">
           <legend className="mb-1 text-sm font-semibold">Choose a design</legend>
-          {formats.map(f => <label className="flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border border-current/20 p-2.5" key={f.id}>
+          {formats.map(f => <label className={`flex min-h-11 cursor-pointer items-start gap-2 rounded-xl border p-3 ${format===f.id?'border-[#97600F] bg-[#F6C66A]/15':'border-current/20'}`} key={f.id}>
             <input className="mt-1" name="owner-qr-format" type="radio" checked={format===f.id} value={f.id}
               onChange={()=>{setFormat(f.id);setMessage('');}}/>
             <span className="min-w-0"><strong className="block text-sm">{f.name}</strong><span className="block text-xs">{qrPrintLayout(f.id).width} × {qrPrintLayout(f.id).height} mm{f.id==='stand'?' unfolded':''}. {f.note}</span></span>
           </label>)}
         </fieldset>
+        {brandFailed && <p role="alert" className="text-sm">The Daavaro artwork could not load. Refresh this page before exporting.</p>}
         {logoSource && !waitingForLogo && !image && <p className="text-xs">Your logo couldn’t be loaded. The design uses your restaurant name instead.</p>}
         {restaurant.is_published === false && <p className="text-xs">This restaurant’s menu isn’t published. Publish it and test the link before printing.</p>}
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={()=>void download()} disabled={!table||!currentPreview?.image||exporting} className={button+' bg-[#152E2B] text-white dark:bg-[#F6C66A] dark:text-[#152E2B]'}>
+          <button type="button" onClick={()=>void download()} disabled={!table||!currentPreview?.image||exporting||!brand} className={button+' bg-[#152E2B] text-white dark:bg-[#F6C66A] dark:text-[#152E2B]'}>
             <Download className="size-4" aria-hidden="true" /> {exporting?'Preparing PDF…':'Download PDF'}
           </button>
           {table && <a href={design.url} target="_blank" rel="noopener noreferrer" className={button}>Test table link</a>}
@@ -110,7 +122,7 @@ export function OwnerQrPrintDesigns({ restaurant, initialTable }: { restaurant: 
       <div className="rounded-2xl border border-current/15 bg-current/5 p-3 text-center" aria-label="Print design preview">
         {currentPreview?.image ? <img src={currentPreview.image} className="mx-auto max-h-[29rem] max-w-full object-contain shadow-sm"
           alt={`${format==='card'?'Table card':'Two-sided table stand'} print layout for ${restaurant.name}, table ${table}`}/>
-          : <p role="status" className="p-6 text-sm">{!table?'Enter a table label to preview the design.':currentPreview?'Could not generate a preview for this design.':'Preparing print preview…'}</p>}
+          : <p role="status" className="p-6 text-sm">{!table?'Enter a table label to preview the design.':brandFailed?'Brand artwork unavailable.':currentPreview?'Could not generate a preview for this design.':'Preparing print preview…'}</p>}
       </div>
     </div>
   </section>;

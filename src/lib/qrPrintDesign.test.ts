@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { qrPrintFilename, qrPrintLayout, qrPrintPdf, type QrPrintFormat } from './qrPrintDesign';
+import { qrPrintFilename, qrPrintFaceLayout, qrPrintLayout, qrPrintPdf, type QrPrintFormat } from './qrPrintDesign';
 
 describe('table QR print designs', () => {
   it('keeps the actual card and unfolded stand dimensions and aligns the folds', () => {
@@ -27,6 +27,18 @@ describe('table QR print designs', () => {
       const h = (height * 72 / 25.4).toFixed(3);
       expect(text).toContain(`/MediaBox [0 0 ${w} ${h}]`);
       expect(text).toContain(`q ${w} 0 0 ${h} 0 0 cm /Card Do Q`);
+    }
+  );
+
+  it.each<[QrPrintFormat, number]>([['card',49],['stand',44]])(
+    'keeps the %s QR away from the bilingual prompt, table label and brand endorsement',
+    (format, expectedSize) => {
+      const {face} = qrPrintLayout(format);
+      const {qrY, qrSize, labelY, footerY} = qrPrintFaceLayout(face);
+      expect(qrSize).toBe(expectedSize);
+      expect(qrY).toBeGreaterThan(labelY+3.7);
+      expect(qrY+qrSize).toBeLessThan(footerY-3.2);
+      expect(footerY+3.2).toBeLessThan(face);
     }
   );
 
