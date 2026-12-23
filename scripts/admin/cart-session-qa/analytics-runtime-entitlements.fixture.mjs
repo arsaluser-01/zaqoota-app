@@ -118,6 +118,7 @@ for(let i=0;i<restaurants.length;i++){
  await db.query("insert into zaqoota_orders.activity_events(restaurant_id,session_id,batch_id,actor_user_id,action,reason,created_at) values($1,$2,$3,$4,'served','private fixture note',now()-interval '1 hour')",[r,s,b,owner]);
 }
 await db.exec(await loadExactBase());
+await db.exec(await migration('20261128174000_preview_demo_entitlement.sql'));
 await db.exec('create trigger plans_immutable before update or delete on zaqoota_billing.plan_versions for each row execute function zaqoota_billing.prevent_history_change()');
 await db.exec(await migration('20261223170000_analytics_runtime_entitlements.sql'));
 // Legacy and unpublished proposals continue to access all previous report endpoints.
@@ -149,6 +150,8 @@ await denied(()=>assign(restaurants[4],plans[0],'none',legacy,1,450),'23514');
 await auth(owner);for(let i=1;i<=3;i++){assert.equal((await mode(restaurants[i])).level,'none');await denied(()=>overview(restaurants[i]));}
 // Simulate existing verified-payment lifecycle only inside this throwaway DB.
 await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set status='active',paid_until=now()+interval '10 days',revision=revision+1 where restaurant_id in ("+restaurants.slice(1,4).map(r=>"'"+r+"'").join(',')+")");
+await db.exec("reset role; insert into zaqoota_billing.preview_demo_access(restaurant_id,starts_at,expires_at,dish_limit,ar_limit,reason) values('"+restaurants[1]+"',now()-interval '1 day',now()+interval '1 day',10,0,'synthetic demo override');");
+assert.equal((await db.query('select zaqoota_billing.entitlement($1) r',[restaurants[1]])).rows[0].r.status,'demo');
 await auth(owner);
 assert.equal((await mode(restaurants[1])).level,'none');assert.equal((await mode(restaurants[2])).level,'limited');assert.equal((await mode(restaurants[3])).level,'full');assert.equal((await mode(restaurants[4])).level,'legacy');
 for(const rid of restaurants.slice(1,3))for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(rid,i));

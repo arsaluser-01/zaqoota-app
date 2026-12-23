@@ -100,7 +100,8 @@ export default function AdminBilling({
   const explicitTarget=analyticsReady?analyticsAssignment.catalog.find(v=>v.id===plan):undefined;
   const currentExplicit=analyticsReady?analyticsAssignment.catalog.find(v=>v.id===data?.subscription?.plan_version_id):undefined;
   const analyticsPreview=analyticsReady?analyticsAssignment.preview:null;
-  const analyticsBlocked=action==='package'&&(!analyticsReady||!!currentExplicit&&!explicitTarget||!!explicitTarget&&(!analyticsPreview||analyticsPreview.paid_period_blocks_change||analyticsPreview.pending_renewal));
+  const previewMatchesBilling=!!analyticsPreview&&analyticsPreview.current_plan_id===(data?.subscription?.plan_version_id??null)&&String(analyticsPreview.current_revision)===String(data?.subscription?.revision??null);
+  const analyticsBlocked=action==='package'&&(!analyticsReady||!!currentExplicit&&!explicitTarget||!!explicitTarget&&(!analyticsPreview||!previewMatchesBilling||analyticsPreview.paid_period_blocks_change||analyticsPreview.pending_renewal));
   const [adjust, setAdjust] = useState(false),
     [active, setActive] = useState<string[]>([]),
     [ar, setAr] = useState<string[]>([]);
@@ -575,6 +576,7 @@ export default function AdminBilling({
                     <p>Current assigned: {analyticsLevelLabel(analyticsPreview.current_assigned_level)} · Current effective: {analyticsLevelLabel(analyticsPreview.current_effective_level)}</p>
                     <p>New assigned level: <strong>{analyticsLevelLabel(analyticsPreview.level)}</strong></p>
                     <p>Assignment does not confirm payment. The assigned level becomes effective only while the agreement is eligible under the existing billing lifecycle.</p>
+                    {!previewMatchesBilling&&<p role="alert">Billing records changed since this page was loaded. <button type="button" className="underline" onClick={()=>{setConfirmed(false);retryBilling();setAnalyticsRetry(x=>x+1)}}>Refresh billing and preview</button> before assigning.</p>}
                     {analyticsPreview.paid_period_blocks_change&&<p role="alert">Current paid term blocks this change.</p>}
                     {analyticsPreview.pending_renewal&&<p role="alert">Settle or void the pending renewal first.</p>}
                   </div>}
