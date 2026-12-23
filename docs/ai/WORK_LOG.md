@@ -2,7 +2,7 @@
 
 ## 23 December · Complete audit activity history
 
-Implemented all-time activity scope, exact counts, stable timestamp/ID pagination, owner-only data, action filters and page CSV. Isolated SQL, parser and mounted UI passed; no hosted writes. See [activity handoff](OWNER_ACTIVITY_HISTORY_HANDOFF.md).
+Implemented all-time activity scope, exact counts, stable timestamp/ID pagination, owner-only data, action filters and page CSV. Isolated SQL, parser and mounted UI passed; no hosted writes. Founder follow-up removed redundant charts and metrics, restored descriptive labels and added 12 report-specific read-only detail tables with tested tenant guards. Both additive migrations and exact CI require protected staging approval. See [activity handoff](OWNER_ACTIVITY_HISTORY_HANDOFF.md).
 
 ## 23 December · Engagement analytics candidate
 

@@ -1,8 +1,8 @@
 # Zaqoota project state
 
-## 23 December · Complete order activity history
+## 23 December · Complete audit history and prototype report hierarchy
 
-Candidate adds full all-time audit totals and server-paginated order event history, selected date option, action counts/filter and order/table references. Three focused tests, fixture and mounted UI passed; hosted changes pending. See [activity handoff](docs/ai/OWNER_ACTIVITY_HISTORY_HANDOFF.md).
+Candidate adds full all-time audit totals and server-paginated order event history, selected date option, action counts/filter and order/table references. Three focused tests, fixture and mounted UI passed; hosted changes pending. Founder follow-up removed redundant charts and metrics, restored descriptive labels and added 12 report-specific read-only detail tables with tested tenant guards. Both additive migrations and exact CI require protected staging approval. See [activity handoff](docs/ai/OWNER_ACTIVITY_HISTORY_HANDOFF.md).
 
 ## 23 December · Promotion and 3D visibility candidate
 
