@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Explicit Analytics entitlements · Publish, Assign and owner access
+
+Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Actual Admin publication/assignment flows and Owner None/Limited/Full screens wired. Disposable exact-base PGlite, mounted Admin flows, all 17 full views/limited Print, downgrade guard and 18 parser/regression tests passed. Exact integration CI and separately approved protected staging still required. No activation, billing or hosted DB changes. See [backend handoff](ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
+
 ## 23 December · Branded owner print designs
 
 Updated restaurant-first bilingual QR print templates to use the exact approved Daavaro Y2H asset. Local 7/7 targeted tests passed. Mounted actual QR component, downloaded both PDFs, verified 90 × 112 mm card and 94 × 257 mm stand page sizes, and independently decoded rasterized card plus both stand faces to the exact synthetic menu and table URL. #291 changed no QR files; candidate based on latest staging 971e6ae57f053687259188ac3a312031a89ed86c. No changes to live environment or data; physical print proof and signed-in owner acceptance remain pending. See [QR branding handoff](QR_PRINT_BRANDING_HANDOFF.md).

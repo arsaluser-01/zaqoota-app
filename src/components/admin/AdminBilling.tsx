@@ -1,3 +1,4 @@
+import {analyticsLevelLabel,parsePublishedAnalyticsVersions,parseAnalyticsAssignmentPreview,type PublishedAnalyticsVersion,type AnalyticsAssignmentPreview} from '../../lib/operatorAnalyticsEntitlements';
 import { nextBillingAction } from '../../lib/adminBillingNextAction';
 import AdminEntitlementSummary, { AdminEntitlementStatus } from './AdminEntitlementSummary';
 import AdminEntitlementInspector from './AdminEntitlementInspector';
@@ -82,6 +83,25 @@ export default function AdminBilling({
     [start, setStart] = useState(today()),
     [dishLimit, setDishLimit] = useState(''),
     [arLimit, setArLimit] = useState('');
+  const [analyticsAssignment,setAnalyticsAssignment]=useState<{key:string;catalog:PublishedAnalyticsVersion[];preview:AnalyticsAssignmentPreview|null;status:'loading'|'ready'|'error';error?:string}>({key:'',catalog:[],preview:null,status:'loading'});
+  const [analyticsRetry,setAnalyticsRetry]=useState(0);
+  const analyticsKey=restaurant+':'+plan;
+  useEffect(()=>{if(action!=='package'||!supabase)return;let stale=false;const client=supabase;
+    setAnalyticsAssignment({key:analyticsKey,catalog:[],preview:null,status:'loading'});
+    void (async()=>{try{
+      const catalogResult=await client.rpc('get_operator_analytics_published_versions');if(catalogResult.error)throw catalogResult.error;
+      const catalog=parsePublishedAnalyticsVersions(catalogResult.data),target=catalog.find(v=>v.id===plan);let preview:AnalyticsAssignmentPreview|null=null;
+      if(target){const result=await client.rpc('operator_preview_analytics_assignment',{p_restaurant:restaurant,p_plan:plan});if(result.error)throw result.error;preview=parseAnalyticsAssignmentPreview(result.data,restaurant,plan,target.level);}
+      if(!stale)setAnalyticsAssignment({key:analyticsKey,catalog,preview,status:'ready'});
+    }catch(e:any){if(!stale)setAnalyticsAssignment({key:analyticsKey,catalog:[],preview:null,status:'error',error:e?.message??'Analytics assignment preview unavailable.'});}})();
+    return()=>{stale=true};
+  },[action,restaurant,plan,analyticsKey,analyticsRetry]);
+  const analyticsReady=analyticsAssignment.key===analyticsKey&&analyticsAssignment.status==='ready';
+  const explicitTarget=analyticsReady?analyticsAssignment.catalog.find(v=>v.id===plan):undefined;
+  const currentExplicit=analyticsReady?analyticsAssignment.catalog.find(v=>v.id===data?.subscription?.plan_version_id):undefined;
+  const analyticsPreview=analyticsReady?analyticsAssignment.preview:null;
+  const previewMatchesBilling=!!analyticsPreview&&analyticsPreview.current_plan_id===(data?.subscription?.plan_version_id??null)&&String(analyticsPreview.current_revision)===String(data?.subscription?.revision??null);
+  const analyticsBlocked=action==='package'&&(!analyticsReady||!!currentExplicit&&!explicitTarget||!!explicitTarget&&(!analyticsPreview||!previewMatchesBilling||analyticsPreview.paid_period_blocks_change||analyticsPreview.pending_renewal));
   const [adjust, setAdjust] = useState(false),
     [active, setActive] = useState<string[]>([]),
     [ar, setAr] = useState<string[]>([]);
@@ -217,7 +237,8 @@ export default function AdminBilling({
     if (action === 'package') {
       if (!plans.some((p) => p.id === plan))
         throw Error('Choose a current package from the catalog before continuing.');
-      name = 'operator_assign_package';
+      if(analyticsBlocked)throw Error('Review a current, eligible Analytics assignment preview before continuing.');
+      name = explicitTarget?'operator_assign_analytics_package':'operator_assign_package';
       args = {
         ...base,
         p_plan: plan,
@@ -226,6 +247,7 @@ export default function AdminBilling({
         p_ar_limit: optionalLimit(arLimit),
         p_active_items: adjust ? active : null,
         p_ar_items: adjust ? ar : null,
+        ...(explicitTarget&&analyticsPreview?{p_confirmed_level:analyticsPreview.level,p_expected_plan:analyticsPreview.current_plan_id,p_expected_revision:analyticsPreview.current_revision}:{}),
       };
     } else if (action === 'charge') {
       name = 'operator_create_charge';
@@ -279,8 +301,9 @@ export default function AdminBilling({
     } catch (e: any) {
       setError(e.message);
       if (e.code === '42501') onAccessLost();
-      if (['23514', '22023', '23503', '23505', 'P0002'].includes(e.code))
+      if (['23514', '22023', '23503', '23505', 'P0002','40001'].includes(e.code))
         pending.current = null;
+      if(e.code==='40001'){setConfirmed(false);setAnalyticsRetry(x=>x+1);retryBilling();}
     } finally {
       locked.current = false;
       setBusy(false);
@@ -533,18 +556,31 @@ export default function AdminBilling({
                     <select
                       className={input}
                       value={plan}
-                      onChange={(e) => setPlan(e.target.value)}
+                      onChange={(e) => {setPlan(e.target.value);setConfirmed(false)}}
                       required
                     >
                       <option value="">Choose a package</option>
                       {plans.map((p) => (
                         <option key={p.id} value={p.id}>
                           {p.name} v{p.version} ·{' '}
-                          {operatorMoney(p.monthly_price_paisa)}/month
+                          {operatorMoney(p.monthly_price_paisa)}/month{analyticsReady&&analyticsAssignment.catalog.some(v=>v.id===p.id)?' · '+analyticsLevelLabel(analyticsAssignment.catalog.find(v=>v.id===p.id)!.level):''}
                         </option>
                       ))}
                     </select>
                   </label>
+
+                  {!analyticsReady&&<p role="status" className="text-sm">{analyticsAssignment.status==='error'?'Analytics version check failed. Package assignment is paused.':'Checking explicit Analytics package versions…'} {analyticsAssignment.status==='error'&&<button type="button" className="underline" onClick={()=>setAnalyticsRetry(x=>x+1)}>Retry preview</button>}</p>}
+                  {currentExplicit&&!explicitTarget&&<p role="alert" className="text-sm font-semibold">This restaurant has an explicit Analytics package. Select another explicit published version; an old legacy version cannot silently replace it.</p>}
+                  {analyticsPreview&&<div className="rounded-xl border border-[#C5A059]/50 p-3 text-sm space-y-1">
+                    <p className="font-bold">Explicit Analytics assignment preview</p>
+                    <p>Current assigned: {analyticsLevelLabel(analyticsPreview.current_assigned_level)} · Current effective: {analyticsLevelLabel(analyticsPreview.current_effective_level)}</p>
+                    <p>New assigned level: <strong>{analyticsLevelLabel(analyticsPreview.level)}</strong></p>
+                    <p>Assignment does not confirm payment. The assigned level becomes effective only while the agreement is eligible under the existing billing lifecycle.</p>
+                    {!previewMatchesBilling&&<p role="alert">Billing records changed since this page was loaded. <button type="button" className="underline" onClick={()=>{setConfirmed(false);retryBilling();setAnalyticsRetry(x=>x+1)}}>Refresh billing and preview</button> before assigning.</p>}
+                    {analyticsPreview.paid_period_blocks_change&&<p role="alert">Current paid term blocks this change.</p>}
+                    {analyticsPreview.pending_renewal&&<p role="alert">Settle or void the pending renewal first.</p>}
+                  </div>}
+
                   <div className="grid gap-4 sm:grid-cols-3">
                     <label>
                       {data.subscription ? 'Original agreement start (fixed)' : 'Agreement start (Pakistan time)'}
@@ -840,7 +876,7 @@ export default function AdminBilling({
                   />
                   <span>
                     I reviewed the affected restaurant, paid dates and limits,
-                    and authorize this change. An assignment does not confirm
+                    and authorize this change{action==='package'&&explicitTarget?' including the exact displayed Analytics level':''}. An assignment does not confirm
                     payment; restoring access does not extend expired dates.
                   </span>
                 </label>
@@ -857,7 +893,7 @@ export default function AdminBilling({
               </label>
             </fieldset>
             <div className="flex flex-wrap gap-3">
-              <button className={button} disabled={busy || !maySubmitOperatorBilling(writesReady, !!pending.current)}>
+              <button className={button} disabled={busy || (!pending.current&&analyticsBlocked) || !maySubmitOperatorBilling(writesReady, !!pending.current)}>
                 {busy
                   ? 'Saving…'
                   : pending.current

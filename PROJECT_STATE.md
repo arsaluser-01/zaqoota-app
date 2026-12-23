@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Explicit Analytics entitlements · Publish, Assign and owner access
+
+Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Actual Admin publication/assignment flows and Owner None/Limited/Full screens wired. Disposable exact-base PGlite, mounted Admin flows, all 17 full views/limited Print, downgrade guard and 18 parser/regression tests passed. Exact integration CI and separately approved protected staging still required. No activation, billing or hosted DB changes. See [backend handoff](docs/ai/ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
+
 ## 23 December · Branded printable table QR designs
 
 Owner print designs use the approved Daavaro Y2H SVG, restaurant-first bilingual cards and stands, sharply rendered quiet-zone QR, unchanged destination builder and actual physical PDF dimensions. Seven targeted tests and a local mounted Chromium download passed, including independent raster decode of all three QR faces. Rebased unchanged QR source on top of #291. Hosted/physical acceptance pending exact CI and protected staging approval. See [QR branding handoff](docs/ai/QR_PRINT_BRANDING_HANDOFF.md).
