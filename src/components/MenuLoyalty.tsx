@@ -23,19 +23,19 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
   const filled = valid && joined ? Math.max(0, Math.min(balance, target)) : 0;
   const remaining = valid ? Math.max(target - balance, 0) : 0;
   const columns = target <= 5 ? target : target <= 12 ? 5 : 10;
-  return <div className="space-y-3 text-start [overflow-wrap:anywhere]">
+  return <div className="space-y-3 text-start [overflow-wrap:anywhere] rtl:leading-[2.1]">
     <article data-loyalty-stamp-card="" className="relative isolate min-w-0 overflow-hidden rounded-[1.4rem] border border-[#A78B4A] bg-[#152E2B] p-4 text-[#F8F3E8] shadow-lg sm:p-5"
       style={{ backgroundImage: 'radial-gradient(ellipse at 100% 0%, #365649 0%, transparent 57%), linear-gradient(145deg, #213D36, #102824)' }}>
       <div aria-hidden="true" className="pointer-events-none absolute -end-12 -top-12 size-44 rounded-full border border-[#F6C66A]/15 before:absolute before:inset-3 before:rounded-full before:border before:border-[#F6C66A]/10" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-semibold tracking-wide text-[#F6C66A]"><bdi>{restaurant}</bdi></p>
-          <h3 className="mt-1 text-lg font-bold leading-tight"><bdi>{program.name}</bdi></h3>
+          <p className="text-xs font-semibold tracking-wide text-[#F6C66A] rtl:leading-[2.1]"><bdi>{restaurant}</bdi></p>
+          <h3 className="mt-1 text-lg font-bold leading-tight rtl:leading-[2.1]"><bdi>{program.name}</bdi></h3>
         </div>
         <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#F6C66A]/40 bg-[#F6C66A]/10 text-[#F6C66A]"><Gift className="size-5" /></span>
       </div>
-      <p className="relative mt-4 text-xs font-semibold text-[#F6C66A]">{tr("Your reward")}</p>
-      <p className="relative mt-1 text-xl font-bold leading-tight"><bdi>{program.reward}</bdi></p>
+      <p className="relative mt-4 text-xs font-semibold text-[#F6C66A] rtl:leading-[2.1]">{tr("Your reward")}</p>
+      <p className="relative mt-1 text-xl font-bold leading-tight rtl:mt-3 rtl:leading-[2.1]"><bdi>{program.reward}</bdi></p>
       {valid && <>
         <div aria-hidden="true" className="relative mt-4 grid gap-1.5"
           style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`, maxWidth: target <= 5 ? target * 58 : undefined }}>
@@ -51,13 +51,13 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
         </div>
         {joined ? <div className="relative mt-4 space-y-2 border-t border-[#F6C66A]/25 pt-3">
           <progress aria-label={tr("Progress toward a reward")} value={filled} max={target} className="sr-only" />
-          <p className="text-sm font-semibold">{tr('{balance} earned stamps · {remaining} more for a reward', {balance, remaining})}</p>
-          <p className={`text-sm ${rewards > 0 ? 'font-bold text-[#F6C66A]' : 'text-[#E8D9BD]'}`}>{tr("Rewards available:")} {rewards}</p>
-        </div> : <p className="relative mt-4 border-t border-[#F6C66A]/25 pt-3 text-sm text-[#E8D9BD]">{tr('Earn {count} {stamp} from eligible purchases for a reward.', {count: target, stamp: target === 1 ? 'stamp' : 'stamps'})}</p>}
+          <p className="text-sm font-semibold rtl:leading-[2.1]">{tr('{balance} earned stamps · {remaining} more for a reward', {balance, remaining})}</p>
+          <p className={`text-sm rtl:leading-[2.1] ${rewards > 0 ? 'font-bold text-[#F6C66A]' : 'text-[#E8D9BD]'}`}>{tr("Rewards available:")} {rewards}</p>
+        </div> : <p className="relative mt-4 border-t border-[#F6C66A]/25 pt-3 text-sm text-[#E8D9BD] rtl:leading-[2.1]">{tr('Earn {count} {stamp} from eligible purchases for a reward.', {count: target, stamp: target === 1 ? 'stamp' : 'stamps'})}</p>}
       </>}
       {!valid && <p className="mt-3 text-sm">{tr("Reward details are unavailable.")}</p>}
     </article>
-    <section className="space-y-1 rounded-xl border border-[#DDD0AD] p-3 text-sm dark:border-[#635636]">
+    <section className="space-y-1 rounded-xl border border-[#DDD0AD] p-3 text-sm rtl:leading-[2.1] dark:border-[#635636]">
       <h4 className="font-semibold">{tr("Reward terms")}</h4>
       {program.minimum_minor > 0 && <p>{tr("Minimum purchase:")} <bdi>{currency} {(program.minimum_minor / 100).toFixed(2)}</bdi></p>}
       <p>{tr("Have your card saved in this browser before the first order of your visit. An eligible visit earns a stamp automatically once staff confirm payment.")}</p>
