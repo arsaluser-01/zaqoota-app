@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Premium customer loyalty stamp card
+
+Source-only candidate on #294 (`55106c1f7bb9bc262929aa4b6eb6b0b4d7bce2e4`). Restaurant-first digital stamp card with actual earned slots, compact high-count layout, accessible progress and reward count, no earned state for unjoined guests or owner preview. Terms separated from the card; existing join/restore, award, payment, redemption and activity logic unchanged. 18 focused local tests and 11 mounted Chromium fixture cases passed; exact integration CI and separately authorized protected staging pending. See [loyalty card handoff](docs/ai/LOYALTY_STAMP_CARD_HANDOFF.md).
+
 ## 23 December · Owner printable QR language selection
 
 Print designs now default to English only and optionally render English + Urdu independently on both card and foldable stand. Improved text prominence and language-specific file names; original QR destination, table label, approved Daavaro SVG, and physical dimensions are preserved. Eight local targeted tests and mounted Chromium downloads for all four combinations passed; six independently raster-decoded faces returned the same reserved, non-live Table 1 URL. Hosted/physical print acceptance pending. Source candidate rebased on #293; QR source unchanged by #293. See [QR language handoff](docs/ai/QR_PRINT_LANGUAGE_HANDOFF.md).
