@@ -1,5 +1,9 @@
 # Work log
 
+## 23 December · Premium customer loyalty stamp card
+
+Source-only candidate on #294 (`55106c1f7bb9bc262929aa4b6eb6b0b4d7bce2e4`). Restaurant-first digital stamp card with actual earned slots, compact high-count layout, accessible progress and reward count, no earned state for unjoined guests or owner preview. Terms separated from the card; existing join/restore, award, payment, redemption and activity logic unchanged. 18 focused local tests and 11 mounted Chromium fixture cases passed; exact integration CI and separately authorized protected staging pending. See [loyalty card handoff](LOYALTY_STAMP_CARD_HANDOFF.md).
+
 ## 23 December · QR print language selector
 
 Candidate rebased on #293: English default and bilingual option, visible selection, language-specific exports and larger text. Eight targeted tests passed, mounted OwnerQrSection Chromium downloaded four PDFs sized 90 × 112 and 94 × 257 mm, separately decoded six QR faces to the same example.invalid synthetic Table 1 URL. No hosted data, deployment, or production changes; physical proof and exact CI pending. See [QR language handoff](QR_PRINT_LANGUAGE_HANDOFF.md).

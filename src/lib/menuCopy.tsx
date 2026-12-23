@@ -122,6 +122,8 @@ const urdu: Readonly<Record<string, string>> = {
   "Served": "پیش کر دیا گیا",
   "Cancelled": "منسوخ",
   "Restaurant rewards": "ریستوران کے انعامات",
+  "Your reward": "آپ کا انعام",
+  "Reward details are unavailable.": "انعام کی تفصیلات دستیاب نہیں۔",
   "Progress toward a reward": "انعام کی طرف پیش رفت",
   "Rewards available:": "دستیاب انعامات:",
   "Minimum purchase:": "کم از کم خریداری:",
