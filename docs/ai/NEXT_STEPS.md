@@ -1,4 +1,8 @@
 
+## 23 December · Analytics entitlements backend candidate (not deployable alone)
+
+Explicit immutable new publication and confirmed assignment receipts, no backfill or existing access change. Legacy/full retains previous reports; explicit None/Limited deny seven existing full endpoints; Limited receives allowlisted Overview. Isolated PGlite exact-base core fixture passed; Admin/Owner frontend integration and exact CI remain required. No activation, billing or hosted DB changes. See [backend handoff](ANALYTICS_RUNTIME_ENTITLEMENTS_HANDOFF.md).
+
 ## 23 December · Verify branded QR prints
 
 After exact CI and founder approval to deploy to protected staging, verify signed-in Owner QR Print designs, both PDF dimensions, restaurant/table destination and plain QR preservation; physically print and scan one at actual size before bulk copies. See [QR branding handoff](QR_PRINT_BRANDING_HANDOFF.md).
