@@ -1,4 +1,8 @@
 
+## 23 December · Verify complete audit history
+
+Require exact CI and founder protected staging approval before additive read-only RPC migration and frontend. Verify real count, action filter, cursor and tenant denial without creating events. No production changes. Founder follow-up removed redundant charts and metrics, restored descriptive labels and added 12 report-specific read-only detail tables with tested tenant guards. Both additive migrations and exact CI require protected staging approval. See [activity handoff](OWNER_ACTIVITY_HISTORY_HANDOFF.md).
+
 ## 23 December · Verify engagement visibility candidate
 
 Require exact CI and safe protected-staging approval before migration, edge deployment and frontend. Verify user-visible events and role denial; preserve existing traffic configuration. No claims of conversions or production rollout. See [engagement handoff](ENGAGEMENT_ANALYTICS_HANDOFF.md).
