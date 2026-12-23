@@ -1,4 +1,8 @@
 
+## 23 December · Verify Owner Analytics print
+
+Require exact CI and protected staging approval, then use the signed-in owner Print button and check browser print preview, chart legibility, page breaks and current detail scope. No backend changes. See [print handoff](OWNER_ANALYTICS_PRINT_HANDOFF.md).
+
 ## 23 December · Verify complete audit history
 
 Require exact CI and founder protected staging approval before additive read-only RPC migration and frontend. Verify real count, action filter, cursor and tenant denial without creating events. No production changes. Founder follow-up removed redundant charts and metrics, restored descriptive labels and added 12 report-specific read-only detail tables with tested tenant guards. Both additive migrations and exact CI require protected staging approval. See [activity handoff](OWNER_ACTIVITY_HISTORY_HANDOFF.md).

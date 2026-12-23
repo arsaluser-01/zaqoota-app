@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Owner Analytics report printing
+
+Print now produces a branded, scoped report snapshot, not the dashboard page. Source-only change, all 17 synthetic mounted report print actions passed. Pending exact CI and protected staging approval. See [print handoff](docs/ai/OWNER_ANALYTICS_PRINT_HANDOFF.md).
+
 ## 23 December · Complete audit history and prototype report hierarchy
 
 Candidate adds full all-time audit totals and server-paginated order event history, selected date option, action counts/filter and order/table references. Three focused tests, fixture and mounted UI passed; hosted changes pending. Founder follow-up removed redundant charts and metrics, restored descriptive labels and added 12 report-specific read-only detail tables with tested tenant guards. Both additive migrations and exact CI require protected staging approval. See [activity handoff](docs/ai/OWNER_ACTIVITY_HISTORY_HANDOFF.md).
