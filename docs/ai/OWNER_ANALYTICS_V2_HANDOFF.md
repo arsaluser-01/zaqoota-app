@@ -1,0 +1,9 @@
+# Owner Analytics V2 candidate
+
+Base: e2af8095417ecb3dbe6c6c7167606da3821b3c62. Founder authorized implementation and deployment to protected staging; no production changes.
+
+- Existing owner sidebar retained, with six horizontal groups and 17 report selectors. Date selector 7/30/90 days, ending day, prior period, CSV, print, actionable charts, visit and recent-order activity details.
+- Report data is restaurant-owner/admin scoped with bounded dates and rows. Indexes on tenant and time exist for orders, visits and menu events; bill/payment indexes are a future scaling concern. No data mutation; old RPCs unchanged for compatibility. Explicit Asia/Karachi timestamp boundaries. Bills and payment attestation are separate cohorts, not POS sales. Only actual event data; promotion configuration and AR starts/errors are visible, banner impressions/clicks/attribution and inline 3D views are labelled unavailable.
+- Current published plans have no explicit Analytics tier, so #286 remains draft-only. This change does not impose or activate subscription entitlements. Do not claim Menu/Service/Growth enforcement until approved published plan semantics and prior RPC access have been safely implemented.
+- Local isolated disposable PostgreSQL fixture compiled and executed the exact query; PKT midnight, two tenant join fencing, owner/waiter/anon, invalid dates, amounts, offer components, samples, paid attestation, reward served, feedback dimension, billing mismatch all verified. Mounted React via JSDOM with synthetic report navigated all 17 reports, expanded a visit and verified unmeasured promotions. Browser with real data and full CI pending. No physical phone, POS or production testing.
+- Deploy only if exact CI passes; validate the additive function on protected staging first. Hosted migration history is independent from source order. If safe deployment cannot be completed, report the precise gate; do not bypass it.

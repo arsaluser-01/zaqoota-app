@@ -3,7 +3,7 @@ import { resolveOwnerDashboardTab, type OwnerDashboardTab } from '../../lib/owne
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { copyOwnerMenuLink } from './ownerMenuClipboard';
 import { resolveOwnerCategoryFilter, type OwnerCategorySelection } from '../../lib/ownerCategoryFilter';
-import { OwnerAnalyticsSection } from './OwnerAnalyticsSection';
+import { OwnerAnalyticsV2 } from './OwnerAnalyticsV2';
 import { OwnerFeedbackSection } from './OwnerFeedbackSection';
 import { OwnerLoyaltySection } from './OwnerLoyaltySection';
 import { CURRENCY_CODE, formatPrice } from '../../lib/currency';
@@ -964,7 +964,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <OwnerServiceMonitor key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />
             )}
 
-            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />}
+            {activeOwnerTab === 'analytics' && activeRestaurant && <OwnerAnalyticsV2 key={activeRestaurant.id} restaurantId={activeRestaurant.id} restaurantName={activeRestaurant.name} />}
 
             {activeOwnerTab === 'feedback' && activeRestaurant && (
               <OwnerFeedbackSection key={activeRestaurant.id} restaurantId={activeRestaurant.id} />

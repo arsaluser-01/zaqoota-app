@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 23 December · Owner Analytics V2
+
+Owner Analytics V2 uses the existing dashboard sidebar and a compact six-section horizontal navigation with 17 report views, Karachi date selection and comparison, verified read-only aggregate data, visit and activity drilldowns and scoped CSV. Isolated PostgreSQL fixture tests passed for tenant/role guards, midnight boundary, bill/loyalty arithmetic, variant coverage; mounted synthetic UI tested every report. Promotion engagement and inline 3D tracking are not available, and package draft levels are not live entitlements. No active package, payment, data or production mutation. Full CI and protected staging verification pending. See [handoff](docs/ai/OWNER_ANALYTICS_V2_HANDOFF.md).
+
 ## 23 December · Analytics access proposal
 
 Admin Package Drafts replaces the Analytics checkbox with None, Limited (Overview only) and Full (all tabs). Historical boolean levels remain unspecified; no existing package access changes. Preserve photo proposals, MFA, immutable published versions and prior RPC receipts. Twenty focused tests, disposable PGlite and synthetic real Admin component passed. Full CI and hosted verification pending. #285 was deployed to protected staging with photo selector confirmed; active photo enforcement remains deferred. See [handoff](docs/ai/PACKAGE_DRAFT_ANALYTICS_HANDOFF.md).
@@ -513,8 +517,8 @@ An unresponsive operator session, access check or MFA-method lookup now surfaces
 The platform overview and tenant directory now request only their own reports. The restaurant detail keeps its existing package lookup and security checks. Thirteen focused operator tests passed in isolation; signed-in staging acceptance is still open. See `docs/ai/FOODLANTERN_ADMIN_AUDIT.md` for the wider portal coverage and next sequence.
 
 <!-- state-summary:start -->
-- Verified state date: 2026-12-22T22:44:58.539Z
-- Reviewed source baseline: 990cc684b2eaedbbe100c367200b1fa1c6915b12
+- Verified state date: 2026-12-23T00:30:28.880Z
+- Reviewed source baseline: e2af8095417ecb3dbe6c6c7167606da3821b3c62
 - Production release: verified
 - Release approval: granted
 - Backup scheduling: inactive

@@ -1,3 +1,7 @@
+## 23 December · Owner Analytics V2
+
+Require full Application and Handoff CI for the exact candidate. Recheck staging project/catalog, apply only additive read-only report RPC, verify owner authorization/anonymous denial and actual protected staging entry point. Preserve original published packages, no production/data changes. Promotion impressions/clicks and inline 3D events not yet collected; package activation and tier enforcement require separate safe publishing/legacy RPC policy. See [handoff](OWNER_ANALYTICS_V2_HANDOFF.md).
+
 ## 23 December · Analytics access proposal
 
 Require exact Application/Handoff CI, additive migration preflight, and approval for protected staging only. Verify signed-in Admin dropdown and legacy state without saving real packages. Runtime Analytics gating and package publishing are separate; do not activate. Photo enforcement remains deferred with Docker off. See [handoff](PACKAGE_DRAFT_ANALYTICS_HANDOFF.md).
