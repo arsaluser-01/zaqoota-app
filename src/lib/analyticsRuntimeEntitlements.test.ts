@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {describe,expect,it} from 'vitest';
 import {parseAnalyticsAccess,allowsAnalytics} from './ownerAnalyticsAccess';
 import {analyticsOverviewCsv,overviewMetricKeys,overviewReportView,parseAnalyticsOverview} from './ownerAnalyticsV2';
@@ -49,5 +50,23 @@ describe('explicit Admin preview',()=>{
   expect(()=>parseAnalyticsAssignmentPreview(preview,'tenant','published','full')).toThrow();
   expect(()=>parseAnalyticsAssignmentPreview({...preview,current_revision:1},'tenant','published','limited')).toThrow();
   expect(()=>parseAnalyticsAssignmentPreview({...preview,current_effective_level:null},'tenant','published','limited')).toThrow();
+ });
+});
+
+describe('runtime SQL boundaries',()=>{
+ const source=readFileSync(new URL('../../supabase/migrations/20261223170000_analytics_runtime_entitlements.sql',import.meta.url),'utf8');
+ const baseline=readFileSync(new URL('../../supabase/migrations/20261112172019_admin_subscriptions.sql',import.meta.url),'utf8');
+ it('holds the same existing billing transaction lock before replay and null-row preconditions',()=>{
+  const begin=baseline.slice(baseline.indexOf('create function zaqoota_billing.begin_action'),baseline.indexOf('create function zaqoota_billing.replay'));
+  expect(begin).toContain('pg_advisory_xact_lock(619271,1)');
+  const assign=source.slice(source.indexOf('create function public.operator_assign_analytics_package'),source.indexOf('-- Private runtime lookup'));
+  expect(assign.indexOf('perform zaqoota_billing.begin_action(p_reason)')).toBeLessThan(assign.indexOf('select * into r from zaqoota_billing.analytics_assignment_receipts'));
+  expect(assign.indexOf('perform zaqoota_billing.begin_action(p_reason)')).toBeLessThan(assign.indexOf('select * into s from zaqoota_billing.restaurant_subscriptions'));
+  expect(assign.indexOf('s.revision is distinct from p_expected_revision')).toBeLessThan(assign.indexOf('result:=zaqoota_billing.assign_package_core'));
+ });
+ it('only adds a restrictive read policy to analytics telemetry, not operational tables',()=>{
+  expect(source).toContain('on public.menu_events as restrictive for select to authenticated');
+  expect(source).toContain("if level='legacy' then return true;end if;");
+  expect(source).not.toMatch(/create policy .* on zaqoota_(orders|feedback|loyalty|visit_billing)\./i);
  });
 });

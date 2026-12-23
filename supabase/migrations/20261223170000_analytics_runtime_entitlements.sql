@@ -1,5 +1,10 @@
 
 begin;
+-- Abort rather than move any private core with unknown catalog dependents.
+do $$begin
+ if exists(select 1 from pg_catalog.pg_depend d join pg_catalog.pg_proc p on d.refclassid='pg_catalog.pg_proc'::regclass and d.refobjid=p.oid join pg_catalog.pg_namespace n on p.pronamespace=n.oid where n.nspname='public' and p.proname in ('operator_assign_package','get_owner_operations_analytics','get_owner_analytics_v2','get_owner_order_history','get_owner_engagement_analytics','get_owner_activity_history','get_owner_report_details'))
+ then raise exception 'Review report and assignment function dependencies before private-core migration' using errcode='23514';end if;
+end$$;
 -- Explicit Analytics contract. Empty tables: no existing assignment is changed.
 create table zaqoota_billing.analytics_published_versions (
   request_id uuid primary key,
@@ -110,6 +115,7 @@ language plpgsql security definer set search_path='' as $$
 declare v zaqoota_billing.analytics_published_versions; s zaqoota_billing.restaurant_subscriptions; r zaqoota_billing.analytics_assignment_receipts; payload jsonb; result jsonb;
 begin
   if auth.uid() is null then raise exception 'Operator MFA required' using errcode='42501';end if;
+  -- Exact existing global billing xact lock must precede receipt replay and stale/null-row checks.
   perform zaqoota_billing.begin_action(p_reason);
   if p_request is null or p_restaurant is null or p_plan is null or p_confirmed_level is null or p_confirmed_level not in ('none','limited','full') then raise exception 'Confirmed package assignment required' using errcode='22023';end if;
   payload:=jsonb_build_array(p_restaurant,p_plan,p_confirmed_level,p_expected_plan,p_expected_revision,p_start,p_dish_limit,p_ar_limit,btrim(p_reason),p_active_items,p_ar_items);
@@ -315,4 +321,25 @@ begin
 end$$;
 revoke all on function public.get_owner_analytics_overview(uuid,integer,date) from public,anon,service_role;
 grant execute on function public.get_owner_analytics_overview(uuid,integer,date) to authenticated;
+-- menu_events is analytics-only telemetry; operational table and feature policies stay unchanged.
+-- Preserve legacy permissive policies exactly; add an AND restriction only for explicit tiers.
+do $$begin
+  if not exists(select 1 from pg_catalog.pg_class c join pg_catalog.pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname='menu_events' and c.relrowsecurity)
+  then raise exception 'Existing menu_events RLS must be verified before Analytics entitlement release' using errcode='23514';end if;
+  if pg_catalog.has_schema_privilege('authenticated','zaqoota_billing','USAGE') then raise exception 'Billing helpers must remain private' using errcode='23514';end if;
+end$$;
+create function zaqoota_billing.analytics_raw_events_allowed(rid uuid) returns boolean
+language plpgsql stable security definer set search_path='' as $$
+declare level text;
+begin
+ if auth.uid() is not null and public.is_admin() then return true;end if;
+ level:=zaqoota_billing.analytics_level(rid);
+ if level='legacy' then return true;end if;
+ return level='full' and auth.uid() is not null and exists(select 1 from public.restaurant_members m where m.restaurant_id=rid and m.user_id=auth.uid() and m.role::text='owner');
+end$$;
+revoke all on function zaqoota_billing.analytics_raw_events_allowed(uuid) from public,anon,service_role;
+-- PostgreSQL stored policy invokes its function OID; no schema USAGE is granted to the browser role.
+grant execute on function zaqoota_billing.analytics_raw_events_allowed(uuid) to authenticated;
+create policy analytics_explicit_event_read_scope on public.menu_events as restrictive for select to authenticated
+using((select zaqoota_billing.analytics_raw_events_allowed(restaurant_id)));
 commit;

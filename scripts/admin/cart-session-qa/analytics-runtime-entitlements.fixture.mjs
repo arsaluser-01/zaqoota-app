@@ -2,7 +2,6 @@
 import {PGlite} from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-
 const migration=path=>readFile(new URL('../../../supabase/migrations/'+path,import.meta.url),'utf8');
 function extractFunction(source,name){
  const prefix='function '+name+'(';const start=source.indexOf(prefix);if(start<0)throw Error('Missing exact function '+name);
@@ -80,6 +79,10 @@ create policy tenant_events on public.menu_events for select to authenticated us
 alter table public.menu_items enable row level security;
 create policy tenant_items on public.menu_items for select to authenticated using(public.is_member(restaurant_id) or public.is_admin());
 grant select on public.menu_events,public.menu_items to authenticated;
+grant select,insert on public.menu_events to anon,authenticated;
+create function public.fixture_ingest_event(rid uuid) returns void language sql security definer set search_path='' as $$insert into public.menu_events(restaurant_id,event_type,created_at) values(rid,'menu_open',now())$$;
+revoke all on function public.fixture_ingest_event(uuid) from public;
+grant execute on function public.fixture_ingest_event(uuid) to service_role;
 create table public.promotions(restaurant_id uuid,is_active boolean);
 create table zaqoota_orders.dining_sessions(id uuid,restaurant_id uuid,table_key text,status text,opened_at timestamptz,closed_at timestamptz);
 create table zaqoota_orders.order_batches(id uuid,restaurant_id uuid,session_id uuid,batch_no int,status text,created_at timestamptz,confirmed_at timestamptz,served_at timestamptz,cancelled_at timestamptz,cancellation_reason text,confirmed_by uuid,served_by uuid);
@@ -104,7 +107,7 @@ insert into zaqoota_billing.legacy_access values('${restaurants[0]}');
 insert into zaqoota_billing.restaurant_subscriptions(restaurant_id,plan_version_id,starts_at,paid_until,status,billing_anchor_day) values('${restaurants[4]}','${legacy}',${startSql},now()+interval '10 days','active',1);
 `);
 for(let i=0;i<3;i++){
- await db.query('insert into zaqoota_billing.plan_versions values($1,$2,1,$2,100000,0,0,10,0,$3::jsonb,null)',[draftIds[i],['menu','service','growth'][i],JSON.stringify({proposed_analytics_level:levels[i],ordering:true})]);
+ await db.query('insert into zaqoota_billing.plan_versions values($1,$2,1,$2,100000,0,0,10,0,$3::jsonb,null)',[draftIds[i],['menu','service','growth'][i],JSON.stringify({proposed_analytics_level:levels[i],proposed_dish_photo_limit:3,package_checklist:['offers'],ordering:true})]);
  await db.query('insert into zaqoota_billing.package_draft_requests(request_id,actor,draft_id,payload) values($1,$2,$3,$4::jsonb)',[id(60+i),operator,draftIds[i],'{}']);
 }
 for(let i=0;i<restaurants.length;i++){
@@ -135,6 +138,7 @@ assert.equal((await query('select public.get_operator_analytics_published_versio
 await denied(()=>publish(0,100,'none','Changed publication reason'),'23514');
 await denied(()=>publish(0,199),'40001');
 await db.exec("reset role"); assert.equal((await db.query("select count(*)::int from zaqoota_billing.restaurant_subscriptions")).rows[0].count,1);
+for(let i=0;i<3;i++){const orig=await db.query('select features,published_at from zaqoota_billing.plan_versions where id=$1',[draftIds[i]]);const published=await db.query('select features,published_at from zaqoota_billing.plan_versions where id=$1',[plans[i]]);assert.equal(orig.rows[0].published_at,null);assert.deepEqual(orig.rows[0].features,published.rows[0].features);assert.equal(published.rows[0].features.proposed_dish_photo_limit,3);await denied(()=>db.query('update zaqoota_billing.plan_versions set name=$2 where id=$1',[plans[i],'Changed']),'23514');}
 await auth(operator,true);
 for(let i=0;i<3;i++){
  const rid=restaurants[i+1],p=plans[i],pr=await preview(rid,p);
@@ -143,7 +147,7 @@ for(let i=0;i<3;i++){
  await denied(()=>assign(rid,p,'wrong',null,null,410+i),'22023');
  await denied(()=>assign(rid,p,levels[i],null,99,420+i),'40001');
  const result=await assign(rid,p,levels[i],null,null,430+i);assert.equal(result.analytics_level,levels[i]);assert.deepEqual(await assign(rid,p,levels[i],null,null,430+i),result);
- await denied(()=>assign(rid,p,levels[i],null,null,430+i,'Changed assignment reason'),'23514');
+ await denied(()=>assign(rid,p,levels[i],null,null,430+i,'Changed assignment reason'),'23514');await denied(()=>assign(rid,p,levels[i],null,null,460+i),'40001');
  await denied(()=>oldAssign(rid,legacy,440+i));
 }
 await denied(()=>assign(restaurants[4],plans[0],'none',legacy,1,450),'23514');
@@ -155,6 +159,10 @@ assert.equal((await db.query('select zaqoota_billing.entitlement($1) r',[restaur
 await auth(owner);
 assert.equal((await mode(restaurants[1])).level,'none');assert.equal((await mode(restaurants[2])).level,'limited');assert.equal((await mode(restaurants[3])).level,'full');assert.equal((await mode(restaurants[4])).level,'legacy');
 for(const rid of restaurants.slice(1,3))for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(rid,i));
+for(const rid of restaurants.slice(1,3))assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[rid])).rows[0].count,0);
+assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[restaurants[3]])).rows[0].count,1);
+assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[restaurants[0]])).rows[0].count,1);
+await denied(()=>query('select zaqoota_billing.analytics_raw_events_allowed($1) r',[restaurants[3]]));
 await denied(()=>overview(restaurants[1]));
 const ov=await overview(restaurants[2]);
 assert.deepEqual(Object.keys(ov).sort(),['restaurant_id','days','start_date','end_date','previous_start','time_zone','generated_at','today_included','daily','breakdowns'].sort());
@@ -162,11 +170,14 @@ assert.deepEqual(Object.keys(ov.breakdowns).sort(),['hours','items','tables']);
 for(const row of ov.daily)assert.deepEqual(Object.keys(row).sort(),['day','batches','served','cancelled','submitted','confirmed','order_value_pkr','attested_minor'].sort());
 assert.equal(ov.daily.reduce((a,b)=>a+b.order_value_pkr,0),1000);
 for(let i=0;i<fullRpcs.length;i++)assert.equal((await full(restaurants[3],i)).restaurant_id,restaurants[3]);
-await auth(waiter);await denied(()=>overview(restaurants[3]));await denied(()=>full(restaurants[3],0));await denied(()=>overview(restaurants[1]));for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(restaurants[1],i));
+await auth(waiter);assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[restaurants[3]])).rows[0].count,0);assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[restaurants[0]])).rows[0].count,1);await denied(()=>overview(restaurants[3]));await denied(()=>full(restaurants[3],0));await denied(()=>overview(restaurants[1]));for(let i=0;i<fullRpcs.length;i++)await denied(()=>full(restaurants[1],i));
 await auth(foreign);await denied(()=>overview(restaurants[2]));await denied(()=>full(restaurants[3],2));
 await auth(operator,true);assert.equal((await mode(restaurants[1])).level,'full');assert.ok(await full(restaurants[1],2));
 await auth(owner);await denied(()=>query('select zaqoota_billing.analytics_level($1) r',[restaurants[2]]));
-await db.exec('reset role; set role anon');await denied(()=>overview(restaurants[2]));
+await db.exec('reset role; set role anon');await denied(()=>overview(restaurants[2]));assert.equal((await db.query('select count(*)::int from public.menu_events')).rows[0].count,0);
+await denied(()=>db.query("insert into public.menu_events(restaurant_id,event_type,created_at) values($1,'menu_open',now())",[restaurants[1]]));
+await db.exec('reset role;set role service_role');await db.query('select public.fixture_ingest_event($1)',[restaurants[1]]);
+await db.exec('reset role');assert.equal((await db.query('select count(*)::int from public.menu_events where restaurant_id=$1',[restaurants[1]])).rows[0].count,2);
 await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set paid_until=now()-interval '1 sec',grace_until=now()+interval '1 day' where restaurant_id='"+restaurants[2]+"'");
 await auth(owner);assert.equal((await mode(restaurants[2])).level,'limited');
 await db.exec("reset role; update zaqoota_billing.restaurant_subscriptions set grace_until=now()-interval '1 sec' where restaurant_id='"+restaurants[2]+"'");
