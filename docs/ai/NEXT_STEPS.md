@@ -1,6 +1,10 @@
+## 29 December · Staging structure recorded and restaurant isolation tests
+
+Require exact CI, then review and merge the branch. Founder decisions: whether the non-owner `staff` role should keep changing restaurant settings; when to add the missing live-message trigger on staging; whether `menu-assets` is still needed. With separate approval, run `supabase/baseline/fingerprint.sql` (read-only) on production and compare. Backup scheduling, credentials, off-site destination and a restore rehearsal remain separately approved. See [baseline notes](../../supabase/baseline/README.md).
+
 ## 29 December · Database tests in CI and backup coverage
 
-Require exact Application, Backup tool and Handoff CI, then review and merge. Next: with founder approval, read the staging catalog only (no rows) to record the original table definitions and access rules and test isolation between restaurants. Backup scheduling, credentials, off-site destination and a restore rehearsal remain separately approved.
+Require exact Application, Backup tool and Handoff CI, then review and merge. The staging structure and isolation step is recorded above. Backup scheduling, credentials, off-site destination and a restore rehearsal remain separately approved.
 
 ## 23 December · Premium customer loyalty stamp card
 
