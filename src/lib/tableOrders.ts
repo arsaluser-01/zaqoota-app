@@ -126,6 +126,13 @@ export async function getGuestVisitBill(code: string, table: string, request: bo
   return data as GuestBill;
 }
 
+export const orderUnconfirmedMessage = 'We could not confirm your order. It may already be with the restaurant. Tap “Check my order”. It will not be sent twice.';
+
+/** No clear answer: the order may or may not exist. Sending the same selection again is safe. */
+export class OrderUnconfirmedError extends Error {
+  constructor() { super(orderUnconfirmedMessage); }
+}
+
 export async function submitTableOrder(
   code: string,
   table: string,
@@ -137,7 +144,7 @@ export async function submitTableOrder(
   if (!supabase) throw new Error('Table ordering is unavailable.');
   const lines = toTableOrderLines(items);
   const key = idempotencyKey(code, table, lines);
-  const customerSession = customerSupabase ? (await customerSupabase.auth.getSession()).data.session : null;
+  const customerSession = customerSupabase ? await currentCustomerSession(customerSupabase) : null;
   const client = customerSession && customerSupabase ? customerSupabase : supabase;
   const orderRpc = customerSession ? 'customer_submit_table_order' : 'submit_table_order';
   const request = {
@@ -152,6 +159,8 @@ export async function submitTableOrder(
   // the same attempt for a deliberate retry, never a second automatic submit.
   if (credential && response.error?.code === 'PGRST202') response = await client!.rpc(orderRpc, request);
   const { data, error } = response;
+  // Lost connection (0), time limit (504) and server faults leave the result unknown.
+  if (error && (response.status === 0 || response.status >= 500)) throw new OrderUnconfirmedError();
   if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
   const result = data as { status?: unknown; replayed?: unknown; batch?: Partial<TableOrderBatch> } | null;
   if (result?.status === 'unavailable') return { status: 'unavailable' } as const;
@@ -171,6 +180,16 @@ export async function submitTableOrder(
     status: 'submitted', replayed: result.replayed === true, batch: batch as TableOrderBatch,
     ...(deferAttemptRelease ? { releaseAttempt } : {}),
   } as const;
+}
+
+/** Runs before anything is sent, so a stuck sign-in check can safely say the order was not sent. */
+async function currentCustomerSession(client: NonNullable<typeof customerSupabase>) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('Your order was not sent. Check your connection and try again.')), 8_000);
+  });
+  try { return (await Promise.race([client.auth.getSession(), expired])).data.session; }
+  finally { clearTimeout(timer); }
 }
 
 function clearIdempotencyKey(code: string, table: string, lines: TableOrderLineInput[], expectedKey?: string) {

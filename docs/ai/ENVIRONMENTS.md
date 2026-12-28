@@ -33,7 +33,7 @@ Timestamped facts: [state.json](state.json), [baseline](evidence/2026-11-14-base
 
 Both production menus use /m/6182f307. Verify serving ID, commit and rendered behavior; HTTP200 alone is not version proof. Read fully loaded provider controls, not loading placeholders.
 
-Frontend: public VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY plus supported VITE_PUBLIC_MENU_ORIGIN for share/QR destinations. Production points to production; previews only staging. Server-only Edge: managed service access, ZAQOOTA_TRAFFIC_SECRET and verified ZAQOOTA_TRUSTED_IP_HEADER; never in VITE output.
+Frontend: public VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY plus supported VITE_PUBLIC_MENU_ORIGIN for share/QR destinations. Optional public VITE_SENTRY_DSN turns on crash reports. Production points to production; previews only staging. Server-only Edge: managed service access, ZAQOOTA_TRAFFIC_SECRET and verified ZAQOOTA_TRUSTED_IP_HEADER; never in VITE output.
 
 Vercel target Node26.x; Cloudflare Node22.23.4/Bun1.4.4. A Node24 pass alone is not provider verification. Record exact source/artifact/function/SQL versions after future approved promotion.
 

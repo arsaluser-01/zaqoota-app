@@ -1,5 +1,9 @@
 # Work log
 
+## 29 December · Honest error screens and time limits
+
+Source-only change on `fix/error-screens-and-time-limits` from `d175581`. Every Supabase request now has a time limit (menus and reads 10 s, saves and order sending 15 s, functions 20 s, menu import 3 min, uploads 10 min); a silent server shows the normal error and retry, and nothing is resent automatically. An owner whose restaurants cannot be read sees a retry screen, never the create form, and is no longer signed out when the sign-in service is unreachable. An order without a clear answer offers "Check my order", which reuses the same order key. A crash shows a reload screen. Crash reports go to Sentry only if `VITE_SENTRY_DSN` is set; they contain no address, table, account or order details. Not deployed; no database change. Checks: type check, build, 191 test files / 1,084 app tests, and a local browser run with a silent menu, a lost order reply (one order saved), a failed connection, database and sign-in failures for an owner, a stuck owner save, and a forced crash.
+
 ## 29 December · Daavaro name, logo and favicon
 
 Founder decision: the public name is Daavaro. Source-only change on `feature/daavaro-brand` from `5ccc1a4`. All visible FoodLantern and Zaqoota text in the app now says Daavaro, using the founder-supplied Y2H logo (light and dark) and Service Bowl favicon. Kept on purpose: database names and values such as `zaqoota_first`, server setting names, the live menu address used by printed QR codes, and a note that existing authenticator entries may still be listed as Zaqoota. One database message (`A staff-confirmed FoodLantern visit is required`) needs a later migration. Not deployed. Checks: type check, build, 1,071 app tests, and local screens in light and dark at phone and desktop size.

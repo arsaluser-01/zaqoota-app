@@ -180,6 +180,7 @@ export default function StaffAssistedOrder({ restaurant, preferredTable = '', ta
     try { result = await submitStaffTableOrder(restaurant, table, items); }
     catch { setMessage('Connection interrupted. Retry safely to check this submission.'); return; }
     finally { submittedRef.current = false; setBusy(false); }
+    if (result.errorCode === 'REQUEST_TIMEOUT' || result.errorCode === 'REQUEST_FAILED') { setMessage('Could not confirm this submission. Your draft is still here. Submit it again to check; it will not be sent twice.'); return; }
     if (result.errorCode) { setMessage(result.errorCode === '42501' ? 'This table is not assigned to your account.' : 'The order could not be submitted. Refresh the menu and try again.'); return; }
     if (result.data?.status === 'unavailable') { setMessage('This table or menu is not available for ordering.'); return; }
     if (result.data?.status === 'limited') { setMessage('Please wait a moment before sending another order for this table.'); return; }

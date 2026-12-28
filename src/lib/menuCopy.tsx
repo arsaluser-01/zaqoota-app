@@ -2,6 +2,9 @@ import React, { createContext, useContext } from 'react';
 import type { MenuLanguage } from './menuLanguage';
 
 const urdu: Readonly<Record<string, string>> = {
+  "We could not confirm your order. It may already be with the restaurant. Tap “Check my order”. It will not be sent twice.": "ہم آپ کے آرڈر کی تصدیق نہیں کر سکے۔ ممکن ہے یہ ریستوران تک پہنچ چکا ہو۔ ”میرا آرڈر چیک کریں“ دبائیں۔ آرڈر دو بار نہیں جائے گا۔",
+  "Your order was not sent. Check your connection and try again.": "آپ کا آرڈر نہیں بھیجا گیا۔ کنکشن چیک کر کے دوبارہ کوشش کریں۔",
+  "Check my order": "میرا آرڈر چیک کریں",
   "Redeem a reward dish": "انعامی ڈش حاصل کریں",
   "{dish} was sent to the kitchen as your free reward.": "{dish} آپ کی مفت انعامی ڈش کے طور پر کچن کو بھیج دی گئی ہے۔",
   "Your free reward, {dish}, was served.": "آپ کا مفت انعام، {dish}، پیش کر دیا گیا۔",

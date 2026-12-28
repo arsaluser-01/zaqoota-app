@@ -10,6 +10,7 @@ import {
 import { DEMO_MENU } from './mockMenu';
 import { readRecoveryRedirect } from './recovery';
 import { getAuthCallbackRouting } from './authCallbackRouting';
+import { fetchWithDeadline, REQUEST_TIMEOUT_CODE } from './requestDeadline';
 
 export const initialRecoveryRedirect = readRecoveryRedirect(window.location);
 
@@ -22,6 +23,7 @@ const authCallbackRouting = getAuthCallbackRouting(window.location.pathname);
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: { detectSessionInUrl: authCallbackRouting.sharedDetectSessionInUrl },
+      global: { fetch: fetchWithDeadline },
     })
   : null;
 
@@ -31,6 +33,7 @@ export const customerSupabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: { storageKey: 'zaqoota.customer.auth', persistSession: true, autoRefreshToken: true,
         detectSessionInUrl: authCallbackRouting.customerDetectSessionInUrl },
+      global: { fetch: fetchWithDeadline },
     })
   : null;
 
@@ -277,6 +280,8 @@ export async function fetchPublicMenu(code: string): Promise<MenuFetchResult> {
 
       // Network errors
       if (
+        error.code === REQUEST_TIMEOUT_CODE ||
+        error.name === 'AbortError' || msg.includes('abort') ||
         msg.includes('fetch') ||
         msg.includes('network') ||
         msg.includes('failed to fetch') ||

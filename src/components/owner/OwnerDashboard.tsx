@@ -38,6 +38,7 @@ import { DishModal } from './DishModal';
 import { CategoryModal } from './CategoryModal';
 import { DeleteCategoryModal } from './DeleteCategoryModal';
 import { OwnerOnboarding } from './OwnerOnboarding';
+import { OwnerLoadError } from './OwnerLoadError';
 import { CreateRestaurantModal } from './CreateRestaurantModal';
 import { PublishStatusModal } from './PublishStatusModal';
 import { OwnerServiceMonitor } from './OwnerServiceMonitor';
@@ -125,6 +126,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
 
   const [loadingInitial, setLoadingInitial] = useState(true);
+  // A failed read says nothing about which restaurants exist, so it must never open the create screen.
+  const [accountLoadFailed, setAccountLoadFailed] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
@@ -160,9 +163,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const loadUserData = useCallback(async () => {
     setLoadingInitial(true);
     setErrorMsg(null);
+    setAccountLoadFailed(false);
 
     if (!supabase) {
-      setErrorMsg('Supabase credentials are not configured.');
+      setAccountLoadFailed(true);
       setLoadingInitial(false);
       return;
     }
@@ -170,9 +174,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
     try {
       const {
         data: { user },
+        error: userError,
       } = await supabase.auth.getUser();
 
       if (!user) {
+        // Only sign out when the server really refused the session, not when it was unreachable.
+        const status = userError?.status ?? 0;
+        if (userError && userError.name !== 'AuthSessionMissingError' && (status === 0 || status === 429 || status >= 500)) {
+          setAccountLoadFailed(true);
+          return;
+        }
         onLogout();
         return;
       }
@@ -181,7 +192,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       const { data: memberData, error: memberErr } = await fetchOwnerMemberships();
       if (memberErr) {
-        setErrorMsg(memberErr);
+        setAccountLoadFailed(true);
       } else {
         setMemberships(memberData);
         if (memberData.length > 0) {
@@ -192,8 +203,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           );
         }
       }
-    } catch (err: any) {
-      setErrorMsg(err?.message || 'Error loading owner account.');
+    } catch {
+      setAccountLoadFailed(true);
     } finally {
       setLoadingInitial(false);
     }
@@ -648,7 +659,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   const handleRestaurantCreated = async (newRestaurantId: string) => {
     const { data: memberData, error: memberErr } = await fetchOwnerMemberships();
     if (memberErr) {
-      setErrorMsg(memberErr);
+      // It was created. Without a list to show, offer a retry, never the create form again.
+      setErrorMsg('Your restaurant was created, but the list could not be refreshed. Reload the page to see it.');
+      if (memberships.length === 0) setAccountLoadFailed(true);
     } else {
       setMemberships(memberData);
       setSelectedRestaurantId(newRestaurantId);
@@ -665,6 +678,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         <p className="text-sm font-semibold tracking-wide">Loading owner dashboard...</p>
       </div>
     );
+  }
+
+  if (memberships.length === 0 && accountLoadFailed) {
+    return <OwnerLoadError onRetry={loadUserData} onLogout={onLogout} />;
   }
 
   // 2. Friendly Onboarding State: Authenticated user has no assigned restaurants yet
