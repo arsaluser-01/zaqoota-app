@@ -12,7 +12,7 @@ import { availableCheckoutModes, checkoutChannel, type ActiveOrdering, type Orde
 import { CheckoutMethodPicker, WhatsAppCheckout } from './WhatsAppCheckout';
 import { withTableConnectionDeadline } from '../lib/tableConnectionDeadline';
 import { tableOrderLimitNotice } from '../lib/tableOrderLimits';
-import { getCustomerTableOrder, connectTableOrderSession, submitTableOrder, toTableOrderLines, OrderUnconfirmedError, orderUnconfirmedMessage, type CustomerTableOrder, type TableOrderBatch } from '../lib/tableOrders';
+import { getCustomerTableOrder, connectTableOrderSession, submitTableOrder, toTableOrderLines, OrderUnconfirmedError, orderUnconfirmedMessage, type OrderPriceChange, type CustomerTableOrder, type TableOrderBatch } from '../lib/tableOrders';
 
 function SelectionPhoto({ path, name }: { path: string | null | undefined; name: string }) {
   const [failed, setFailed] = useState(false);
@@ -76,6 +76,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [tableOrderBusy, setTableOrderBusy] = useState(false);
   // Scope and exact selection of a send without a clear answer. Changing the selection makes it a new order.
   const [unconfirmedOrder, setUnconfirmedOrder] = useState<string | null>(null);
+  // The order was stopped, not sent, because these prices differ from what the guest saw.
+  const [priceChange, setPriceChange] = useState<{ attempt: string; changes: OrderPriceChange[] } | null>(null);
   const inFlightTable = useRef<string | null>(null);
   const submittedItemsRemaining = useRef<CartItem[]>([]);
   const [tableOrderScope, setTableOrderScope] = useState<string | null>(null);
@@ -236,6 +238,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const orderLimitNotice = showTable ? tableOrderLimitNotice(items) : null;
   const orderAttempt = JSON.stringify([scopeKey, toTableOrderLines(items)]);
   const orderUnconfirmed = unconfirmedOrder === orderAttempt;
+  const priceChanges = priceChange?.attempt === orderAttempt ? priceChange.changes : null;
+  // The price list replaces the general notes, and a sent order has nothing left to review.
+  const showCartNotes = !priceChanges && !(sentBatch?.scope === scopeKey && !items.length);
   const sending = tableOrderBusy && inFlightTable.current === scopeKey;
 
   async function reviewOrder(): Promise<string | null> {
@@ -263,9 +268,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     setTableOrderBusy(true);
     setTableOrderNotice(tr("Sending your order to the restaurant…"));
     setUnconfirmedOrder(null);
+    setPriceChange(null);
     try {
-      const result = await submitTableOrder(restaurantCode, tableId, items, { deferAttemptRelease: true });
+      const result = await submitTableOrder(restaurantCode, tableId, items, { deferAttemptRelease: true, acceptedPrices: priceChanges ?? [] });
       if (mountedScope.current !== originalScope) return;
+      if (result.status === 'price_changed') {
+        if (liveScope.current !== scopeKey) return;
+        setTableOrderNotice('');
+        setPriceChange({ attempt: orderAttempt, changes: result.changes });
+        void onRefreshOrder?.(restaurantCode);
+        return;
+      }
       if (result.status === 'unavailable') {
         if (liveScope.current !== scopeKey) return;
         setTableOrderReady(false);
@@ -361,8 +374,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Clear Local-Only Notice Pill */}
         <div className="bg-[#F3EFEA] dark:bg-[#242D26] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-2.5 flex items-center gap-2 text-xs text-[#283618] dark:text-[#EADCB9]">
           <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0" />
-          <p role={orderUnconfirmed ? 'alert' : undefined} className={`text-sm leading-relaxed ${orderUnconfirmed ? 'font-semibold' : ''}`}>
+          <p role={orderUnconfirmed || priceChanges ? 'alert' : undefined} className={`text-sm leading-relaxed ${orderUnconfirmed || priceChanges ? 'font-semibold' : ''}`}>
             {orderUnconfirmed ? tr(orderUnconfirmedMessage)
+              : priceChanges ? tr("A price changed, so your order was not sent. Check the new price below.")
               : (runningOrder?.batches.length || (showTable && sentNotice)) ? tr("You already have a table order. Send your selection to add another batch.")
               : showTable ? tr("Nothing from this selection has been sent. Send it when you are ready to order for this table.")
               : orderingPhase === 'loading' ? tr("Checking order options…")
@@ -374,8 +388,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         {/* Item List / Empty state */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 space-y-3">
-          {(checkoutNotice || cartNotice) && <p role="status" className="text-sm">{tr(checkoutNotice || cartNotice || '')}</p>}
-          {(reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? tr("Checking current prices…") : tr(reviewNotice ?? '')}</p>}
+          {priceChanges && <ul aria-label={tr("Changed prices")} className="space-y-2 rounded-2xl border-2 border-[#C5A059] bg-[#FFFFFF] p-3 dark:bg-[#151A16]">
+            {priceChanges.map(change => <li key={change.index} className="flex flex-wrap items-center justify-between gap-x-3 text-sm font-bold">
+              <span className="min-w-0 break-words">{change.name}</span>
+              <span><span className="sr-only">{tr("Old price")} </span><s className="font-normal text-[#636D64] dark:text-[#9BA69C]">{formatPrice(change.previous)}</s>
+                <span aria-hidden="true"> → </span><span className="sr-only"> {tr("New price")} </span>{formatPrice(change.current)}</span>
+            </li>)}
+          </ul>}
+          {showCartNotes && (checkoutNotice || (cartNotice && cartNotice !== reviewNotice)) && <p role="status" className="text-sm">{tr(checkoutNotice || cartNotice || '')}</p>}
+          {(reviewing || pricesUnverified || showCartNotes) && (reviewing || reviewNotice) && <p id="cart-price-review" role="status" className="text-sm">{reviewing ? tr("Checking current prices…") : tr(reviewNotice ?? '')}</p>}
           {pricesUnverified && !reviewing && restaurantCode && onRefreshOrder && items.length > 0 && (
             <button type="button" onClick={() => void onRefreshOrder(restaurantCode)}
               className="min-h-11 rounded-xl border border-current/25 px-3 text-sm font-semibold">{tr("Retry price check")}</button>
@@ -483,7 +504,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 aria-describedby={pricesUnverified && reviewNotice ? 'cart-price-review' : orderLimitNotice ? 'dine-in-order-limit' : undefined}
                 onClick={() => void sendTableOrder()}
                 className="col-span-2 min-h-12 rounded-xl bg-[#283618] px-3 text-sm font-extrabold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]">
-                {sending ? tr("Sending to restaurant…") : orderUnconfirmed ? tr("Check my order") : tr("Send dine-in order")}
+                {sending ? tr("Sending to restaurant…") : orderUnconfirmed ? tr("Check my order") : priceChanges ? tr("Send at the new price") : tr("Send dine-in order")}
               </button>}
               <button
                 type="button"
