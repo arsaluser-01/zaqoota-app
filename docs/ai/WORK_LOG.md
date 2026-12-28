@@ -1,5 +1,9 @@
 # Work log
 
+## 29 December · Database tests in CI and backup coverage
+
+Source-only candidate on `a2dc28f`. Application checks gain a `database` job that runs all 24 self-contained database tests in in-memory PostgreSQL (`scripts/admin/cart-session-qa/run-all.mjs`); a failing, silent or missing test fails the job. The offers test, outdated since `1433c7b`, now expects the bundle item ids the function returns. Backup coverage adds `zaqoota_shared_floor`, `zaqoota_support` and `zaqoota_visit_billing`, which previously stopped a backup, and `foodlantern_category_placements`, which was previously omitted without an error. Unlisted `zaqoota_` or `foodlantern_` schemas now stop the backup, and a test compares the list with the migrations. Evidence: 24 of 24 database tests and all backup tool tests passed locally; removing an offers field, adding a silent test and removing a backup schema each failed as intended. No hosted database, backup, schedule or deployment was touched.
+
 ## 23 December · Premium customer loyalty stamp card
 
 Source-only candidate on #294 (`55106c1f7bb9bc262929aa4b6eb6b0b4d7bce2e4`). Restaurant-first digital stamp card with actual earned slots, compact high-count layout, accessible progress and reward count, no earned state for unjoined guests or owner preview. Terms separated from the card; existing join/restore, award, payment, redemption and activity logic unchanged. 18 focused local tests and 11 mounted Chromium fixture cases passed; exact integration CI and separately authorized protected staging pending. See [loyalty card handoff](LOYALTY_STAMP_CARD_HANDOFF.md).

@@ -58,7 +58,7 @@ try {
   const active = await quote('alpha');
   assert.deepEqual(active.discounts.map(d=>[d.id,d.price,d.original,d.title]),[[fixed,75,100,'Lunch price']]);
   assert.deepEqual(active.bundles.map(b=>[b.id,b.original,b.separate,b.price,b.contents]),[[combo,240,190,130,[
-    {name:'Burger',quantity:2},{name:'Fries',quantity:1}]]]);
+    {id:burger,name:'Burger',quantity:2},{id:fries,name:'Fries',quantity:1}]]]);
   await db.exec('reset role');
   await db.query('update public.menu_items set price=80 where id=$1',[burger]);
   assert.equal((await quote('alpha')).discounts[0].price,55);

@@ -30,3 +30,17 @@ jobs:
         run: |
           ./node_modules/.bin/vite build --manifest --outDir "$RUNNER_TEMP/foodlantern-startup"
           node scripts/startup-budget.mjs "$RUNNER_TEMP/foodlantern-startup" --require-protected-lazy
+
+  database:
+    # In-memory PostgreSQL only: no Supabase project, network database or credentials.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts --no-audit --no-fund --prefix scripts/admin/cart-session-qa
+      - run: node scripts/admin/cart-session-qa/run-all.mjs

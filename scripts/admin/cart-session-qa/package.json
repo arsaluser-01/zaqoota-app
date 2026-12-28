@@ -1,1 +1,1 @@
-{"name":"foodlantern-cart-session-qa","private":true,"scripts":{"test":"node proof.mjs"},"dependencies":{"@electric-sql/pglite":"0.3.15"}}
+{"name":"foodlantern-cart-session-qa","private":true,"scripts":{"test":"node run-all.mjs"},"dependencies":{"@electric-sql/pglite":"0.3.15"}}
