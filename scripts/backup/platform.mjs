@@ -7,8 +7,11 @@ import { pipeline } from 'node:stream/promises';
 import { encrypt, keyFromEnvironment } from './crypto.mjs';
 import { inside, validateRestoreTarget, safeStoragePath } from './safety.mjs';
 import { postgresProcess, postgresQuery, processFinished } from './postgres.mjs';
+// Every private app schema must match this prefix; unlisted matches stop the backup instead of being skipped.
+const privateSchemaPattern = '^(zaqoota|foodlantern)_';
 export const applicationSchemas = Object.freeze([
   'public',
+  'foodlantern_category_placements',
   'zaqoota_analytics',
   'zaqoota_billing',
   'zaqoota_feedback',
@@ -19,13 +22,16 @@ export const applicationSchemas = Object.freeze([
   'zaqoota_orders',
   'zaqoota_recommendations',
   'zaqoota_service',
+  'zaqoota_shared_floor',
+  'zaqoota_support',
   'zaqoota_traffic',
+  'zaqoota_visit_billing',
 ]);
 
 export function selectApplicationSchemas(inventory) {
   if (!Array.isArray(inventory) || inventory.some(name => typeof name !== 'string') || !inventory.includes('public'))
     throw Error('Could not determine application schema coverage');
-  const unknown = inventory.filter(name => name.startsWith('zaqoota_') && !applicationSchemas.includes(name));
+  const unknown = inventory.filter(name => new RegExp(privateSchemaPattern).test(name) && !applicationSchemas.includes(name));
   if (unknown.length) throw Error('New application schemas require a reviewed recovery manifest: ' + unknown.join(', '));
   const present = new Set(inventory);
   return applicationSchemas.filter(name => present.has(name));
@@ -37,7 +43,7 @@ export function applicationArchiveOptions(schemas) {
 
 export async function readApplicationSchemas(env) {
   const list = await postgresQuery(
-    "select coalesce(json_agg(nspname::text order by nspname),'[]'::json) from pg_catalog.pg_namespace where nspname='public' or nspname ~ '^zaqoota_'",
+    `select coalesce(json_agg(nspname::text order by nspname),'[]'::json) from pg_catalog.pg_namespace where nspname='public' or nspname ~ '${privateSchemaPattern}'`,
     { ...env, PGOPTIONS: '-c default_transaction_read_only=on' },
   );
   return selectApplicationSchemas(JSON.parse(list));
@@ -373,4 +379,4 @@ select coalesce(json_object_agg(n.nspname, json_build_object(
   'rls', (select count(*) from pg_class c where c.relnamespace=n.oid and c.relkind in ('r','p') and c.relrowsecurity),
   'constraints', (select count(*) from pg_constraint c where c.connamespace=n.oid),
   'functions', (select count(*) from pg_proc p where p.pronamespace=n.oid)
-)), '{}'::json) from pg_namespace n where n.nspname='public' or n.nspname ~ '^zaqoota_'`;
+)), '{}'::json) from pg_namespace n where n.nspname='public' or n.nspname ~ '${privateSchemaPattern}'`;
