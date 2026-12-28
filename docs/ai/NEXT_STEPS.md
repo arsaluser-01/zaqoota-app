@@ -1,3 +1,7 @@
+## 29 December · Changed prices need the guest’s agreement
+
+Review and merge `fix/error-screens-and-time-limits`, then `fix/confirm-changed-prices`. Apply `20261229120000` to staging only after founder approval, then test one changed price there. Production needs its own approval.
+
 ## 29 December · Honest error screens and time limits
 
 Review and merge after exact CI. Founder to create a Sentry project and set `VITE_SENTRY_DSN` in hosting; no crash alerts arrive until then. Next block: ask the guest before charging a changed price (needs a migration, staging approval).

@@ -26,3 +26,5 @@ November18 final acceptance: founder Android camera/placement/relaunch successes
 November18 Android denial follow-up supersedes the earlier NOT TESTED status: founder confirms FAILED on production. Do not remount/reload as a purported fix for a module-global library block, force camera prompts, or bypass browser permissions. Keep normal capability fallback; patch only permission/policy rejection and preserve explicit user launch. Staging deployment requires separate approval; scale remains excluded.
 
 December29: the public product name is Daavaro (founder). Internal identifiers keep their old names; the QR menu origin changes only with an approved domain move.
+
+December29: a guest order is refused, not repriced, when any price differs from what the guest saw, even if it is lower. The guest then chooses. Staff orders are not checked.

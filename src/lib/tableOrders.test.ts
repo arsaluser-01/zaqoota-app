@@ -42,7 +42,7 @@ describe('order retry with storage that can be read but not written', () => {
     rpc.mockResolvedValueOnce({ data: null, error: { code: 'TIMEOUT' } })
       .mockResolvedValueOnce({ data: { status: 'submitted', replayed: true, batch: { id: 'qa-replayed-batch' } }, error: null })
       .mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'qa-new-batch' } }, error: null });
-    const items = [{ id: 'demo-dish', quantity: 1 }];
+    const items = [{ id: 'demo-dish', name: 'Dish', price: 1, quantity: 1 }];
     await expect(submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items)).resolves
       .toMatchObject({ errorCode: 'TIMEOUT' });
     await expect(submitStaffTableOrder('qa-retry-restaurant', 'qa-table', items)).resolves
@@ -58,7 +58,7 @@ describe('order retry with storage that can be read but not written', () => {
 
 describe('staff order acknowledgement', () => {
   it('keeps the pending retry key when the server sends no usable batch', async () => {
-    const items = [{ id: 'fixture-dish', quantity: 1 }];
+    const items = [{ id: 'fixture-dish', name: 'Dish', price: 1, quantity: 1 }];
     rpc.mockResolvedValueOnce({ data: null, error: null })
       .mockResolvedValueOnce({ data: { status: 'submitted' }, error: null })
       .mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'fixture-batch' } }, error: null });
@@ -76,7 +76,7 @@ describe('staff order acknowledgement', () => {
 
 describe('guest order limit preflight', () => {
   it('does not send an oversized draft, then submits normally after correction', async () => {
-    const items = [{ id: 'dish-a', quantity: 21 }, { id: 'dish-b', quantity: 20 }, { id: 'dish-c', quantity: 10 }];
+    const items = [{ id: 'dish-a', name: 'Dish', price: 1, quantity: 21 }, { id: 'dish-b', name: 'Dish', price: 1, quantity: 20 }, { id: 'dish-c', name: 'Dish', price: 1, quantity: 10 }];
     await expect(submitTableOrder('qa-limits', '1', items)).rejects.toThrow(/Reduce.*20/);
     expect(rpc).not.toHaveBeenCalled();
     rpc.mockResolvedValueOnce({ data: { status: 'submitted', batch: { id: 'valid-limit-batch', batch_no: 1, status: 'submitted' } }, error: null });
@@ -87,7 +87,7 @@ describe('guest order limit preflight', () => {
 });
 
 describe('guest order acknowledgement', () => {
-  const items = [{ id: 'fixture-dish', quantity: 1 }];
+  const items = [{ id: 'fixture-dish', name: 'Dish', price: 1, quantity: 1 }];
   const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 2, status: 'submitted' } };
 
   it.each([
@@ -128,7 +128,7 @@ describe('guest order acknowledgement', () => {
 describe('deferred guest receipt handling', () => {
   it('keeps the deferred attempt through a malformed receipt and releases only when handled', async () => {
     const option = { deferAttemptRelease: true };
-    const items = [{ id: 'synthetic-dish', quantity: 1 }];
+    const items = [{ id: 'synthetic-dish', name: 'Dish', price: 1, quantity: 1 }];
     const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 1, status: 'submitted' } };
     rpc.mockResolvedValueOnce({ data: { status: 'submitted' }, error: null })
       .mockResolvedValue({ data: received, error: null });
@@ -144,7 +144,7 @@ describe('deferred guest receipt handling', () => {
 
   it('retries the same attempt after a drawer unmount and does not let its stale handle release a newer key', async () => {
     const option = { deferAttemptRelease: true };
-    const items = [{ id: 'synthetic-dish', quantity: 1 }];
+    const items = [{ id: 'synthetic-dish', name: 'Dish', price: 1, quantity: 1 }];
     const received = { status: 'submitted', batch: { id: 'receipt', batch_no: 1, status: 'submitted' } };
     rpc.mockResolvedValue({ data: received, error: null });
     const abandoned = await submitTableOrder('qa-drawer-unmount', '1', items, option);
@@ -164,7 +164,7 @@ describe('deferred guest receipt handling', () => {
 
 describe('automatic stamp enrolment on dine-in orders', () => {
   const credential = '00000000-0000-4000-8000-000000000001';
-  const items = [{ id: 'test-drink', quantity: 1 }];
+  const items = [{ id: 'test-drink', name: 'Dish', price: 1, quantity: 1 }];
   const receipt = { data: { status: 'submitted', batch: { id: 'test-batch', batch_no: 1, status: 'submitted' } }, error: null };
   const saveOnlyFor = (code: string) => vi.stubGlobal('localStorage', {
     getItem: (key: string) => key === 'zaqoota-loyalty:' + code ? credential : null,
@@ -239,5 +239,34 @@ describe('order result that never arrives', () => {
       await outcome;
       expect(rpc).not.toHaveBeenCalled();
     } finally { vi.useRealTimers(); }
+  });
+});
+
+describe('a price that changed before sending', () => {
+  const items = [{ id: 'dish-a', quantity: 1, name: 'Burger', price: 250, currency: 'PKR', poster_path: null },
+    { id: 'dish-b', quantity: 2, name: 'Fries', price: 100, currency: 'PKR', poster_path: null }] as CartItem[];
+  const ok = { data: { status: 'submitted', replayed: false, batch: { id: 'b', batch_no: 1, status: 'submitted' } }, status: 200, error: null };
+
+  it('reports old and new price, then sends the agreed price with the same key', async () => {
+    rpc.mockResolvedValueOnce({ data: { status: 'price_changed', changes: [{ position: 1, unit_price: 999 }] }, status: 200, error: null }).mockResolvedValueOnce(ok);
+    const first = await submitTableOrder('qa-price', '1', items);
+    expect(first).toEqual({ status: 'price_changed', changes: [{ index: 0, name: 'Burger', previous: 250, current: 999 }] });
+    if (first.status !== 'price_changed') throw new Error('unreachable');
+    await submitTableOrder('qa-price', '1', items, { acceptedPrices: first.changes });
+    const sent = rpc.mock.calls.map(call => call[1]);
+    expect(sent.map(call => call.p_lines.map((line: { expected_unit_price: number }) => line.expected_unit_price))).toEqual([[250, 100], [999, 100]]);
+    expect(sent[1].p_idempotency_key).toBe(sent[0].p_idempotency_key);
+  });
+
+  it('keeps the same key when only the menu price moved, so a lost order is found', async () => {
+    rpc.mockResolvedValueOnce({ data: null, status: 504, error: { code: 'REQUEST_TIMEOUT', message: 'x' } }).mockResolvedValueOnce(ok);
+    await expect(submitTableOrder('qa-price', '2', items)).rejects.toBeInstanceOf(OrderUnconfirmedError);
+    await submitTableOrder('qa-price', '2', [{ ...items[0], price: 999 }, items[1]]);
+    expect(rpc.mock.calls[1][1].p_idempotency_key).toBe(rpc.mock.calls[0][1].p_idempotency_key);
+  });
+
+  it('never treats an unreadable price answer as sent', async () => {
+    rpc.mockResolvedValueOnce({ data: { status: 'price_changed', changes: [{ position: 9 }] }, status: 200, error: null });
+    await expect(submitTableOrder('qa-price', '3', items)).rejects.toThrow('could not accept');
   });
 });

@@ -133,23 +133,44 @@ export class OrderUnconfirmedError extends Error {
   constructor() { super(orderUnconfirmedMessage); }
 }
 
+/** One dish whose price differs from what the guest saw. Index is its place in the sent selection. */
+export type OrderPriceChange = { index: number; name: string; previous: number; current: number };
+
+function readPriceChanges(value: unknown, items: SubmittedItem[], expected: number[]): OrderPriceChange[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap(entry => {
+    const index = Number(entry?.position) - 1;
+    const current = entry?.unit_price;
+    return items[index] && typeof current === 'number' && Number.isFinite(current) && current >= 0
+      ? [{ index, name: items[index].name, previous: expected[index], current }] : [];
+  });
+}
+
+type SubmittedItem = Pick<CartItem, 'id' | 'name' | 'price' | 'quantity' | 'sourceId' | 'optionSelections'>;
+
 export async function submitTableOrder(
   code: string,
   table: string,
-  items: Pick<CartItem, 'id' | 'quantity' | 'sourceId' | 'optionSelections'>[],
-  { deferAttemptRelease = false }: { deferAttemptRelease?: boolean } = {},
+  items: SubmittedItem[],
+  { deferAttemptRelease = false, acceptedPrices = [] }: {
+    deferAttemptRelease?: boolean;
+    /** Prices the restaurant reported and the guest then agreed to. */
+    acceptedPrices?: Pick<OrderPriceChange, 'index' | 'current'>[];
+  } = {},
 ) {
   const notice = tableOrderLimitNotice(items);
   if (notice) throw new Error(notice);
   if (!supabase) throw new Error('Table ordering is unavailable.');
   const lines = toTableOrderLines(items);
+  // The key ignores prices, so checking a lost order still finds it after a price change.
   const key = idempotencyKey(code, table, lines);
+  const expected = items.map((item, index) => acceptedPrices.find(price => price.index === index)?.current ?? item.price);
   const customerSession = customerSupabase ? await currentCustomerSession(customerSupabase) : null;
   const client = customerSession && customerSupabase ? customerSupabase : supabase;
   const orderRpc = customerSession ? 'customer_submit_table_order' : 'submit_table_order';
   const request = {
     p_code: code, p_table: table, p_access_token: orderAccessToken(code, table),
-    p_idempotency_key: key, p_lines: lines,
+    p_idempotency_key: key, p_lines: lines.map((line, index) => ({ ...line, expected_unit_price: expected[index] })),
   };
   const credential = readLoyaltyCardCredential(code);
   let response = credential
@@ -162,7 +183,12 @@ export async function submitTableOrder(
   // Lost connection (0), time limit (504) and server faults leave the result unknown.
   if (error && (response.status === 0 || response.status >= 500)) throw new OrderUnconfirmedError();
   if (error) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
-  const result = data as { status?: unknown; replayed?: unknown; batch?: Partial<TableOrderBatch> } | null;
+  const result = data as { status?: unknown; replayed?: unknown; changes?: unknown; batch?: Partial<TableOrderBatch> } | null;
+  if (result?.status === 'price_changed') {
+    const changes = readPriceChanges(result.changes, items, expected);
+    if (!changes.length) throw new Error('The restaurant could not accept this order yet. Refresh prices and try again.');
+    return { status: 'price_changed', changes } as const;
+  }
   if (result?.status === 'unavailable') return { status: 'unavailable' } as const;
   if (result?.status === 'limited') return { status: 'limited' } as const;
   const batch = result?.batch;
