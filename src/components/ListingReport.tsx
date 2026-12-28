@@ -28,7 +28,7 @@ export function ListingReport({ client, code, itemId, signedIn, onSignIn }: {
       {open ? 'Close listing report' : 'Report this item'}
     </button>
     <div id={contentId} hidden={!open}>
-      {!signedIn && open && <p className="text-sm">Sign in to report this item privately to FoodLantern. <button type="button" className="min-h-11 underline" onClick={onSignIn}>Open customer account</button></p>}
+      {!signedIn && open && <p className="text-sm">Sign in to report this item privately to Daavaro. <button type="button" className="min-h-11 underline" onClick={onSignIn}>Open customer account</button></p>}
       {signedIn && (open || openedWhileSignedIn) && <ReportFormBoundary key={code + ':' + itemId}>
         <Suspense fallback={<p role="status" className="text-sm">Loading report form…</p>}>
           <ReportForm client={client} code={code} itemId={itemId} />

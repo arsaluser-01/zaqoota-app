@@ -109,7 +109,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
   const traceAr = useCallback((event: string, category?: string) => {
     if (!debugAr) return;
     // All arguments at call sites are fixed categories, never arbitrary error messages.
-    console.info('[Zaqoota AR trace]', JSON.stringify({
+    console.info('[Daavaro AR trace]', JSON.stringify({
       ms: Math.round(performance.now() - diagnosticStartRef.current), event,
       attempt: arAttemptRef.current, visibility: document.visibilityState,
       pending: arLaunchPendingRef.current, sessionActive: arSessionActiveRef.current,
@@ -149,7 +149,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         viewerArMode: viewer?.arMode,
         ...safePayload,
       };
-      console.log(`[Zaqoota Diagnostic] [${event}]`, diagData);
+      console.log(`[Daavaro Diagnostic] [${event}]`, diagData);
     },
     [viewMode, isModelReady, isArLaunching, modelError]
   );
@@ -616,7 +616,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         if (arLaunchStartTimeRef.current) {
           const elapsed = performance.now() - arLaunchStartTimeRef.current;
           console.log(
-            `[Zaqoota AR Performance] Dish placed on surface in ${elapsed.toFixed(0)}ms (surface plane tracking acquired)`
+            `[Daavaro AR Performance] Dish placed on surface in ${elapsed.toFixed(0)}ms (surface plane tracking acquired)`
           );
         }
       } else if (status === 'not-presenting') {

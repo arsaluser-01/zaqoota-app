@@ -345,7 +345,7 @@ export default function AdminPortal() {
     try {
       const { data, error } = await supabase.auth.mfa.enroll({
         factorType: 'totp',
-        friendlyName: 'Zaqoota operator ' + Date.now(),
+        friendlyName: 'Daavaro operator ' + Date.now(),
       });
       if (error) throw error;
       setFactor(data.id);
@@ -436,7 +436,7 @@ export default function AdminPortal() {
         <section className={panel + ' mx-auto max-w-md'}>
           <h2 className="text-lg font-bold">Operator sign-in</h2>
           <p className="my-3 text-sm">
-            Use your assigned Zaqoota operator account. Authenticator
+            Use your assigned Daavaro operator account. Authenticator
             verification is required.
           </p>
           <form onSubmit={login} className="space-y-4">

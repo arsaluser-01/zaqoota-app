@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { isListingReportCategory, listingReportCategories, sendListingReport, type ListingReportCategory, type ListingReportStatus, type ReportClient } from '../lib/listingReports';
 
 const outcome = {
-  received:'Report sent privately to FoodLantern for review.',
+  received:'Report sent privately to Daavaro for review.',
   already_reported:'You already reported this listing in the last 24 hours.',
   limited:'You’ve reached today’s report limit. Try again later.',
   unavailable:'This listing is no longer available to report.',
@@ -28,7 +28,7 @@ export function ListingReportForm({client, code, itemId}: {
   };
   return result && result!=='error' ? <p role="status" className="text-sm">{outcome[result]}</p> :
       <form className="space-y-2 text-sm" onSubmit={submit}>
-        <p>Send a private report to FoodLantern for human review. This won’t automatically hide the item.</p>
+        <p>Send a private report to Daavaro for human review. This won’t automatically hide the item.</p>
         <label className="block">Reason for reporting
           <select className="mt-1 block min-h-11 rounded border border-[#C5A059] bg-transparent px-2" required disabled={busy} value={category} onChange={e=>{const v=e.target.value;setCategory(isListingReportCategory(v)?v:'');}}>
             <option value="">Choose a reason</option>

@@ -22,7 +22,7 @@ it('shows no notification unless permission was granted', () => {
     constructor(...args: unknown[]) { create(...args); }
   }, focus: vi.fn() });
 
-  expect(showStaffNotification('Zaqoota', 'Table 1', 'request-1')).toBe(false);
+  expect(showStaffNotification('Daavaro', 'Table 1', 'request-1')).toBe(false);
   expect(create).not.toHaveBeenCalled();
 });
 
@@ -83,7 +83,7 @@ it('requests only a generic silent test, never a guest or table notification', (
     constructor(...args: unknown[]) { create(...args); }
   }});
   expect(sendStaffBrowserAlertTest()).toEqual({permission:'granted',result:'requested'});
-  expect(create).toHaveBeenCalledWith('FoodLantern browser alert test',{
+  expect(create).toHaveBeenCalledWith('Daavaro browser alert test',{
     body:'This is a test from the open staff page. No guest request was created.',
     tag:'foodlantern-staff-browser-test',silent:true,
   });

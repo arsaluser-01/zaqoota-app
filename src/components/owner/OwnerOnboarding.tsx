@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { createRestaurant, generateSlug } from '../../lib/ownerApi';
 import {
-  Utensils,
   Store,
   Globe,
   ArrowRight,
@@ -11,6 +10,7 @@ import {
   ExternalLink,
   ShieldCheck,
 } from 'lucide-react';
+import { DaavaroMark } from '../DaavaroLogo';
 import { ThemeToggle } from '../ThemeToggle';
 
 interface OwnerOnboardingProps {
@@ -97,9 +97,7 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
       <header className="bg-[#FAF8F5] dark:bg-[#131714] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-3 shadow-xs">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] flex items-center justify-center">
-              <Utensils className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
-            </div>
+            <DaavaroMark className="size-9" />
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E7B35] dark:text-[#C5A059] block leading-none">
                 Owner Portal

@@ -1,3 +1,7 @@
+## 29 December · Daavaro name, logo and favicon
+
+Review and merge the Daavaro branch after exact CI. Founder still to choose the Daavaro web address before QR codes are printed in bulk, and to approve changing sign-in email text and hosting names. Then start block 1 of the fix plan (honest error screens and time limits).
+
 ## 29 December · Staging structure recorded and restaurant isolation tests
 
 Require exact CI, then review and merge the branch. Founder decisions: whether the non-owner `staff` role should keep changing restaurant settings; when to add the missing live-message trigger on staging; whether `menu-assets` is still needed. With separate approval, run `supabase/baseline/fingerprint.sql` (read-only) on production and compare. Backup scheduling, credentials, off-site destination and a restore rehearsal remain separately approved. See [baseline notes](../../supabase/baseline/README.md).

@@ -34,7 +34,7 @@ export const structuredMenuTemplate = {
   }],
 };
 
-export const structuredMenuInstructions = `Prepare a JSON menu using version 1 of the attached Zaqoota template. Keep every printed price and spelling exact; use PKR amounts, preserve English and Urdu in separate fields, and do not invent ingredients, prices, availability, sizes, or modifiers. Put each dish in its category. Use variants for required portion/size prices and modifiers for optional paid extras. Return JSON only; the restaurant owner will review every item before saving.`;
+export const structuredMenuInstructions = `Prepare a JSON menu using version 1 of the attached Daavaro template. Keep every printed price and spelling exact; use PKR amounts, preserve English and Urdu in separate fields, and do not invent ingredients, prices, availability, sizes, or modifiers. Put each dish in its category. Use variants for required portion/size prices and modifiers for optional paid extras. Return JSON only; the restaurant owner will review every item before saving.`;
 
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected an object.');

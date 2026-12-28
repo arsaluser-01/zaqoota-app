@@ -140,7 +140,7 @@ const OwnerBrandingEditor: React.FC<OwnerBrandingSectionProps> = ({
               Restaurant Branding & Identity
             </h2>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-              Set your public menu cover, logo and tagline. Choose whether to add a small FoodLantern credit to eligible in-browser 3D previews.
+              Set your public menu cover, logo and tagline. Choose whether to add a small Daavaro credit to eligible in-browser 3D previews.
             </p>
           </div>
         </div>
@@ -250,7 +250,7 @@ const OwnerBrandingEditor: React.FC<OwnerBrandingSectionProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-[#636D64] dark:text-[#9BA69C] leading-snug">
-                  Your name and logo still lead. A small Powered by FoodLantern credit appears below a loaded inline 3D model.
+                  Your name and logo still lead. A small Powered by Daavaro credit appears below a loaded inline 3D model.
                 </p>
               </button>
             </div>
@@ -393,7 +393,7 @@ const OwnerBrandingEditor: React.FC<OwnerBrandingSectionProps> = ({
                 {brandingMode === 'zaqoota_first' ? (
                   <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#283618]/80 border border-[#C5A059]/40 text-[#EADCB9] text-[10px] font-bold tracking-wider uppercase">
                     <Sparkles className="w-2.5 h-2.5 text-[#C5A059]" />
-                    <span>Zaqoota 3D Dining</span>
+                    <span>Daavaro 3D Dining</span>
                   </div>
                 ) : (
                   <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#283618]/70 border border-[#C5A059]/30 text-[#EADCB9] text-[11px] font-medium">

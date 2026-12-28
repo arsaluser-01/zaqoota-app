@@ -18,7 +18,7 @@ describe('restaurant-first inline 3D identity', () => {
     expect(visibleContent).toContain('src="/restaurant-logo.png"');
     expect(visibleContent).toContain('alt=""');
     expect(visibleContent.indexOf('Arsal Staging')).toBeLessThan(visibleContent.indexOf('Powered by'));
-    expect(visibleContent).toContain('FoodLantern');
+    expect(visibleContent).toContain('Daavaro');
     expect(visibleContent).not.toContain('<a ');
     expect(visibleContent).not.toContain('animate-');
   });
@@ -28,7 +28,7 @@ describe('restaurant-first inline 3D identity', () => {
     expect(html).toContain('میزبان');
     expect(html).toContain('dir="auto"');
     expect(html).not.toContain('<img');
-    expect(html).not.toContain('FoodLantern');
+    expect(html).not.toContain('Daavaro');
     expect(renderToStaticMarkup(<Dish3DBranding restaurantName=" " logoUrl={null} brandingMode="zaqoota_first" />)).toBe('');
   });
 

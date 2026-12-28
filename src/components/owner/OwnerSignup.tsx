@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Utensils, Lock, Mail, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { DaavaroLogo } from '../DaavaroLogo';
 import { ThemeToggle } from '../ThemeToggle';
 
 interface OwnerSignupProps {
@@ -127,9 +128,7 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 shadow-xs mb-4">
-            <Utensils className="w-7 h-7 text-[#C5A059]" />
-          </div>
+          <div className="mb-5 flex justify-center"><DaavaroLogo className="h-11" /></div>
           <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
             {staff ? 'Create Staff Account' : 'Create Owner Account'}
           </h1>

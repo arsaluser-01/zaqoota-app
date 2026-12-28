@@ -107,7 +107,7 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
             {mfa==='error'&&<button type="button" className="min-h-11 underline" onClick={()=>setMfaRetry(x=>x+1)}>Retry authenticator check</button>}
             {mfa==='required'&&<div className="space-y-2 rounded-xl border border-[#C5A059]/50 p-3">
               <label htmlFor="recovery-authenticator" className="block text-sm font-semibold">Authenticator code</label>
-              <p className="text-xs">Use the existing Zaqoota code in your authenticator app. Verification is required before changing this account’s password.</p>
+              <p className="text-xs">Use the existing code for this account in your authenticator app. It may still be listed as Zaqoota. Verification is required before changing this account’s password.</p>
               <input id="recovery-authenticator" className="w-full min-h-12 rounded-xl border border-[#C5A059]/50 bg-transparent px-3" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required disabled={busy}/>
             </div>}
             <div>

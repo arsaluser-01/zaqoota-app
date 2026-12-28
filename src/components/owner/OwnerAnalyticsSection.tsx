@@ -331,7 +331,7 @@ export function OwnerAnalyticsSection({ restaurantId, restaurantName = 'Selected
           <summary className={'min-h-11 cursor-pointer content-center text-sm font-semibold '+workplaceFocus}>What these reports count</summary>
           <div className={'space-y-2 pb-3 text-sm '+muted}>
             <p>Menu events include repeat opens. Dish views, quantities ordered and loyalty events are separate totals; they do not establish conversion or unique diners.</p>
-            <p>Order statuses apply to batches created in the selected period. FoodLantern does not report POS revenue, profit or hour-of-day activity here. An order marked served is not proof of money collected.</p>
+            <p>Order statuses apply to batches created in the selected period. Daavaro does not report POS revenue, profit or hour-of-day activity here. An order marked served is not proof of money collected.</p>
             <p>7 days and 30 days overlap and are not a growth comparison. The current UTC day may be incomplete. Acceptance time excludes unanswered requests. Historical loyalty records do not all represent verified paid visits.</p>
           </div>
         </details>

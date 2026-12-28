@@ -60,7 +60,7 @@ function RecentServiceActivity({ activity }: { activity: ReturnType<typeof summa
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
         <h3 id="monitor-recent" className="font-heading text-lg font-extrabold">Recent activity</h3>
-        <p className="text-sm">Last 24 hours · Dine-in orders recorded in FoodLantern</p>
+        <p className="text-sm">Last 24 hours · Dine-in orders recorded in Daavaro</p>
       </div>
       {tables.length > 0 && <label className="text-sm font-semibold">
         <span className="sr-only">Filter recent activity by table</span>

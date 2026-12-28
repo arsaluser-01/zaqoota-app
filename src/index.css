@@ -241,7 +241,6 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 }
 .guest-menu .fl-hero-accent { color:var(--gm-gold); }
 .guest-menu .fl-hero-copy { color:#fff8ec; }
-.guest-menu .fl-menu-logo { color:var(--gm-gold); background:var(--gm-hero); }
 .guest-menu .fl-guest-grid { min-width:0; }
 .guest-menu .fl-visit-rail:empty { display:none; }
 .guest-menu .fl-visit-rail { margin-bottom:.75rem; min-width:0; }

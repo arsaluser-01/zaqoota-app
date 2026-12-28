@@ -93,7 +93,7 @@ export default function LoyaltyQrScanner({ onCode, onClose }: { onCode: (code: s
                   onCode(code);
                   return;
                 }
-                setMessage('That isn’t a FoodLantern loyalty QR. Try the customer’s Stamp or Reward code.');
+                setMessage('That isn’t a Daavaro loyalty QR. Try the customer’s Stamp or Reward code.');
               }
             }
             timer = window.setTimeout(tick, 180);

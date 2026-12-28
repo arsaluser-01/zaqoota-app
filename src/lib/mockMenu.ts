@@ -3,7 +3,7 @@ import { PublicMenuResponse } from '../types/menu';
 
 export const DEMO_MENU: PublicMenuResponse = {
   restaurant: {
-    name: 'Zaqoota Grill & Kitchen',
+    name: 'Daavaro Grill & Kitchen',
     logo_path: null,
     currency: CURRENCY_CODE,
     slogan: 'Artisanal Hearth, Flame & Flavor',

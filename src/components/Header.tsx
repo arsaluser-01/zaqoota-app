@@ -4,7 +4,8 @@ import { Restaurant } from '../types/menu';
 import { getLogoUrl, getCoverUrl } from '../lib/supabase';
 import { ThemeToggle } from './ThemeToggle';
 import { guestPalettes, parseGuestPalette, type GuestPalette } from '../lib/guestPalette';
-import { UtensilsCrossed, Share2, Check, Flame, UserRound, Palette } from 'lucide-react';
+import { UtensilsCrossed, Share2, Check, UserRound, Palette } from 'lucide-react';
+import { DaavaroLogo, DaavaroMark } from './DaavaroLogo';
 
 interface HeaderProps {
   restaurant: Restaurant;
@@ -93,8 +94,8 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
     <header className="menu-container relative pt-2 sm:pt-3">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 sm:mb-3" data-guest-toolbar>
         <div className="flex min-w-0 items-center gap-2 text-sm font-extrabold">
-          <span className="fl-menu-logo flex size-8 shrink-0 items-center justify-center rounded-lg"><Flame className="size-4" aria-hidden="true" /></span>
-          <bdi className="sr-only sm:not-sr-only" lang="en">FoodLantern</bdi>
+          <span className="contents sm:hidden"><DaavaroMark className="size-8" /><bdi className="sr-only" lang="en">Daavaro</bdi></span>
+          <span className="hidden sm:inline-flex"><DaavaroLogo className="h-7" /></span>
         </div>
         <div className="ms-auto flex flex-wrap items-center gap-0.5 sm:gap-1.5">
             {hasUrdu && onToggleLanguage && <button type="button" onClick={onToggleLanguage} className={tool}
@@ -124,7 +125,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
 
         <div className="fl-hero-accent inline-flex min-w-0 max-w-full items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest">
           <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Zaqoota 3D Dining") : tr("Explore our menu")}</span>
+          <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Daavaro 3D Dining") : tr("Explore our menu")}</span>
         </div>
 
         <div className="mt-2.5 flex items-center gap-3 sm:mt-4">
