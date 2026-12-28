@@ -77,7 +77,12 @@ export async function fetchOwnerMemberships(): Promise<{
       return { data: results, error: null };
     }
 
-    // Fallback if direct foreign key embed is not permitted in PostgREST schema cache
+    // Fallback only if the direct embed is unknown to the PostgREST schema cache.
+    // Any other failure is a real one: report it now instead of asking a broken server again.
+    if (joinError && !['PGRST200', 'PGRST201'].includes(joinError.code)) {
+      return { data: [], error: joinError.message };
+    }
+
     const { data: memberList, error: memberError } = await supabase
       .from('restaurant_members')
       .select('restaurant_id, user_id, role')

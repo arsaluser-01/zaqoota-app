@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { submitStaffTableOrder, submitTableOrder, toTableOrderLines } from './tableOrders';
+import { OrderUnconfirmedError, submitStaffTableOrder, submitTableOrder, toTableOrderLines } from './tableOrders';
 import type { CartItem } from '../types/cart';
 
 const { rpc, getSession } = vi.hoisted(() => ({ rpc: vi.fn(), getSession: vi.fn(async () => ({ data: { session: null as object | null } })) }));
@@ -210,5 +210,34 @@ describe('automatic stamp enrolment on dine-in orders', () => {
     expect(rpc).toHaveBeenCalledTimes(1);
     await submitTableOrder(code, '1', items);
     expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
+  });
+});
+
+describe('order result that never arrives', () => {
+  const items = [{ id: 'dish-a', quantity: 1, name: 'Dish', price: 1, currency: 'PKR', poster_path: null }] as CartItem[];
+  it.each([[0, ''], [504, 'REQUEST_TIMEOUT'], [500, '57014']])('status %s is unknown, and the retry reuses the same key', async (status, code) => {
+    rpc.mockResolvedValueOnce({ data: null, status, error: { code, message: 'x' } })
+      .mockResolvedValueOnce({ data: { status: 'submitted', replayed: true, batch: { id: 'b', batch_no: 1, status: 'submitted' } }, status: 200, error: null });
+    const table = `t${status}`;
+    await expect(submitTableOrder('qa-unknown', table, items)).rejects.toBeInstanceOf(OrderUnconfirmedError);
+    expect(rpc).toHaveBeenCalledTimes(1);
+    await expect(submitTableOrder('qa-unknown', table, items)).resolves.toMatchObject({ status: 'submitted' });
+    expect(rpc.mock.calls[1][1].p_idempotency_key).toBe(rpc.mock.calls[0][1].p_idempotency_key);
+  });
+
+  it('a clear refusal is not described as unknown', async () => {
+    rpc.mockResolvedValueOnce({ data: null, status: 400, error: { code: '22023', message: 'x' } });
+    await expect(submitTableOrder('qa-refused', '1', items)).rejects.toThrow('could not accept this order');
+  });
+
+  it('a stuck sign-in check stops before sending', async () => {
+    vi.useFakeTimers();
+    try {
+      getSession.mockReturnValueOnce(new Promise(() => {}));
+      const outcome = expect(submitTableOrder('qa-stuck', '1', items)).rejects.toThrow('was not sent');
+      await vi.advanceTimersByTimeAsync(8_000);
+      await outcome;
+      expect(rpc).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
   });
 });

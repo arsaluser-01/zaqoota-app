@@ -1,3 +1,7 @@
+## 29 December · Honest error screens and time limits
+
+Review and merge after exact CI. Founder to create a Sentry project and set `VITE_SENTRY_DSN` in hosting; no crash alerts arrive until then. Next block: ask the guest before charging a changed price (needs a migration, staging approval).
+
 ## 29 December · Daavaro name, logo and favicon
 
 Review and merge the Daavaro branch after exact CI. Founder still to choose the Daavaro web address before QR codes are printed in bulk, and to approve changing sign-in email text and hosting names. Then start block 1 of the fix plan (honest error screens and time limits).
