@@ -1,7 +1,7 @@
 name: Backup tool safety checks
 on:
   pull_request:
-    paths: ['scripts/backup/**', '.github/workflows/backup-tool-checks.yml']
+    paths: ['scripts/backup/**', 'supabase/migrations/**', '.github/workflows/backup-tool-checks.yml']
 permissions:
   contents: read
 jobs:

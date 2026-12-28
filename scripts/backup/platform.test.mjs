@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { inventoryFingerprint } from './storage.mjs';
-import { applicationArchiveOptions, selectApplicationSchemas, validatePlatformTarget } from './platform.mjs';
+import { applicationArchiveOptions, applicationSchemas, selectApplicationSchemas, validatePlatformTarget } from './platform.mjs';
 import { postgresInvocation } from './postgres.mjs';
 import { notifyBackup } from './operations.mjs';
-import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
+import { mkdtemp, writeFile, rm, mkdir, readdir, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
@@ -132,8 +132,10 @@ await test('freshness authenticates encrypted latest metadata and rejects stale 
 
 await test('the format-2 application dump covers the staged product schemas, not managed Auth or Storage', () => {
   const privateSchemas = [
+    'foodlantern_category_placements',
     'zaqoota_analytics','zaqoota_billing','zaqoota_feedback','zaqoota_loyalty','zaqoota_menu_import',
-    'zaqoota_offers','zaqoota_ordering','zaqoota_orders','zaqoota_recommendations','zaqoota_service','zaqoota_traffic',
+    'zaqoota_offers','zaqoota_ordering','zaqoota_orders','zaqoota_recommendations','zaqoota_service','zaqoota_shared_floor',
+    'zaqoota_support','zaqoota_traffic','zaqoota_visit_billing',
   ];
   const expected = ['public', ...privateSchemas];
   const current = selectApplicationSchemas(['auth', 'storage', ...privateSchemas.slice().reverse(), 'public', 'extensions']);
@@ -145,4 +147,16 @@ await test('refuses incomplete catalog results or a future private app schema ra
   assert.throws(() => selectApplicationSchemas({ public: true }), /schema coverage/);
   assert.throws(() => selectApplicationSchemas(['zaqoota_orders']), /schema coverage/);
   assert.throws(() => applicationArchiveOptions(['public', 'zaqoota_future']), /reviewed recovery manifest/);
+  assert.throws(() => applicationArchiveOptions(['public', 'foodlantern_future']), /reviewed recovery manifest/);
+});
+await test('every schema created by a migration is covered by the backup', async () => {
+  const folder = new URL('../../supabase/migrations/', import.meta.url);
+  const created = new Set();
+  for (const name of (await readdir(folder)).filter(file => file.endsWith('.sql'))) {
+    const sql = await readFile(new URL(name, folder), 'utf8');
+    for (const [, schema] of sql.matchAll(/^\s*create\s+schema\s+(?:if\s+not\s+exists\s+)?"?([a-z_]\w*)/gim))
+      created.add(schema.toLowerCase());
+  }
+  assert.ok(created.size >= 14, 'migration schemas were not found');
+  assert.deepEqual([...created].filter(schema => !applicationSchemas.includes(schema)), []);
 });
