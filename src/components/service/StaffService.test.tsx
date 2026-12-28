@@ -14,7 +14,7 @@ it('renders the compact, responsive staff entry with touch-sized invitation and 
   const html = renderToStaticMarkup(<StaffService userId="staff" onLogout={() => {}} />);
   expect(html).toMatch(/<main class="[^"]*min-h-screen[^"]*px-3/);
   expect(html).toContain('Staff workspace');
-  expect(html).not.toContain('Zaqoota · Team');
+  expect(html).not.toContain('Daavaro · Team');
   expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Accept staff invitation<\/button>/);
   expect(html).toMatch(/<button class="[^"]*min-h-\[44px\][^"]*">Sign out<\/button>/);
   expect(html).not.toContain('synthetic-invite');

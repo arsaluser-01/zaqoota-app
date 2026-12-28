@@ -73,9 +73,9 @@ export default function AdminShell({
           ref={sidebar}
         >
           <div className="admin-wordmark">
-            <span className="admin-symbol" aria-hidden="true">F</span>
+            <img src="/favicon.svg" alt="" width={40} height={40} />
             <div>
-              <strong>FoodLantern</strong>
+              <strong>Daavaro</strong>
               <small>OPERATIONS CONSOLE</small>
             </div>
           </div>
@@ -164,7 +164,7 @@ export default function AdminShell({
           {allowed && (
             <div className="admin-page-heading" data-restaurant-detail={selected || undefined}>
               <div>
-                <p className="admin-eyebrow">FOODLANTERN ADMIN</p>
+                <p className="admin-eyebrow">DAAVARO ADMIN</p>
                 <h1 ref={heading} tabIndex={-1}>{title}</h1>
                 <p>
                   {selected
@@ -191,7 +191,7 @@ export default function AdminShell({
           {children}
         </div>
         <footer className="admin-footer">
-          FoodLantern internal workspace
+          Daavaro internal workspace
           <span>Dates shown in Pakistan time · PKR</span>
         </footer>
       </div>

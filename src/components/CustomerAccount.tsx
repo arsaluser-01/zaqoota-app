@@ -102,7 +102,7 @@ export function CustomerAccount({ restaurantCode, table, palette = readGuestPale
             <UserRound className="size-5 sm:size-6" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <p className="fl-hero-accent text-xs font-bold uppercase tracking-[.13em]">FoodLantern</p>
+            <p className="fl-hero-accent text-xs font-bold uppercase tracking-[.13em]">Daavaro</p>
             <h1 className="fl-section-heading font-heading text-2xl font-extrabold sm:text-4xl">{tr("Your account")}</h1>
           </div>
         </div>

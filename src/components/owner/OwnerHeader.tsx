@@ -2,7 +2,8 @@ import React from 'react';
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { OwnerRestaurant, RestaurantMembership } from '../../types/owner';
 import { ThemeToggle } from '../ThemeToggle';
-import { Utensils, LogOut, ExternalLink, ChevronDown, Store, Plus } from 'lucide-react';
+import { LogOut, ExternalLink, ChevronDown, Store, Plus } from 'lucide-react';
+import { DaavaroMark } from '../DaavaroLogo';
 
 interface OwnerHeaderProps {
   userEmail: string | null;
@@ -32,9 +33,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
         {/* Left: Branding & Multi-restaurant Selector */}
         <div className="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 flex items-center justify-center shrink-0 shadow-xs">
-              <Utensils className="w-5 h-5 text-[#C5A059]" />
-            </div>
+            <DaavaroMark className="size-9" />
             <div className="min-w-0 max-w-[180px] sm:max-w-xs">
               <div className="flex items-center gap-1.5 mb-0.5">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E7B35] dark:text-[#C5A059] leading-none">
@@ -58,7 +57,7 @@ export const OwnerHeader: React.FC<OwnerHeaderProps> = ({
                 )}
               </div>
               <h1 className="text-base font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight truncate capitalize">
-                {currentRestaurant?.name || 'Zaqoota'}
+                {currentRestaurant?.name || 'Daavaro'}
               </h1>
             </div>
           </div>

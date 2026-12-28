@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { QrCode, ArrowRight, Utensils, Box } from 'lucide-react';
+import { QrCode, ArrowRight, Box } from 'lucide-react';
+import { DaavaroLogo } from './DaavaroLogo';
 import { ThemeToggle } from './ThemeToggle';
 import { resolveMenuEntry } from '../lib/menuEntry';
 
@@ -39,11 +40,8 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
       </div>
 
       <header className="pt-8 text-center">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 shadow-xs mb-4">
-          <Utensils className="w-7 h-7 text-[#C5A059]" />
-        </div>
         <h1 className="text-3xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
-          Zaqoota
+          <DaavaroLogo className="h-14" />
         </h1>
         <p className="text-sm text-[#636D64] dark:text-[#9BA69C] font-medium mt-1">
           Instant 3D &amp; Augmented Reality Table Menu

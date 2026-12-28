@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { Utensils, Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
+import { DaavaroLogo } from '../DaavaroLogo';
 import { ForgotPasswordModal } from './ForgotPasswordModal';
 import { ThemeToggle } from '../ThemeToggle';
 
@@ -72,9 +73,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 shadow-xs mb-4">
-            <Utensils className="w-7 h-7 text-[#C5A059]" />
-          </div>
+          <div className="mb-5 flex justify-center"><DaavaroLogo className="h-11" /></div>
           <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
             {staff ? 'Restaurant Staff' : 'Restaurant Owner Portal'}
           </h1>
@@ -170,7 +169,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
           {/* Sign Up Link */}
           <div className="mt-6 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] text-center space-y-3">
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
-              {staff ? 'New to Zaqoota?' : 'New restaurant owner?'}{' '}
+              {staff ? 'New to Daavaro?' : 'New restaurant owner?'}{' '}
               <button
                 onClick={onNavigateSignup}
                 className="font-bold text-[#283618] dark:text-[#C5A059] hover:underline cursor-pointer"

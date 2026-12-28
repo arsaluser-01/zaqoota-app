@@ -34,6 +34,6 @@ export function Dish3DBranding({
       <RestaurantMark key={logoUrl ?? ''} logoUrl={logoUrl} />
       <p dir="auto" className="min-w-0 break-words text-xs font-semibold [overflow-wrap:anywhere]">{name}</p>
     </div>
-    {dish3DCoBrandEnabled(brandingMode) && <p className="text-[11px] text-[#253B31] dark:text-[#F6C66A]">Powered by <strong>FoodLantern</strong></p>}
+    {dish3DCoBrandEnabled(brandingMode) && <p className="text-[11px] text-[#253B31] dark:text-[#F6C66A]">Powered by <strong>Daavaro</strong></p>}
   </div>;
 }

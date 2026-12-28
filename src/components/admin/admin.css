@@ -52,18 +52,6 @@
   color: #bac9b9;
   margin-top: 3px;
 }
-.admin-symbol {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 40px;
-  background: #c5a059;
-  color: #203829;
-  border-radius: 12px;
-  font-size: 25px;
-  font-weight: 800;
-  font-family: var(--font-display);
-}
 .admin-nav-label {
   font-size: 10px;
   letter-spacing: 1.6px;
@@ -753,7 +741,6 @@
 }
 .admin-sidebar { overflow: auto; }
 .admin-sidebar-signout { min-height: 44px; }
-.admin-symbol { height: 36px; }
 .admin-mobile-workspace { display: none; }
 .admin-section-lead h3, .admin-directory-heading h2 { font-size: 16px; font-weight: 750; }
 .admin-section-lead p, .admin-directory-heading p, .admin-profile-note { margin-top: 3px; color: var(--a-muted); font-size: 13px; }

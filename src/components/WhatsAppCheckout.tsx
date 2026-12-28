@@ -138,7 +138,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
     <form noValidate onSubmit={event => void review(event)} aria-label={tr("{mode} via WhatsApp", { mode: tr(orderingModes[mode]) })} className="space-y-3 rounded-xl border border-[#C5A059]/45 p-3">
       <div className="space-y-1">
         <h3 className="font-bold">{tr("{mode} via WhatsApp", { mode: tr(orderingModes[mode]) })}</h3>
-        <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{mode === 'dine_in' ? tr("This is a chat request, not a table submission. Ask the restaurant to confirm seating details.") : tr("These details are only included in the WhatsApp draft. FoodLantern does not save them with your cart.")}</p>
+        <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{mode === 'dine_in' ? tr("This is a chat request, not a table submission. Ask the restaurant to confirm seating details.") : tr("These details are only included in the WhatsApp draft. Daavaro does not save them with your cart.")}</p>
       </div>
       {(takeaway || delivery) && <>
         <div className="space-y-1">

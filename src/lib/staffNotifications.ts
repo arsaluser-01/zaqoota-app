@@ -32,7 +32,7 @@ export function sendStaffBrowserAlertTest(): { permission: StaffNotificationPerm
   const permission = getStaffNotificationPermission();
   if (permission !== 'granted') return { permission, result: 'unavailable' };
   const requested = showStaffNotification(
-    'FoodLantern browser alert test',
+    'Daavaro browser alert test',
     'This is a test from the open staff page. No guest request was created.',
     'foodlantern-staff-browser-test',
   );

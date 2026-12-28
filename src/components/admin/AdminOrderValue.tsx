@@ -35,7 +35,7 @@ function ScopedOrderValue({ restaurant, client, onAccessLost }: Props) {
   const refreshDisabled=phase==='loading'||phase==='denied';
   return <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby={id+'-heading'}>
     <h3 id={id+'-heading'} className="font-bold">In-app order value</h3>
-    <p className="mt-1 text-sm">Orders placed through FoodLantern only. These amounts do not show payments collected, refunds, POS sales, or revenue.</p>
+    <p className="mt-1 text-sm">Orders placed through Daavaro only. These amounts do not show payments collected, refunds, POS sales, or revenue.</p>
     <div role="group" aria-label="Order value period" className="flex flex-wrap gap-3">
       {([7,30] as const).map(days=><button type="button" key={days} aria-pressed={request?.days===days}
         aria-controls={id+'-report'} aria-disabled={phase==='denied'||(phase==='loading'&&request?.days===days)}

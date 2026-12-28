@@ -1,8 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <title>Zaqoota</title>
-  <rect width="64" height="64" rx="15" fill="#283618" />
-  <g fill="none" stroke="#C5A059" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M16 14v12a8 8 0 0 0 16 0V14M24 14v36" />
-    <path d="M48 50V14c-9 0-12 16-12 20h12" />
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#152E2B"/><g transform="translate(4 2) scale(.389)"><path d="M29 80h86a43 42 0 0 1-86 0Z" fill="#F8F3E8"/><rect x="23" y="65" width="98" height="8" rx="4" fill="#F8F3E8"/><path d="m64 51 14-19" fill="none" stroke="#F6C66A" stroke-width="8"/></g></svg>
