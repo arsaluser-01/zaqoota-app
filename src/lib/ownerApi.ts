@@ -1,6 +1,6 @@
 import { reuseSuccessfulUpload } from './owner/uploadRecovery';
 import { logOwnerUpload } from './owner/uploadLogging';
-import { errorMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
+import { errorMessage, ownerMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
 import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
 import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
 export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
@@ -331,7 +331,7 @@ export async function toggleDishAvailability(
       .select('id')
       .maybeSingle();
 
-    if (error) return { error: error.message };
+    if (error) return { error: ownerMessage(error.message) };
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
@@ -417,7 +417,7 @@ export async function createMenuItem(
       .select()
       .single();
 
-    if (error) return { data: null, error: error.message };
+    if (error) return { data: null, error: ownerMessage(error.message) };
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
     return { data: null, error: errorMessage(err, 'Failed to create menu item.') };
@@ -484,7 +484,7 @@ export async function updateMenuItem(
       .select()
       .single();
 
-    if (error) return { data: null, error: error.message };
+    if (error) return { data: null, error: ownerMessage(error.message) };
     return { data: data as OwnerMenuItem, error: null };
   } catch (err: any) {
     return { data: null, error: errorMessage(err, 'Failed to update menu item.') };
@@ -510,7 +510,7 @@ export async function toggleDishArchived(
       .select('id')
       .maybeSingle();
 
-    if (error) return { error: error.message };
+    if (error) return { error: ownerMessage(error.message) };
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
@@ -541,7 +541,7 @@ export async function updateRestaurantBranding(
       .select('id, name, public_code, currency, logo_path, is_published, slogan, cover_path, branding_mode')
       .single();
 
-    if (error) return { data: null, error: error.message };
+    if (error) return { data: null, error: ownerMessage(error.message) };
     return { data: data as OwnerRestaurant, error: null };
   } catch (err: any) {
     return { data: null, error: errorMessage(err, 'Failed to update restaurant branding.') };
@@ -885,7 +885,7 @@ export async function updateRestaurantPublication(
       .single();
 
     if (error) {
-      return { data: null, error: error.message };
+      return { data: null, error: ownerMessage(error.message) };
     }
 
     return { data: data as OwnerRestaurant, error: null };
@@ -960,7 +960,7 @@ export async function updateDishPosterPath(
       .select('id')
       .maybeSingle();
 
-    if (error) return { error: error.message };
+    if (error) return { error: ownerMessage(error.message) };
     if (!data) return { error: 'Dish not found or update not permitted.' };
     return { error: null };
   } catch (err: any) {
@@ -1719,7 +1719,7 @@ export async function publishDishModelRpc(
 
       return {
         data: null,
-        error: error.message || 'Failed to publish 3D model.',
+        error: ownerMessage(error.message) || 'Failed to publish 3D model.',
         diagnostic,
       };
     }
