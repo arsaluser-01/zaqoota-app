@@ -57,10 +57,9 @@ export function submitFeedback(
   });
 }
 
-export type VerifiedFeedbackContext={status:'unavailable'}|{status:'ready';visit_key:string;
-  waiter_rating_available:boolean;already_sent:boolean};
+export type VerifiedFeedbackContext={status:'unavailable'}|{status:'ready';visit_key:string;already_sent:boolean};
 export type VerifiedFeedbackResult={
- status:'submitted'|'disabled'|'limited'|'already_sent'|'visit_unavailable'|'waiter_unavailable';
+ status:'submitted'|'disabled'|'limited'|'already_sent'|'visit_unavailable';
  google_review_url?:string|null;
 };
 export async function getVerifiedFeedbackContext(code:string,table:string,orderToken:string,signal?:AbortSignal):Promise<VerifiedFeedbackContext>{
@@ -72,9 +71,9 @@ export async function getVerifiedFeedbackContext(code:string,table:string,orderT
  return data as VerifiedFeedbackContext;
 }
 export const submitVerifiedFeedback=(code:string,table:string,orderToken:string,request:string,
-  ratings:FeedbackRatings,comment:string,waiter:FeedbackRating|null)=>
+  ratings:FeedbackRatings,comment:string)=>
  feedbackRpc<VerifiedFeedbackResult>('foodlantern_submit_visit_feedback',{
-  p_code:code,p_table:table,p_order_access:orderToken,p_request:request,p_waiter_rating:waiter,
+  p_code:code,p_table:table,p_order_access:orderToken,p_request:request,p_waiter_rating:null,
   p_overall:ratings.overall,p_food:ratings.food,p_service:ratings.service,p_cleanliness:ratings.cleanliness,
   p_value:ratings.value,p_comment:comment,
  });

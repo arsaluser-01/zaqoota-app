@@ -77,7 +77,6 @@ it('does not show a false clear on Alerts when the order feed is not ready', () 
 });
 
 it('uses the correct heading for each staff navigation destination', () => {
-  expect(staffWorkspaceTitle('team')).toBe('Team');
   expect(staffWorkspaceTitle('shift')).toBe('My shift');
   expect(staffWorkspaceTitle('loyalty')).toBe('Loyalty');
   expect(staffWorkspaceTitle('requests')).toBe('Alerts');

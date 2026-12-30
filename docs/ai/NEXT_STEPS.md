@@ -1,3 +1,7 @@
+## 31 December · Waiter screens and wording hidden
+
+Merge `fix/table-phone-protection` first, then review and merge `feature/remove-waiter-parts` after exact CI. The owner should remove any waiter logins that already exist. Restaurants that allowed waiters to confirm payment should save their bill settings once.
+
 ## 31 December · One guest phone per table
 
 Review and merge `fix/table-phone-protection` after exact CI. With separate founder approval, apply `20261231120000` to staging and repeat the two-phone and manager check on real phones. Production needs its own approval, a backup with a tested restore, and a hosted rehearsal of all pending updates.

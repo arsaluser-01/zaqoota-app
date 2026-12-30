@@ -1,5 +1,5 @@
 export const actions = {
-  waiter: 'Call waiter',
+  waiter: 'Call staff',
   bill: 'Ask for the bill',
   water: 'Ask for water',
   assistance: 'Ask for assistance',

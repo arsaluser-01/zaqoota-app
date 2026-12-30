@@ -83,22 +83,6 @@ export function summarizeOwnerService(sessions: unknown[], orders: unknown[], re
   };
 }
 
-export function summarizeOwnerRoster(payload: unknown) {
-  const raw = payload as { staff?: unknown } | null;
-  if (!Array.isArray(raw?.staff)) return null;
-  const seen = new Set<string>();
-  const counts = { available: 0, break: 0, off_shift: 0, unknown: 0 };
-  for (const member of raw.staff) {
-    if (!member || typeof member.id !== 'string' || member.role !== 'waiter') return null;
-    if (seen.has(member.id)) continue;
-    seen.add(member.id);
-    const status: unknown = member.availability;
-    if (status === 'available' || status === 'break' || status === 'off_shift') counts[status]++;
-    else counts.unknown++;
-  }
-  return counts;
-}
-
 export function summarizeRecentService(sessions: unknown[], orders: unknown[], at: number) {
   const visitTables = new Map<string, string>();
   const closedVisits = new Set<string>();

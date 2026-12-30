@@ -122,17 +122,17 @@ export function FeedbackReportCards({ report, rating, onRating }: {
 }
 
 export function WaiterRatingSummary({report}:{report:FeedbackReport}){
- if(!report.waiter_ratings)return null;
+ // Only restaurants that collected these ratings before still see them.
+ if(!report.waiter_ratings?.length)return null;
  return <section className={card+' space-y-2'} aria-label="Waiter ratings">
   <h3 className="font-bold">Waiter ratings</h3>
   <p className={muted}>Ratings linked to one verified serving waiter, for the same date range and filters. Private to this restaurant’s owner.</p>
-  {report.waiter_ratings.length===0?<p className="text-sm">No waiter ratings match these filters.</p>:
-   <ul className="divide-y divide-current/15">
+  <ul className="divide-y divide-current/15">
     {report.waiter_ratings.map(row=><li key={row.waiter_key} className="flex flex-wrap justify-between gap-2 py-2 text-sm">
       <span className="font-semibold break-words">{row.display_name}</span>
       <span className="tabular-nums"><strong>{row.average.toFixed(2)} / 5</strong> · {row.rating_count} {row.rating_count===1?'rating':'ratings'}</span>
     </li>)}
-   </ul>}
+  </ul>
  </section>;
 }
 

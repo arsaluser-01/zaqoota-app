@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { button, listenForQueueWake } from '../service/service';
 import { OwnerServiceMonitorView } from './OwnerServiceMonitorView';
-import { summarizeOwnerRoster, summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
+import { summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
-type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>; recent?: ReturnType<typeof summarizeRecentService> };
+type View = { status: 'loading' | 'ready' | 'error' | 'denied'; summary?: Summary; updatedAt?: number; billingAvailable?: boolean; recent?: ReturnType<typeof summarizeRecentService> };
 
 export function OwnerServiceMonitor({ restaurantId, restaurantName }: { restaurantId: string; restaurantName: string }) {
   return <RestaurantMonitor key={restaurantId} restaurantId={restaurantId} restaurantName={restaurantName} />;
@@ -58,11 +58,10 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
             ? client.rpc('get_staff_order_queue', args).abortSignal(signal)
             : current;
         };
-        const [queue, service, floor, roster] = await Promise.all([
+        const [queue, service, floor] = await Promise.all([
           readQueue(),
           client.rpc('service_queue', args).abortSignal(signal),
           Promise.resolve(client.rpc('service_restaurants').abortSignal(signal)).catch(() => null),
-          Promise.resolve(client.rpc('foodlantern_manager_floor_roster', args).abortSignal(signal)).catch(() => null),
         ]);
         if (!apply()) return;
         const stillOwner = await checkOwner(userId);
@@ -82,7 +81,6 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
           setView({ status: 'ready', updatedAt,
             recent: summarizeRecentService(queue.data.sessions, queue.data.orders, updatedAt),
             billingAvailable: queue.data.sessions.some((row: unknown) => row && typeof row === 'object' && 'bill_state' in row),
-            roster: roster && !roster.error ? summarizeOwnerRoster(roster.data) : null,
             summary: summarizeOwnerService(queue.data.sessions, queue.data.orders, service.data, configured) });
         }
       } catch {
@@ -131,6 +129,6 @@ function RestaurantMonitor({ restaurantId, restaurantName }: { restaurantId: str
       <button type="button" className={button} onClick={() => setRetry(value => value + 1)}>Retry service monitor</button>
     </div>}
     {view.summary && view.updatedAt !== undefined && <OwnerServiceMonitorView summary={view.summary}
-      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} roster={view.roster ?? null} recent={view.recent} />}
+      updatedAt={view.updatedAt} stale={view.status !== 'ready'} billingAvailable={view.billingAvailable === true} recent={view.recent} />}
   </section>;
 }
