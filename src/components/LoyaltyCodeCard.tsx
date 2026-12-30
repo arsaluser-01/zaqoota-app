@@ -47,7 +47,7 @@ export default function LoyaltyCodeCard({ code, action }: { code: Code; action: 
       <div><p className="text-xs font-semibold text-[#F6C66A]">{tr("RESTAURANT REWARDS")}</p><h4 className="text-lg font-bold">{title}</h4></div>
     </div>
     {active ? <div className="space-y-3 p-4">
-      <p className="text-sm font-semibold">{tr("Show this QR to your waiter, not your recovery key.")}</p>
+      <p className="text-sm font-semibold">{tr("Show this QR to the staff, not your recovery key.")}</p>
       <div className="mx-auto grid aspect-square w-full max-w-[232px] place-items-center rounded-xl border border-[#D9C99F] bg-white p-1">
         {qr ? <img className="h-full w-full" width={288} height={288} src={qr} alt={tr('{title} QR for staff to scan', {title})} />
           : <p className="px-4 text-center text-sm">{qr === null ? tr("Could not draw the QR. Use the one-time code below.") : tr("Preparing your QR…")}</p>}

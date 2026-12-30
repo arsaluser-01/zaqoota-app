@@ -63,9 +63,6 @@ export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }:
               { title: 'Open service requests from the last 4 hours', counts: [
                 ['Pending', data.requests.pending], ['Accepted', data.requests.accepted],
               ] },
-              { title: 'Configured waiter availability', counts: [
-                ['Available', data.staff.available], ['On break', data.staff.break], ['Off shift', data.staff.off_shift],
-              ] },
             ].map(({ title, counts }) => (
               <div key={title}>
                 <h4 className="font-semibold">{title}</h4>

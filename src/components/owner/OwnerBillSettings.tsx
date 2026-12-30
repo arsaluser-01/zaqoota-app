@@ -6,7 +6,6 @@ const modeName={none:'No tax',inclusive:'Already included in menu prices',exclus
 export default function OwnerBillSettings({restaurant}:{restaurant:string}){
  const [mode,setMode]=useState<Mode|''>('');
  const [rate,setRate]=useState('');
- const [waiter,setWaiter]=useState(false);
  const [available,setAvailable]=useState(false);
  const [enabled,setEnabled]=useState(false);
  const [reviewed,setReviewed]=useState(false);
@@ -19,7 +18,6 @@ export default function OwnerBillSettings({restaurant}:{restaurant:string}){
    if(error||!data){if(error?.code!=='PGRST202')setMessage('Could not read bill settings.');return;}
    setAvailable(true);setEnabled(Boolean(data.enabled));setMode(data.tax_mode??'');
    setRate(data.tax_basis_points!=null?(data.tax_basis_points/100).toFixed(2):'');
-   setWaiter(data.waiter_can_attest===true);
   });
   return()=>{current=false;};
  },[restaurant]);
@@ -34,7 +32,7 @@ export default function OwnerBillSettings({restaurant}:{restaurant:string}){
   setBusy(true);setMessage('');
   try{
    const {data,error}=await supabase.rpc('foodlantern_owner_bill_settings',{
-     p_restaurant:restaurant,p_tax_mode:mode,p_tax_basis_points:bps,p_waiter_can_attest:waiter});
+     p_restaurant:restaurant,p_tax_mode:mode,p_tax_basis_points:bps,p_waiter_can_attest:false});
    if(error||data?.status!=='saved')throw new Error('Not saved');
    setEnabled(true);setReviewed(false);setMessage('Bill settings saved.');
   }catch{setMessage('Could not verify the save. Reopen settings before trying again.');setReviewed(false);}
@@ -55,8 +53,7 @@ export default function OwnerBillSettings({restaurant}:{restaurant:string}){
      {mode&&mode!=='none'&&<label className="block">Tax rate (%)
        <input className={loyaltyField} inputMode="decimal" value={rate} maxLength={6} onChange={e=>{setRate(e.target.value);touch();}}/>
      </label>}
-     <label className="flex gap-2"><input type="checkbox" checked={waiter} onChange={e=>{setWaiter(e.target.checked);touch();}}/>Allow assigned waiters to confirm full payment</label>
-     {reviewed&&<p role="status">Review: {mode&&modeName[mode]}{bps>0?' at '+numeric+'%':''}. {waiter?'Assigned waiters can confirm payment on eligible visits.':'Only owners and managers can confirm payment.'} Existing tax snapshots stay unchanged.</p>}
+     {reviewed&&<p role="status">Review: {mode&&modeName[mode]}{bps>0?' at '+numeric+'%':''}. Only owners and managers can confirm payment. Existing tax snapshots stay unchanged.</p>}
      <button className={loyaltyButton} type="submit" disabled={!valid||busy}>{reviewed?'Save bill settings':'Review bill settings'}</button>
     </fieldset>
    </form>

@@ -45,13 +45,12 @@ export function GoogleReviewInvitation({ url }: { url?: string | null }) {
 
 type SubmissionResult = VerifiedFeedbackResult;
 
-export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = false, checking = false }: {
-  onSubmit: (ratings: FeedbackRatings, comment: string, waiter: FeedbackRating | null) => Promise<SubmissionResult>;
-  preview?: boolean; canRateWaiter?: boolean; checking?: boolean;
+export function MenuFeedbackForm({ onSubmit, preview = false, checking = false }: {
+  onSubmit: (ratings: FeedbackRatings, comment: string) => Promise<SubmissionResult>;
+  preview?: boolean; checking?: boolean;
 }) {
   const tr = useMenuCopy();
   const [ratings, setRatings] = useState(emptyRatings);
-  const [waiterRating, setWaiterRating] = useState<FeedbackRating|null>(null);
   const [comment, setComment] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -73,13 +72,12 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
     submission.current=control;
     try {
       const response = await withTableConnectionDeadline(
-        ()=>onSubmit(ratings, comment, canRateWaiter ? waiterRating : null),control.signal,12000);
+        ()=>onSubmit(ratings, comment),control.signal,12000);
       if(control.signal.aborted)return;
       if (response.status === 'submitted' || response.status === 'already_sent') setResult(response);
       else setError(response.status === 'disabled'
         ? 'This restaurant is no longer collecting feedback.'
         : response.status === 'visit_unavailable' ? 'This visit is no longer available for feedback.'
-        : response.status === 'waiter_unavailable' ? 'We could not confirm the waiter for this visit. Try sending feedback without a waiter rating.'
         : 'Feedback was recently submitted or the restaurant is busy. Please try again later.');
     } catch {
       if(!control.signal.aborted)setError('Couldn’t confirm that your feedback was sent. Try again; it won’t be submitted twice.');
@@ -106,10 +104,6 @@ export function MenuFeedbackForm({ onSubmit, preview = false, canRateWaiter = fa
           label={feedbackCategories[category]} value={ratings[category]}
           onChange={value => setRatings(previous => ({ ...previous, [category]: value }))} />)}
       </details>
-      {canRateWaiter && <div className="rounded-xl border border-current/20 p-3">
-        <StarRating label={tr("Waiter service (optional)")} value={waiterRating} onChange={setWaiterRating} />
-        <p className="mt-1 text-xs">{tr("This rating goes privately to the restaurant.")}</p>
-      </div>}
       <label className="block space-y-1 text-sm font-semibold">
         <span>{tr("Comment (optional)")}</span>
         <textarea rows={2} maxLength={1000} value={comment} onChange={event => setComment(event.target.value)}
@@ -212,15 +206,15 @@ export function MenuFeedback({ code, table, available }: { code: string; table: 
       <ChevronRight aria-hidden="true" className="size-5 shrink-0 rtl:rotate-180" />
     </button>
     <GuestVisitDialog id={panelId} open={open} onDismiss={dismiss} title={tr("Leave feedback")}>
-      {visitCheckError && <p role="status" className="text-sm">{tr("Couldn’t verify your order for waiter feedback.")} <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>{tr("Check again")}</button></p>}
+      {visitCheckError && <p role="status" className="text-sm">{tr("Couldn’t verify your order for this feedback.")} <button type="button" className="underline" onClick={()=>setProbe(n=>n+1)}>{tr("Check again")}</button></p>}
       {verified?.already_sent
         ? <p role="status">{tr("Feedback for this visit was already sent.")}</p>
-        : <MenuFeedbackForm key={formKey} canRateWaiter={verified?.waiter_rating_available===true&&!visitCheckError}
+        : <MenuFeedbackForm key={formKey}
           checking={checking&&!!table&&!!orderToken}
-          onSubmit={(ratings, comment, waiter) => {
+          onSubmit={(ratings, comment) => {
             if (request.current.key!==formKey) request.current={key:formKey,id:crypto.randomUUID()};
             if (verified && table && orderToken)
-              return submitVerifiedFeedback(code,table,orderToken,request.current.id,ratings,comment,waiter);
+              return submitVerifiedFeedback(code,table,orderToken,request.current.id,ratings,comment);
             visit.current ||= getFeedbackVisit(code);
             return submitFeedback(code, table, request.current.id, visit.current, ratings, comment);
           }} />}

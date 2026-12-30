@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { actions } from '../service/service';
-import type { MonitorTicket, summarizeOwnerRoster, summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
+import type { MonitorTicket, summarizeOwnerService, summarizeRecentService } from './ownerServiceMonitorData';
 
 type Summary = ReturnType<typeof summarizeOwnerService>;
 type Row = Summary['rows'][number];
@@ -96,11 +96,10 @@ function RecentServiceActivity({ activity }: { activity: ReturnType<typeof summa
   </section>;
 }
 
-export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable, roster = null, recent }: {
-  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean; roster?: ReturnType<typeof summarizeOwnerRoster>; recent?: ReturnType<typeof summarizeRecentService>;
+export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvailable, recent }: {
+  summary: Summary; updatedAt: number; stale: boolean; billingAvailable: boolean; recent?: ReturnType<typeof summarizeRecentService>;
 }) {
   const [filter, setFilter] = useState<Filter>('all');
-  const [availableStaffOpen, setAvailableStaffOpen] = useState(false);
   const attentionHeading = useRef<HTMLHeadingElement>(null);
   const floorHeading = useRef<HTMLHeadingElement>(null);
   const tableHeading = useRef<HTMLHeadingElement>(null);
@@ -118,12 +117,10 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
   };
   const billCount = billingAvailable ? all.filter(item => item.filter === 'bill').length : null;
   const count = { all: all.length, confirm: summary.incoming, serve: summary.toServe, bill: billCount, request: summary.pending };
-  const staffAvailable = !roster || roster.unknown > 0 ? 'Unavailable' : roster.available;
   const summaryCards = [
     { label: 'Open tables', value: summary.openTables, action: () => focusPanel(floorHeading.current) },
     { label: 'To confirm', value: summary.incoming, action: () => { setFilter('confirm'); focusPanel(attentionHeading.current); } },
     { label: 'To serve', value: summary.toServe, action: () => { setFilter('serve'); focusPanel(attentionHeading.current); } },
-    { label: 'Waiters available', value: staffAvailable, action: () => setAvailableStaffOpen(open => !open) },
   ];
   return <div className="@container min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -132,18 +129,11 @@ export function OwnerServiceMonitorView({ summary, updatedAt, stale, billingAvai
       </time></span>
       {!stale && <span>Refreshes every 15 seconds while visible</span>}
     </div>
-    <div className="grid grid-cols-2 gap-2 @min-[42rem]:grid-cols-4" role="group" aria-label="Live activity counts">
+    <div className="grid grid-cols-3 gap-2" role="group" aria-label="Live activity counts">
       {summaryCards.map(({ label, value, action }) => <button key={label} type="button"
-        aria-expanded={label === 'Waiters available' ? availableStaffOpen : undefined}
-        aria-controls={label === 'Waiters available' ? 'monitor-waiter-status' : undefined}
         className={control + ' min-w-0 bg-current/5 text-start hover:border-current'} onClick={action}>
         <span className="block text-xs">{label}</span><strong className="block break-words font-heading text-lg tabular-nums sm:text-xl">{value}</strong>
       </button>)}
-    </div>
-    <div id="monitor-waiter-status" className={panel} hidden={!availableStaffOpen}>
-      <h3 className="font-bold">Waiter availability</h3>
-      {roster ? <p className="text-sm">{roster.available} available · {roster.break} on break · {roster.off_shift} off shift{roster.unknown > 0 && ` · ${roster.unknown} status unknown`}</p>
-        : <p className="text-sm">Waiter availability couldn’t be loaded. Try Refresh now.</p>}
     </div>
     <p className="text-xs">Live counts show work still open now. Completed orders are listed in Recent activity.</p>
     {all.length === 0 && recent && <RecentServiceActivity activity={recent} />}

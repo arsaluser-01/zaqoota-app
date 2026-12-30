@@ -106,7 +106,7 @@ function GuestExperience({ restaurant, onAccessLost }: {
           <div className="flex flex-wrap items-center justify-between gap-1"><dt>Private feedback</dt><dd className={statusClass}>{choice(data?.feedback_enabled)}</dd></div>
           <div className="flex flex-wrap items-center justify-between gap-1"><dt>Public review link</dt><dd className={statusClass}>{data ? data.review_link_configured === null ? 'Unknown' : data.review_link_configured ? 'Configured' : 'Not configured' : choice(undefined)}</dd></div>
         </dl>
-        <p className={quiet}>Private restaurant and waiter ratings are separate from public reviews. This check does not open individual responses or confirm a waiter rating was submitted.</p>
+        <p className={quiet}>Private restaurant ratings are separate from public reviews. This check does not open individual responses.</p>
         <p className={quiet}><strong>Where to manage it:</strong> Restaurant owner → Feedback.</p>
       </FeatureCard>
     </div>

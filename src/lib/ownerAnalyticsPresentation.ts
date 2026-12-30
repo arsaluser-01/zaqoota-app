@@ -9,7 +9,7 @@ export const analyticsOrderStates = [
 ] as const;
 
 export const analyticsServiceNames: Record<ServiceKindMetric['kind'], string> = {
-  waiter: 'Call waiter', bill: 'Ask for bill', water: 'Ask for water', assistance: 'Assistance',
+  waiter: 'Call staff', bill: 'Ask for bill', water: 'Ask for water', assistance: 'Assistance',
 };
 
 export function activityPeak(daily: readonly AnalyticsDay[], metric: AnalyticsMetric) {

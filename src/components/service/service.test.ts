@@ -38,7 +38,7 @@ it('keeps every supported active request kind, including bill requests, in the s
   ]);
 
   expect(rows.map(row => actions[row.kind])).toEqual([
-    'Call waiter', 'Ask for the bill', 'Ask for water', 'Ask for assistance',
+    'Call staff', 'Ask for the bill', 'Ask for water', 'Ask for assistance',
   ]);
 });
 
