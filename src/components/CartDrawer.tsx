@@ -170,7 +170,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           if (!active) return;
           if (result.status !== 'ready') {
             setTableOrderReady(false);
-            setTableOrderNotice("Table ordering is unavailable for this QR code.");
+            setTableOrderNotice(result.status === 'in_use'
+              ? "Another phone is already ordering for this table. Ask that guest or the staff to add your dishes."
+              : "Table ordering is unavailable for this QR code.");
             setCanRetryTableConnection(false);
             connectionNotice = true;
             return;
@@ -189,7 +191,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         const data = await withTableConnectionDeadline(signal => getCustomerTableOrder(restaurantCode, tableId, signal), scope.signal);
         if (!active) return;
         setTableOrder(data);
-        sessionId = data?.session_status === 'open' ? data.session_id : undefined;
+        if (!data) {
+          // The restaurant moved this table to another phone. Connecting again says so.
+          setTableConnectionAttempt(attempt => attempt + 1);
+          return;
+        }
+        sessionId = data.session_status === 'open' ? data.session_id : undefined;
         setTableOrderReady(true);
         if (connectionNotice) setTableOrderNotice('');
         connectionNotice = false;
@@ -281,8 +288,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       }
       if (result.status === 'unavailable') {
         if (liveScope.current !== scopeKey) return;
-        setTableOrderReady(false);
-        setTableOrderNotice(tr("This table is no longer accepting orders."));
+        // Connecting again finds out why: another phone ordered first, or the table is closed to orders.
+        setTableConnectionAttempt(attempt => attempt + 1);
         return;
       }
       if (result.status === 'limited') {

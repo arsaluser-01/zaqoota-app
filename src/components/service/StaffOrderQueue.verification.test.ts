@@ -18,8 +18,8 @@ describe('staff order queue post-action verification', () => {
   it('retains the action guard until an accepted, well-formed snapshot and retries only a queue read', () => {
     expect(queue).toMatch(/if \(!Array\.isArray\(data\?\.orders\) \|\| !Array\.isArray\(data\?\.sessions\)\) \{[\s\S]*?return;[\s\S]*?setQueue\(data as StaffQueue\);[\s\S]*?if \(actionPhase\.current === 'verifying'\) \{[\s\S]*?actionPhase\.current = null;[\s\S]*?setBusy\(null\);/);
     expect(queue).toMatch(/async function retryRefresh\(\)[\s\S]*?try \{ await refresh\(\); \}/);
-    expect(queue.match(/!supabase \|\| actionPhase\.current \|\| !active\.current/g)).toHaveLength(2);
-    expect(queue.match(/finally \{\s*verifyAction\(\);\s*\}/g)).toHaveLength(2);
+    expect(queue.match(/!supabase \|\| actionPhase\.current \|\| !active\.current/g)).toHaveLength(3);
+    expect(queue.match(/finally \{\s*verifyAction\(\);\s*\}/g)).toHaveLength(3);
   });
 
   it('remounts the queue per restaurant and role without resetting for a table filter', () => {

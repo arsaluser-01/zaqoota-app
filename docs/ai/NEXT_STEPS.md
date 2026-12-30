@@ -1,3 +1,7 @@
+## 31 December · One guest phone per table
+
+Review and merge `fix/table-phone-protection` after exact CI. With separate founder approval, apply `20261231120000` to staging and repeat the two-phone and manager check on real phones. Production needs its own approval, a backup with a tested restore, and a hosted rehearsal of all pending updates.
+
 ## 29 December · Changed prices need the guest’s agreement
 
 Review and merge `fix/error-screens-and-time-limits`, then `fix/confirm-changed-prices`. Apply `20261229120000` to staging only after founder approval, then test one changed price there. Production needs its own approval.

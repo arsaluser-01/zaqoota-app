@@ -340,7 +340,7 @@ const urdu: Readonly<Record<string, string>> = {
   "WhatsApp ordering is currently unavailable.": "اس وقت واٹس ایپ آرڈر دستیاب نہیں۔",
   "The restaurant updated its ordering settings. Review the current options.": "ریستوران نے آرڈر کی ترتیبات بدل دی ہیں۔ موجودہ طریقے دیکھیں۔",
   "Sending your order to the restaurant…": "آپ کا آرڈر ریستوران کو بھیجا جا رہا ہے…",
-  "This table is no longer accepting orders.": "یہ میز اب آرڈر قبول نہیں کر رہی۔",
+  "Another phone is already ordering for this table. Ask that guest or the staff to add your dishes.": "اس میز کے لیے ایک اور فون سے آرڈر ہو رہا ہے۔ اپنی ڈشیں شامل کرانے کے لیے اُس مہمان یا عملے سے کہیں۔",
   "Please wait briefly before sending another table order.": "میز کا دوسرا آرڈر بھیجنے سے پہلے ذرا انتظار کریں۔",
   "A previous attempt with this selection was cancelled. Review the table order and submit again if needed.": "اس انتخاب کی پچھلی کوشش منسوخ ہوئی تھی۔ میز کا آرڈر دیکھیں اور ضرورت ہو تو دوبارہ بھیجیں۔",
   "Order batch {count} sent.": "آرڈر کا حصہ {count} بھیج دیا گیا۔",
