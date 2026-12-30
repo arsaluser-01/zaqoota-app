@@ -28,3 +28,5 @@ November18 Android denial follow-up supersedes the earlier NOT TESTED status: fo
 December29: the public product name is Daavaro (founder). Internal identifiers keep their old names; the QR menu origin changes only with an approved domain move.
 
 December29: a guest order is refused, not repriced, when any price differs from what the guest saw, even if it is lower. The guest then chooses. Staff orders are not checked.
+
+December31: one guest phone orders per open table visit; friends do not join (founder). Users are guest, manager, owner and operator, so only an owner or manager can hand a table to a new phone. The table is taken by sending an order, not by opening the link.

@@ -85,6 +85,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
   const [notice, setNotice] = useState('');
   const [openBill, setOpenBill] = useState<string | null>(null);
   const [confirmClose, setConfirmClose] = useState<string | null>(null);
+  const [confirmPhone, setConfirmPhone] = useState<string | null>(null);
   const seenCoverageRevision=useRef(coverageRevision);
   const wasShowingQueue = useRef(showQueue);
   const [busy, setBusy] = useState<string | null>(null);
@@ -256,6 +257,24 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     }
   }
 
+  async function allowNewPhone(session: StaffSession) {
+    if (!supabase || actionPhase.current || !active.current) return;
+    startAction(session.id);
+    try {
+      const { data, error } = await supabase.rpc('allow_new_table_phone', { p_restaurant: restaurant, p_session: session.id });
+      if (active.current) {
+        setNotice(error ? 'Could not change the phone for this table. Try again.'
+          : data ? `The next phone to order at Table ${session.table_key} can use it. The old phone is disconnected.`
+          : `No guest phone is using Table ${session.table_key}. Any phone at the table can order.`);
+        setConfirmPhone(null);
+      }
+    } catch {
+      if (active.current) setNotice('Could not confirm the phone change. It is safe to try again.');
+    } finally {
+      verifyAction();
+    }
+  }
+
   useEffect(() => {
     if (seenCoverageRevision.current!==coverageRevision) {
       seenCoverageRevision.current=coverageRevision;
@@ -422,6 +441,16 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
               {busy === session.id && !verifying ? 'Closing…' : 'Close table session'}
             </button>
             {hasOpenOrders && <p className="text-xs">Serve or cancel open tickets before closing the visit.</p>}
+          </div>}
+          {isSupervisor && visitOpen && <div className="space-y-2">
+            <button type="button" className={button} disabled={busy !== null}
+              aria-expanded={confirmPhone === session.id} aria-controls={`new-phone-${session.id}`}
+              onClick={() => setConfirmPhone(confirmPhone === session.id ? null : session.id)}>Allow a new phone…</button>
+            <div id={`new-phone-${session.id}`} className="space-y-2" hidden={confirmPhone !== session.id}>
+              <p className="text-xs">Use this if the guest’s phone is lost or off, or a stranger ordered. That phone loses Table {session.table_key} until this visit closes. Orders and the bill stay. Cancel any order that is not from the table.</p>
+              <button type="button" className={button} disabled={busy !== null}
+                onClick={() => void allowNewPhone(session)}>{busy === session.id ? 'Saving…' : `Disconnect the phone at Table ${session.table_key}`}</button>
+            </div>
           </div>}
         </section> : <p className="text-sm">{visitOpen ? 'Running estimate' : 'Recorded estimate'}: <strong className="tabular-nums">{formatPrice(session.estimated_total)}</strong></p>}
       </div>

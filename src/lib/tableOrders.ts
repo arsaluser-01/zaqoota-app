@@ -103,7 +103,7 @@ export async function connectTableOrderSession(code: string, table: string, sign
   });
   const { data, error } = await (signal ? request.abortSignal(signal) : request);
   if (error) throw new Error('Could not connect to this table.');
-  return data as { status: 'ready' | 'unavailable'; session_id?: string; table_key?: string };
+  return data as { status: 'ready' | 'in_use' | 'unavailable'; session_id?: string; table_key?: string };
 }
 
 export async function getCustomerTableOrder(code: string, table: string, signal?: AbortSignal): Promise<CustomerTableOrder | null> {

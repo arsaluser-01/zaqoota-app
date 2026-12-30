@@ -86,7 +86,6 @@ async function attempt(actor, sql, args, after) {
 for (const t of [A, B]) {
   await db.exec('set role anon');
   await db.query("select set_config('request.jwt.claims','{\"role\":\"anon\"}',false)");
-  await db.query('select public.open_table_order_session($1,$2,$3)', [t.code, t.label, t.guest]);
   const line = JSON.stringify([{ kind: 'dish', id: t.item, quantity: 1 }]);
   await db.query('select public.submit_table_order($1,$2,$3,$4,$5)', [t.code, t.label, t.guest, t.order, line]);
   await db.query('select public.loyalty_card($1,$2,true)', [t.code, t.card]);
@@ -177,7 +176,7 @@ const guestFunctions = new Set(['connect_table_order_session', 'customer_order_h
   'foodlantern_customer_submit_table_order_with_loyalty', 'foodlantern_feedback_visit', 'foodlantern_guest_bill', 'foodlantern_guest_reward_dishes',
   'foodlantern_public_menu_with_placements', 'foodlantern_redeem_reward_dish', 'foodlantern_submit_table_order_with_loyalty', 'foodlantern_submit_visit_feedback',
   'get_customer_table_order', 'get_menu_offers', 'get_menu_recommendations', 'get_multilingual_menu', 'get_public_menu', 'get_public_whatsapp_ordering',
-  'get_table_water_options', 'loyalty_card', 'loyalty_customer_history', 'loyalty_present', 'open_table_order_session', 'service_available', 'service_status',
+  'get_table_water_options', 'loyalty_card', 'loyalty_customer_history', 'loyalty_present', 'service_available', 'service_status',
   'service_submit', 'submit_listing_report', 'submit_menu_feedback', 'submit_table_order']);
 // These publish the menu or loyalty terms to every visitor on purpose.
 const publicContent = new Set(['foodlantern_public_menu_with_placements', 'get_multilingual_menu', 'get_public_menu', 'loyalty_card']);
