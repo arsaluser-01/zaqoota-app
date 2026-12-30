@@ -1,5 +1,9 @@
 # Work log
 
+## 31 December · Launch fixes from the full application test
+
+Source-only change on `fix/launch-items` from `608e242`. Owners can save Co-Branded 3D: migration `20261231130000_allow_co_branded_3d` adds the app's existing value `zaqoota_first` to the branding rule and keeps the three older values. Owners now read plain words, not database text, when they have no package, reach a package limit, publish before payment is confirmed, or show a dish that is on hold. Vite moves from 8.3.4 to 8.3.8 for a development-server security fix. No deployment, staging or production change; Co-Branded 3D starts to work on each server only after the migration is applied there. 1,076 app tests, 28 database tests, lint, build and script tests passed locally; the dependency audit reports nothing.
+
 ## 31 December · Waiter screens and wording hidden
 
 Founder decision: no waiter role; the manager confirms orders and tells the kitchen. Source-only change on `feature/remove-waiter-parts`, on top of `fix/table-phone-protection`. Guests see "Call staff" and no longer rate a waiter. Managers and owners no longer see the Team screen, waiter assignment, dispatch, workload or shared-floor settings; guest request alert times moved to Settings. Owners invite managers only, and lose the waiter count and the setting that let waiters confirm payment. No database change: the role, its rules and old records stay. A waiter login that already exists still opens its own workspace until the owner removes it, and saving bill settings now turns waiter payment confirmation off. Waiter ratings collected earlier still show to the owner. Not deployed. Checks: 1,075 app tests, 27 database tests, type check, build, and a local browser run as guest (English and Urdu), manager and owner. The operator screens and the existing waiter workspace were not opened in the browser.
