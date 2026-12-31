@@ -1,0 +1,17 @@
+# Apache/LiteSpeed hosting: app links such as /m/<code> and /owner open index.html.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^assets/ - [L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ /index.html [L]
+</IfModule>
+# A cached index.html would ask for files that a new upload has replaced.
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>
+<IfModule mod_mime.c>
+  AddType text/javascript .mjs
+</IfModule>

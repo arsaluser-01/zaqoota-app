@@ -1,3 +1,11 @@
+## 31 December · Domain, hosting and email decisions
+
+Founder decisions: `daavaro.com`, Hostinger for hosting, domain and DNS (no Cloudflare), Resend for sign-in email, no more staging. Next action: merge branch `feature/daavaro-domain`, then the founder sets up Resend and its DNS records ([plan](LAUNCH_PLAN.md), gate 4). Do not upload the new website before the production database is updated.
+
+## 31 December · Launch plan
+
+Follow the [launch plan](LAUNCH_PLAN.md). Next action: founder decides the web address, hosting, Supabase plan and first restaurant; then gate 1 (merge the open pull request, approve three staging updates).
+
 ## 31 December · Livelier guest, owner and manager screens
 
 Review and merge `feature/lively-interface` after exact CI, then check the motion once on a real, modest phone. After that, write the launch plan.

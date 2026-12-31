@@ -1,5 +1,13 @@
 # Work log
 
+## 31 December · Domain, hosting and email decisions
+
+PR 304 is merged (`3dfbeac`). Founder decisions: `daavaro.com`, Hostinger for hosting, domain and DNS (no Cloudflare), Resend for sign-in email, no more staging; the [launch plan](LAUNCH_PLAN.md) is updated. Branch `feature/daavaro-domain` adds `public/.htaccess` for Apache-style hosting and makes `daavaro.com` the default QR and share address. Read-only check: production already requires email confirmation. The hosting rule is not tested on the real host. Nothing deployed; no DNS, email, staging or production change.
+
+## 31 December · Launch plan
+
+Wrote the [launch plan](LAUNCH_PLAN.md) for one restaurant, in six gates. Read-only check the same day: staging lacks three updates, not two (`20261229120000` was also waiting); production lacks 66; the Supabase plan is Free, without automatic backups. No code, deployment, staging or production change.
+
 ## 31 December · Livelier guest, owner and manager screens
 
 Source-only change on `feature/lively-interface` from `8477a9a`. Colours, layout and dependencies are unchanged; the motion is a small CSS set in `src/index.css`, short, self-ending, and off for people who ask their device for reduced motion and in print. Guests get a time-of-day greeting (English and Urdu), a lit hero, dishes that arrive in order, feedback on hearts, quantities and the cart, a menu outline while loading, a thank-you after sending an order and a Sent, Confirmed, Served tracker. Loyalty stamps land one by one. Owner pages, dialogs and charts, and new manager tickets, animate in; `animate-fade-in` and `animate-scale-up` were already used but never defined. 1,079 app tests, 48 script tests, lint and build passed. Checked in a local browser with demo data and faked replies, not with a database, a real phone or the full owner and manager pages. Dropdown lists were unreadable in dark mode on Windows (pale text on white); every list now sets its own background and text. Guest pop-ups (order preview, dish details, options, rewards, feedback) and their blurred backdrop now follow the chosen menu palette in dark and light mode. The category bar now changes a quarter of the way down the screen and reaches the last short categories, which never lit up before. No deployment or database change.
