@@ -6,6 +6,7 @@ import {
   readAdminWorkspace,
   OperatorRestaurant,
   readOperatorAccess,
+  operatorSessionKey,
   withOperatorCheckTimeout,
 } from '../../lib/operator';
 import AdminShell from './AdminShell';
@@ -102,6 +103,7 @@ export default function AdminPortal() {
     setRetry((x) => x + 1);
   }
   const generation = useRef(0);
+  const allowedSession = useRef('');
   function navigate(
     restaurant: string | null,
     replace = false,
@@ -169,6 +171,7 @@ export default function AdminPortal() {
   }, []);
   const check = useCallback(async () => {
     const id = ++generation.current;
+    allowedSession.current = '';
     setPhase('checking');
     setRows([]);
     setDetail(null);
@@ -189,18 +192,20 @@ export default function AdminPortal() {
         const { data, error } = await client.auth.getSession();
         if (error) throw error;
         if (!data.session || id !== generation.current)
-          return { phase: 'login' as const, factor: '' };
+          return { phase: 'login' as const, factor: '', key: '' };
         const access = await readOperatorAccess(client);
         if (access !== 'mfa' || id !== generation.current)
-          return { phase: access, factor: '' };
+          return { phase: access, factor: '', key: operatorSessionKey(data.session.access_token) };
         const factors = await client.auth.mfa.listFactors();
         if (factors.error) throw factors.error;
         return {
           phase: access,
           factor: factors.data.totp.find((x) => x.status === 'verified')?.id ?? '',
+          key: '',
         };
       });
       if (id !== generation.current) return;
+      if (result.phase === 'allowed') allowedSession.current = result.key;
       setFactor(result.factor);
       setPhase(result.phase);
     } catch (e: any) {
@@ -227,7 +232,9 @@ export default function AdminPortal() {
   }, []);
   useEffect(() => {
     void check();
-    const { data } = supabase?.auth.onAuthStateChange(() => {
+    const { data } = supabase?.auth.onAuthStateChange((_event, session) => {
+      // Returning to the tab repeats SIGNED_IN; the same verified session keeps its open forms.
+      if (session && allowedSession.current && operatorSessionKey(session.access_token) === allowedSession.current) return;
       generation.current++;
       setRows([]);
       setDetail(null);

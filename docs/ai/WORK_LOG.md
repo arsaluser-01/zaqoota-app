@@ -1,5 +1,9 @@
 # Work log
 
+## 1 January 2027 · Dry test and three fixes
+
+PR 306 is merged (`ba91be4`). A full local dry test of guest, manager, owner and operator passed apart from three faults, now fixed on `feature/prelaunch-dry-test`: owner Sign Out opened an invalid address; a menu reload (after publishing 3D, or after a partly failed photo save) discarded unsaved edits in the open dish form; the operator page reset, losing half-filled billing forms, whenever its tab regained focus. The operator page now keeps its state only for the same person, sign-in and authenticator level; anything else rechecks access. Repeated component keys were also made unique. Checks: 1,082 app, 28 database and 48 script tests, type check, build, and each fix repeated in the browser on a temporary local database, since deleted. Not tested: real phones, real email, Hostinger. Nothing deployed; staging is still running and production was not touched.
+
 ## 31 December · Sample menu saved
 
 Copied staging's sample menu into [docs/sample-menu](../sample-menu/menu.json): 13 dishes with English and Urdu text, prices, sizes, offers and photos. Test-only dishes, an old-brand cover and one wrong photo (Mint Lemonade) were left out. It is a reference copy; nothing loads it yet and production was not changed. Two photos carry a Wikimedia Commons credit (CC BY-SA 4.0); the founder confirmed the rest are ours to use.

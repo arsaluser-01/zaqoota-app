@@ -1,3 +1,7 @@
+## 1 January 2027 · Dry test and three fixes
+
+Next action: merge `feature/prelaunch-dry-test`, then, with founder approval, pause staging and continue the [launch plan](LAUNCH_PLAN.md) at gate 3.
+
 ## 31 December · Free plan and staging retired
 
 Next action: with founder approval, back up production by hand, pause staging, and rehearse the 66 updates on a temporary free project ([plan](LAUNCH_PLAN.md), gate 3).

@@ -386,13 +386,16 @@ function Application() {
   }, [navigate, route.code, route.tableId]);
 
   // Logout handler
-  const handleLogout = useCallback(async (path = '/login') => {
+  const handleLogout = useCallback(async (path: string) => {
     if (supabase) {
       await supabase.auth.signOut();
     }
     setSession(null);
     navigate(path);
   }, [navigate]);
+
+  // Stable: OwnerDashboard reloads its account whenever this changes.
+  const handleOwnerLogout = useCallback(() => void handleLogout('/login'), [handleLogout]);
 
   // Load customer menu when restaurant code changes
   const loadMenu = useCallback(() => {
@@ -685,7 +688,7 @@ function Application() {
       );
     }
 
-    return <OwnerDashboard onLogout={handleLogout} />;
+    return <OwnerDashboard onLogout={handleOwnerLogout} />;
   }
 
   // 3. Root / home screen
