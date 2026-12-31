@@ -1,3 +1,7 @@
+## 31 December · Free plan and staging retired
+
+Next action: with founder approval, back up production by hand, pause staging, and rehearse the 66 updates on a temporary free project ([plan](LAUNCH_PLAN.md), gate 3).
+
 ## 31 December · Domain, hosting and email decisions
 
 Founder decisions: `daavaro.com`, Hostinger for hosting, domain and DNS (no Cloudflare), Resend for sign-in email, no more staging. Next action: merge branch `feature/daavaro-domain`, then the founder sets up Resend and its DNS records ([plan](LAUNCH_PLAN.md), gate 4). Do not upload the new website before the production database is updated.
