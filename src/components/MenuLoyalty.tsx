@@ -25,7 +25,7 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
   const columns = target <= 5 ? target : target <= 12 ? 5 : 10;
   return <div className="space-y-3 text-start [overflow-wrap:anywhere] rtl:leading-[2.1]">
     <article data-loyalty-stamp-card="" className="relative isolate min-w-0 overflow-hidden rounded-[1.4rem] border border-[#A78B4A] bg-[#152E2B] p-4 text-[#F8F3E8] shadow-lg sm:p-5"
-      style={{ backgroundImage: 'radial-gradient(ellipse at 100% 0%, #365649 0%, transparent 57%), linear-gradient(145deg, #213D36, #102824)' }}>
+      style={{ backgroundImage: 'radial-gradient(ellipse at 100% 0%, var(--gm-glow, #365649) 0%, transparent 57%), linear-gradient(145deg, var(--gm-hero, #213D36), var(--gm-hero, #102824))' }}>
       <div aria-hidden="true" className="pointer-events-none absolute -end-12 -top-12 size-44 rounded-full border border-[#F6C66A]/15 before:absolute before:inset-3 before:rounded-full before:border before:border-[#F6C66A]/10" />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -42,7 +42,7 @@ export function LoyaltyCardView({ program, restaurant, balance, currency, joined
           {Array.from({length: target}, (_, index) => {
             const stamped = index < filled;
             const final = index === target - 1;
-            return <span key={index} data-stamp={stamped ? 'earned' : 'empty'} className={`grid aspect-square min-w-0 place-items-center rounded-full border-2 ${stamped
+            return <span key={index} data-stamp={stamped ? 'earned' : 'empty'} style={{ '--stamp': index } as React.CSSProperties} className={`grid aspect-square min-w-0 place-items-center rounded-full border-2 ${stamped
               ? 'border-[#F6C66A] bg-[#F6C66A] text-[#152E2B] shadow-sm'
               : 'border-dashed border-[#D5C5A5]/70 bg-[#F8F3E8]/5 text-[#E8D9BD]'}`}>
               {stamped ? <Check className={target > 12 ? 'size-3' : 'size-5'} strokeWidth={3} /> : final ? <Gift className={target > 12 ? 'size-3' : 'size-5'} /> : <span className="text-[10px] font-semibold tabular-nums">{index + 1}</span>}

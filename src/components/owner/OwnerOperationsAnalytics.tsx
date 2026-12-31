@@ -72,7 +72,7 @@ function Detail({ report, selected, id }: { report: OwnerOperationsReport; selec
     <section className={card} aria-label="Order batch status">
       <h4 className="font-bold text-sm">Order batch status</h4>
       <p className={`text-xs mt-1 ${muted}`}>Current status of the {n(report.orders.batches)} in-app batches created in this period. Not table totals, settled sales or collected payment.</p>
-      {report.orders.batches ? <div className="mt-4 flex h-3 overflow-hidden rounded-full bg-[#E9E7DF] dark:bg-[#2F3B32]" aria-hidden="true">
+      {report.orders.batches ? <div className="grow-x mt-4 flex h-3 overflow-hidden rounded-full bg-[#E9E7DF] dark:bg-[#2F3B32]" aria-hidden="true">
         {orderShares(report.orders).map(state => <span key={state.key} className={state.color} style={{width: (state.fraction ?? 0)*100 + '%'}} />)}
       </div> : <p className={'mt-4 text-sm '+muted}>No order batches recorded in this period.</p>}
       <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
@@ -128,7 +128,7 @@ function Detail({ report, selected, id }: { report: OwnerOperationsReport; selec
         <div className="min-w-0">
           <p className="text-sm font-bold">{label[row.kind]} <span className={'ml-1 font-normal '+muted}>· {n(row.requests)} {row.requests===1?'request':'requests'}</span></p>
           <div aria-hidden="true" className="my-1.5 h-1.5 max-w-64 overflow-hidden rounded-full bg-[#E6E2D8] dark:bg-[#324136]">
-            <span className="block h-full rounded-full bg-[#4A6651] dark:bg-[#8BB697]" style={{width:report.service.total?row.requests/report.service.total*100+'%':'0%'}}/>
+            <span className="grow-x block h-full rounded-full bg-[#4A6651] dark:bg-[#8BB697]" style={{width:report.service.total?row.requests/report.service.total*100+'%':'0%'}}/>
           </div>
           <p className={'text-xs '+muted}>{n(row.awaiting_acceptance)} awaiting · {n(row.accepted)} accepted · {n(row.completed)} completed</p>
         </div>

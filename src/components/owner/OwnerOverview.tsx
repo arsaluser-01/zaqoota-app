@@ -115,7 +115,7 @@ export const OwnerOverview: React.FC<OwnerOverviewProps> = ({
       </div>
 
       {/* Real Count Metrics Grid (Only already-loaded counts, no mock data) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Dishes */}
         <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-4 rounded-2xl shadow-xs">
           <div className="flex items-center justify-between text-[#636D64] dark:text-[#9BA69C] mb-2">
@@ -174,7 +174,7 @@ export const OwnerOverview: React.FC<OwnerOverviewProps> = ({
       </div>
 
       {/* Quick Action Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Manage Menu */}
         <button
           type="button"

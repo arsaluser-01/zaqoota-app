@@ -48,7 +48,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
         </p>
       </header>
 
-      <main className="my-auto py-6 space-y-4">
+      <main className="stagger my-auto py-6 space-y-4">
         {invalidLink && (
           <div role="alert" id="menu-link-recovery" className="rounded-xl border border-[#987038] bg-[#FFF5DF] p-4 text-sm text-[#4D351B] dark:border-[#C5A059] dark:bg-[#35281B] dark:text-[#FFEDC5]">
             <p className="font-bold">{invalidTable ? 'This link lists more than one table.' : 'This link couldn’t be opened.'}</p>

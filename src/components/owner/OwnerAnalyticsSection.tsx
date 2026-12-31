@@ -153,7 +153,7 @@ export function AnalyticsPanel({ days, onDaysChange, onRetry, loading, report, e
               return <li key={dish.item_id ?? 'unattributed'} className="grid grid-cols-[20px_minmax(0,1fr)_auto] gap-2 items-center py-3 border-b last:border-0 border-[#E6E2D8] dark:border-[#2F3B32]">
                 <span aria-hidden="true" className={`text-xs tabular-nums ${muted}`}>{String(index + 1).padStart(2, '0')}</span>
                 <span className="font-bold text-sm break-words [overflow-wrap:anywhere]">{dish.name}
-                  <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#ECE8DD] dark:bg-[#2F3B32]"><span className="block h-full rounded-full bg-[#65794D] dark:bg-[#C5A059]" style={{width: share * 100 + '%'}} /></span>
+                  <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[#ECE8DD] dark:bg-[#2F3B32]"><span className="grow-x block h-full rounded-full bg-[#65794D] dark:bg-[#C5A059]" style={{width: share * 100 + '%'}} /></span>
                 </span>
                 <span className="font-bold text-sm text-right tabular-nums">{fullCount(dish.views)}<span className={`block text-xs font-normal ${muted}`}>{share < .001 ? '<0.1%' : viewShare.format(share)} of views</span></span>
               </li>;

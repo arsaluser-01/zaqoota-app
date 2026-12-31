@@ -112,7 +112,7 @@ export function FeedbackReportCards({ report, rating, onRating }: {
           onClick={() => onRating(rating === value ? null : value)}>
           <span>{value} ★</span>
           <span aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-[#E6E2D8] dark:bg-[#384438]">
-            <span className="block h-full bg-[#88621E] dark:bg-[#C5A059]" style={{ width: `${Math.min(100, (count / Math.max(report.total, 1)) * 100)}%` }} />
+            <span className="grow-x block h-full bg-[#88621E] dark:bg-[#C5A059]" style={{ width: `${Math.min(100, (count / Math.max(report.total, 1)) * 100)}%` }} />
           </span>
           <span>{count.toLocaleString()}</span>
         </button>;

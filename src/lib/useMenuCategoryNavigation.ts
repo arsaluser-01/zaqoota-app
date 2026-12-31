@@ -24,6 +24,13 @@ export function scrollToMenuElement(element: HTMLElement) {
   return y;
 }
 
+/** Read a quarter of the way down the screen, reaching its bottom edge as the page ends so the last sections get a turn. */
+export function menuReadingLine(top: number, height: number, scrolled: number, maxScroll: number) {
+  const base = top + Math.min(Math.max(0, height - top) / 4, Math.max(0, scrolled));
+  const tail = Math.min(height - base, maxScroll), remaining = maxScroll - scrolled;
+  return tail > 0 && remaining < tail ? base + (height - base) * (1 - Math.max(0, remaining) / tail) : base;
+}
+
 /** Choose the last section whose heading has reached the menu's reading line. */
 export function readingCategory<T extends MenuReadingSection>(sections: ReadonlyArray<{ id: T; top: number }>, line: number, beforeFirst = sections[0]?.id): T | undefined {
   let active = beforeFirst;
@@ -69,8 +76,7 @@ export function useMenuCategoryNavigation(
           }
           target.current = null;
         } else if (Math.abs(window.scrollY - requested.y) <= 3) {
-          target.current = null;
-          // Preserve an explicit selection when the final section is too short to align.
+          // Keep an explicit selection until the guest scrolls away; smooth scrolling can settle in several events.
           return;
         } else if (performance.now() < (requested.deadline ?? 0)) {
           return;
@@ -85,7 +91,8 @@ export function useMenuCategoryNavigation(
       // category ID: clicking Offers still opens the dedicated Offers view.
       const offers = includeOffers ? document.getElementById(menuInlineOffersId) : null;
       if (offers) sections.unshift({ id: menuOffersReadingId, top: offers.getBoundingClientRect().top });
-      const next = readingCategory(sections, stickyMenuHeight() + readingGap + 4, '');
+      const next = readingCategory(sections, menuReadingLine(stickyMenuHeight() + readingGap + 4, window.innerHeight,
+        window.scrollY, document.documentElement.scrollHeight - window.innerHeight), '');
       if (next !== undefined) onActive(next);
     };
     const defer = () => { if (!frame) frame = window.requestAnimationFrame(sync); };

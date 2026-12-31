@@ -1354,8 +1354,8 @@ export const DishModal: React.FC<DishModalProps> = ({
   const failedUploadCount = photos.filter((p) => p.uploadStatus === 'failed').length;
 
   return (
-    <div className="dish-editor fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-2xl rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col transition-colors">
+    <div className="dish-editor fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
+      <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-2xl rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col transition-colors">
         {/* Modal Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between shrink-0">
           <div>

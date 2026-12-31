@@ -6,7 +6,8 @@ import { CartItem } from '../types/cart';
 import { calculateCartTotals, remainingSubmittedCartItems, unlistedTableBatchNumber } from '../lib/cart';
 import { BundleContents, DisplayOfferPrice } from './MenuOffers';
 import { getPosterUrl } from '../lib/supabase';
-import { X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
+import { Check, X, ShoppingBag, Plus, Minus, Trash2, Utensils, AlertCircle } from 'lucide-react';
+import { OrderProgress } from './service/OrderProgress';
 import { fetchPublicOrdering } from '../lib/orderingApi';
 import { availableCheckoutModes, checkoutChannel, type ActiveOrdering, type OrderingMode } from '../lib/whatsappOrder';
 import { CheckoutMethodPicker, WhatsAppCheckout } from './WhatsAppCheckout';
@@ -103,6 +104,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const tableReady = showTable && tableOrderReady && tableOrderScope === scopeKey;
   const runningOrder = showTable && tableOrderScope === scopeKey ? tableOrder : null;
   const sentBatchNumber = unlistedTableBatchNumber(sentBatch, scopeKey, runningOrder);
+  // Thank the guest once, only until the restaurant answers or the cart is closed.
+  const [justSent, setJustSent] = useState(false);
+  const sentStatus = runningOrder?.batches.find(batch => batch.id === sentBatch?.id)?.status ?? 'submitted';
   const sentNotice = sentBatchNumber !== null ? tr("Order batch {count} sent.", { count: sentBatchNumber }) : '';
   useLayoutEffect(() => {
     mountedScope.current = {};
@@ -120,6 +124,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   }, [isOpen, scopeKey]);
   useEffect(() => {
     setCheckoutNotice('');
+    setJustSent(false);
     if (!isOpen || !restaurantCode) {
       setOrderingLoad(null);
       setOrderingState(null);
@@ -308,6 +313,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       result.releaseAttempt?.();
       submittedItemsRemaining.current = [];
       if (liveScope.current !== scopeKey) return;
+      setJustSent(true);
       setTableOrderNotice('');
       const requestScope = liveTableRead.current;
       if (!requestScope) return;
@@ -424,11 +430,20 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             {!runningOrder?.batches.length && !sentNotice && tableReady && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("No submitted items yet. Add dishes below and send your first batch.")}</p>}
             {runningOrder?.batches.map(batch => <article key={batch.id} className="rounded-xl border border-current/15 p-3">
               <div className="flex items-center justify-between gap-2"><p className="text-xs font-bold">{tr('Batch {count}', { count: batch.batch_no })} · {tr(tableOrderStatus(batch.status))}</p><span className="text-xs font-bold">{formatPrice(batch.estimated_total)}</span></div>
+              <OrderProgress status={batch.status} />
               <ul className="mt-1 space-y-1">{batch.lines.map(line => <li key={line.id} className="text-xs">{line.quantity} × {line.name}</li>)}</ul>
               {batch.status === 'cancelled' && batch.cancellation_reason && <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">{batch.cancellation_reason}</p>}
             </article>)}
           </section>}
-          {items.length === 0 ? (
+          {items.length === 0 && showTable && justSent && sentBatch?.scope === scopeKey && sentStatus === 'submitted' ? (
+            <div className="animate-scale-up space-y-2 px-4 py-8 text-center">
+              <div className="halo mx-auto grid size-16 place-items-center rounded-full bg-[#C5A059] text-[#131714]">
+                <Check aria-hidden="true" className="animate-pop size-8" strokeWidth={3} />
+              </div>
+              <p className="pt-2 font-heading text-lg font-extrabold">{tr("Your order is in!")}</p>
+              <p className="text-sm text-[#636D64] dark:text-[#9BA69C]">{tr("Sit back and relax. The restaurant will confirm it soon.")}</p>
+            </div>
+          ) : items.length === 0 ? (
             <div className="text-center py-12 px-4 space-y-3">
               <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
                 <Utensils className="w-5 h-5" />

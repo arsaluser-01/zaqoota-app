@@ -51,8 +51,8 @@ export const DeleteCategoryModal: React.FC<DeleteCategoryModalProps> = ({
   const isDeleteDisabled = deleting || (dishCount > 0 && !confirmAcknowledge);
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden my-8 p-6 space-y-4 transition-colors">
+    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
+      <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden my-8 p-6 space-y-4 transition-colors">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-[#E6E2D8] dark:border-[#2F3B32]">
           <div className="flex items-center gap-2.5">

@@ -1,3 +1,7 @@
+## 31 December · Livelier guest, owner and manager screens
+
+Review and merge `feature/lively-interface` after exact CI, then check the motion once on a real, modest phone. After that, write the launch plan.
+
 ## 31 December · Launch fixes from the full application test
 
 Review and merge `fix/launch-items` after exact CI. With separate founder approval, apply `20261231130000` to staging after `20261231120000`, then save Co-Branded 3D there once. Production needs its own approval, a backup with a tested restore, and a hosted rehearsal of all pending updates.

@@ -947,7 +947,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           </aside>
 
           {/* Main Content Area */}
-          <div className="flex-1 w-full min-w-0 space-y-6">
+          <div className="stagger flex-1 w-full min-w-0 space-y-6">
             {activeRestaurant && !menuReady && (['overview', 'menu', 'import', 'recommendations'].includes(activeOwnerTab)
               || (activeOwnerTab === 'offers' && canManageOrdering)) && (
               <div className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-center dark:border-[#2F3B32] dark:bg-[#1A201B]">

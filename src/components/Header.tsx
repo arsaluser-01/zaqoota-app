@@ -1,3 +1,4 @@
+import { greeting } from '../lib/greeting';
 import { getMenuCopy } from '../lib/menuCopy';
 import React, { useEffect, useRef, useState } from 'react';
 import { Restaurant } from '../types/menu';
@@ -125,7 +126,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
 
         <div className="fl-hero-accent inline-flex min-w-0 max-w-full items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest">
           <UtensilsCrossed className="size-3.5 shrink-0" aria-hidden="true" />
-          <span className="break-words">{tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Daavaro 3D Dining") : tr("Explore our menu")}</span>
+          <span className="break-words">{tr(greeting(new Date().getHours()))} · {tableId ? tr('Table {table}', { table: tableId }) : brandingMode === 'zaqoota_first' ? tr("Daavaro 3D Dining") : tr("Explore our menu")}</span>
         </div>
 
         <div className="mt-2.5 flex items-center gap-3 sm:mt-4">

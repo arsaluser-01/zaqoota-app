@@ -61,7 +61,7 @@ export function ReportOrdersMix({ report, onOpen }: { report: OwnerOperationsRep
         {statuses.map(({key,label,bar})=><div key={key} className="space-y-1">
           <div className="flex items-center justify-between gap-2 text-xs"><dt>{label}</dt><dd className="font-bold tabular-nums">{fmt(report.orders[key])}</dd></div>
           <span aria-hidden="true" className="block h-1.5 overflow-hidden rounded-full bg-[#EDEDE6] dark:bg-[#303C32]">
-            <span className={'block h-full rounded-full '+bar} style={{width:report.orders[key]/report.orders.batches*100+'%'}} />
+            <span className={'grow-x block h-full rounded-full '+bar} style={{width:report.orders[key]/report.orders.batches*100+'%'}} />
           </span>
         </div>)}
       </dl>}

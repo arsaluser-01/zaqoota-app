@@ -41,7 +41,7 @@ import { getLocalCart, saveLocalCart, clearLocalCart, localCartScope, removeAckn
 import { cartLineKey, dishDiscountRule, resolveDishOptionPrice } from './lib/dishOptions';
 import { useCustomerFavorites } from './lib/useCustomerFavorites';
 import { prepareCustomerReorder } from './lib/customerReorder';
-import { Utensils, LayoutGrid, List } from 'lucide-react';
+import { Heart, Utensils, LayoutGrid, List } from 'lucide-react';
 
 const LoyaltyStaffPage = lazy(() => import('./components/LoyaltyOperator'));
 const AdminPortal = lazy(() => import('./components/admin/AdminPortal'));
@@ -706,9 +706,14 @@ function Application() {
   // 4. Loading state for customer menu
   if (loading || menuResultScope !== cartScope || (menuData && menuDataCode !== route.code)) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
-        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" aria-hidden="true" />
-        <p role="status" className="text-sm font-semibold tracking-wide">{tr("Loading menu...")}</p>
+      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] p-4 transition-colors">
+        <p role="status" className="py-3 text-center text-sm font-semibold tracking-wide">{tr("Loading menu...")}</p>
+        <div aria-hidden="true" className="menu-container animate-pulse space-y-4">
+          <div className="h-40 rounded-3xl bg-[#283618]/85 dark:bg-[#242D26]" />
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-48 rounded-2xl bg-[#E6E2D8] dark:bg-[#1B211C]" />)}
+          </div>
+        </div>
       </div>
     );
   }
@@ -891,11 +896,13 @@ function Application() {
 
         {favoritesSelected && categorizedItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
+            <Heart aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-[#C5A059]" />
             <p className="font-bold">{tr("No saved dishes yet")}</p>
             <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Tap the heart on a dish to save it on this device.")}</p>
           </div>
         ) : customerSearchQuery && categorizedItems.length === 0 ? (
           <div className="text-center py-12 px-4 bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs">
+            <Utensils aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-[#C5A059]" />
             <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">{tr("No dishes found")}</p>
             <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5 max-w-xs mx-auto leading-relaxed">
               {tr('No menu items match “{query}”. Try another term or clear your search.', { query: "\u2068"+customerSearchQuery+"\u2069" })}
@@ -920,8 +927,8 @@ function Application() {
         </>}
 
         <div className="mx-auto grid max-w-3xl gap-2 empty:hidden sm:has-[>:nth-child(2)]:grid-cols-2">
-          <MenuLoyalty key={cartScope} code={route.code} table={route.tableId ?? undefined} onAvailabilityChange={setLoyaltyAvailability} />
-          <MenuFeedback key={cartScope} code={route.code} table={route.tableId} available={feedbackAvailable} />
+          <MenuLoyalty key={'rewards' + cartScope} code={route.code} table={route.tableId ?? undefined} onAvailabilityChange={setLoyaltyAvailability} />
+          <MenuFeedback key={'feedback' + cartScope} code={route.code} table={route.tableId} available={feedbackAvailable} />
         </div>
 
         {/* Quiet heritage footer */}
