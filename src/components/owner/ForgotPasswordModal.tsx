@@ -62,8 +62,8 @@ export const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden p-6 transition-colors">
+    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+      <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden p-6 transition-colors">
         <div className="flex items-center justify-between pb-3 border-b border-[#E6E2D8] dark:border-[#2F3B32]">
           <h2 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
             Reset Password

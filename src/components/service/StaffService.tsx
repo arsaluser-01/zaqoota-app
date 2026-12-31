@@ -86,7 +86,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
           </div>
           {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]"><span>Restaurant</span>
             <select className="min-h-[44px] w-full rounded-xl border border-[#E6E2D8] bg-white px-3 text-sm text-[#1C2520] dark:border-white/25 dark:bg-[#1B211C] dark:text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
-              {restaurants.map(row => <option className="text-black" key={row.id} value={row.id}>{row.name}</option>)}
+              {restaurants.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
             </select>
           </label>}
           <div className="flex flex-wrap gap-2">

@@ -496,8 +496,8 @@ export const OwnerPromotions: React.FC<OwnerPromotionsProps> = ({
 
       {/* CREATE / EDIT MODAL */}
       {isEditorOpen && (
-        <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-lg rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-6 max-h-[92vh] flex flex-col transition-colors">
+        <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
+          <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-lg rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-6 max-h-[92vh] flex flex-col transition-colors">
             {/* Header */}
             <div className="px-5 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-2">
@@ -680,8 +680,8 @@ export const OwnerPromotions: React.FC<OwnerPromotionsProps> = ({
 
       {/* DELETE CONFIRMATION MODAL */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-sm rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in">
+          <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-sm rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] p-6 shadow-2xl space-y-4">
             <div className="w-11 h-11 rounded-2xl bg-red-100 dark:bg-red-950/60 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto">
               <Trash2 className="w-5 h-5" />
             </div>

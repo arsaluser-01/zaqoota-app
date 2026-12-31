@@ -25,7 +25,47 @@
   --color-night-card: #1B211C;
   --color-night-subtle: #242D26;
   --color-night-border: #2F3B32;
+
+  --animate-fade-in: fade-in .25s ease-out backwards;
+  --animate-rise: rise .4s cubic-bezier(.2,.8,.2,1) backwards;
+  --animate-scale-up: scale-up .25s cubic-bezier(.2,.8,.2,1) backwards;
+  --animate-pop: pop .35s ease-out;
 }
+
+/* Every movement is short and ends by itself. The reduced-motion rule below switches all of them off. */
+@keyframes fade-in { from { opacity:0; } }
+@keyframes rise { from { opacity:0; transform:translateY(14px); } }
+@keyframes scale-up { from { opacity:0; transform:scale(.94); } }
+@keyframes pop { 40% { transform:scale(1.35); } }
+@keyframes stamp { from { opacity:0; transform:scale(1.4) rotate(-18deg); } }
+@keyframes grow-x { from { transform:scaleX(0); } }
+@keyframes grow-y { from { transform:scaleY(0); } }
+@keyframes halo { from { box-shadow:0 0 0 0 #c5a059b3; } to { box-shadow:0 0 0 14px #c5a05900; } }
+@keyframes lantern { from { opacity:0; } 60% { opacity:1; } to { opacity:.75; } }
+
+@layer base {
+  button { transition:scale .15s ease-out; }
+  button:active:not(:disabled,[aria-disabled="true"]) { scale:.97; }
+}
+
+/* Items arrive one after another; only the first few wait. */
+.stagger > * { animation:var(--animate-rise); }
+.stagger > :nth-child(2) { animation-delay:50ms; }
+.stagger > :nth-child(3) { animation-delay:100ms; }
+.stagger > :nth-child(4) { animation-delay:150ms; }
+.stagger > :nth-child(5) { animation-delay:200ms; }
+.stagger > :nth-child(n+6) { animation-delay:250ms; }
+
+dialog[open] { animation:var(--animate-rise); }
+dialog[open]::backdrop { animation:var(--animate-fade-in); }
+
+.grow-x { animation:grow-x .7s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:left; }
+.grow-y { animation:grow-y .6s cubic-bezier(.2,.8,.2,1) backwards; transform-origin:bottom; }
+.halo { animation:halo 1.4s ease-out 3; }
+
+/* Loyalty stamps land in order. */
+[data-stamp="earned"] { animation:stamp .4s cubic-bezier(.3,1.5,.6,1) calc(min(var(--stamp,0),12)*70ms) backwards; }
+@media print { *, ::before, ::after { animation:none !important; } }
 
 :root {
   color-scheme: light;
@@ -104,7 +144,7 @@ model-viewer.dish-model-viewer {
 
 /* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after {
+  *, ::before, ::after, ::backdrop {
     animation-delay: -1ms !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
@@ -115,8 +155,8 @@ model-viewer.dish-model-viewer {
   }
 }
 
-/* Match the owner menu's native suggestion and offer selectors in both themes. */
-.owner-menu-select :is(option, optgroup) {
+/* Windows draws dropdown lists on white unless every option sets its own background. */
+:is(option, optgroup) {
   background-color: #FFFFFF;
   color: #1C2520;
 }
@@ -124,10 +164,12 @@ model-viewer.dish-model-viewer {
   outline: 2px solid #354720;
   outline-offset: 2px;
 }
-:where(.dark, [data-theme="dark"]) .owner-menu-select :is(option, optgroup) {
+:where(.dark, [data-theme="dark"]) :is(option, optgroup) {
   background-color: #242D26;
   color: #F5F2EB;
 }
+.guest-menu :is(option, optgroup) { background-color:var(--gm-card); color:var(--gm-text); }
+:is(option, optgroup):disabled { opacity:.6; }
 :where(.dark, [data-theme="dark"]) .owner-menu-select:focus-visible {
   outline-color: #C5A059;
 }
@@ -240,6 +282,15 @@ html:has(dialog[data-owner-offer-dialog][open]) {
   color:#fff8ec;
 }
 .guest-menu .fl-hero-accent { color:var(--gm-gold); }
+/* The hero lights up once, like a lantern, when a guest arrives. */
+.guest-menu .fl-hero::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--gm-gold) 38%,transparent),transparent 48%);
+  animation:lantern 2.2s ease-out both;
+}
+[dir="rtl"].guest-menu .fl-hero::before { transform:scaleX(-1); }
+.staff-ticket[data-ticket-status] { animation:var(--animate-rise); }
+.staff-ticket[data-ticket-status="submitted"] { animation:var(--animate-rise), halo 1.4s ease-out .4s 3; }
 .guest-menu .fl-hero-copy { color:#fff8ec; }
 .guest-menu .fl-guest-grid { min-width:0; }
 .guest-menu .fl-visit-rail:empty { display:none; }
@@ -289,18 +340,30 @@ html:has(dialog[data-owner-offer-dialog][open]) {
 .guest-menu .fl-layout-group button[aria-pressed=false] { color:var(--gm-muted); }
 .guest-menu .fl-offer [data-offer-artwork] { border-color:var(--gm-border); }
 .guest-menu .fl-offer [data-offer-artwork]:not(:has(img)) > div { background:var(--gm-soft); color:var(--gm-muted); }
+
+/* Guest pop-ups follow the chosen menu palette. Their fixed colours are shared with owner previews, so map them here. */
+.guest-menu dialog::backdrop {
+  background-color:color-mix(in srgb,var(--gm-hero) 65%,transparent);
+  backdrop-filter:blur(6px);
+}
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#FAF8F5]"]) { background-color:var(--gm-bg); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#FFFFFF]"], [class~="bg-white"]) { background-color:var(--gm-card); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#FFFFFF]/90"], [class~="bg-[#FFFFFF]/95"], [class~="bg-[#FAF8F5]/90"]) { background-color:color-mix(in srgb,var(--gm-card) 92%,transparent); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#F3EFEA]"], [class~="bg-[#283618]/10"], [class~="bg-[#C5A059]/10"]) { background-color:var(--gm-soft); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="border-[#E6E2D8]"], [class~="border-[#D9D6C9]"], [class~="border-[#DDD0AD]"], [class~="border-[#D8C28F]/40"]) { border-color:var(--gm-border); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="text-[#1C2520]"]) { color:var(--gm-text); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="text-[#636D64]"], [class~="text-[#4C5A50]"], [class~="text-[#526455]"], [class~="text-[#5B665D]"]) { color:var(--gm-muted); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="text-[#283618]"], [class~="text-[#9E7B35]"], [class~="text-[#8A6C31]"], [class~="text-[#C5A059]"]) { color:var(--gm-accent); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class*="hover:bg-[#F3EFEA]"], [class*="hover:bg-[#EAE5DC]"]):hover { background-color:var(--gm-border); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#283618]"], [class~="bg-[#C5A059]"]) { background-color:var(--gm-accent); color:var(--gm-on); }
+.guest-menu :is(dialog, dialog *, [data-order-progress] *):is([class~="bg-[#283618]"], [class~="bg-[#C5A059]"]):hover { filter:brightness(.95); }
+.guest-menu dialog [class~="bg-[#283618]"] [class~="text-[#C5A059]"] { color:inherit; }
+.guest-menu dialog [class~="bg-[#283618]"] .border-t-transparent { border-color:transparent currentColor currentColor; }
+/* The option total sits on the palette's deep hero colour. */
+.guest-menu dialog [class~="bg-[#1A201B]"] { background-color:var(--gm-hero); color:#fff8ec; }
+.guest-menu dialog [class~="text-[#D9B56B]"] { color:var(--gm-gold); }
 .guest-menu [data-guest-visit-dialog] > header { background:var(--gm-card); }
 
-/* Extend light-theme cream to the guest's existing option and cart panels. */
-:where(.guest-menu:not(.dark *)) :is(dialog[aria-labelledby="dish-options-title"], #restaurant-feedback textarea, dialog[data-guest-visit-dialog] textarea) {
-  background-color:var(--gm-card);
-}
-:where(.guest-menu:not(.dark *)) dialog[aria-labelledby="cart-drawer-title"] .selection-drawer-shell {
-  background-color:var(--gm-bg);
-}
-:where(.guest-menu:not(.dark *)) dialog[aria-labelledby="cart-drawer-title"] .selection-drawer-shell > .shrink-0 {
-  background-color:var(--gm-card);
-}
 
 /* Ticket age has a text label in the markup; color is a secondary cue. */
 .staff-ticket[data-ticket-age="fresh"] { --ticket-age:#3d6134; }

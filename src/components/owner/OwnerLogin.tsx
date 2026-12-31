@@ -82,7 +82,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
           </p>
         </div>
 
-        <div className="mt-8 bg-[#FFFFFF] dark:bg-[#1A201B] py-8 px-6 shadow-xs border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl sm:px-10 transition-colors">
+        <div className="animate-rise mt-8 bg-[#FFFFFF] dark:bg-[#1A201B] py-8 px-6 shadow-xs border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl sm:px-10 transition-colors">
           <form className="space-y-4" onSubmit={handleLogin}>
             {errorMsg && (
               <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-400">

@@ -73,8 +73,8 @@ export const CreateRestaurantModal: React.FC<CreateRestaurantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden my-8 transition-colors">
+    <div className="fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto animate-fade-in">
+      <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-md rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xl overflow-hidden my-8 transition-colors">
         {/* Modal Header */}
         <div className="px-6 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
