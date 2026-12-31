@@ -1,0 +1,407 @@
+{
+  "note": "Sample menu copied from staging on 31 December 2026. Made-up restaurant and prices. Database ids are left out.",
+  "restaurant": {
+    "name": "Daavaro Demo Kitchen",
+    "slogan": "Your Top Food Variety",
+    "currency": "PKR",
+    "cover": null
+  },
+  "promotions": [
+    {
+      "title": "big deals",
+      "subtitle": "on all fast food",
+      "image": "photos/promo-big-deals.jpg"
+    }
+  ],
+  "offers": [
+    {
+      "title": "Demo Tikka Offer",
+      "kind": "percent",
+      "amount": 15,
+      "badge": "15% off",
+      "enabled": false,
+      "dishes": [
+        {
+          "name": "Chicken Tikka",
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "title": "Biryani & Mint Cooler",
+      "kind": "bundle",
+      "amount": 1200,
+      "badge": null,
+      "enabled": true,
+      "dishes": [
+        {
+          "name": "Chicken Biryani",
+          "quantity": 1,
+          "size": "half plate"
+        },
+        {
+          "name": "Mint Lemonade",
+          "quantity": 1,
+          "size": "half liter"
+        },
+        {
+          "name": "Chicken Tikka",
+          "quantity": 1,
+          "size": "Half"
+        }
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "name": "Starters",
+      "name_ur": "ابتدائی پکوان",
+      "items": [
+        {
+          "name": "Crispy Zinger Bites",
+          "name_ur": "کرسپی زنگر بائٹس",
+          "price": 620,
+          "description": "Golden chicken bites with a crisp house coating.",
+          "description_ur": "گھر کے خاص کرکرے چکن بائٹس۔",
+          "portion_size": "1 snack portion",
+          "preparation_time_minutes": 15,
+          "ingredients": [
+            "Chicken",
+            "Flour coating",
+            "Chilli",
+            "Spices"
+          ],
+          "options": [],
+          "photo": "photos/crispy-zinger-bites.jpg"
+        }
+      ]
+    },
+    {
+      "name": "Karahi & BBQ",
+      "name_ur": "کڑاہی اور باربی کیو",
+      "items": [
+        {
+          "name": "Beef Seekh Kabab",
+          "name_ur": "بیف سیخ کباب",
+          "price": 850,
+          "description": "Two smoky beef seekh kababs with mint chutney.",
+          "description_ur": "پودینے کی چٹنی کے ساتھ دو دھواں دار بیف سیخ کباب۔",
+          "portion_size": "2 skewers",
+          "preparation_time_minutes": 18,
+          "ingredients": [
+            "Minced beef",
+            "Onion",
+            "Coriander",
+            "Spices",
+            "Mint chutney"
+          ],
+          "options": [],
+          "photo": "photos/beef-seekh-kabab.jpg"
+        },
+        {
+          "name": "Chicken Karahi",
+          "name_ur": "چکن کڑاہی",
+          "price": 1450,
+          "description": "Tomato-rich chicken karahi finished with ginger and green chilli.",
+          "description_ur": "ٹماٹر، ادرک اور ہری مرچ کے ساتھ چکن کڑاہی۔",
+          "portion_size": "1 karahi serving",
+          "preparation_time_minutes": 25,
+          "ingredients": [
+            "Chicken",
+            "Tomatoes",
+            "Ginger",
+            "Green chilli",
+            "Coriander"
+          ],
+          "options": [
+            {
+              "kind": "size",
+              "name": "Portion size",
+              "name_ur": "سائز",
+              "required": true,
+              "max_select": 1,
+              "min_select": 1,
+              "choices": [
+                {
+                  "name": "Full",
+                  "name_ur": "فل",
+                  "price_override": 1450
+                },
+                {
+                  "name": "Half",
+                  "name_ur": "آدھا",
+                  "price_override": 850
+                }
+              ]
+            }
+          ],
+          "photo": "photos/chicken-karahi.jpg"
+        },
+        {
+          "name": "Chicken Tikka",
+          "name_ur": "چکن تکہ",
+          "price": 780,
+          "description": "Char-grilled chicken with lemon and warming spices.",
+          "description_ur": "لیموں اور خوشبودار مصالحوں کے ساتھ کوئلے پر پکا چکن۔",
+          "portion_size": "1 piece",
+          "preparation_time_minutes": 15,
+          "ingredients": [
+            "Chicken",
+            "Lemon",
+            "Yogurt",
+            "Chilli",
+            "Spices"
+          ],
+          "options": [
+            {
+              "kind": "size",
+              "name": "Portion",
+              "name_ur": "حصہ",
+              "required": true,
+              "max_select": 1,
+              "min_select": 1,
+              "choices": [
+                {
+                  "name": "Full",
+                  "name_ur": "مکمل",
+                  "price_override": 780
+                },
+                {
+                  "name": "Half",
+                  "name_ur": "آدھا",
+                  "price_override": 500
+                }
+              ]
+            }
+          ],
+          "photo": "photos/chicken-tikka.webp"
+        },
+        {
+          "name": "Seasonal Fish Tikka",
+          "name_ur": "موسمی مچھلی تکہ",
+          "price": 950,
+          "description": "Seasonal fish marinated with lemon and spices, then grilled until lightly charred.",
+          "description_ur": "لیموں اور مصالحوں میں میرینیٹ کی ہوئی موسمی مچھلی، گرل پر ہلکی سی سنہری ہونے تک پکائی جاتی ہے۔",
+          "portion_size": "1 grilled serving",
+          "preparation_time_minutes": 22,
+          "ingredients": [
+            "Fish",
+            "Lemon",
+            "Chilli",
+            "Cumin",
+            "Spices"
+          ],
+          "options": [],
+          "photo": "photos/seasonal-fish-tikka.jpg"
+        }
+      ]
+    },
+    {
+      "name": "Rice & Curry",
+      "name_ur": "چاول اور سالن",
+      "items": [
+        {
+          "name": "Beef Pulao",
+          "name_ur": "بیف پلاؤ",
+          "price": 850,
+          "description": "Slow-cooked beef and whole spices over basmati rice.",
+          "description_ur": "باسمتی چاول، ثابت مصالحوں اور آہستہ پکے بیف کے ساتھ۔",
+          "portion_size": "1 plate",
+          "preparation_time_minutes": 15,
+          "ingredients": [
+            "Basmati rice",
+            "Beef",
+            "Onion",
+            "Whole spices"
+          ],
+          "options": [],
+          "photo": "photos/beef-pulao.jpg",
+          "photo_credit": "Nainsahil, Wikimedia Commons (CC BY-SA 4.0; resized/re-encoded). https://commons.wikimedia.org/wiki/File:Bannu_Gull_Beeff_Pulao.jpg | https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "name": "Chicken Biryani",
+          "name_ur": "چکن بریانی",
+          "price": 720,
+          "description": "Fragrant basmati rice layered with spiced chicken.",
+          "description_ur": "خوشبودار باسمتی چاول اور مصالحے دار چکن۔",
+          "portion_size": "1 plate",
+          "preparation_time_minutes": 15,
+          "ingredients": [
+            "Basmati rice",
+            "Chicken",
+            "Yogurt",
+            "Fried onions",
+            "Biryani spices"
+          ],
+          "options": [
+            {
+              "kind": "size",
+              "name": "Size",
+              "required": true,
+              "max_select": 1,
+              "min_select": 1,
+              "choices": [
+                {
+                  "name": "Regular plate",
+                  "price_override": 720
+                },
+                {
+                  "name": "half plate",
+                  "price_override": 720
+                }
+              ]
+            }
+          ],
+          "photo": "photos/chicken-biryani.jpg"
+        },
+        {
+          "name": "Daal Mash",
+          "name_ur": "دال ماش",
+          "price": 520,
+          "description": "Creamy split urad lentils finished with butter and cumin.",
+          "description_ur": "مکھن اور زیرے کے تڑکے والی نرم دال ماش۔",
+          "portion_size": "1 bowl",
+          "preparation_time_minutes": 15,
+          "ingredients": [
+            "Urad dal",
+            "Butter",
+            "Cumin",
+            "Onion"
+          ],
+          "options": [],
+          "photo": "photos/daal-mash.jpg",
+          "photo_credit": "Zeel Patel, Wikimedia Commons (CC BY-SA 4.0; resized/re-encoded). https://commons.wikimedia.org/wiki/File:Urad_dal.JPG | https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
+    },
+    {
+      "name": "Drinks & Dessert",
+      "name_ur": "مشروبات اور میٹھا",
+      "items": [
+        {
+          "name": "Kheer",
+          "name_ur": "کھیر",
+          "price": 280,
+          "description": "Traditional rice pudding with cardamom and nuts.",
+          "description_ur": "الائچی اور میووں کے ساتھ روایتی چاول کی کھیر۔",
+          "portion_size": "1 bowl",
+          "preparation_time_minutes": 5,
+          "ingredients": [
+            "Milk",
+            "Rice",
+            "Sugar",
+            "Cardamom",
+            "Nuts"
+          ],
+          "options": [],
+          "photo": "photos/kheer.jpg"
+        },
+        {
+          "name": "Mint Lemonade",
+          "name_ur": "پودینے کا لیمونیڈ",
+          "price": 150,
+          "description": "Fresh lemon and mint, served chilled.",
+          "description_ur": "تازہ لیموں اور پودینے کا ٹھنڈا مشروب۔",
+          "portion_size": "1 glass",
+          "preparation_time_minutes": 5,
+          "ingredients": [
+            "Lemon",
+            "Mint",
+            "Sugar",
+            "Water",
+            "Ice"
+          ],
+          "options": [
+            {
+              "kind": "size",
+              "name": "Portion",
+              "required": true,
+              "max_select": 1,
+              "min_select": 1,
+              "choices": [
+                {
+                  "name": "1 liter",
+                  "price_override": 220
+                },
+                {
+                  "name": "half liter",
+                  "price_override": 150
+                }
+              ]
+            }
+          ],
+          "photo": null
+        }
+      ]
+    },
+    {
+      "name": "3D Specials",
+      "name_ur": "تھری ڈی اسپیشلز",
+      "items": [
+        {
+          "name": "Pizza & Burger Deal",
+          "name_ur": "پیزا اور برگر ڈیل",
+          "price": 2500,
+          "description": "A sharing combination of pizza, sliders, fries and cola.",
+          "description_ur": "پیزا، چھوٹے برگر، فرائز اور کولا پر مشتمل شیئرنگ ڈیل۔",
+          "portion_size": "Sharing platter",
+          "preparation_time_minutes": 25,
+          "ingredients": [
+            "Pizza",
+            "Mini burgers",
+            "Fries",
+            "Cola"
+          ],
+          "options": [],
+          "photo": "photos/pizza-burger-deal.jpg",
+          "model_bytes": 8532856
+        },
+        {
+          "name": "Double Patty Burger",
+          "name_ur": "ڈبل پیٹی برگر",
+          "price": 450,
+          "description": "Two seared beef patties, melted cheese, smoked topping and house aioli in a toasted brioche bun.",
+          "description_ur": "دو بیف پیٹیز، پنیر، اسموکڈ ٹاپنگ اور خاص ساس کے ساتھ نرم بریوش بن۔",
+          "portion_size": "1 burger",
+          "preparation_time_minutes": 20,
+          "ingredients": [
+            "Beef patties",
+            "American cheese",
+            "Smoked topping (confirm bacon type)",
+            "Garlic aioli",
+            "Brioche bun"
+          ],
+          "options": [],
+          "photo": "photos/double-patty-burger.jpg",
+          "model_bytes": 8500524
+        },
+        {
+          "name": "Special Biryani",
+          "name_ur": "اسپیشل بریانی",
+          "price": 550,
+          "description": "Clay-pot chicken dum biryani, layered with aromatic basmati rice, spices and fried onions.",
+          "description_ur": "مٹی کی ہانڈی میں دم پر پکی چکن بریانی، خوشبودار باسمتی چاول، مصالحوں اور تلی ہوئی پیاز کے ساتھ۔",
+          "portion_size": "1 clay pot",
+          "preparation_time_minutes": 25,
+          "ingredients": [
+            "Basmati rice",
+            "Chicken",
+            "Ginger",
+            "Garlic",
+            "Green chillies",
+            "Mint",
+            "Coriander",
+            "Whole spices",
+            "Ghee",
+            "Yogurt",
+            "Fried onions",
+            "Egg"
+          ],
+          "options": [],
+          "photo": "photos/special-biryani.jpg",
+          "model_bytes": 10215148
+        }
+      ]
+    }
+  ]
+}

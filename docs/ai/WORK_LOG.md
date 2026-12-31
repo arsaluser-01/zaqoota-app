@@ -1,5 +1,13 @@
 # Work log
 
+## 31 December · Sample menu saved
+
+Copied staging's sample menu into [docs/sample-menu](../sample-menu/menu.json): 13 dishes with English and Urdu text, prices, sizes, offers and photos. Test-only dishes, an old-brand cover and one wrong photo (Mint Lemonade) were left out. It is a reference copy; nothing loads it yet and production was not changed. Two photos carry a Wikimedia Commons credit (CC BY-SA 4.0); the founder confirmed the rest are ours to use.
+
+## 31 December · Free plan and staging retired
+
+Founder decision: stay on the free Supabase plan ([plan](LAUNCH_PLAN.md)). Read-only comparison: staging's structure matches `main` without its three newest updates, apart from the two known differences in the baseline notes; its AI import function matches the code; its three real 3D files are already on production. Nothing on staging needs copying. Production still lacks 66 updates, which come from `main`, not from staging. Nothing was paused, deployed or changed.
+
 ## 31 December · Domain, hosting and email decisions
 
 PR 304 is merged (`3dfbeac`). Founder decisions: `daavaro.com`, Hostinger for hosting, domain and DNS (no Cloudflare), Resend for sign-in email, no more staging; the [launch plan](LAUNCH_PLAN.md) is updated. Branch `feature/daavaro-domain` adds `public/.htaccess` for Apache-style hosting and makes `daavaro.com` the default QR and share address. Read-only check: production already requires email confirmation. The hosting rule is not tested on the real host. Nothing deployed; no DNS, email, staging or production change.
