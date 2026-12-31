@@ -1,4 +1,4 @@
-const DEFAULT_MENU_ORIGIN = 'https://zaqoota-app.vercel.app';
+const DEFAULT_MENU_ORIGIN = 'https://daavaro.com';
 /** Share/print links must not inherit a localhost or branch-preview origin. */
 export function resolvePublicMenuOrigin(configured?: string): string {
   if (!configured) return DEFAULT_MENU_ORIGIN;
