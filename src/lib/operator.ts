@@ -14,6 +14,17 @@ export async function readOperatorAccess(
   if (data?.operator !== true) return 'denied';
   return data.allowed === true ? 'allowed' : 'mfa';
 }
+/** Same person, sign-in and authenticator level. Empty when the token cannot be read. */
+export function operatorSessionKey(accessToken: string): string {
+  try {
+    const { sub, session_id, aal } = JSON.parse(
+      atob(accessToken.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
+    );
+    return sub && session_id && aal ? JSON.stringify([sub, session_id, aal]) : '';
+  } catch {
+    return '';
+  }
+}
 export type OperatorRestaurant = {
   id: string;
   name: string;

@@ -300,7 +300,8 @@ export const DishModal: React.FC<DishModalProps> = ({
     } else {
       cleanupBlobUrls(photos);
     }
-  }, [initialItem, defaultCategoryId, categories, isOpen, restaurantId]);
+    // Not `categories`: a menu reload while the dialog is open must not discard unsaved edits.
+  }, [initialItem, defaultCategoryId, isOpen, restaurantId]);
 
   // Clean up object URLs on component unmount
   useEffect(() => {

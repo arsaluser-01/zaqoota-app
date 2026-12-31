@@ -192,7 +192,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
     <h2 className="font-heading text-2xl font-extrabold">Loyalty</h2>
     <OwnerBillSettings key={restaurant.id} restaurant={restaurant.id} />
     {initial && <ProgramSettings restaurant={restaurant} initial={initial} onSaved={update} />}
-    <OwnerRewardDishes key={restaurant.id} restaurantId={restaurant.id} />
+    <OwnerRewardDishes key={'dishes:' + restaurant.id} restaurantId={restaurant.id} />
     <section className={loyaltyPanel}>
       <h3 className="font-bold">Member and transaction history</h3>
       <div className="flex flex-wrap gap-2">

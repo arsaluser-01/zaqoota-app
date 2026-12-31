@@ -1022,7 +1022,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <div className="space-y-5">
                 <OwnerMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                   categories={categories} onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
-                <StructuredMenuImport key={activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
+                <StructuredMenuImport key={'structured:' + activeRestaurant.id} restaurantId={activeRestaurant.id} existing={menuItems}
                   onImported={() => void loadRestaurantMenu(activeRestaurant.id)} />
               </div>
             )}
@@ -1748,7 +1748,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Edit / Create Dish Dialog */}
       <DishModal
-        key={selectedRestaurantId}
+        key={'dish:' + selectedRestaurantId}
         isOpen={menuReady && isModalOpen}
         onClose={() => {
           topDishCreationRestaurant.current = null;
@@ -1784,7 +1784,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Category Modal (Create & Rename) */}
       <CategoryModal
-        key={selectedRestaurantId}
+        key={'category:' + selectedRestaurantId}
         isOpen={menuReady && isCategoryModalOpen}
         onClose={() => {
           setIsCategoryModalOpen(false);
@@ -1796,7 +1796,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Delete Category Confirmation Dialog */}
       <DeleteCategoryModal
-        key={selectedRestaurantId}
+        key={'delete-category:' + selectedRestaurantId}
         isOpen={menuReady && isDeleteCategoryModalOpen}
         onClose={() => {
           setIsDeleteCategoryModalOpen(false);
@@ -1820,7 +1820,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
       {/* Publish / Unpublish Confirmation Dialog */}
       <PublishStatusModal
-        key={selectedRestaurantId}
+        key={'publish:' + selectedRestaurantId}
         isOpen={menuReady && isPublishModalOpen}
         onClose={() => setIsPublishModalOpen(false)}
         restaurant={activeRestaurant || null}
