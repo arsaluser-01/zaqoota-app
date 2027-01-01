@@ -39,4 +39,6 @@ Staging on 29 December 2026 matched, with two known differences:
 - `menu-assets`, an old public file area, has no migration. It also exists on production with a few files, so
   include it in backups.
 
-Production has not been compared.
+Production on 1 January 2027, before its 66 waiting updates, matched the baseline plus the migrations up to
+`20261113042317`, apart from `menu-assets`. Its admin portal functions have Unix line endings, where staging's have
+Windows ones. The 66 updates still apply, with the other eight files in the list kept on Windows endings.

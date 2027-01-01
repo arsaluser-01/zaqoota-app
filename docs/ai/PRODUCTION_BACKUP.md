@@ -1,5 +1,7 @@
 # Taking a production backup by hand
 
+Not taken before the release, by founder decision. Use it from the first real restaurant on.
+
 Needs founder approval each time. It only reads from production. Never paste the password, the keys or a backup into chat or Git.
 
 **What it saves:** the app's tables and rules, sign-in accounts, the update history, and every uploaded file, including the old public `menu-assets` area. On 1 January 2027 that was a 15 MB database and 52 files (326 MB). The first backup downloads everything; later ones only download changed files. The free plan allows 5 GB of downloads a month.
@@ -29,4 +31,4 @@ It asks for the host, the password and the secret key. The last two stay hidden.
 2. Copy the folder `D:\daavaro-backups` to another place, such as an external drive or private cloud storage. It is encrypted. Never store the key next to it.
 3. Compare the summary with Supabase: number of files and of updates.
 
-"Opened and checked" proves that every file and both database archives can be read. It does not prove that a whole working project can be rebuilt; that is the trial restore in gate 3 of the [launch plan](LAUNCH_PLAN.md).
+"Opened and checked" proves that every file and both database archives can be read. It does not prove that a whole working project can be rebuilt; that needs a trial restore, which has not been done.

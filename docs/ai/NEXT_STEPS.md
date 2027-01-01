@@ -1,3 +1,7 @@
+## 1 January 2027 · Updates practised, no backup
+
+Next action: with founder approval, prepare and locally test one release command that applies the 66 updates with exact line endings, records each one and stops at the first failure ([plan](LAUNCH_PLAN.md), gate 3). Running it on production is a separate approval.
+
 ## 1 January 2027 · Production backup prepared
 
 Next action: with founder approval, the founder runs the [production backup](PRODUCTION_BACKUP.md) in a quiet moment and stores the key and a second copy safely. Then plan the trial restore and the rehearsal of the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).

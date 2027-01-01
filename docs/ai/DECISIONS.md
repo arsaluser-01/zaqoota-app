@@ -32,3 +32,5 @@ December29: a guest order is refused, not repriced, when any price differs from 
 December31: one guest phone orders per open table visit; friends do not join (founder). Users are guest, manager, owner and operator, so only an owner or manager can hand a table to a new phone. The table is taken by sending an order, not by opening the link.
 
 December31: waiter screens and wording are hidden, not deleted (founder). The database keeps the role and the internal request kind `waiter`, now shown as "Call staff", so older records and app versions keep working.
+
+January1 2027: update the existing production project, not a new one, and take no backup before the release because its data is not worth keeping (founder). Daily backups start with the first real restaurant.
