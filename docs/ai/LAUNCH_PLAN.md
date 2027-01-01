@@ -56,7 +56,9 @@ Eight of the 66 need Windows line endings; with plain endings the run stops part
 
 Not covered: Supabase's own services were simplified, and the run did not use production's real rows.
 
-Before gate 5: prepare one release command that keeps the exact line endings, records each update and stops at the first failure.
+The [release command](PRODUCTION_UPDATE.md) applies all 66 as one change, all or none, and has a trial that undoes itself.
+
+- **Approval:** run the trial on production, which covers its real rows and services.
 
 ## Gate 4: production settings
 
@@ -81,14 +83,14 @@ Pass: a new owner outside the team can confirm an email, sign in and reset a pas
 
 One **Approval** naming the exact commit, in a quiet hour with the restaurant closed:
 
-1. Repeat the read-only structure comparison; record what is live now.
-2. Apply the 66 updates in the rehearsed order; stop at the first failure.
+1. Record what is live now. The release command checks the structure itself.
+2. Apply the 66 updates with the [release command](PRODUCTION_UPDATE.md): all or none.
 3. Deploy the matching server functions, then the website on `daavaro.com`. Update or redirect the old addresses in the same window.
 4. Check that `/release.json` shows the approved commit and that the security headers arrive. Open every 3D dish once. Check the old demo menu, owner sign-in, one test order from scan to closed visit, and that one restaurant cannot open another's data.
 5. **Approval:** load the [sample menu](../sample-menu/menu.json) into the production demo restaurant, so there is a full menu to show. Real restaurants are not touched.
 6. Remove leftover test functions and any old waiter logins.
 
-Stop and do not open if a check fails. The old website may not work with the updated database, and there is no backup, so the only recovery is a fix forward. If that fails, build a new project from the code; restaurants, accounts and uploaded files there now would be lost.
+Stop and do not open if a check fails. The old website may not work with the updated database, and there is no backup, so after the updates are saved the only recovery is a fix forward. If that fails, build a new project from the code; restaurants, accounts and uploaded files there now would be lost.
 
 ## Gate 6: first restaurant
 

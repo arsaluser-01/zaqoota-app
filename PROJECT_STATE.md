@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 1 January 2027 · Release command ready
+
+Added [one command](docs/ai/PRODUCTION_UPDATE.md) that applies the 66 waiting updates to production as a single change, all or none, and a trial mode that does the same work and then undoes it. It refuses an unexpected starting structure or history, and checks the final structure and the number of restaurants, dishes and files before saving. Tested on a throwaway PostgreSQL 17.5 with a login that has no admin rights: trial, release, repeat (refused) and a connection cut halfway (nothing changed). That test also found that the Windows database program drops line endings some updates need, so each step now travels encoded; all 66 were recorded exactly. A new database test covers failure, lost data and unexpected structure. Not run against production; the pooler connection and Supabase's own services are untested until the trial. No production change.
+
 ## 1 January 2027 · Updates practised, no backup
 
 Founder decided to update the existing production project rather than start a new one, and to take no backup first because nothing there is worth keeping. Read-only check: production's structure matches the code up to its last applied update, apart from the old `menu-assets` file area. All 66 waiting updates then applied in order to a local copy starting from production's exact functions, with similar made-up data, and ended in the tested structure with the restaurants, dishes, models and promotions intact. The run fails partway if the line endings are wrong, so the release needs a command that keeps them. Production also allows the live-message access rules that staging never ran. Limits: Supabase's own services were simplified and production's real rows were not used. Without a backup, a failed release can only be fixed forward. Phone tests move to production after the release, before any restaurant opens ([plan](docs/ai/LAUNCH_PLAN.md)). No production change.

@@ -1,3 +1,7 @@
+## 1 January 2027 · Release command ready
+
+Next action: with founder approval, the founder runs the trial of the [release command](PRODUCTION_UPDATE.md) on production at a quiet time. The release itself waits for gate 4 and its own approval.
+
 ## 1 January 2027 · Updates practised, no backup
 
 Next action: with founder approval, prepare and locally test one release command that applies the 66 updates with exact line endings, records each one and stops at the first failure ([plan](LAUNCH_PLAN.md), gate 3). Running it on production is a separate approval.
