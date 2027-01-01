@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { supabase } from '../../lib/supabase';
+import { minimumPasswordLength, validateNewPassword } from '../../lib/recovery';
 import { Lock, Mail, ArrowRight, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { DaavaroLogo } from '../DaavaroLogo';
 import { ThemeToggle } from '../ThemeToggle';
@@ -33,13 +34,9 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
       return;
     }
 
-    if (password !== confirmPassword) {
-      setErrorMsg('Passwords do not match.');
-      return;
-    }
-
-    if (password.length < 6) {
-      setErrorMsg('Password must be at least 6 characters.');
+    const passwordProblem = validateNewPassword(password, confirmPassword);
+    if (passwordProblem) {
+      setErrorMsg(passwordProblem);
       return;
     }
 
@@ -186,7 +183,7 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
                   type="password"
                   required
                   autoComplete="new-password"
-                  placeholder="At least 6 characters"
+                  placeholder={`At least ${minimumPasswordLength} characters`}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-sm text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass"
@@ -235,6 +232,11 @@ export const OwnerSignup: React.FC<OwnerSignupProps> = ({
               </button>
             </div>
           </form>
+
+          <p className="mt-4 text-center text-xs text-ink-muted dark:text-cream-muted">
+            See how we use your information on our{' '}
+            <a href="/privacy" target="_blank" rel="noopener" className="font-semibold underline">privacy page</a>.
+          </p>
 
           {/* Sign In Link */}
           <div className="mt-6 pt-4 border-t border-paper-border dark:border-night-border text-center space-y-3">
