@@ -12,13 +12,18 @@
     Header set Cache-Control "no-cache"
   </FilesMatch>
 
+  # Built files carry a fingerprint in their name, so a browser may keep them.
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|mjs|css|woff2|svg|png)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+
   Header always set Strict-Transport-Security "max-age=31536000"
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(self), xr-spatial-tracking=(self), microphone=(), geolocation=(), payment=()"
   # Supabase: data and sign-in. gstatic: 3D file decoders. raw.githubusercontent: demo 3D files. Images may use any https address an owner saved.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://www.gstatic.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https: data: blob:; connect-src 'self' data: blob: https://*.supabase.co wss://*.supabase.co https://*.sentry.io https://www.gstatic.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 </IfModule>
 <IfModule mod_mime.c>
   AddType text/javascript .mjs
