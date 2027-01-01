@@ -36,6 +36,7 @@ Staging on 29 December 2026 matched, with two known differences:
 
 - `service_queue_changed` is missing on staging. Live messages were not ready when that migration ran, so staff
   screens check every 15 seconds instead.
-- `menu-assets`, an old public file area, exists only on staging. No migration creates it.
+- `menu-assets`, an old public file area, has no migration. It also exists on production with a few files, so
+  include it in backups.
 
 Production has not been compared.

@@ -69,6 +69,9 @@ Each is an **Approval**; the founder enters secrets directly, never in chat or G
 - Confirm the server's trusted visitor-address setting and its secret of at least 32 characters.
 - Sentry project and `VITE_SENTRY_DSN`, so crashes are reported.
 - One named operator account with two-step sign-in.
+- Set the minimum password length to 10 in Supabase sign-in settings, to match the app.
+- Privacy page: founder-approved text with a working contact address. Ask a lawyer to read it.
+- An outside uptime check on `daavaro.com` that alerts the founder.
 
 Pass: a new owner outside the team can confirm an email, sign in and reset a password.
 
@@ -79,7 +82,7 @@ One **Approval** naming the exact commit, in a quiet hour with the restaurant cl
 1. Take a fresh backup; record what is live now.
 2. Apply the 66 updates in the rehearsed order; stop at the first failure.
 3. Deploy the matching server functions, then the website on `daavaro.com`. Update or redirect the old addresses in the same window.
-4. Check the old demo menu, owner sign-in, one test order from scan to closed visit, and that one restaurant cannot open another's data.
+4. Check that `/release.json` shows the approved commit and that the security headers arrive. Open every 3D dish once. Check the old demo menu, owner sign-in, one test order from scan to closed visit, and that one restaurant cannot open another's data.
 5. **Approval:** load the [sample menu](../sample-menu/menu.json) into the production demo restaurant, so there is a full menu to show. Real restaurants are not touched.
 6. Remove leftover test functions and any old waiter logins.
 
