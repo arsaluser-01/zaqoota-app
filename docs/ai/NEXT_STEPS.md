@@ -1,3 +1,7 @@
+## 1 January 2027 · Production trial passed
+
+Next action: start gate 4 of the [launch plan](LAUNCH_PLAN.md) with the founder: list the current DNS records for `daavaro.com`, then prepare Hostinger. Each setting needs its own approval. Applying the updates waits for gate 5.
+
 ## 1 January 2027 · Release command ready
 
 Next action: with founder approval, the founder runs the trial of the [release command](PRODUCTION_UPDATE.md) on production at a quiet time. The release itself waits for gate 4 and its own approval.

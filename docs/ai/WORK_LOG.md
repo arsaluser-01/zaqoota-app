@@ -1,5 +1,9 @@
 # Work log
 
+## 1 January 2027 · Production trial passed
+
+With founder approval, the [release command](PRODUCTION_UPDATE.md) ran in trial mode on production from commit `9508a4f`. All 66 updates applied to the real database and Supabase's own services, the final structure matched the tested one, the counts of restaurants, dishes and files were unchanged, and everything was then undone. A separate read-only check afterwards found production as before: 27 recorded updates, no new areas, 3 restaurants and 8 dishes. The founder typed the password; it was not shared or stored. The updates are not applied. The website, server functions, sign-in and phone tests are not covered by the trial.
+
 ## 1 January 2027 · Release command ready
 
 Added [one command](PRODUCTION_UPDATE.md) that applies the 66 waiting updates to production as a single change, all or none, and a trial mode that does the same work and then undoes it. It refuses an unexpected starting structure or history, and checks the final structure and the number of restaurants, dishes and files before saving. Tested on a throwaway PostgreSQL 17.5 with a login that has no admin rights: trial, release, repeat (refused) and a connection cut halfway (nothing changed). That test also found that the Windows database program drops line endings some updates need, so each step now travels encoded; all 66 were recorded exactly. A new database test covers failure, lost data and unexpected structure. Not run against production; the pooler connection and Supabase's own services are untested until the trial. No production change.

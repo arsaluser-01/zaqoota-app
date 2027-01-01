@@ -58,7 +58,7 @@ Not covered: Supabase's own services were simplified, and the run did not use pr
 
 The [release command](PRODUCTION_UPDATE.md) applies all 66 as one change, all or none, and has a trial that undoes itself.
 
-- **Approval:** run the trial on production, which covers its real rows and services.
+The trial passed on production on 1 January 2027 and was undone. Repeat it if any update file changes before the release.
 
 ## Gate 4: production settings
 
