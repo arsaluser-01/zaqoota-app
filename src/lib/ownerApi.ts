@@ -1429,8 +1429,6 @@ export async function uploadDishModelFile(
   error: string | null;
   diagnostic?: ModelUploadDiagnostic;
 }> {
-  const stepNumber = extension === 'glb' ? 1 : 2;
-
   return reuseSuccessfulUpload(file, `models/${restaurantId}/${itemId}/${extension}`, () => uploadDishModelFileOnce(restaurantId, itemId, file, extension));
 }
 
