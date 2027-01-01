@@ -29,7 +29,7 @@ const sections: { title: string; body: ReactNode }[] = [
 export function PrivacyPage() {
   return <main className="min-h-screen bg-paper-base px-4 py-8 text-ink dark:bg-night-base dark:text-cream sm:px-6">
     <article className="mx-auto max-w-2xl">
-      <a href="/" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-olive-deep underline-offset-4 hover:underline dark:text-brass">
+      <a href="/" className="flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-olive-deep underline-offset-4 hover:underline dark:text-brass">
         <ArrowLeft className="size-4" aria-hidden="true" /> Daavaro home
       </a>
       <DaavaroLogo className="mt-4 h-9" />
