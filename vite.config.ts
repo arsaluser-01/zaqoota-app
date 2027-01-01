@@ -1,11 +1,31 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+/** Writes /release.json so the live site can show exactly which commit it serves. */
+function releaseFile(): Plugin {
+  const git = (...args: string[]) => {
+    try { return execFileSync('git', args, {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim(); } catch { return null; }
+  };
+  return {
+    name: 'release-file',
+    apply: 'build',
+    generateBundle() {
+      const changes = git('status', '--porcelain', '--untracked-files=no');
+      this.emitFile({type: 'asset', fileName: 'release.json', source: JSON.stringify({
+        commit: git('rev-parse', 'HEAD') ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'unknown',
+        unsavedChanges: changes === null ? 'unknown' : changes !== '',
+        builtAt: new Date().toISOString(),
+      }) + '\n'});
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), releaseFile()],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('.', import.meta.url)),
