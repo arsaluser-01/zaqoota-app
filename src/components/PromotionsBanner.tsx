@@ -11,13 +11,16 @@ interface PromotionsBannerProps {
   promotions?: Promotion[];
 }
 
+/** The guest menu shows only the first promotions in the owner's order. */
+export const visiblePromotionLimit = 2;
+
 export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions, code }) => {
   const tr = useMenuCopy();
   const [dismissed, setDismissed] = useState(false);
   const activePromotions = (promotions || []).filter((p) => p.is_active !== false);
 
   const bannerRef=useRef<HTMLDivElement>(null), seen=useRef(new Set<string>());
-  const shown=activePromotions.slice(0,2).map(p=>String(p.id)).join(',');
+  const shown=activePromotions.slice(0,visiblePromotionLimit).map(p=>String(p.id)).join(',');
   useEffect(()=>{
     if(!code||dismissed||!bannerRef.current)return;
     const cleanups=[...bannerRef.current.querySelectorAll<HTMLElement>('[data-promotion-id]')].flatMap(el=>{
@@ -45,7 +48,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions, 
         </button>
 
         <div ref={bannerRef} className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {activePromotions.slice(0, 2).map((promo) => {
+          {activePromotions.slice(0, visiblePromotionLimit).map((promo) => {
             const imgUrl = getPromotionImageUrl(promo.image_path);
             return (
               <div key={promo.id} data-promotion-id={String(promo.id)} className="flex items-center gap-3">

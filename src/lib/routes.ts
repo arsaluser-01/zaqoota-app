@@ -107,3 +107,14 @@ function decodeRouteSegment(segment: string): string | null {
     return null;
   }
 }
+
+const titles: Partial<Record<RouteInfo['type'], string>> = {
+  admin: 'Operations', staff: 'Manager', 'loyalty-staff': 'Loyalty', owner: 'Owner portal', login: 'Sign in',
+  signup: 'Create account', reset: 'Reset password', 'customer-account': 'Your account', privacy: 'Privacy',
+};
+
+/** Browser tab title: the restaurant on its own menu, otherwise the kind of page. */
+export function pageTitle(type: RouteInfo['type'], restaurantName?: string): string {
+  const page = type === 'menu' || type === 'dish' ? restaurantName : titles[type];
+  return page ? `${page} · Daavaro` : 'Daavaro';
+}

@@ -73,7 +73,7 @@ const urdu: Readonly<Record<string, string>> = {
   "No items in this section.": "اس حصے میں کوئی کھانا نہیں ہے۔",
   "A saved menu draft is kept separately from this table.": "آپ کا محفوظ مینو ڈرافٹ اس میز سے الگ ہے۔",
   "View saved menu draft": "محفوظ مینو ڈرافٹ دیکھیں",
-  "Tap any dish to preview in 3D and Augmented Reality": "کھانا تھری ڈی اور اے آر میں دیکھنے کے لیے اس پر ٹیپ کریں۔",
+  "Tap a dish marked 3D to preview it in 3D and Augmented Reality": "تھری ڈی اور اے آر میں دیکھنے کے لیے 3D نشان والے کھانے پر ٹیپ کریں۔",
   "Interactive 3D model available": "تھری ڈی ماڈل دستیاب ہے",
   "Add": "شامل کریں",
   "Customize": "اپنی پسند کے مطابق چنیں",

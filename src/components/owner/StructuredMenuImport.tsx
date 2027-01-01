@@ -145,9 +145,9 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
     </div>}
     {rows && <div className="space-y-3">
       <div>
-        <h3 className="font-bold">Review {rows.length} dishes</h3>
+        <h3 className="font-bold">Review {rows.length} {rows.length === 1 ? 'dish' : 'dishes'}</h3>
         <p className="text-sm">Format checks passed. Compare the dish details to the original menu; this does not verify accuracy.</p>
-        <p role="status" className="mt-1 text-sm"><strong>{selected.size} of {rows.length} selected</strong>{duplicateCount > 0 && <> · {duplicateCount} possible existing duplicates</>}</p>
+        <p role="status" className="mt-1 text-sm"><strong>{selected.size} of {rows.length} selected</strong>{duplicateCount > 0 && <> · {duplicateCount} possible existing {duplicateCount === 1 ? 'duplicate' : 'duplicates'}</>}</p>
       </div>
       <ol className="space-y-2">
         {rows.map((row, index) => <li key={index} className="min-w-0 break-words rounded-xl border border-current/20 p-3">
@@ -186,7 +186,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
       </ol>
       {needsReceipt && <p className="text-sm">Keep this page open to check the pending import. The reviewed rows stay locked until its receipt is confirmed.</p>}
       <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={sourceChecked} disabled={!selected.size || busy || needsReceipt} onChange={event => { if (!pending.current) setSourceChecked(event.target.checked); }} />I checked the selected dishes, prices and options against the original menu.</label>
-      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || !sourceChecked} aria-disabled={busy} onClick={() => void save()}>{needsReceipt ? 'Check the same import' : `Approve and save ${selected.size} dishes`}</button>
+      <div className="flex flex-wrap gap-2"><button type="button" className={button} disabled={!selected.size || !sourceChecked} aria-disabled={busy} onClick={() => void save()}>{needsReceipt ? 'Check the same import' : `Approve and save ${selected.size} ${selected.size === 1 ? 'dish' : 'dishes'}`}</button>
         <button type="button" className={button} disabled={busy || needsReceipt} onClick={() => { if (!pending.current) { setRows(null); setNotice(''); } }}>Edit JSON</button></div>
     </div>}
     {notice && <p role="status" aria-live="polite" aria-atomic="true" className="text-sm">{notice}</p>}
