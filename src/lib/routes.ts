@@ -1,5 +1,5 @@
 export interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account' | 'privacy';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -11,6 +11,7 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   if (pathname.endsWith('//')) return invalidRoute;
   if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
   if (pathname === '/admin') return {type:'admin',code:'',tableId:null};
+  if (pathname === '/privacy') return { type: 'privacy', code: '', tableId: null };
   if (pathname === '/staff') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(search);
   const tableId = searchParams.get('t') || searchParams.get('table');
@@ -105,4 +106,15 @@ function decodeRouteSegment(segment: string): string | null {
   } catch {
     return null;
   }
+}
+
+const titles: Partial<Record<RouteInfo['type'], string>> = {
+  admin: 'Operations', staff: 'Manager', 'loyalty-staff': 'Loyalty', owner: 'Owner portal', login: 'Sign in',
+  signup: 'Create account', reset: 'Reset password', 'customer-account': 'Your account', privacy: 'Privacy',
+};
+
+/** Browser tab title: the restaurant on its own menu, otherwise the kind of page. */
+export function pageTitle(type: RouteInfo['type'], restaurantName?: string): string {
+  const page = type === 'menu' || type === 'dish' ? restaurantName : titles[type];
+  return page ? `${page} · Daavaro` : 'Daavaro';
 }

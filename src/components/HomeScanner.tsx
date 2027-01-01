@@ -39,7 +39,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
         <ThemeToggle />
       </div>
 
-      <header className="pt-8 text-center">
+      <header className="pt-12 text-center">
         <h1 className="text-3xl font-extrabold text-ink dark:text-cream font-heading tracking-tight">
           <DaavaroLogo className="h-14" />
         </h1>
@@ -166,6 +166,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
             Restaurant Owner Portal →
           </button>
         )}
+        <a href="/privacy" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Privacy</a>
       </footer>
     </div>
   );

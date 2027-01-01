@@ -84,3 +84,12 @@ export function validateModelFile(file: File | null | undefined, extension: 'glb
   if (file.size > MAX_MODEL_SIZE_BYTES) return `Model file exceeds the 50 MB limit.`;
   return null;
 }
+
+/** The site's security policy blocks the KTX2 texture decoder, so these models would not open for guests. */
+export async function unsupportedTextureError(file: File): Promise<string | null> {
+  const start = new DataView(await file.slice(0, 20).arrayBuffer());
+  if (start.byteLength < 20) return null;
+  const description = await file.slice(20, 20 + start.getUint32(12, true)).text();
+  return description.includes('KHR_texture_basisu')
+    ? 'This model uses KTX2 textures, which phones cannot open here. Export it again with JPG, PNG or WebP textures.' : null;
+}

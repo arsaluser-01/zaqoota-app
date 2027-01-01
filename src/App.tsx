@@ -2,7 +2,7 @@ import { getMenuCopy, MenuLanguageProvider } from './lib/menuCopy';
 import { CURRENCY_CODE } from './lib/currency';
 import { readGuestLanguage, storeGuestLanguage } from './lib/guestLanguagePreference';
 import { readGuestPalette, storeGuestPalette, type GuestPalette } from './lib/guestPalette';
-import { parseRoute, type RouteInfo } from './lib/routes';
+import { pageTitle, parseRoute, type RouteInfo } from './lib/routes';
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
@@ -54,6 +54,7 @@ const OwnerDashboard = lazy(() => import('./components/owner/OwnerDashboard').th
 const ResetPassword = lazy(() => import('./components/owner/ResetPassword').then(m => ({ default: m.ResetPassword })));
 const ListingReport = lazy(() => import('./components/ListingReport').then(m => ({ default: m.ListingReport })));
 const CustomerAccount = lazy(() => import('./components/CustomerAccount').then(m => ({ default: m.CustomerAccount })));
+const PrivacyPage = lazy(() => import('./components/PrivacyPage').then(m => ({ default: m.PrivacyPage })));
 const PilotModelPreview = lazy(() => import('./components/PilotModelPreview').then(m => ({ default: m.PilotModelPreview })));
 
 interface NavigationOptions {
@@ -296,6 +297,9 @@ function Application() {
     }
     return map;
   }, [cartItems]);
+
+  const restaurantName = menuDataCode === route.code ? menuData?.restaurant.name : undefined;
+  useEffect(() => { document.title = pageTitle(route.type, restaurantName); }, [route.type, restaurantName]);
 
   // Listen to Supabase Auth state changes and prioritize recovery callbacks over login routing.
   useEffect(() => {
@@ -602,6 +606,7 @@ function Application() {
 
 
   // Password recovery routes directly to a dedicated update form.
+  if (route.type === 'privacy') return <PrivacyPage />;
   if (route.type === 'pilot-preview') return <PilotModelPreview />;
   if (route.type === 'customer-account') return <CustomerAccount
     restaurantCode={route.code} table={route.tableId} palette={guestPalette} language={menuLanguage}
@@ -940,7 +945,8 @@ function Application() {
             <Utensils className="w-3.5 h-3.5 text-brass" />
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
-          <p>{tr("Tap any dish to preview in 3D and Augmented Reality")}</p>
+          {menuData.items.some(item => item.glb_path?.trim()) && <p>{tr("Tap a dish marked 3D to preview it in 3D and Augmented Reality")}</p>}
+          <p><a href="/privacy" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">{tr("Privacy")}</a></p>
         </footer>
         </div>
         </div>

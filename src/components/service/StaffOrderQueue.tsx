@@ -304,7 +304,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           <span className="inline-flex max-w-full flex-wrap items-baseline gap-x-3 gap-y-1 align-middle">
             <strong>Order {order.batch_no}</strong>
             <span className="text-xs font-semibold">{staffOrderStatus[order.status]}</span>
-            <span className="text-xs">{countTicketItems(order.lines)} items</span>
+            <span className="text-xs">{countTicketItems(order.lines)} {countTicketItems(order.lines) === 1 ? 'item' : 'items'}</span>
             <span className="whitespace-nowrap font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
           </span>
         </summary>
@@ -346,7 +346,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         {placedAt ? <>Placed <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></> : 'Placed time unavailable'}
         {order.submitted_by && ' · Entered by staff'}
       </p>}
-      {ticket && <p className="text-xs font-semibold">{order.lines.length} {order.lines.length === 1 ? 'dish line' : 'dish lines'} · {countTicketItems(order.lines)} items</p>}
+      {ticket && <p className="text-xs font-semibold">{order.lines.length} {order.lines.length === 1 ? 'dish line' : 'dish lines'} · {countTicketItems(order.lines)} {countTicketItems(order.lines) === 1 ? 'item' : 'items'}</p>}
       {!ticket && order.submitted_by && <p className="break-words text-xs text-ink-muted dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
       {renderOrderItems(order)}
       {actionable && <div className="flex flex-wrap items-start gap-x-3 gap-y-2">

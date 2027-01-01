@@ -1,5 +1,5 @@
 import { describe, it, expect, test } from 'vitest';
-import { parseRoute } from './routes';
+import { pageTitle, parseRoute } from './routes';
 
 test('valid QR links preserve the restaurant and table context', () => {
   expect(parseRoute('/m/test%20restaurant', '?t=4')).toEqual({ type: 'menu', code: 'test restaurant', tableId: '4' });
@@ -50,4 +50,14 @@ describe('unambiguous table QR routes', () => {
     expect(parseRoute('/m/cafe', '?t=&table=2').tableId).toBe('2');
     expect(parseRoute('/m/cafe', '').tableId).toBeNull();
   });
+});
+
+it('opens the privacy page', () => {
+  expect(parseRoute('/privacy', '')).toMatchObject({ type: 'privacy' });
+});
+
+it('names the browser tab after the restaurant or page', () => {
+  expect(pageTitle('menu', 'Karachi Grill')).toBe('Karachi Grill · Daavaro');
+  expect(pageTitle('menu')).toBe('Daavaro');
+  expect(pageTitle('owner', 'Karachi Grill')).toBe('Owner portal · Daavaro');
 });

@@ -9,6 +9,7 @@ import {
   uploadBrandingImage,
 } from '../../lib/ownerApi';
 import { getPromotionImageUrl } from '../../lib/supabase';
+import { visiblePromotionLimit } from '../PromotionsBanner';
 import {
   Tag,
   Plus,
@@ -264,6 +265,12 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
             </button>
           </div>
         ) : (
+          <>
+          {promotions.filter(promo => promo.is_active).length > visiblePromotionLimit && (
+            <p role="status" className="mb-2 rounded-xl border border-brass/50 bg-brass/10 p-3 text-sm">
+              Guests see only the first {visiblePromotionLimit} active promotions. Pause one to show the next.
+            </p>
+          )}
           <div className="divide-y divide-paper-border dark:divide-night-border">
             {promotions.map((promo) => {
               const imgUrl = getPromotionImageUrl(promo.image_path);
@@ -344,6 +351,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
               );
             })}
           </div>
+          </>
         )}
       </div>
 
@@ -460,7 +468,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                   className="min-h-[42px] px-5 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-xs disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
-                  <span>{isSubmitting ? 'Creating...' : 'Create Offer'}</span>
+                  <span>{isSubmitting ? 'Creating...' : 'Create Promotion'}</span>
                 </button>
               </div>
             </form>

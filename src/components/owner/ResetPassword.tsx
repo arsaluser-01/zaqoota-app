@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { validateNewPassword } from '../../lib/recovery';
+import { minimumPasswordLength, validateNewPassword } from '../../lib/recovery';
 import { ThemeToggle } from '../ThemeToggle';
 import { recoveryMfa, updateRecoveredPassword } from '../../lib/recoveryMfa';
 
@@ -101,7 +101,7 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
           </>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <p className="text-xs text-ink-muted dark:text-cream-muted">Choose a password with at least 8 characters.</p>
+            <p className="text-xs text-ink-muted dark:text-cream-muted">Choose a password with at least {minimumPasswordLength} characters.</p>
             {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
             {mfa==='checking'&&<p role="status" className="text-sm">Checking authenticator requirements…</p>}
             {mfa==='error'&&<button type="button" className="min-h-11 underline" onClick={()=>setMfaRetry(x=>x+1)}>Retry authenticator check</button>}
@@ -117,7 +117,7 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
                 type="password"
                 autoComplete="new-password"
                 required
-                minLength={8}
+                minLength={minimumPasswordLength}
                 disabled={busy}
                 value={password}
                 onChange={e => setPassword(e.target.value)}

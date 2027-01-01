@@ -2,7 +2,8 @@ import { reuseSuccessfulUpload } from './owner/uploadRecovery';
 import { logOwnerUpload } from './owner/uploadLogging';
 import { errorMessage, ownerMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
 import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
-import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+import { unsupportedTextureError, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+import { shrinkPhoto } from './owner/shrinkPhoto';
 export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
 export type { PhotoValidationResult } from './owner/uploadValidation';
 import { supabase, getPosterUrl } from './supabase';
@@ -669,14 +670,15 @@ export async function uploadBrandingImage(
   if (!validation.valid || !validation.extension) return { storagePath: null, error: validation.error || 'Invalid image.' };
 
   try {
-    const ext = validation.extension;
-    const storagePath = createAssetPath(restaurantId, null, ext, prefix);
+    const upload = await shrinkPhoto(file);
+    const { extension: ext, mimeType } = validatePhotoFile(upload);
+    const storagePath = createAssetPath(restaurantId, null, ext!, prefix);
 
     const { error } = await supabase.storage
       .from(STORAGE_BUCKETS.branding)
-      .upload(storagePath, file, {
+      .upload(storagePath, upload, {
         upsert: false,
-        contentType: validation.mimeType,
+        contentType: mimeType,
       });
 
     if (error) return { storagePath: null, error: error.message };
@@ -815,13 +817,14 @@ async function uploadDishPhotoOnce(
   }
 
   try {
-    const ext = validation.extension;
-    const relativePath = createAssetPath(restaurantId, itemId, ext);
+    const upload = await shrinkPhoto(file);
+    const { extension: ext, mimeType } = validatePhotoFile(upload);
+    const relativePath = createAssetPath(restaurantId, itemId, ext!);
 
     const { error: uploadError } = await supabase.storage
       .from(STORAGE_BUCKETS.posters)
-      .upload(relativePath, file, {
-        contentType: validation.mimeType || file.type,
+      .upload(relativePath, upload, {
+        contentType: mimeType || upload.type,
         upsert: false,
         cacheControl: '3600',
       });
@@ -1116,11 +1119,12 @@ export async function uploadGalleryPhoto(
   }
 
   try {
-    const ext = validation.extension;
     const uploaded = await reuseSuccessfulUpload(file, `${STORAGE_BUCKETS.photos}/${restaurantId}/${itemId}`, async () => {
-      const relativePath = createAssetPath(restaurantId, itemId, ext);
-      const { error } = await supabase!.storage.from(STORAGE_BUCKETS.photos).upload(relativePath, file, {
-        contentType: validation.mimeType || file.type, upsert: false, cacheControl: '3600',
+      const upload = await shrinkPhoto(file);
+      const { extension: ext, mimeType } = validatePhotoFile(upload);
+      const relativePath = createAssetPath(restaurantId, itemId, ext!);
+      const { error } = await supabase!.storage.from(STORAGE_BUCKETS.photos).upload(relativePath, upload, {
+        contentType: mimeType || upload.type, upsert: false, cacheControl: '3600',
       });
       return { path: error ? null : relativePath, error: error?.message || null };
     });
@@ -1459,7 +1463,7 @@ async function uploadDishModelFileOnce(
     return { path: null, error: diagnostic.errorMessage, diagnostic };
   }
 
-  const validationError = validateModelFile(file, extension);
+  const validationError = validateModelFile(file, extension) ?? (extension === 'glb' ? await unsupportedTextureError(file) : null);
   if (validationError) return { path: null, error: validationError };
 
   // 1. Verify active authenticated session and restaurant membership role (without exposing tokens)

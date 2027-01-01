@@ -1395,7 +1395,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#C8372D] hover:bg-[#B22E25] text-white font-bold rounded-lg cursor-pointer transition-colors shadow-xs"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Retry {failedUploadCount} Failed Upload(s)</span>
+                    <span>Retry {failedUploadCount} failed {failedUploadCount === 1 ? 'upload' : 'uploads'}</span>
                   </button>
                 )}
               </div>
@@ -1812,7 +1812,7 @@ export const DishModal: React.FC<DishModalProps> = ({
 
                 <div className="flex items-center justify-between text-[11px] text-[#6B7678] dark:text-cream-muted px-1">
                   <span>
-                    {photos.length} photo(s) selected • 1 cover photo, {Math.max(0, photos.length - 1)} gallery
+                    {photos.length} {photos.length === 1 ? 'photo' : 'photos'} selected • 1 cover photo, {Math.max(0, photos.length - 1)} gallery
                   </span>
                   <span>Swipeable gallery on customer dish page</span>
                 </div>
@@ -2189,7 +2189,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 </span>
               ) : failedUploadCount > 0 ? (
                 <span className="text-[#C8372D] dark:text-rose-300 font-semibold">
-                  {failedUploadCount} photo upload(s) need attention
+                  {failedUploadCount} {failedUploadCount === 1 ? 'photo upload needs' : 'photo uploads need'} attention
                 </span>
               ) : (
                 <span>Save your dish details and selected photos together</span>
