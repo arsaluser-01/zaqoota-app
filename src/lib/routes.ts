@@ -1,5 +1,5 @@
 export interface RouteInfo {
-  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account';
+  type: 'admin' | 'home' | 'menu' | 'dish' | 'login' | 'signup' | 'owner' | 'reset' | 'pilot-preview' | 'staff' | 'loyalty-staff' | 'customer-account' | 'privacy';
   code: string;
   itemId?: string;
   tableId: string | null;
@@ -11,6 +11,7 @@ export function parseRoute(pathname: string, search: string): RouteInfo {
   if (pathname.endsWith('//')) return invalidRoute;
   if (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
   if (pathname === '/admin') return {type:'admin',code:'',tableId:null};
+  if (pathname === '/privacy') return { type: 'privacy', code: '', tableId: null };
   if (pathname === '/staff') return { type: 'staff', code: '', tableId: null };
   const searchParams = new URLSearchParams(search);
   const tableId = searchParams.get('t') || searchParams.get('table');

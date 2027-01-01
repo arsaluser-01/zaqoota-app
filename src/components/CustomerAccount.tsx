@@ -166,6 +166,7 @@ export function CustomerAccount({ restaurantCode, table, palette = readGuestPale
               <input id="customer-account-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} className="fl-search min-h-12 w-full rounded-xl border px-4 text-base [&::placeholder]:opacity-75" placeholder="you@example.com" />
               <button type="submit" disabled={busy} className={primary + ' w-full'}><Mail className="size-4 shrink-0" aria-hidden="true" />{busy ? tr("Sending link…") : tr("Email me a sign-in link")}</button>
             </form>
+            <p className="fl-muted mt-3 text-sm"><a href="/privacy" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center underline underline-offset-2">{tr("How we use your information")}</a></p>
             {feedback}
           </section>
           <aside aria-label={tr("Account benefits")} className={card + ' p-4 sm:p-6'}>

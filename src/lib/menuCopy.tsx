@@ -260,6 +260,8 @@ const urdu: Readonly<Record<string, string>> = {
   "Only orders placed while signed in at this restaurant appear here. Totals are estimates, not bills.": "یہاں صرف اس ریستوران میں سائن ان کر کے دیے گئے آرڈرز نظر آتے ہیں۔ رقم تخمینی ہے، اصل بل نہیں۔",
   "Open your account from a restaurant menu to see its orders.": "آرڈرز دیکھنے کے لیے ریستوران کے مینو سے اپنا اکاؤنٹ کھولیں۔",
   "Loading recent orders…": "حالیہ آرڈرز لوڈ ہو رہے ہیں…",
+  "Privacy": "رازداری",
+  "How we use your information": "ہم آپ کی معلومات کیسے استعمال کرتے ہیں",
   "Could not load your recent orders.": "حالیہ آرڈرز لوڈ نہیں ہو سکے۔",
   "Try again": "دوبارہ کوشش کریں",
   "No orders yet": "ابھی کوئی آرڈر نہیں",

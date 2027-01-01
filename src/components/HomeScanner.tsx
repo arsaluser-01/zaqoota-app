@@ -166,6 +166,7 @@ export const HomeScanner: React.FC<HomeScannerProps> = ({
             Restaurant Owner Portal →
           </button>
         )}
+        <a href="/privacy" className="inline-flex min-h-11 items-center px-3 underline underline-offset-2">Privacy</a>
       </footer>
     </div>
   );

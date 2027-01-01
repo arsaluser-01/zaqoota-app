@@ -51,3 +51,7 @@ describe('unambiguous table QR routes', () => {
     expect(parseRoute('/m/cafe', '').tableId).toBeNull();
   });
 });
+
+it('opens the privacy page', () => {
+  expect(parseRoute('/privacy', '')).toMatchObject({ type: 'privacy' });
+});
