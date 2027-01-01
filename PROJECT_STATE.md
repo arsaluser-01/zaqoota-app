@@ -1,5 +1,9 @@
 # Zaqoota project state
 
+## 1 January 2027 · Production backup prepared
+
+Founder approved preparing, not running, the production backup. Read-only check of production: 15 MB database, 52 files (326 MB) in five areas including `menu-assets`, no unknown app areas, custom roles or stored vault secrets, so the existing tool covers it. Added `capture-verified`, which takes an encrypted backup and then opens it again, a PowerShell script that asks for secrets hidden and keeps backup and key outside the project, support for Supabase's newer secret keys, and [the steps](docs/ai/PRODUCTION_BACKUP.md). Tested on Windows with PostgreSQL 17 against a throwaway local database and file server: two backups, a restore with identical data, no write requests, unreadable without the key, and clean failure. The script was not run against production, so the pooler connection and real keys are untested. Supabase also says it will retire the older `anon` and `service_role` keys in early 2027; check which kind the app uses before release. No production change.
+
 ## 1 January 2027 · Staging paused
 
 PR 309 is merged (`11a189f`). With founder approval, the Supabase project `zaqoota-staging` was paused, not deleted, and read back as inactive; production read back healthy. Supabase keeps a paused free project restorable for one year, so until about 1 January 2028. Old staging preview addresses no longer have a working database. The free project slot is now open for the rehearsal copy. The founder postponed the privacy page address and text approval; both stay on the launch list. No production change; nothing deployed.

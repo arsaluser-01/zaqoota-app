@@ -1,3 +1,7 @@
+## 1 January 2027 · Production backup prepared
+
+Next action: with founder approval, the founder runs the [production backup](PRODUCTION_BACKUP.md) in a quiet moment and stores the key and a second copy safely. Then plan the trial restore and the rehearsal of the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).
+
 ## 1 January 2027 · Staging paused
 
 Next action: with founder approval, take a fresh production backup, then restore it into a temporary free project and rehearse the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).

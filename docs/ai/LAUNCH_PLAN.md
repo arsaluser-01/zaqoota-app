@@ -50,7 +50,7 @@ Pass: no lost, doubled or wrongly priced order, and no wrong total.
 
 ## Gate 3: backup and rehearsal together
 
-- **Approval:** take a fresh production backup by hand, including uploaded files.
+- **Approval:** take a fresh production backup by hand, including uploaded files ([steps](PRODUCTION_BACKUP.md)).
 - **Approval:** restore the backup into a temporary free project. This is the restore test. It holds real login records, so delete it after gate 2.
 - Apply the 66 waiting updates to that copy, in order, following the line-ending notes in the [baseline](../../supabase/baseline/README.md). A blind `db push` will not work. This is the rehearsal.
 - Check existing restaurants, sign-in, menus and photos on the copy. Delete it only after gate 2 passes.
@@ -69,6 +69,7 @@ Each is an **Approval**; the founder enters secrets directly, never in chat or G
 - Confirm the server's trusted visitor-address setting and its secret of at least 32 characters.
 - Sentry project and `VITE_SENTRY_DSN`, so crashes are reported.
 - One named operator account with two-step sign-in.
+- Use Supabase's newer publishable key in the website build; the older `anon` key is being retired in early 2027.
 - Set the minimum password length to 10 in Supabase sign-in settings, to match the app.
 - Privacy page: founder-approved text with a working contact address. Ask a lawyer to read it.
 - An outside uptime check on `daavaro.com` that alerts the founder.
