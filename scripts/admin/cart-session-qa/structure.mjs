@@ -62,7 +62,18 @@ create function cron.unschedule(id bigint) returns boolean language sql as $$ de
 // Some migrations check exact function fingerprints, so Windows checkouts must not add carriage returns.
 const read = async path => (await readFile(new URL(path, supabase), 'utf8')).replaceAll('\r\n', '\n');
 
-export async function buildStructure(PGlite) {
+/** Every migration after the baseline, in order, with the exact bytes a hosted database must receive. */
+export async function migrationFiles() {
+  const names = (await readdir(new URL('migrations/', supabase))).filter(name => name.endsWith('.sql')).sort();
+  for (const name of inBaseline) if (!names.includes(name)) throw new Error(`Expected migration is missing: ${name}`);
+  return Promise.all(names.filter(name => !inBaseline.includes(name)).map(async name => {
+    const sql = await read(asApplied.includes(name) ? `baseline/as-applied/${name}` : `migrations/${name}`);
+    return { name, sql: windowsLineEndings.includes(name) ? sql.replaceAll('\n', '\r\n') : sql };
+  }));
+}
+
+/** Pass `through` (a migration file name) to stop after that migration. */
+export async function buildStructure(PGlite, { through } = {}) {
   const db = new PGlite();
   const run = async (name, sql) => {
     try { await db.exec(sql); }
@@ -70,12 +81,7 @@ export async function buildStructure(PGlite) {
   };
   await run('platform stand-ins', platform);
   await run(baseline, await read(`baseline/${baseline}`));
-  const migrations = (await readdir(new URL('migrations/', supabase))).filter(name => name.endsWith('.sql')).sort();
-  for (const name of inBaseline) if (!migrations.includes(name)) throw new Error(`Expected migration is missing: ${name}`);
-  for (const name of migrations.filter(file => !inBaseline.includes(file))) {
-    const sql = await read(asApplied.includes(name) ? `baseline/as-applied/${name}` : `migrations/${name}`);
-    await run(name, windowsLineEndings.includes(name) ? sql.replaceAll('\n', '\r\n') : sql);
-  }
+  for (const { name, sql } of await migrationFiles()) if (!through || name <= through) await run(name, sql);
   await db.exec('reset role');
   return db;
 }

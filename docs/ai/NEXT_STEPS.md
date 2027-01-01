@@ -1,3 +1,23 @@
+## 1 January 2027 · Production trial passed
+
+Next action: start gate 4 of the [launch plan](LAUNCH_PLAN.md) with the founder: list the current DNS records for `daavaro.com`, then prepare Hostinger. Each setting needs its own approval. Applying the updates waits for gate 5.
+
+## 1 January 2027 · Release command ready
+
+Next action: with founder approval, the founder runs the trial of the [release command](PRODUCTION_UPDATE.md) on production at a quiet time. The release itself waits for gate 4 and its own approval.
+
+## 1 January 2027 · Updates practised, no backup
+
+Next action: with founder approval, prepare and locally test one release command that applies the 66 updates with exact line endings, records each one and stops at the first failure ([plan](LAUNCH_PLAN.md), gate 3). Running it on production is a separate approval.
+
+## 1 January 2027 · Production backup prepared
+
+Next action: with founder approval, the founder runs the [production backup](PRODUCTION_BACKUP.md) in a quiet moment and stores the key and a second copy safely. Then plan the trial restore and the rehearsal of the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).
+
+## 1 January 2027 · Staging paused
+
+Next action: with founder approval, take a fresh production backup, then restore it into a temporary free project and rehearse the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).
+
 ## 1 January 2027 · Security, privacy, fonts, photos and wording
 
 Next action: founder approves the privacy text and gives its contact address; then review and merge `fix/faster-clearer-menus`, which contains both branches. After that, decide on pausing staging and continue the [launch plan](LAUNCH_PLAN.md) at gate 3. Browser tests on every pull request wait until after launch.

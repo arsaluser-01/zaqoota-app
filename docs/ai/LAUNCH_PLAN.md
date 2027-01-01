@@ -24,8 +24,8 @@ Written 31 December 2026. A plan, not permission: every step marked **Approval**
 1. **Web address.** Decided: `daavaro.com`. `davaro.com` (one "a" fewer) is an unrelated 2006 registration; never print it.
 2. **Hosting.** Decided: Hostinger for the website, domain, DNS and mailbox; Cloudflare is no longer used for the new site. DNS is still on Cloudflare today, so its records move to Hostinger first (gate 4). Keep the old Vercel address working for QR codes already handed out.
 3. **Email.** Decided: Resend, connected to Supabase sign-in. The Hostinger mailbox stays for reading and replying.
-4. **Staging.** Decided: retired. Checked 31 December: its structure and AI import function are fully in `main`, and its three real 3D files are already on production. Only sample menus and pictures remain. Pause it, do not delete it; pausing frees the slot for the rehearsal copy.
-5. **Supabase plan.** Decided: stay on Free for now. Backups are taken by hand: before the release and after each service day, database and uploaded files. Free allows 5 GB of downloads a month and the largest 3D file is 43 MB, so launch without 3D or with small models only. Upgrade for a second restaurant, wider 3D use, or when losing a day of orders is unacceptable.
+4. **Staging.** Decided: retired. Checked 31 December: its structure and AI import function are fully in `main`, and its three real 3D files are already on production. Only sample menus and pictures remain. Paused on 1 January 2027, not deleted; it can be restored for one year. The free slot is unused.
+5. **Supabase plan.** Decided: stay on Free for now. No backup before the release (founder, 1 January 2027: no data there is worth keeping). From the first real restaurant on, take one by hand after each service day, database and uploaded files ([steps](PRODUCTION_BACKUP.md)). Free allows 5 GB of downloads a month and the largest 3D file is 43 MB, so launch without 3D or with small models only. Upgrade for a second restaurant, wider 3D use, or when losing a day of orders is unacceptable.
 6. **Restaurant.** Open: name, manager, owner, table count, approved menu and prices, tax rule, support contact.
 
 ## Gate 1: code ready for the domain
@@ -34,9 +34,9 @@ Written 31 December 2026. A plan, not permission: every step marked **Approval**
 
 Pass: `main` checks pass on the exact commit meant for launch.
 
-## Gate 2: real phones on the rehearsal copy
+## Gate 2: real phones on production, before any restaurant opens
 
-Run after gate 3 has built the copy, before it is deleted. This replaces staging. One Android and one iPhone, one of them modest, on restaurant-like Wi-Fi and on mobile data, using a test address and made-up orders.
+Run after gate 5, using the demo restaurant only. No real restaurant is invited until this passes. One Android and one iPhone, one of them modest, on restaurant-like Wi-Fi and on mobile data, using made-up orders.
 
 - Guest: scan a table QR, order with sizes and a note, see Sent, Confirmed, Served.
 - A second phone at the same table is refused with a reason; the manager uses "Allow a new phone".
@@ -48,14 +48,17 @@ Run after gate 3 has built the copy, before it is deleted. This replaces staging
 
 Pass: no lost, doubled or wrongly priced order, and no wrong total.
 
-## Gate 3: backup and rehearsal together
+## Gate 3: practise the updates
 
-- **Approval:** take a fresh production backup by hand, including uploaded files.
-- **Approval:** pause staging and restore the backup into a temporary free project. This is the restore test. It holds real login records, so delete it after gate 2.
-- Apply the 66 waiting updates to that copy, in order, following the line-ending notes in the [baseline](../../supabase/baseline/README.md). A blind `db push` will not work. This is the rehearsal.
-- Check existing restaurants, sign-in, menus and photos on the copy. Delete it only after gate 2 passes.
+Done on 1 January 2027, without a backup by founder decision (nothing on production today is worth keeping). Production was compared read-only with the code: its structure matches exactly, apart from the old `menu-assets` file area. All 66 updates then applied in order to a local copy with production's exact functions, similar made-up data and its permission defaults, and ended in the tested structure. Nothing was removed from restaurants, dishes, models or promotions.
 
-Pass: the restore opens and all 66 apply without a manual repair. If not, fix and repeat; production is not touched.
+Eight of the 66 need Windows line endings; with plain endings the run stops partway. Follow the [baseline](../../supabase/baseline/README.md); a blind `db push` will not work.
+
+Not covered: Supabase's own services were simplified, and the run did not use production's real rows.
+
+The [release command](PRODUCTION_UPDATE.md) applies all 66 as one change, all or none, and has a trial that undoes itself.
+
+The trial passed on production on 1 January 2027 and was undone. Repeat it if any update file changes before the release.
 
 ## Gate 4: production settings
 
@@ -69,6 +72,7 @@ Each is an **Approval**; the founder enters secrets directly, never in chat or G
 - Confirm the server's trusted visitor-address setting and its secret of at least 32 characters.
 - Sentry project and `VITE_SENTRY_DSN`, so crashes are reported.
 - One named operator account with two-step sign-in.
+- Use Supabase's newer publishable key in the website build; the older `anon` key is being retired in early 2027.
 - Set the minimum password length to 10 in Supabase sign-in settings, to match the app.
 - Privacy page: founder-approved text with a working contact address. Ask a lawyer to read it.
 - An outside uptime check on `daavaro.com` that alerts the founder.
@@ -79,16 +83,18 @@ Pass: a new owner outside the team can confirm an email, sign in and reset a pas
 
 One **Approval** naming the exact commit, in a quiet hour with the restaurant closed:
 
-1. Take a fresh backup; record what is live now.
-2. Apply the 66 updates in the rehearsed order; stop at the first failure.
+1. Record what is live now. The release command checks the structure itself.
+2. Apply the 66 updates with the [release command](PRODUCTION_UPDATE.md): all or none.
 3. Deploy the matching server functions, then the website on `daavaro.com`. Update or redirect the old addresses in the same window.
 4. Check that `/release.json` shows the approved commit and that the security headers arrive. Open every 3D dish once. Check the old demo menu, owner sign-in, one test order from scan to closed visit, and that one restaurant cannot open another's data.
 5. **Approval:** load the [sample menu](../sample-menu/menu.json) into the production demo restaurant, so there is a full menu to show. Real restaurants are not touched.
 6. Remove leftover test functions and any old waiter logins.
 
-Stop and do not open if a check fails. The old website may not work with the updated database, so recovery is a fix forward or the fresh backup, not simply the old site.
+Stop and do not open if a check fails. The old website may not work with the updated database, and there is no backup, so after the updates are saved the only recovery is a fix forward. If that fails, build a new project from the code; restaurants, accounts and uploaded files there now would be lost.
 
 ## Gate 6: first restaurant
+
+Start only after gate 2 has passed.
 
 - Operator creates the package agreement; owner adds and approves the full menu.
 - Print QR codes for a few tables first and scan every one.

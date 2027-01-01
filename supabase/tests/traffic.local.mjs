@@ -12,6 +12,8 @@ try{
  await db.exec('reset role;set role authenticated');await assert.rejects(()=>call('open_traffic_session',['a',crypto.randomUUID(),ip]),e=>e.code==='42501');
  await db.exec('reset role;set role service_role');const client=crypto.randomUUID();const session=await call('open_traffic_session',['a',client,ip]);assert.equal(session.status,'allowed');
  assert.equal((await call('open_traffic_session',['a',client,ip])).session_token,session.session_token);
+ // The limit counts per clock minute, so the events below must not straddle two minutes.
+ const left=60_000-Date.now()%60_000;if(left<15_000)await new Promise(done=>setTimeout(done,left+100));
  const event=crypto.randomUUID();const args=['a',session.session_token,ip,event,'item_view','4',I];
  assert.equal((await call('record_traffic_event',args)).status,'recorded');assert.equal((await call('record_traffic_event',args)).status,'duplicate');
  assert.equal((await call('record_traffic_event',[...args.slice(0,4),'ar_start','4',I])).status,'invalid');
