@@ -1,5 +1,7 @@
 # Current verified environments — PR46 release
 
+1 January 2027: the staging Supabase project is paused (restorable for one year). Staging entries below are historical.
+
 Verified 2026-11-17T23:52:08.868Z. This block supersedes historical identities below.
 
 | Environment | Actual state |

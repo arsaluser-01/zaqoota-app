@@ -1,3 +1,7 @@
+## 1 January 2027 · Staging paused
+
+Next action: with founder approval, take a fresh production backup, then restore it into a temporary free project and rehearse the 66 updates ([plan](LAUNCH_PLAN.md), gate 3).
+
 ## 1 January 2027 · Security, privacy, fonts, photos and wording
 
 Next action: founder approves the privacy text and gives its contact address; then review and merge `fix/faster-clearer-menus`, which contains both branches. After that, decide on pausing staging and continue the [launch plan](LAUNCH_PLAN.md) at gate 3. Browser tests on every pull request wait until after launch.

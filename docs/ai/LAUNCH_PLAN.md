@@ -24,7 +24,7 @@ Written 31 December 2026. A plan, not permission: every step marked **Approval**
 1. **Web address.** Decided: `daavaro.com`. `davaro.com` (one "a" fewer) is an unrelated 2006 registration; never print it.
 2. **Hosting.** Decided: Hostinger for the website, domain, DNS and mailbox; Cloudflare is no longer used for the new site. DNS is still on Cloudflare today, so its records move to Hostinger first (gate 4). Keep the old Vercel address working for QR codes already handed out.
 3. **Email.** Decided: Resend, connected to Supabase sign-in. The Hostinger mailbox stays for reading and replying.
-4. **Staging.** Decided: retired. Checked 31 December: its structure and AI import function are fully in `main`, and its three real 3D files are already on production. Only sample menus and pictures remain. Pause it, do not delete it; pausing frees the slot for the rehearsal copy.
+4. **Staging.** Decided: retired. Checked 31 December: its structure and AI import function are fully in `main`, and its three real 3D files are already on production. Only sample menus and pictures remain. Paused on 1 January 2027, not deleted; it can be restored for one year. The slot is free for the rehearsal copy.
 5. **Supabase plan.** Decided: stay on Free for now. Backups are taken by hand: before the release and after each service day, database and uploaded files. Free allows 5 GB of downloads a month and the largest 3D file is 43 MB, so launch without 3D or with small models only. Upgrade for a second restaurant, wider 3D use, or when losing a day of orders is unacceptable.
 6. **Restaurant.** Open: name, manager, owner, table count, approved menu and prices, tax rule, support contact.
 
@@ -51,7 +51,7 @@ Pass: no lost, doubled or wrongly priced order, and no wrong total.
 ## Gate 3: backup and rehearsal together
 
 - **Approval:** take a fresh production backup by hand, including uploaded files.
-- **Approval:** pause staging and restore the backup into a temporary free project. This is the restore test. It holds real login records, so delete it after gate 2.
+- **Approval:** restore the backup into a temporary free project. This is the restore test. It holds real login records, so delete it after gate 2.
 - Apply the 66 waiting updates to that copy, in order, following the line-ending notes in the [baseline](../../supabase/baseline/README.md). A blind `db push` will not work. This is the rehearsal.
 - Check existing restaurants, sign-in, menus and photos on the copy. Delete it only after gate 2 passes.
 
