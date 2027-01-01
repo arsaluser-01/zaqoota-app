@@ -11,9 +11,8 @@ Needs founder approval each time. It only reads from production. Never paste the
 ## Before you start
 
 1. Choose a quiet time. Nobody should edit menus or upload photos while it runs; if files change, the tool stops and you start again.
-2. In Supabase, open the `zaqoota-storage` project, choose **Connect**, then **Session pooler**, and copy only the host (it ends with `.pooler.supabase.com`).
-3. Have the database password ready. If you do not know it, stop and ask; do not reset it without checking what else uses it.
-4. Under **Settings > API Keys**, create a secret key named `backup`. Delete it after the release.
+2. Have the database password ready. If you do not know it, stop and ask; do not reset it without checking what else uses it.
+3. Under **Settings > API Keys**, create a secret key named `backup`. Delete it after the release.
 
 ## Run it
 
@@ -23,7 +22,7 @@ From the project folder, in PowerShell:
 powershell -ExecutionPolicy Bypass -File scripts\backup\backup-production.ps1
 ```
 
-It asks for the host, the password and the secret key. The last two stay hidden. When it finishes it prints a summary with `opened_and_checked: true`. Anything else is not a backup.
+It asks for the password and the secret key; both stay hidden. When it finishes it prints a summary with `opened_and_checked: true`. Anything else is not a backup.
 
 ## Afterwards
 

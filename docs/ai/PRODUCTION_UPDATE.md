@@ -8,8 +8,7 @@ It stops without changing anything if production's structure or update history i
 
 1. Use the approved commit, with no uncommitted changes in `supabase`.
 2. Choose a quiet time. Menus may not open while it runs, for up to a few minutes, in the trial too.
-3. In Supabase, open `zaqoota-storage`, choose **Connect**, then **Session pooler**, and copy only the host.
-4. Have the database password ready. If it is unknown, check what else uses it before resetting it.
+3. Have the database password ready. If it is unknown, check what else uses it before resetting it.
 
 ## Trial
 

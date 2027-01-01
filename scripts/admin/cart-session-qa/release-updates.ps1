@@ -12,7 +12,7 @@ if (-not (Test-Path (Join-Path $PSScriptRoot 'node_modules\@electric-sql\pglite'
 $settings = @{
   ZAQOOTA_SOURCE_PROJECT_REF = $project
   ZAQOOTA_PSQL = $psql
-  PGHOST = (Read-Host 'Session pooler host (ends with .pooler.supabase.com)').Trim()
+  PGHOST = 'aws-0-ap-northeast-2.pooler.supabase.com'
   PGPORT = '5432'
   PGDATABASE = 'postgres'
   PGUSER = "postgres.$project"
