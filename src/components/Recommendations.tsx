@@ -42,7 +42,7 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
     });
   }
 
-  return <section aria-labelledby={label} className="min-w-0 space-y-2 rounded-2xl border border-[#C5A059]/40 p-3">
+  return <section aria-labelledby={label} className="min-w-0 space-y-2 rounded-2xl border border-brass/40 p-3">
     <h3 id={label} ref={heading} tabIndex={-1} className="font-bold">{title}</h3>
     <ul className="space-y-2">
       {suggestions.map(suggestion => {
@@ -52,11 +52,11 @@ export function Recommendations({ title, suggestions, onAdd, onUpdate, onChooseU
             <p className="text-xs font-semibold">Upgrade to a meal</p>
             <p className="break-words font-semibold">{quote.name}</p>
             <p className="text-sm">{formatPrice(quote.price)} · Save {formatPrice(quote.savings)}</p>
-            {quote.contents?.length ? <ul className="space-y-0.5 text-xs text-[#636D64] dark:text-[#9BA69C]">{quote.contents.map((part, index) => <li key={`${part.id}-${index}`}>{part.quantity} × {part.name}</li>)}</ul> : null}
+            {quote.contents?.length ? <ul className="space-y-0.5 text-xs text-ink-muted dark:text-cream-muted">{quote.contents.map((part, index) => <li key={`${part.id}-${index}`}>{part.quantity} × {part.name}</li>)}</ul> : null}
             {onChooseUpgrade && <><p className="text-xs">{upgradeMode === 'replace'
               ? 'Your matching loose items will be replaced with this bundle. Review the updated total before ordering.'
               : 'Add this bundle as one item, then review the updated total before ordering.'}</p><button type="button" onClick={event => chooseUpgrade(quote.id, event.currentTarget)}
-              className="min-h-11 w-full rounded-lg bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">{upgradeMode === 'replace' ? 'Replace matching items' : 'Add meal bundle'}</button></>}
+              className="min-h-11 w-full rounded-lg bg-olive-deep px-3 text-sm font-bold text-white dark:bg-brass dark:text-night-base">{upgradeMode === 'replace' ? 'Replace matching items' : 'Add meal bundle'}</button></>}
           </li>;
         }
         const item = suggestion.item;

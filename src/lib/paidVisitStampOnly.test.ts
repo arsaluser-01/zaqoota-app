@@ -19,7 +19,6 @@ describe('paid-visit-only loyalty release contract', () => {
     expect(operator).not.toContain('This is a stamp code. In Live Tickets → Table-wise');
     expect(read('../components/service/StaffVisitBill.tsx')).not.toContain('foodlantern_staff_visit_award');
     expect(operator).not.toMatch(/Unique receipt or order reference|Confirmed purchase total|Confirm stamp/);
-    expect(client).toContain("action: 'check' | 'redeem'");
-    expect(client).toContain('p_purchase_reference: null, p_purchase_minor: null');
+    expect(client).not.toContain('loyalty_operate');
   });
 });

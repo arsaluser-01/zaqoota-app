@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '@google/model-viewer';
 import { readPilotPreview } from '../lib/pilotPreview';
 import { createArLaunchGuard } from '../lib/arLaunchGuard';

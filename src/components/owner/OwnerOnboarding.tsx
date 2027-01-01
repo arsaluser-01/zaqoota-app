@@ -92,17 +92,17 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col transition-colors">
+    <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream flex flex-col transition-colors">
       {/* Top Header */}
-      <header className="bg-[#FAF8F5] dark:bg-[#131714] border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 py-3 shadow-xs">
+      <header className="bg-paper-base dark:bg-night-base border-b border-paper-border dark:border-night-border px-4 py-3 shadow-xs">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <DaavaroMark className="size-9" />
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#9E7B35] dark:text-[#C5A059] block leading-none">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-brass-deep dark:text-brass block leading-none">
                 Owner Portal
               </span>
-              <h1 className="text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+              <h1 className="text-sm font-extrabold text-ink dark:text-cream font-heading">
                 Restaurant Setup
               </h1>
             </div>
@@ -110,7 +110,7 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
 
           <div className="flex items-center gap-2 sm:gap-3">
             {userEmail && (
-              <span className="text-xs text-[#636D64] dark:text-[#9BA69C] hidden sm:inline truncate max-w-[200px]">
+              <span className="text-xs text-ink-muted dark:text-cream-muted hidden sm:inline truncate max-w-[200px]">
                 {userEmail}
               </span>
             )}
@@ -128,16 +128,16 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 max-w-xl mx-auto w-full px-4 py-8 flex flex-col justify-center">
-        <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 transition-colors">
+        <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-6 sm:p-8 shadow-xs space-y-6 transition-colors">
           {/* Welcome heading */}
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 rounded-2xl bg-[#283618]/10 dark:bg-[#C5A059]/10 text-[#283618] dark:text-[#C5A059] flex items-center justify-center mx-auto shadow-xs">
+            <div className="w-14 h-14 rounded-2xl bg-olive-deep/10 dark:bg-brass/10 text-olive-deep dark:text-brass flex items-center justify-center mx-auto shadow-xs">
               <Store className="w-7 h-7" />
             </div>
-            <h2 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+            <h2 className="text-2xl font-extrabold text-ink dark:text-cream font-heading">
               Create Your Restaurant
             </h2>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-sm mx-auto leading-relaxed">
+            <p className="text-xs text-ink-muted dark:text-cream-muted max-w-sm mx-auto leading-relaxed">
               Set up your restaurant profile to start organizing your menu, setting availability, and preparing 3D Augmented Reality dish models.
             </p>
           </div>
@@ -154,7 +154,7 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
             <div>
               <label
                 htmlFor="onboarding-restaurant-name"
-                className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-ink dark:text-cream mb-1"
               >
                 Restaurant Name *
               </label>
@@ -166,19 +166,19 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
                 placeholder="e.g. Bella Vista Kitchen"
                 value={name}
                 onChange={handleNameChange}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-sm text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass"
               />
             </div>
 
             <div>
               <label
                 htmlFor="onboarding-restaurant-slug"
-                className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-ink dark:text-cream mb-1"
               >
                 Restaurant Slug *
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[#636D64] dark:text-[#9BA69C]">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-muted dark:text-cream-muted">
                   <Globe className="w-3.5 h-3.5" />
                 </div>
                 <input
@@ -189,19 +189,19 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
                   placeholder="bella-vista-kitchen"
                   value={slug}
                   onChange={handleSlugChange}
-                  className="w-full min-h-[44px] pl-9 pr-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm font-mono text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                  className="w-full min-h-[44px] pl-9 pr-3.5 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-sm font-mono text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass"
                 />
               </div>
-              <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-1">
+              <p className="text-[11px] text-ink-muted dark:text-cream-muted mt-1">
                 Unique identifier for web links (lowercase letters, numbers, and hyphens).
               </p>
             </div>
 
             {/* Unpublished Notice */}
-            <div className="bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-[11px] text-[#636D64] dark:text-[#9BA69C] leading-relaxed">
-              <ShieldCheck className="w-4 h-4 text-[#283618] dark:text-[#C5A059] shrink-0 mt-0.5" />
+            <div className="bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border rounded-2xl p-3.5 flex items-start gap-2.5 text-[11px] text-ink-muted dark:text-cream-muted leading-relaxed">
+              <ShieldCheck className="w-4 h-4 text-olive-deep dark:text-brass shrink-0 mt-0.5" />
               <p>
-                Your new restaurant menu is kept in an <strong className="text-[#1C2520] dark:text-[#F5F2EB]">unpublished state</strong> initially. Empty menus are never exposed publicly until you add your categories and dishes.
+                Your new restaurant menu is kept in an <strong className="text-ink dark:text-cream">unpublished state</strong> initially. Empty menus are never exposed publicly until you add your categories and dishes.
               </p>
             </div>
 
@@ -210,14 +210,14 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
               <button
                 type="submit"
                 disabled={loading || !name.trim() || !slug.trim()}
-                className="w-full min-h-[48px] bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] active:scale-[0.99] text-[#FAF8F5] dark:text-[#131714] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
+                className="w-full min-h-[48px] bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] active:scale-[0.99] text-paper-base dark:text-night-base font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
               >
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>Create Restaurant &amp; Open Dashboard</span>
-                    <ArrowRight className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
+                    <ArrowRight className="w-4 h-4 text-brass dark:text-night-base" />
                   </>
                 )}
               </button>
@@ -225,11 +225,11 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
           </form>
 
           {/* Secondary Actions */}
-          <div className="pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+          <div className="pt-4 border-t border-paper-border dark:border-night-border flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
             <button
               onClick={handleRefreshClick}
               disabled={checking}
-              className="text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="text-ink-muted hover:text-ink dark:text-cream-muted dark:hover:text-cream font-semibold flex items-center gap-1.5 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${checking ? 'animate-spin' : ''}`} />
               <span>Already assigned? Check access</span>
@@ -239,7 +239,7 @@ export const OwnerOnboarding: React.FC<OwnerOnboardingProps> = ({
               href="/m/demo?t=4"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[#283618] dark:text-[#C5A059] font-semibold flex items-center gap-1 cursor-pointer"
+              className="text-olive-deep dark:text-brass font-semibold flex items-center gap-1 cursor-pointer"
             >
               <span>Explore Demo Customer Menu</span>
               <ExternalLink className="w-3 h-3" />

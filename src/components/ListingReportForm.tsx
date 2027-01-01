@@ -30,7 +30,7 @@ export function ListingReportForm({client, code, itemId}: {
       <form className="space-y-2 text-sm" onSubmit={submit}>
         <p>Send a private report to Daavaro for human review. This won’t automatically hide the item.</p>
         <label className="block">Reason for reporting
-          <select className="mt-1 block min-h-11 rounded border border-[#C5A059] bg-transparent px-2" required disabled={busy} value={category} onChange={e=>{const v=e.target.value;setCategory(isListingReportCategory(v)?v:'');}}>
+          <select className="mt-1 block min-h-11 rounded border border-brass bg-transparent px-2" required disabled={busy} value={category} onChange={e=>{const v=e.target.value;setCategory(isListingReportCategory(v)?v:'');}}>
             <option value="">Choose a reason</option>
             {Object.entries(listingReportCategories).map(([key,label])=><option key={key} value={key}>{label}</option>)}
           </select>

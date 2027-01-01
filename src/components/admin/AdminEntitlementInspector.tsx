@@ -1,8 +1,9 @@
 import { useId, useRef, useState } from 'react';
 import { capacityComparison, entitlementBasis, entitlementGateInventory, type PreviewPlan } from '../../lib/adminEntitlementInspector';
+import { PAKISTAN_TIME_ZONE } from '../../lib/pakistanTime';
 
 const pakistanTime = new Intl.DateTimeFormat('en-PK', {
-  timeZone:'Asia/Karachi', dateStyle:'medium', timeStyle:'short',
+  timeZone:PAKISTAN_TIME_ZONE, dateStyle:'medium', timeStyle:'short',
 });
 export default function AdminEntitlementInspector({ effective, subscription, dishes, plans }: {
   effective: unknown; subscription: unknown; dishes: unknown; plans: readonly PreviewPlan[];

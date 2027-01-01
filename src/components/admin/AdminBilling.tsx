@@ -14,28 +14,17 @@ import {
   submitOperatorRequest,
   OperatorCommand,
 } from '../../lib/operatorBilling';
+import { pakistanDate, pakistanDay } from '../../lib/pakistanTime';
 const panel =
-  'rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-white dark:bg-[#1A201B] p-5';
+  'rounded-2xl border border-paper-border dark:border-night-border bg-white dark:bg-night-panel p-5';
 const input =
-  'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
+  'w-full min-h-11 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle px-3 py-2';
 const button =
-  'min-h-11 rounded-xl bg-[#283618] px-4 py-2 font-semibold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]';
+  'min-h-11 rounded-xl bg-olive-deep px-4 py-2 font-semibold text-white disabled:opacity-50 dark:bg-brass dark:text-night-base';
 const date = (s: string | null) =>
   s
-    ? new Date(s).toLocaleDateString('en-PK', {
-        timeZone: 'Asia/Karachi',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric',
-      })
+    ? pakistanDate(s, { year: 'numeric', month: 'short', day: 'numeric' })
     : '—';
-const today = () =>
-  new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Karachi',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date());
 type Action =
   | 'package'
   | 'charge'
@@ -80,7 +69,7 @@ export default function AdminBilling({
     [reason, setReason] = useState(''),
     [confirmed, setConfirmed] = useState(false);
   const [plan, setPlan] = useState(''),
-    [start, setStart] = useState(today()),
+    [start, setStart] = useState(pakistanDay()),
     [dishLimit, setDishLimit] = useState(''),
     [arLimit, setArLimit] = useState('');
   const [analyticsAssignment,setAnalyticsAssignment]=useState<{key:string;catalog:PublishedAnalyticsVersion[];preview:AnalyticsAssignmentPreview|null;status:'loading'|'ready'|'error';error?:string}>({key:'',catalog:[],preview:null,status:'loading'});
@@ -112,7 +101,7 @@ export default function AdminBilling({
     [model, setModel] = useState('');
   const [method, setMethod] = useState('bank_transfer'),
     [reference, setReference] = useState(''),
-    [received, setReceived] = useState(today());
+    [received, setReceived] = useState(pakistanDay());
   const actionHeading = useRef<HTMLHeadingElement>(null);
   const actionOpener = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -200,10 +189,8 @@ export default function AdminBilling({
     setPlan(plans.some((p) => p.id === currentPlan) ? currentPlan : '');
     setStart(
       data.subscription?.starts_at
-        ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(
-            new Date(data.subscription.starts_at),
-          )
-        : today(),
+        ? pakistanDay(data.subscription.starts_at)
+        : pakistanDay(),
     );
     setDishLimit(data.subscription?.custom_dish_limit?.toString() ?? '');
     setArLimit(data.subscription?.custom_ar_limit?.toString() ?? '');
@@ -216,7 +203,7 @@ export default function AdminBilling({
     setAr(data.dishes.filter((d: any) => d.ar_enabled).map((d: any) => d.id));
     setAmount('');
     setReference('');
-    setReceived(today());
+    setReceived(pakistanDay());
     setKind('subscription');
     setMonths('1');
     setDescription(subscriptionChargeLabel(data.subscription));
@@ -310,6 +297,7 @@ export default function AdminBilling({
     }
   }
   const selectedPlan = plans.find((p) => p.id === plan);
+  const assignedPlan = plans.find((p) => p.id === data?.subscription?.plan_version_id);
   const selectedCharge = data?.charges.find((c: any) => c.id === target);
   const intendedChargeId = action === 'verify'
     ? data?.payments.find((payment: any) => payment.id === target)?.intended_charge_id
@@ -399,7 +387,7 @@ export default function AdminBilling({
         </p>
       )}
       {notice && (
-        <p role="status" className="rounded-xl border border-[#C5A059] p-4">
+        <p role="status" className="rounded-xl border border-brass p-4">
           {notice}
         </p>
       )}
@@ -434,7 +422,7 @@ export default function AdminBilling({
             id={'detail-tab-' + index}
             aria-controls={'billing-panel-' + index}
             disabled={!!action || busy}
-            className="min-h-11 rounded-xl border border-[#C5A059]/40 px-4 text-sm"
+            className="min-h-11 rounded-xl border border-brass/40 px-4 text-sm"
             onClick={() => setTab(index)}
             onKeyDown={(event) => {
               if (action || busy) return;
@@ -489,7 +477,7 @@ export default function AdminBilling({
           paidThrough={date(data.subscription?.paid_until)}
         />
         {(subscriptionStatus === 'expired' || subscriptionStatus === 'unassigned' || subscriptionStatus === 'pending' || subscriptionStatus === 'suspended') && (
-          <div className="mt-4 space-y-2 rounded-xl border border-[#C5A059]/60 p-3 text-sm">
+          <div className="mt-4 space-y-2 rounded-xl border border-brass/60 p-3 text-sm">
             <h4 className="font-bold">What to do next</h4>
             {subscriptionStatus === 'unassigned' ? (
               <p>{legacyAccess
@@ -514,7 +502,7 @@ export default function AdminBilling({
             {(['ar_only', 'full', 'restore'] as const).filter(scope => scope === 'restore' ? suspended : scope !== data.subscription.suspension_scope).map((scope) => (
               <button
                 key={scope}
-                className="min-h-11 rounded-xl border border-[#C5A059] px-4 disabled:opacity-50"
+                className="min-h-11 rounded-xl border border-brass px-4 disabled:opacity-50"
                 disabled={!writesReady || busy || !!action}
                 onClick={() => open(scope)}
               >
@@ -571,7 +559,7 @@ export default function AdminBilling({
 
                   {!analyticsReady&&<p role="status" className="text-sm">{analyticsAssignment.status==='error'?'Analytics version check failed. Package assignment is paused.':'Checking explicit Analytics package versions…'} {analyticsAssignment.status==='error'&&<button type="button" className="underline" onClick={()=>setAnalyticsRetry(x=>x+1)}>Retry preview</button>}</p>}
                   {currentExplicit&&!explicitTarget&&<p role="alert" className="text-sm font-semibold">This restaurant has an explicit Analytics package. Select another explicit published version; an old legacy version cannot silently replace it.</p>}
-                  {analyticsPreview&&<div className="rounded-xl border border-[#C5A059]/50 p-3 text-sm space-y-1">
+                  {analyticsPreview&&<div className="rounded-xl border border-brass/50 p-3 text-sm space-y-1">
                     <p className="font-bold">Explicit Analytics assignment preview</p>
                     <p>Current assigned: {analyticsLevelLabel(analyticsPreview.current_assigned_level)} · Current effective: {analyticsLevelLabel(analyticsPreview.current_effective_level)}</p>
                     <p>New assigned level: <strong>{analyticsLevelLabel(analyticsPreview.level)}</strong></p>
@@ -614,7 +602,7 @@ export default function AdminBilling({
                       />
                     </label>
                   </div>
-                  {legacyAccess && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                  {legacyAccess && <p role="note" className="rounded-lg border border-brass/60 p-3 text-sm font-semibold">
                     Assigning this agreement can turn off existing guest access until a paid term starts.
                   </p>}
                   <p className="text-sm">{packageChangePreview(data.subscription, plan, Date.now())}</p>
@@ -736,8 +724,10 @@ export default function AdminBilling({
                           ))}
                       </select>
                       <span className="text-sm">
-                        Server requires an approved model. Standard production
-                        is Rs 3,000 at current package versions.
+                        Server requires an approved model.{' '}
+                        {assignedPlan
+                          ? `Standard production is ${operatorMoney(assignedPlan.standard_model_price_paisa)} on this restaurant’s package.`
+                          : 'The server charges the price on this restaurant’s package.'}
                       </span>
                     </label>
                   )}
@@ -762,7 +752,7 @@ export default function AdminBilling({
               )}
               {action === 'payment' && (
                 <>
-                  {isPastTerm(selectedCharge) && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                  {isPastTerm(selectedCharge) && <p role="note" className="rounded-lg border border-brass/60 p-3 text-sm font-semibold">
                     This charge covers a past term. Recording or verifying its payment may leave current access expired. Review the dates and ledger before proceeding.
                   </p>}
                   <p>
@@ -831,7 +821,7 @@ export default function AdminBilling({
               )}
               {action === 'verify' && (
                 <>
-                  {isPastTerm(intendedCharge) && <p role="note" className="rounded-lg border border-[#C5A059]/60 p-3 text-sm font-semibold">
+                  {isPastTerm(intendedCharge) && <p role="note" className="rounded-lg border border-brass/60 p-3 text-sm font-semibold">
                     This receipt is for a past subscription term. Verifying it may leave current access expired.
                   </p>}
                   <p>
@@ -867,7 +857,7 @@ export default function AdminBilling({
               {['package', 'full', 'ar_only', 'restore', 'void'].includes(
                 action,
               ) && (
-                <label className="flex gap-3 rounded-xl border border-[#C5A059]/50 p-3 text-sm">
+                <label className="flex gap-3 rounded-xl border border-brass/50 p-3 text-sm">
                   <input
                     type="checkbox"
                     required
@@ -951,7 +941,7 @@ export default function AdminBilling({
         {!data.charges.length ? (
           <p className="mt-4">No charges recorded.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+          <ul className="mt-3 divide-y divide-paper-border dark:divide-night-border">
             {[...data.charges].sort((a, b) => Number(isPastTerm(b)) - Number(isPastTerm(a))
               || Number(openTermCharge(b)) - Number(openTermCharge(a))).map((c: any) => (
               <li
@@ -1020,7 +1010,7 @@ export default function AdminBilling({
         {!data.payments.length ? (
           <p className="mt-4">No receipts recorded.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+          <ul className="mt-3 divide-y divide-paper-border dark:divide-night-border">
             {[...data.payments].sort((a, b) => Number(b.status === 'recorded') - Number(a.status === 'recorded')).map((p: any) => (
               <li
                 key={p.id}
@@ -1076,7 +1066,7 @@ export default function AdminBilling({
           {data.audit.map((a: any) => (
             <li
               key={a.id}
-              className="break-words border-b border-[#E6E2D8] py-2 text-sm dark:border-[#2F3B32]"
+              className="break-words border-b border-paper-border py-2 text-sm dark:border-night-border"
             >
               <p>
                 {a.action} · {a.relation} · {date(a.created_at)}

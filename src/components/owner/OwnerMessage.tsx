@@ -1,4 +1,3 @@
-import React from 'react';
 const technicalTerms = /supabase|\bbuckets?\b|\bdatabase\b|\bRPC\b|\brecords?\b|\btransactional\b/i;
 export function ownerProgress(message: string | null): string {
   return !message ? 'Saving dish and media…' : technicalTerms.test(message) ? 'Saving dish and media…' : message;

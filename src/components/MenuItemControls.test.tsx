@@ -1,4 +1,3 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { MenuItemCard } from './MenuItemCard';
@@ -7,20 +6,20 @@ vi.mock('../lib/supabase', () => ({ getPosterUrl: (value: string | null) => valu
 const item = { id: 'dish', category_id: 'category', name: 'Long dish name with a large family portion', price: 12500, description: '', poster_path: null, glb_path: null, usdz_path: null };
 for (const Card of [MenuItemCard, MenuItemGridCard]) describe(Card.name, () => {
   it('uses a neutral illustration only when a photo is not configured', () => {
-    const noPhoto = renderToStaticMarkup(<Card item={item} currency="PKR" onClick={() => {}} />);
+    const noPhoto = renderToStaticMarkup(<Card item={item} onClick={() => {}} />);
     expect(noPhoto).toContain('data-photo-placeholder');
     expect(noPhoto).not.toContain('<img');
-    const poster = renderToStaticMarkup(<Card item={{ ...item, poster_path: 'https://example.invalid/dish.jpg' }} currency="PKR" onClick={() => {}} />);
+    const poster = renderToStaticMarkup(<Card item={{ ...item, poster_path: 'https://example.invalid/dish.jpg' }} onClick={() => {}} />);
     expect(poster).toContain('src="https://example.invalid/dish.jpg"');
     expect(poster).not.toContain('data-photo-placeholder');
   });
   it('exposes a separate accessible favorite toggle when enabled', () => {
-    const html = renderToStaticMarkup(<Card item={item} currency="PKR" onClick={() => {}} isFavorite onToggleFavorite={() => {}} />);
+    const html = renderToStaticMarkup(<Card item={item} onClick={() => {}} isFavorite onToggleFavorite={() => {}} />);
     expect(html).toContain('aria-pressed="true"');
     expect(html).toContain('Remove '+item.name+' from favorites');
   });
   for (const quantity of [0, 1, 12]) it('keeps native details and quantity buttons as siblings at quantity ' + quantity, () => {
-    const html = renderToStaticMarkup(<Card item={item} currency="PKR" quantity={quantity} onClick={() => {}} onAddToCart={() => {}} onUpdateQuantity={() => {}} onToggleFavorite={() => {}} />);
+    const html = renderToStaticMarkup(<Card item={item} quantity={quantity} onClick={() => {}} onAddToCart={() => {}} onUpdateQuantity={() => {}} onToggleFavorite={() => {}} />);
     expect(html).toContain('<article');
     expect(html).not.toContain('role="button"');
     expect(html).toContain('View details for '+item.name);

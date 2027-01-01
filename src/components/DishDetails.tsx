@@ -843,13 +843,13 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
   return (
     <div className="max-h-[calc(100dvh-2rem)] flex flex-col transition-colors">
-      <header className="shrink-0 border-b border-[#E6E2D8] dark:border-[#2F3B32] px-4 sm:px-6 py-2.5">
+      <header className="shrink-0 border-b border-paper-border dark:border-night-border px-4 sm:px-6 py-2.5">
         <div className="flex items-center justify-between gap-3">
-          <span className="text-sm font-semibold text-[#283618] dark:text-[#EADCB9]">Dish details</span>
+          <span className="text-sm font-semibold text-olive-deep dark:text-brass-light">Dish details</span>
 
           <div className="flex items-center gap-2">
             {tableId && (
-              <span className="text-xs font-semibold text-[#283618] dark:text-[#EADCB9] bg-[#283618]/10 dark:bg-[#283618]/40 border border-[#C5A059]/30 px-3 py-1 rounded-full">
+              <span className="text-xs font-semibold text-olive-deep dark:text-brass-light bg-olive-deep/10 dark:bg-olive-deep/40 border border-brass/30 px-3 py-1 rounded-full">
                 Table {tableId}
               </span>
             )}
@@ -861,7 +861,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               data-dialog-close
               onClick={onClose}
               aria-label="Close dish details"
-              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] focus-visible:outline-2 focus-visible:outline-[#C5A059] cursor-pointer"
+              className="min-h-[44px] min-w-[44px] rounded-xl flex items-center justify-center text-olive-deep dark:text-brass-light hover:bg-paper-subtle dark:hover:bg-night-subtle focus-visible:outline-2 focus-visible:outline-brass cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -877,7 +877,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             ref={visualPreviewRef}
             tabIndex={-1}
             aria-label="Dish visual preview"
-            className="relative w-full aspect-square max-h-[380px] bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] overflow-hidden shadow-xs flex items-center justify-center select-none"
+            className="relative w-full aspect-square max-h-[380px] bg-paper-card dark:bg-night-panel rounded-3xl border border-paper-border dark:border-night-border overflow-hidden shadow-xs flex items-center justify-center select-none"
           >
             {/* Layer 1: Persistent 3D Model Viewer (mounted whenever has3D is true) */}
             {has3D && (
@@ -892,19 +892,19 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 aria-hidden={viewMode !== '3d'}
               >
                 {viewMode === '3d' && modelError && (
-                  <div role="alert" className="absolute inset-0 z-30 bg-[#FFFFFF] dark:bg-[#1A201B] flex flex-col items-center justify-center text-center p-6">
-                    <p className="text-sm font-semibold text-[#1C2520] dark:text-[#F5F2EB]">We couldn’t load this 3D model.</p>
-                    <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">Check your connection and try again.</p>
-                    <button type="button" onClick={handleRetryModel} className="mt-4 min-h-[44px] px-5 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] font-semibold border border-[#C5A059]/50">Try again</button>
-                    <button type="button" onClick={handleBackToPhotos} className="mt-2 min-h-[44px] px-5 rounded-xl text-[#283618] dark:text-[#EADCB9] font-semibold">Back to photos</button>
+                  <div role="alert" className="absolute inset-0 z-30 bg-paper-card dark:bg-night-panel flex flex-col items-center justify-center text-center p-6">
+                    <p className="text-sm font-semibold text-ink dark:text-cream">We couldn’t load this 3D model.</p>
+                    <p className="text-xs text-ink-muted dark:text-cream-muted mt-2">Check your connection and try again.</p>
+                    <button type="button" onClick={handleRetryModel} className="mt-4 min-h-[44px] px-5 rounded-xl bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base font-semibold border border-brass/50">Try again</button>
+                    <button type="button" onClick={handleBackToPhotos} className="mt-2 min-h-[44px] px-5 rounded-xl text-olive-deep dark:text-brass-light font-semibold">Back to photos</button>
                   </div>
                 )}
 
                 {/* Spinner: ONLY while user is viewing 3D AND model is downloading AND no error */}
                 {viewMode === '3d' && (isModelDownloading || modelDelivery.loading) && !isModelReady && !modelError && (
-                  <div className="absolute inset-0 bg-[#FFFFFF]/90 dark:bg-[#1A201B]/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
-                    <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-2" />
-                    <p className="text-xs font-semibold text-[#283618] dark:text-[#EADCB9]">Loading 3D model...</p>
+                  <div className="absolute inset-0 bg-paper-card/90 dark:bg-night-panel/90 z-20 flex flex-col items-center justify-center text-center p-4 pointer-events-none">
+                    <div className="w-8 h-8 border-3 border-brass border-t-transparent rounded-full animate-spin mb-2" />
+                    <p className="text-xs font-semibold text-olive-deep dark:text-brass-light">Loading 3D model...</p>
                   </div>
                 )}
 
@@ -936,8 +936,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   <span slot="ar-button" hidden aria-hidden="true" />
                 </model-viewer>}
 
-                <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">
-                  <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
+                <div className="absolute top-3 left-3 bg-[#182019]/85 backdrop-blur-xs text-brass-light border border-brass/40 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5 pointer-events-none z-20">
+                  <Rotate3d className="w-3.5 h-3.5 text-brass" />
                   <span>Drag to rotate</span>
                 </div>
 
@@ -945,10 +945,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 <button
                   type="button"
                   onClick={handleBackToPhotos}
-                  className="absolute top-3 right-3 bg-[#FFFFFF]/95 hover:bg-[#FFFFFF] dark:bg-[#1B211C]/95 dark:hover:bg-[#1B211C] text-[#283618] dark:text-[#EADCB9] text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 cursor-pointer transition-colors z-30 backdrop-blur-xs border border-[#E6E2D8] dark:border-[#C5A059]/40 active:scale-95"
+                  className="absolute top-3 right-3 bg-paper-card/95 hover:bg-paper-card dark:bg-night-card/95 dark:hover:bg-night-card text-olive-deep dark:text-brass-light text-xs font-bold px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-1.5 cursor-pointer transition-colors z-30 backdrop-blur-xs border border-paper-border dark:border-brass/40 active:scale-95"
                   aria-label="Back to photos"
                 >
-                  <Images className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <Images className="w-3.5 h-3.5 text-brass" />
                   <span>Back to photos</span>
                 </button>
               </div>
@@ -968,7 +968,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
               aria-hidden={viewMode !== 'photos'}
             >
               {allPhotos.length > 0 && currentPhoto ? (
-                <div className="w-full h-full relative flex items-center justify-center bg-[#F3EFEA] dark:bg-[#242D26]">
+                <div className="w-full h-full relative flex items-center justify-center bg-paper-subtle dark:bg-night-subtle">
                   <img
                     key={currentPhoto.id}
                     src={currentPhoto.url}
@@ -982,7 +982,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   {/* Top Badges: Photo Counter & Cover tag */}
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between pointer-events-none z-10">
                     {currentPhoto.isCover ? (
-                      <span className="bg-[#182019]/80 backdrop-blur-xs text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                      <span className="bg-[#182019]/80 backdrop-blur-xs text-brass-light border border-brass/40 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
                         Cover Photo
                       </span>
                     ) : (
@@ -990,8 +990,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                     )}
 
                     {allPhotos.length > 1 && (
-                      <div className="bg-[#182019]/80 backdrop-blur-xs text-[#FAF8F5] border border-[#C5A059]/40 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1.5">
-                        <Images className="w-3 h-3 text-[#C5A059]" />
+                      <div className="bg-[#182019]/80 backdrop-blur-xs text-paper-base border border-brass/40 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs flex items-center gap-1.5">
+                        <Images className="w-3 h-3 text-brass" />
                         <span>
                           {activePhotoIndex + 1} / {allPhotos.length}
                         </span>
@@ -1008,7 +1008,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                           e.stopPropagation();
                           handlePrevPhoto();
                         }}
-                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
+                        className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-paper-base/90 hover:bg-paper-card dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
                         aria-label="Previous photo"
                       >
                         <ChevronLeft className="w-5 h-5" />
@@ -1020,14 +1020,14 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                           e.stopPropagation();
                           handleNextPhoto();
                         }}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#FAF8F5]/90 hover:bg-[#FFFFFF] dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-paper-base/90 hover:bg-paper-card dark:bg-[#182019]/90 dark:hover:bg-[#182019] text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border shadow-md flex items-center justify-center transition-all opacity-85 hover:opacity-100 cursor-pointer z-10"
                         aria-label="Next photo"
                       >
                         <ChevronRight className="w-5 h-5" />
                       </button>
 
                       {/* Dots Indicator */}
-                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#182019]/70 border border-[#C5A059]/30 backdrop-blur-xs z-10 pointer-events-auto">
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#182019]/70 border border-brass/30 backdrop-blur-xs z-10 pointer-events-auto">
                         {allPhotos.map((p, idx) => (
                           <button
                             key={p.id}
@@ -1035,8 +1035,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                             onClick={() => setActivePhotoIndex(idx)}
                             className={`h-1.5 rounded-full transition-all cursor-pointer ${
                               idx === activePhotoIndex
-                                ? 'w-5 bg-[#C5A059]'
-                                : 'w-1.5 bg-[#FAF8F5]/60 hover:bg-[#FAF8F5]'
+                                ? 'w-5 bg-brass'
+                                : 'w-1.5 bg-paper-base/60 hover:bg-paper-base'
                             }`}
                             aria-label={`Go to photo ${idx + 1}`}
                           />
@@ -1059,10 +1059,10 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   onClick={modelError ? handleRetryModel : handleStart3D}
                   className={`absolute ${
                     allPhotos.length > 1 ? 'bottom-10' : 'bottom-4'
-                  } left-1/2 -translate-x-1/2 bg-[#283618] hover:bg-[#354720] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-transform active:scale-95 z-30`}
+                  } left-1/2 -translate-x-1/2 bg-olive-deep hover:bg-olive-rich text-paper-base border border-brass/60 font-bold text-xs px-4 py-2 rounded-full shadow-lg flex items-center gap-2 cursor-pointer transition-transform active:scale-95 z-30`}
                   aria-label={modelError ? 'Retry 3D model' : 'View in 3D'}
                 >
-                  <Rotate3d className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <Rotate3d className="w-3.5 h-3.5 text-brass" />
                   <span>{modelError ? 'Retry 3D model' : 'View in 3D'}</span>
                 </button>
               )}
@@ -1079,38 +1079,38 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
           {/* Dish Title & Price */}
           <div className="min-w-0">
-            <section aria-label="Dish details" className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-5 mb-5 shadow-xs transition-colors">
+            <section aria-label="Dish details" className="bg-paper-card dark:bg-night-panel rounded-2xl border border-paper-border dark:border-night-border p-5 mb-5 shadow-xs transition-colors">
               <div className="flex flex-col gap-2 mb-2">
-                <h2 id="dish-details-title" className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading leading-tight break-words">
+                <h2 id="dish-details-title" className="text-xl sm:text-2xl font-extrabold text-ink dark:text-cream font-heading leading-tight break-words">
                   <bdi {...menuTextAttributes(item.name, item.name_ur)}>{item.name}</bdi>
                 </h2>
-                <span className="text-lg sm:text-xl font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
+                <span className="text-lg sm:text-xl font-extrabold text-brass-deep dark:text-brass font-heading">
                   <DisplayOfferPrice price={Number(item.price)} offer={item.offer} /> <OfferBadge title={item.offer?.title} />
                 </span>
               </div>
 
               {item.description ? (
-                <p className="text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed mt-3">
+                <p className="text-sm text-ink-muted dark:text-cream-muted leading-relaxed mt-3">
                   <bdi {...menuTextAttributes(item.description, item.description_ur)}>{item.description}</bdi>
                 </p>
               ) : (
-                <p className="text-sm text-[#636D64] dark:text-[#9BA69C] italic mt-3">
+                <p className="text-sm text-ink-muted dark:text-cream-muted italic mt-3">
                   Freshly prepared with quality local ingredients.
                 </p>
               )}
 
               {/* Dish Specs: Portion Size & Prep Time */}
               {(item.portion_size || item.preparation_time_minutes) && (
-                <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
+                <div className="flex items-center gap-2 flex-wrap mt-3 pt-3 border-t border-paper-border dark:border-night-border">
                   {item.portion_size && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
-                      <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-paper-subtle dark:bg-night-subtle text-olive-deep dark:text-brass-light text-xs font-semibold border border-paper-border dark:border-night-border">
+                      <Utensils className="w-3.5 h-3.5 text-brass" />
                       <span>{item.portion_size}</span>
                     </div>
                   )}
                   {typeof item.preparation_time_minutes === 'number' && item.preparation_time_minutes > 0 && (
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-[#F3EFEA] dark:bg-[#242D26] text-[#283618] dark:text-[#EADCB9] text-xs font-semibold border border-[#E6E2D8] dark:border-[#2F3B32]">
-                      <Clock className="w-3.5 h-3.5 text-[#C5A059]" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-paper-subtle dark:bg-night-subtle text-olive-deep dark:text-brass-light text-xs font-semibold border border-paper-border dark:border-night-border">
+                      <Clock className="w-3.5 h-3.5 text-brass" />
                       <span>~{item.preparation_time_minutes} mins prep</span>
                     </div>
                   )}
@@ -1119,20 +1119,20 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
               {/* Ingredients list */}
               {ingredients.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-[#E6E2D8] dark:border-[#2F3B32]">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] mb-1 font-heading">
-                    <Leaf className="w-3.5 h-3.5 text-[#C5A059]" />
+                <div className="mt-3 pt-3 border-t border-paper-border dark:border-night-border">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-ink dark:text-cream mb-1 font-heading">
+                    <Leaf className="w-3.5 h-3.5 text-brass" />
                     <span>Ingredients</span>
                   </div>
-                  <ul className="list-disc pl-5 space-y-1 text-sm text-[#636D64] dark:text-[#9BA69C] leading-relaxed break-words">
+                  <ul className="list-disc pl-5 space-y-1 text-sm text-ink-muted dark:text-cream-muted leading-relaxed break-words">
                     {ingredients.map((ingredient, index) => <li key={index}>{ingredient}</li>)}
                   </ul>
                 </div>
               )}
 
               {has3D && (
-                <div className="mt-4 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] flex items-center gap-2 text-xs text-[#636D64] dark:text-[#9BA69C]">
-                  <Sparkles className="w-4 h-4 text-[#C5A059] shrink-0" />
+                <div className="mt-4 pt-4 border-t border-paper-border dark:border-night-border flex items-center gap-2 text-xs text-ink-muted dark:text-cream-muted">
+                  <Sparkles className="w-4 h-4 text-brass shrink-0" />
                   <span>{code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/Avocado/') ? 'Demo / placeholder 3D model: avocado sample. It does not represent this dish or its serving size.' : code.toLowerCase() === 'demo' && glbUrl?.includes('/Models/WaterBottle/') ? 'Demo / placeholder 3D model: water bottle sample. It does not represent this drink.' : '3D model preview only. Appearance and scale may differ from the dish served.'}</span>
                 </div>
               )}
@@ -1142,17 +1142,17 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             {onAddToCart && onUpdateCartQuantity && (
               <section
                 aria-label="Local order selection"
-                className="bg-[#FFFFFF] dark:bg-[#1A201B] rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] p-4 mb-5 shadow-xs transition-colors"
+                className="bg-paper-card dark:bg-night-panel rounded-2xl border border-paper-border dark:border-night-border p-4 mb-5 shadow-xs transition-colors"
               >
                 <div className="flex items-center justify-between mb-3">
                   <div className="flex items-center gap-2">
-                    <ShoppingBag className="w-4 h-4 text-[#C5A059]" />
-                    <span className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+                    <ShoppingBag className="w-4 h-4 text-brass" />
+                    <span className="text-xs font-bold text-ink dark:text-cream font-heading">
                       Local Order Preview
                     </span>
                   </div>
                   {isSelected && (
-                    <span className="text-[11px] font-bold text-[#283618] dark:text-[#EADCB9] bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded-full border border-[#C5A059]/40">
+                    <span className="text-[11px] font-bold text-olive-deep dark:text-brass-light bg-paper-subtle dark:bg-night-subtle px-2 py-0.5 rounded-full border border-brass/40">
                       {cartQuantity} in selection
                     </span>
                   )}
@@ -1160,24 +1160,24 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
 
                 <div className="flex items-center gap-2.5">
                   {/* Stepper */}
-                  <div className="flex items-center gap-2 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-xl px-2.5 py-1.5 shrink-0">
+                  <div className="flex items-center gap-2 bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border rounded-xl px-2.5 py-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setLocalQty((prev) => Math.max(1, prev - 1))}
                       disabled={isSelected || localQty <= 1}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-olive-deep dark:text-brass-light hover:bg-[#EAE5DC] dark:hover:bg-night-border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="w-6 text-center text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB]">
+                    <span className="w-6 text-center text-sm font-extrabold text-ink dark:text-cream">
                       {isSelected ? cartQuantity : localQty}
                     </span>
                     <button
                       type="button"
                       onClick={() => setLocalQty((prev) => prev + 1)}
                       disabled={isSelected}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center text-[#283618] dark:text-[#EADCB9] hover:bg-[#EAE5DC] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                      className="w-7 h-7 rounded-lg flex items-center justify-center text-olive-deep dark:text-brass-light hover:bg-[#EAE5DC] dark:hover:bg-night-border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -1198,7 +1198,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                       // Opening options has not added anything yet. Keep the quantity if options are dismissed.
                       if (!item.order_options?.some(group => group.is_available)) setLocalQty(1);
                     }}
-                    className="flex-1 min-h-[44px] px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
+                    className="flex-1 min-h-[44px] px-3 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-all shadow-xs active:scale-[0.99]"
                   >
                     {isSelected ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                     <span>
@@ -1210,12 +1210,12 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                 </div>
 
                 {isSelected && (
-                  <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
+                  <p className="text-[11px] text-ink-muted dark:text-cream-muted mt-2.5 text-center">
                     Cancel selection to choose a different quantity.
                   </p>
                 )}
 
-                <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-2.5 text-center">
+                <p className="text-[11px] text-ink-muted dark:text-cream-muted mt-2.5 text-center">
                   This only updates your order preview. Nothing is sent from here.
                 </p>
               </section>
@@ -1225,8 +1225,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             {recommendations && <div className="mb-4">{recommendations}</div>}
             {/* AR Notice for unsupported devices */}
             {arUnsupported && (
-              <div className="mb-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-[#636D64] dark:text-[#9BA69C]">
-                <AlertCircle className="w-4 h-4 text-[#C5A059] shrink-0 mt-0.5" />
+              <div className="mb-4 bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-ink-muted dark:text-cream-muted">
+                <AlertCircle className="w-4 h-4 text-brass shrink-0 mt-0.5" />
                 <p>
                   Augmented Reality is not supported on this device or browser. You can still view, pinch, and rotate the 3D model preview above.
                 </p>
@@ -1234,8 +1234,8 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
             )}
 
             {!has3D && (
-              <div className="mt-auto pt-2 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-4 flex items-center gap-3 text-xs text-[#636D64] dark:text-[#9BA69C]">
-                <Info className="w-5 h-5 text-[#C5A059] shrink-0" />
+              <div className="mt-auto pt-2 bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-2xl p-4 flex items-center gap-3 text-xs text-ink-muted dark:text-cream-muted">
+                <Info className="w-5 h-5 text-brass shrink-0" />
                 <span>3D preview is not available for this dish.</span>
               </div>
             )}
@@ -1249,9 +1249,9 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
         </div>
       </div>
       {has3D && (
-              <footer aria-label="Table preview action" data-dish-ar-footer className="shrink-0 border-t border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#131714] px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+              <footer aria-label="Table preview action" data-dish-ar-footer className="shrink-0 border-t border-paper-border dark:border-night-border bg-paper-base dark:bg-night-base px-4 sm:px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 {arLaunchFailed && (
-                  <div ref={arAlertRef} role="alert" aria-atomic="true" id="dish-ar-feedback" className="mb-3 rounded-xl border border-[#C5A059]/60 bg-white dark:bg-[#1A201B] p-3 text-xs leading-relaxed text-[#283618] dark:text-[#EADCB9]">
+                  <div ref={arAlertRef} role="alert" aria-atomic="true" id="dish-ar-feedback" className="mb-3 rounded-xl border border-brass/60 bg-white dark:bg-night-panel p-3 text-xs leading-relaxed text-olive-deep dark:text-brass-light">
                     <p className="font-semibold mb-1">{arAccessDenied ? 'Camera / AR permission needed' : 'AR could not open'}</p>
                     <p>{arAccessDenied ? arAccessDeniedGuidance : 'Try the table preview again. If Camera or AR was blocked, allow it in Chrome’s Site controls → Permissions. Photos and inline 3D still work.'}</p>
                     <button type="button" onClick={() => window.location.reload()} className="mt-2 min-h-[44px] underline font-semibold">
@@ -1264,7 +1264,7 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                   aria-describedby={arLaunchFailed ? 'dish-ar-feedback' : undefined}
                   onClick={modelError ? handleRetryModel : handleLaunchAr}
                   disabled={isArLaunching || modelDelivery.loading || (!modelError && !isModelReady)}
-                  className={`w-full min-h-[52px] bg-[#283618] hover:bg-[#354720] active:scale-[0.99] text-[#FAF8F5] border border-[#C5A059]/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
+                  className={`w-full min-h-[52px] bg-olive-deep hover:bg-olive-rich active:scale-[0.99] text-paper-base border border-brass/60 font-bold text-base rounded-2xl shadow-[0_4px_16px_rgba(40,54,24,0.35)] dark:shadow-[0_4px_16px_rgba(197,160,89,0.2)] flex items-center justify-center gap-2.5 transition-all ${
                     isArLaunching
                       ? 'opacity-85 cursor-wait'
                       : !isModelReady && !modelError
@@ -1276,22 +1276,22 @@ export const DishDetails: React.FC<DishDetailsProps> = ({
                     <span>Retry 3D access</span>
                   ) : isArLaunching ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-[#FAF8F5] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-5 h-5 border-2 border-paper-base border-t-transparent rounded-full animate-spin" />
                       <span>Opening Camera AR...</span>
                     </>
                   ) : !isModelReady && !modelError ? (
                     <>
-                      <div className="w-5 h-5 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+                      <div className="w-5 h-5 border-2 border-brass border-t-transparent rounded-full animate-spin" />
                       <span>Preparing 3D…</span>
                     </>
                   ) : (
                     <>
-                      <Box className="w-5 h-5 text-[#C5A059]" />
+                      <Box className="w-5 h-5 text-brass" />
                       <span>View on your table</span>
                     </>
                   )}
                 </button>
-                <p className="text-center text-xs text-[#636D64] dark:text-[#9BA69C] mt-2">
+                <p className="text-center text-xs text-ink-muted dark:text-cream-muted mt-2">
                   Preview this 3D model on your table using your phone camera
                 </p>
 

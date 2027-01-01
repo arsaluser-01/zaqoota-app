@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { writeListingHold, type ListingHoldAction, type Report, type ReportClient } from '../../lib/listingReports';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 export default function AdminListingHold({ restaurant, report, client, onRefresh, onAccessLost }: {
   restaurant:string;
@@ -41,11 +42,11 @@ export default function AdminListingHold({ restaurant, report, client, onRefresh
     {!!report.decisions?.length&&<details className="mt-1">
       <summary className="cursor-pointer">Recent moderation decisions</summary>
       <ul className="pl-3">
-        {report.decisions.map(d=><li key={d.version} className="py-1">{d.action==='hold'?'Hold placed':'Hold lifted'} · {new Date(d.created_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} PKT: {d.reason}</li>)}
+        {report.decisions.map(d=><li key={d.version} className="py-1">{d.action==='hold'?'Hold placed':'Hold lifted'} · {pakistanDateTime(d.created_at)} PKT: {d.reason}</li>)}
       </ul>
     </details>}
     {report.listing_exists && client && !editing && <button type="button" className="min-h-11 underline" onClick={()=>setEditing(true)}>{actionLabel}</button>}
-    {editing && <form onSubmit={event=>void submit(event)} className="mt-2 rounded-xl border border-[#C5A059]/40 p-3">
+    {editing && <form onSubmit={event=>void submit(event)} className="mt-2 rounded-xl border border-brass/40 p-3">
       <p>{held?'Lifting the hold lets the restaurant republish this item. It does not republish it automatically.':'This hides only this listing from diners and stops new orders for it. Existing orders are not changed.'}</p>
       <label className="mt-2 block">Decision reason (8–500 characters)
         <textarea className="block w-full rounded border bg-transparent p-2" required minLength={8} maxLength={500} value={reason} disabled={state!=='ready'} onChange={event=>setReason(event.target.value)}/>

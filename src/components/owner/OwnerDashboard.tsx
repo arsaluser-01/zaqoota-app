@@ -94,7 +94,7 @@ import {
   Utensils,
 } from 'lucide-react';
 
-const categoryDishAction = 'min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#283618] dark:text-[#C5A059] hover:bg-[#283618]/10 dark:hover:bg-[#C5A059]/10 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]';
+const categoryDishAction = 'min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-olive-deep dark:text-brass hover:bg-olive-deep/10 dark:hover:bg-brass/10 bg-paper-subtle dark:bg-night-subtle sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass';
 
 interface OwnerDashboardProps {
   onLogout: () => void;
@@ -673,8 +673,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   // 1. Initial Account Loading State
   if (loadingInitial) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
-        <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
+      <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream flex flex-col items-center justify-center p-4 transition-colors">
+        <div className="w-10 h-10 border-3 border-brass border-t-transparent rounded-full animate-spin mb-3" />
         <p className="text-sm font-semibold tracking-wide">Loading owner dashboard...</p>
       </div>
     );
@@ -697,7 +697,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] pb-20 transition-colors">
+    <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream pb-20 transition-colors">
       {/* Dashboard Top Header */}
       <OwnerHeader
         userEmail={userEmail}
@@ -711,11 +711,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
       <main className="mx-auto w-full max-w-[100rem] px-3 sm:px-4 xl:px-6 pt-4 sm:pt-6 space-y-4 sm:space-y-6">
         {/* Notice Banners */}
         {actionNotice && (
-          <div className="bg-[#283618] text-[#FAF8F5] border border-[#C5A059]/40 text-xs font-medium px-4 py-3 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-fade-in">
+          <div className="bg-olive-deep text-paper-base border border-brass/40 text-xs font-medium px-4 py-3 rounded-2xl shadow-sm flex items-center justify-between gap-3 animate-fade-in">
             <span>{actionNotice}</span>
             <button
               onClick={() => setActionNotice(null)}
-              className="text-[#EADCB9] hover:text-[#FAF8F5] cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
+              className="text-brass-light hover:text-paper-base cursor-pointer p-1 min-h-[32px] min-w-[32px] flex items-center justify-center"
             >
               ✕
             </button>
@@ -741,12 +741,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         {/* Responsive Owner Layout with Sidebar Navigation */}
         <div className="flex flex-col lg:grid lg:grid-cols-[220px_minmax(0,1fr)] gap-4 xl:gap-6 items-start">
           {/* Responsive Sidebar Navigation */}
-          <aside className="w-full lg:sticky lg:top-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-3 sm:p-4 rounded-3xl shadow-xs space-y-4">
-            <div className="px-2 pt-1 pb-2 border-b border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 hidden lg:block">
-              <p className="text-[#636D64] dark:text-[#9BA69C] uppercase font-bold tracking-wider text-[10px]">
+          <aside className="w-full lg:sticky lg:top-4 bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-3 sm:p-4 rounded-3xl shadow-xs space-y-4">
+            <div className="px-2 pt-1 pb-2 border-b border-paper-border/60 dark:border-night-border/60 hidden lg:block">
+              <p className="text-ink-muted dark:text-cream-muted uppercase font-bold tracking-wider text-[10px]">
                 Active Restaurant
               </p>
-              <p className="text-sm font-extrabold text-[#1C2520] dark:text-[#F5F2EB] truncate font-heading mt-0.5">
+              <p className="text-sm font-extrabold text-ink dark:text-cream truncate font-heading mt-0.5">
                 {activeRestaurant?.name}
               </p>
               <span
@@ -763,16 +763,16 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
             <button type="button" aria-label="Scroll dashboard navigation left" aria-controls="owner-dashboard-tabs"
               aria-disabled={!ownerNavCanScrollLeft} tabIndex={ownerNavCanScrollLeft ? undefined : -1}
-              onClick={() => { if (ownerNavCanScrollLeft) ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40 lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
+              onClick={() => { if (ownerNavCanScrollLeft) ownerNavRef.current?.scrollBy({ left: -220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-paper-border bg-white text-olive-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass dark:border-night-border dark:bg-night-panel dark:text-brass-light aria-disabled:opacity-40 lg:hidden"><ChevronLeft className="h-4 w-4" aria-hidden="true" /></button>
             <nav id="owner-dashboard-tabs" ref={ownerNavRef} onScroll={updateOwnerNavScroll} aria-label="Owner dashboard navigation" className="flex min-w-0 overflow-x-auto pb-1 lg:pb-0 lg:grid lg:grid-cols-1 gap-1.5 scrollbar-none">
               <button
                 type="button"
                 onClick={() => setActiveOwnerTab('overview')}
                 aria-current={activeOwnerTab === 'overview' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'overview'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <LayoutDashboard className="w-4 h-4 shrink-0" />
@@ -781,7 +781,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
               {canManageOrdering && <button type="button" onClick={() => setActiveOwnerTab('service-monitor')}
                 aria-current={activeOwnerTab === 'service-monitor' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'service-monitor' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}>
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${activeOwnerTab === 'service-monitor' ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base' : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'}`}>
                 <Activity className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>Service Monitor</span>
               </button>}
@@ -790,7 +790,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('analytics')}
                 aria-current={activeOwnerTab === 'analytics' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'analytics' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${activeOwnerTab === 'analytics' ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs' : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'}`}
               >
                 <BarChart3 className="w-4 h-4 shrink-0" />
                 <span>Analytics</span>
@@ -800,7 +800,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('feedback')}
                 aria-current={activeOwnerTab === 'feedback' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'feedback' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${activeOwnerTab === 'feedback' ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs' : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'}`}
               >
                 <MessageSquare className="w-4 h-4 shrink-0" />
                 <span>Feedback</span>
@@ -808,7 +808,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button type="button"
                 onClick={() => setActiveOwnerTab('loyalty')}
                 aria-current={activeOwnerTab === 'loyalty' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${activeOwnerTab === 'loyalty' ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs' : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`}
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${activeOwnerTab === 'loyalty' ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs' : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'}`}
               >
                 <Gift className="w-4 h-4 shrink-0" />
                 <span>Loyalty</span>
@@ -818,10 +818,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('menu')}
                 aria-current={activeOwnerTab === 'menu' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'menu'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <UtensilsCrossed className="w-4 h-4 shrink-0" />
@@ -832,10 +832,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('branding')}
                 aria-current={activeOwnerTab === 'branding' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'branding'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <Palette className="w-4 h-4 shrink-0" />
@@ -847,10 +847,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('offers')}
                 aria-current={activeOwnerTab === 'offers' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'offers'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <Tag className="w-4 h-4 shrink-0" />
@@ -862,10 +862,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('promotions')}
                 aria-current={activeOwnerTab === 'promotions' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'promotions'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <Tag className="w-4 h-4 shrink-0" />
@@ -876,10 +876,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 type="button"
                 onClick={() => setActiveOwnerTab('qr')}
                 aria-current={activeOwnerTab === 'qr' ? 'page' : undefined}
-                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#C5A059] ${
+                className={`min-h-[44px] px-3.5 rounded-xl font-bold text-xs flex items-center justify-center lg:justify-start gap-2.5 transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-brass ${
                   activeOwnerTab === 'qr'
-                    ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-xs'
-                    : 'text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
+                    ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-xs'
+                    : 'text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
                 }`}
               >
                 <QrCode className="w-4 h-4 shrink-0" />
@@ -888,9 +888,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageOrdering && (
                 <button type="button" onClick={() => setActiveOwnerTab('ordering')}
                   aria-current={activeOwnerTab === 'ordering' ? 'page' : undefined}
-                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'ordering'
-                    ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
-                    : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-brass lg:justify-start ${activeOwnerTab === 'ordering'
+                    ? 'bg-olive-deep text-white dark:bg-brass dark:text-night-base'
+                    : 'text-ink-muted hover:bg-paper-subtle dark:text-cream-muted dark:hover:bg-night-subtle'}`}>
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>WhatsApp ordering</span>
                 </button>
@@ -898,9 +898,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canImportMenu && (
                 <button type="button" onClick={() => setActiveOwnerTab('import')}
                   aria-current={activeOwnerTab === 'import' ? 'page' : undefined}
-                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'import'
-                    ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
-                    : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-brass lg:justify-start ${activeOwnerTab === 'import'
+                    ? 'bg-olive-deep text-white dark:bg-brass dark:text-night-base'
+                    : 'text-ink-muted hover:bg-paper-subtle dark:text-cream-muted dark:hover:bg-night-subtle'}`}>
                   <ScanText className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>AI Menu Import</span>
                 </button>
@@ -908,9 +908,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               {canManageRecommendations && (
                 <button type="button" onClick={() => setActiveOwnerTab('recommendations')}
                   aria-current={activeOwnerTab === 'recommendations' ? 'page' : undefined}
-                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-[#C5A059] lg:justify-start ${activeOwnerTab === 'recommendations'
-                    ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'
-                    : 'text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26]'}`}>
+                  className={`flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-3.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-brass lg:justify-start ${activeOwnerTab === 'recommendations'
+                    ? 'bg-olive-deep text-white dark:bg-brass dark:text-night-base'
+                    : 'text-ink-muted hover:bg-paper-subtle dark:text-cream-muted dark:hover:bg-night-subtle'}`}>
                   <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Recommendations</span>
                 </button>
@@ -918,18 +918,18 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </nav>
             <button type="button" aria-label="Scroll dashboard navigation right" aria-controls="owner-dashboard-tabs"
               aria-disabled={!ownerNavCanScrollRight} tabIndex={ownerNavCanScrollRight ? undefined : -1}
-              onClick={() => { if (ownerNavCanScrollRight) ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#E6E2D8] bg-white text-[#283618] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#EADCB9] aria-disabled:opacity-40 lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
+              onClick={() => { if (ownerNavCanScrollRight) ownerNavRef.current?.scrollBy({ left: 220, behavior: 'smooth' }); }} className="flex h-11 w-11 items-center justify-center rounded-lg border border-paper-border bg-white text-olive-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass dark:border-night-border dark:bg-night-panel dark:text-brass-light aria-disabled:opacity-40 lg:hidden"><ChevronRight className="h-4 w-4" aria-hidden="true" /></button>
             </div>
 
             {/* Quick summary stats in sidebar */}
-            {menuReady && <div className="hidden lg:block pt-3 border-t border-[#E6E2D8]/60 dark:border-[#2F3B32]/60 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1.5 px-2">
+            {menuReady && <div className="hidden lg:block pt-3 border-t border-paper-border/60 dark:border-night-border/60 text-xs text-ink-muted dark:text-cream-muted space-y-1.5 px-2">
               <div className="flex justify-between">
                 <span>Categories:</span>
-                <span className="font-bold text-[#1C2520] dark:text-[#F5F2EB]">{categories.length}</span>
+                <span className="font-bold text-ink dark:text-cream">{categories.length}</span>
               </div>
               <div className="flex justify-between">
                 <span>Dishes:</span>
-                <span className="font-bold text-[#1C2520] dark:text-[#F5F2EB]">{activeDishes.length}</span>
+                <span className="font-bold text-ink dark:text-cream">{activeDishes.length}</span>
               </div>
               {archivedDishes.length > 0 && (
                 <div className="flex justify-between text-amber-700 dark:text-amber-400">
@@ -939,7 +939,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               )}
               <div className="flex justify-between">
                 <span>3D Models:</span>
-                <span className="font-bold text-[#283618] dark:text-[#C5A059]">
+                <span className="font-bold text-olive-deep dark:text-brass">
                   {menuItems.filter((i) => Boolean(i.active_model_id || i.model?.glb_path)).length}
                 </span>
               </div>
@@ -950,7 +950,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
           <div className="stagger flex-1 w-full min-w-0 space-y-6">
             {activeRestaurant && !menuReady && (['overview', 'menu', 'import', 'recommendations'].includes(activeOwnerTab)
               || (activeOwnerTab === 'offers' && canManageOrdering)) && (
-              <div className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-center dark:border-[#2F3B32] dark:bg-[#1A201B]">
+              <div className="rounded-3xl border border-paper-border bg-white p-6 text-center dark:border-night-border dark:bg-night-panel">
                 {menuStatus === 'error' ? <>
                   <p role="alert" className="text-sm">Could not load the menu for this restaurant.</p>
                   <button type="button" onClick={() => void loadRestaurantMenu(selectedRestaurantId)}
@@ -964,15 +964,6 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 categories={categories}
                 menuItems={menuItems}
                 onNavigateTab={setActiveOwnerTab}
-                onOpenAddDish={() => {
-                  setEditingItem(null);
-                  setDefaultDishCategoryId(null);
-                  setIsModalOpen(true);
-                }}
-                onOpenAddCategory={() => {
-                  setEditingCategory(null);
-                  setIsCategoryModalOpen(true);
-                }}
                 onOpenPublishModal={() => {
                   setTargetPublishStatus(!isRestaurantPublished);
                   setIsPublishModalOpen(true);
@@ -1044,8 +1035,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   <div
             className={`border rounded-3xl p-4 sm:p-5 shadow-xs transition-all ${
               isRestaurantPublished
-                ? 'bg-gradient-to-r from-emerald-50/90 via-emerald-50/40 to-[#FFFFFF] dark:from-emerald-950/40 dark:via-emerald-950/20 dark:to-[#1A201B] border-emerald-200 dark:border-emerald-800/60'
-                : 'bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-[#FFFFFF] dark:from-amber-950/40 dark:via-amber-950/20 dark:to-[#1A201B] border-amber-200 dark:border-amber-800/60'
+                ? 'bg-gradient-to-r from-emerald-50/90 via-emerald-50/40 to-paper-card dark:from-emerald-950/40 dark:via-emerald-950/20 dark:to-night-panel border-emerald-200 dark:border-emerald-800/60'
+                : 'bg-gradient-to-r from-amber-50/80 via-amber-50/30 to-paper-card dark:from-amber-950/40 dark:via-amber-950/20 dark:to-night-panel border-amber-200 dark:border-amber-800/60'
             }`}
           >
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -1076,12 +1067,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
                 {/* Status Title & Explanation */}
                 <div>
-                  <h3 className="text-base sm:text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+                  <h3 className="text-base sm:text-lg font-bold text-ink dark:text-cream font-heading">
                     {isRestaurantPublished
                       ? 'Your Restaurant Menu is Live'
                       : 'Restaurant Menu is in Draft Mode'}
                   </h3>
-                  <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-0.5 max-w-2xl leading-relaxed">
+                  <p className="text-xs text-ink-muted dark:text-cream-muted mt-0.5 max-w-2xl leading-relaxed">
                     {isRestaurantPublished
                       ? 'Diners scanning table QR codes or visiting your public link can view your active categories and available dishes.'
                       : 'Your menu is currently hidden from diners. Once your menu is ready, publish it to make it visible to customers.'}
@@ -1091,7 +1082,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 {/* If Published: Customer Menu URL with Copy and View */}
                 {isRestaurantPublished && (
                   <div className="pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <div className="flex items-center gap-1.5 bg-[#FFFFFF] dark:bg-[#1A201B] border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-3 py-2 text-xs font-mono text-[#1C2520] dark:text-[#F5F2EB] shadow-2xs">
+                    <div className="flex items-center gap-1.5 bg-paper-card dark:bg-night-panel border border-emerald-200 dark:border-emerald-800/60 rounded-xl px-3 py-2 text-xs font-mono text-ink dark:text-cream shadow-2xs">
                       <Globe className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       <input ref={shareLinkInput} aria-label="Customer menu address" readOnly value={customerUrl}
                         className="min-w-0 w-full max-w-[240px] bg-transparent sm:max-w-md" />
@@ -1100,7 +1091,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handleCopyCustomerUrl}
-                        className="min-h-[40px] px-3 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                        className="min-h-[40px] px-3 bg-paper-card hover:bg-paper-subtle dark:bg-night-panel dark:hover:bg-night-subtle text-ink dark:text-cream text-xs font-semibold rounded-xl border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                         title="Copy customer menu URL"
                       >
                         {copyLinkState?.copied ? (
@@ -1110,7 +1101,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                           </>
                         ) : (
                           <>
-                            <Copy className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
+                            <Copy className="w-3.5 h-3.5 text-ink-muted dark:text-cream-muted" />
                             <span>Copy Link</span>
                           </>
                         )}
@@ -1120,7 +1111,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         href={customerUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="min-h-[40px] px-3 bg-emerald-600 hover:bg-emerald-700 text-[#FFFFFF] text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                        className="min-h-[40px] px-3 bg-emerald-600 hover:bg-emerald-700 text-paper-card text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
                         title="Open live customer menu in new tab"
                       >
                         <span>View Live Menu</span>
@@ -1134,7 +1125,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 {/* If Draft: Readiness Checklist */}
                 {!isRestaurantPublished && (
                   <div className="pt-1 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
-                    <span className="text-[#636D64] dark:text-[#9BA69C] font-medium text-[11px]">Publishing prerequisites:</span>
+                    <span className="text-ink-muted dark:text-cream-muted font-medium text-[11px]">Publishing prerequisites:</span>
                     <span
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold text-[11px] ${
                         categories.length > 0
@@ -1186,7 +1177,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                       setTargetPublishStatus(false);
                       setIsPublishModalOpen(true);
                     }}
-                    className="min-h-[44px] px-4 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#1A201B] dark:hover:bg-[#242D26] text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs w-full sm:w-auto"
+                    className="min-h-[44px] px-4 bg-paper-card hover:bg-paper-subtle dark:bg-night-panel dark:hover:bg-night-subtle text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs w-full sm:w-auto"
                     title="Temporarily hide menu from customers"
                   >
                     <span>Unpublish Menu</span>
@@ -1200,7 +1191,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setIsPublishModalOpen(true);
                       }}
                       disabled={!canPublish}
-                      className="min-h-[44px] px-5 bg-emerald-600 hover:bg-emerald-700 text-[#FFFFFF] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
+                      className="min-h-[44px] px-5 bg-emerald-600 hover:bg-emerald-700 text-paper-card font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
                       title={
                         !canPublish
                           ? 'Requires at least 1 category and 1 available dish'
@@ -1223,17 +1214,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         )}
 
         {/* Dashboard Title & Actions Bar */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-4 sm:p-5 rounded-3xl shadow-xs transition-colors">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-4 sm:p-5 rounded-3xl shadow-xs transition-colors">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+              <h2 className="text-xl font-extrabold text-ink dark:text-cream font-heading">
                 Menu Management
               </h2>
-              <span className="text-xs bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2.5 py-0.5 rounded-full font-semibold text-[#636D64] dark:text-[#9BA69C]">
+              <span className="text-xs bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border px-2.5 py-0.5 rounded-full font-semibold text-ink-muted dark:text-cream-muted">
                 {categories.length} {categories.length === 1 ? 'category' : 'categories'} • {menuItems.length} dishes
               </span>
             </div>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1">
+            <p className="text-xs text-ink-muted dark:text-cream-muted mt-1">
               Organize categories, create dishes, and toggle visibility. Changes appear immediately on customer menus.
             </p>
           </div>
@@ -1244,7 +1235,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
               <button
                 onClick={() => void loadRestaurantMenu(selectedRestaurantId)}
                 disabled={refreshingMenu}
-                className="min-h-[44px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-[#E6E2D8] dark:border-[#2F3B32] cursor-pointer transition-colors"
+                className="min-h-[44px] px-3.5 bg-paper-base hover:bg-paper-subtle dark:bg-night-subtle dark:hover:bg-night-border text-ink dark:text-cream rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border border-paper-border dark:border-night-border cursor-pointer transition-colors"
                 title="Refresh menu"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${refreshingMenu ? 'animate-spin' : ''}`} />
@@ -1257,9 +1248,9 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   setEditingCategory(null);
                   setIsCategoryModalOpen(true);
                 }}
-                className="min-h-[44px] px-4 bg-[#F3EFEA] hover:bg-[#EAE5DC] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
+                className="min-h-[44px] px-4 bg-paper-subtle hover:bg-[#EAE5DC] dark:bg-night-subtle dark:hover:bg-night-border text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-2xs"
               >
-                <Plus className="w-4 h-4 text-[#C5A059]" />
+                <Plus className="w-4 h-4 text-brass" />
                 <span>Add Category</span>
               </button>
             </div>
@@ -1269,7 +1260,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 setTopDishPickerRestaurant(activeRestaurant.id);
                 setActiveOwnerTab('recommendations');
               }}
-              className="min-h-11 rounded-xl border border-[#C5A059]/60 px-3.5 text-xs font-bold text-[#283618] hover:bg-[#F3EFEA] focus-visible:outline-2 focus-visible:outline-[#C5A059] dark:text-[#EADCB9] dark:hover:bg-[#242D26]">
+              className="min-h-11 rounded-xl border border-brass/60 px-3.5 text-xs font-bold text-olive-deep hover:bg-paper-subtle focus-visible:outline-2 focus-visible:outline-brass dark:text-brass-light dark:hover:bg-night-subtle">
               Add existing dish to Top Dishes
             </button>}
 
@@ -1281,7 +1272,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                 setIsModalOpen(true);
               }}
               disabled={categories.length === 0}
-              className="min-h-[44px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] border border-[#C5A059]/40 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
+              className="min-h-[44px] px-4 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base border border-brass/40 font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed w-full sm:w-auto"
               title={categories.length === 0 ? 'Create a category before creating dishes' : 'Create dish'}
             >
               <Plus className="w-4 h-4" />
@@ -1292,23 +1283,23 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
         {/* Category Dropdown, Dish Status Filter and Search Controls (Synchronized with visible dishes list) */}
         {categories.length > 0 && (
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 transition-colors">
+          <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-2xl p-3 sm:p-4 shadow-xs flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 transition-colors">
             {/* Dish Search Input */}
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+              <Search className="w-4 h-4 absolute left-3.5 text-ink-muted dark:text-cream-muted pointer-events-none" />
               <input
                 type="text"
                 value={dishSearchQuery}
                 onChange={(e) => setDishSearchQuery(e.target.value)}
                 placeholder="Search dishes by name, description, ingredients..."
                 aria-label="Search dishes"
-                className="w-full min-h-[42px] pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059] transition-colors"
+                className="w-full min-h-[42px] pl-10 pr-9 text-xs sm:text-sm rounded-xl bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass transition-colors"
               />
               {dishSearchQuery && (
                 <button
                   type="button"
                   onClick={() => setDishSearchQuery('')}
-                  className="absolute right-2.5 p-1 text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                  className="absolute right-2.5 p-1 text-ink-muted hover:text-ink dark:text-cream-muted dark:hover:text-cream cursor-pointer"
                   aria-label="Clear dish search"
                 >
                   <X className="w-4 h-4" />
@@ -1318,15 +1309,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               {/* Dish Status Filter: Active, Archived, All */}
-              <div className="flex flex-wrap items-center gap-1 bg-[#FAF8F5] dark:bg-[#242D26] p-1 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0">
+              <div className="flex flex-wrap items-center gap-1 bg-paper-base dark:bg-night-subtle p-1 rounded-xl border border-paper-border dark:border-night-border shrink-0">
                 <button
                   type="button"
                   onClick={() => setDishStatusFilter('active')}
                   aria-pressed={dishStatusFilter === 'active'}
-                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-brass-light ${
                     dishStatusFilter === 'active'
-                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
-                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                      ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-2xs'
+                      : 'text-ink-muted dark:text-cream-muted hover:text-ink dark:hover:text-cream'
                   }`}
                 >
                   Active ({activeDishes.length})
@@ -1335,10 +1326,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   type="button"
                   onClick={() => setDishStatusFilter('archived')}
                   aria-pressed={dishStatusFilter === 'archived'}
-                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-brass-light ${
                     dishStatusFilter === 'archived'
-                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
-                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                      ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-2xs'
+                      : 'text-ink-muted dark:text-cream-muted hover:text-ink dark:hover:text-cream'
                   }`}
                 >
                   Archived ({archivedDishes.length})
@@ -1347,10 +1338,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   type="button"
                   onClick={() => setDishStatusFilter('all')}
                   aria-pressed={dishStatusFilter === 'all'}
-                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] ${
+                  className={`min-h-11 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer flex-1 sm:flex-initial focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-brass-light ${
                     dishStatusFilter === 'all'
-                      ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714] shadow-2xs'
-                      : 'text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                      ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base shadow-2xs'
+                      : 'text-ink-muted dark:text-cream-muted hover:text-ink dark:hover:text-cream'
                   }`}
                 >
                   All ({menuItems.length})
@@ -1359,12 +1350,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
               {/* Category Dropdown (All categories + existing categories) */}
               <div className="relative min-w-0 sm:min-w-[180px] sm:max-w-xs flex items-center">
-                <Filter className="w-4 h-4 absolute left-3 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+                <Filter className="w-4 h-4 absolute left-3 text-ink-muted dark:text-cream-muted pointer-events-none" />
                 <select
                   value={selectedCategoryFilter}
                   onChange={(e) => setCategorySelection(e.target.value === 'all' ? null : { restaurantId: selectedRestaurantId, categoryId: e.target.value })}
                   aria-label="Filter by category"
-                  className="w-full min-h-11 pl-9 pr-8 text-xs sm:text-sm font-semibold rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-[#EADCB9] appearance-none cursor-pointer truncate"
+                  className="w-full min-h-11 pl-9 pr-8 text-xs sm:text-sm font-semibold rounded-xl bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink dark:text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#88621E] dark:focus-visible:outline-brass-light appearance-none cursor-pointer truncate"
                 >
                   <option value="all">All categories ({categories.length})</option>
                   {categories.map((c) => (
@@ -1373,7 +1364,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 absolute right-2.5 text-[#636D64] dark:text-[#9BA69C] pointer-events-none" />
+                <ChevronDown className="w-4 h-4 absolute right-2.5 text-ink-muted dark:text-cream-muted pointer-events-none" />
               </div>
             </div>
           </div>
@@ -1382,15 +1373,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
         {/* Categories & Dish Sections */}
         {categories.length === 0 ? (
           /* Zero categories empty state with prominent Add Category button */
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#283618]/10 dark:bg-[#C5A059]/10 text-[#283618] dark:text-[#C5A059] flex items-center justify-center mx-auto shadow-xs">
+          <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-6 sm:p-12 text-center shadow-xs space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-olive-deep/10 dark:bg-brass/10 text-olive-deep dark:text-brass flex items-center justify-center mx-auto shadow-xs">
               <Layers className="w-7 h-7" />
             </div>
             <div>
-              <h3 className="text-xl font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+              <h3 className="text-xl font-bold text-ink dark:text-cream font-heading">
                 Create Your First Menu Category
               </h3>
-              <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-md mx-auto mt-1 leading-relaxed">
+              <p className="text-xs text-ink-muted dark:text-cream-muted max-w-md mx-auto mt-1 leading-relaxed">
                 Before adding dishes, organize your menu into categories (e.g. Starters, Main Courses, Sides, Desserts, Beverages). Once you add a category, the Create dish button activates immediately.
               </p>
             </div>
@@ -1401,7 +1392,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   setEditingCategory(null);
                   setIsCategoryModalOpen(true);
                 }}
-                className="min-h-[48px] px-6 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] active:scale-[0.99] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
+                className="min-h-[48px] px-6 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] active:scale-[0.99] text-paper-base dark:text-night-base font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-colors shadow-xs"
               >
                 <Plus className="w-4 h-4" />
                 <span>Add Your First Category</span>
@@ -1409,15 +1400,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             </div>
           </div>
         ) : categorizedItems.length === 0 ? (
-          <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-8 text-center shadow-xs space-y-2">
-            <p className="text-sm font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">No matching dishes</p>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-md mx-auto">
+          <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-8 text-center shadow-xs space-y-2">
+            <p className="text-sm font-bold text-ink dark:text-cream font-heading">No matching dishes</p>
+            <p className="text-xs text-ink-muted dark:text-cream-muted max-w-md mx-auto">
               No dishes match your selected filter {selectedCategoryFilter !== 'all' ? `(${categories.find(c => String(c.id) === String(selectedCategoryFilter))?.name})` : ''} {dishSearchQuery ? `or search term "${dishSearchQuery}"` : ''}.
             </p>
             <button
               type="button"
               onClick={resetDishFilters}
-              className="mt-3 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all"
+              className="mt-3 px-4 py-2 bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all"
             >
               Reset Filters
             </button>
@@ -1427,15 +1418,15 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
             {categorizedItems.map(({ category, items, hasPlacedDishes }) => (
               <section
                 key={category.id}
-                className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-4 sm:p-5 shadow-xs transition-colors"
+                className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-4 sm:p-5 shadow-xs transition-colors"
               >
                 {/* Category Header with Actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] gap-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-4 border-b border-paper-border dark:border-night-border gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading capitalize">
+                    <h3 className="text-base font-bold text-ink dark:text-cream font-heading capitalize">
                       {category.name}
                     </h3>
-                    <span className="text-[11px] font-semibold text-[#636D64] dark:text-[#9BA69C] bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
+                    <span className="text-[11px] font-semibold text-ink-muted dark:text-cream-muted bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border px-2 py-0.5 rounded-full">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -1444,11 +1435,11 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                     <button type="button" aria-label={`Move ${category.name} up`} title="Move category up"
                       disabled={isReorderingCategories || categories.findIndex(item => String(item.id) === String(category.id)) <= 0}
                       onClick={() => void handleMoveCategory(category, -1)}
-                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-sm font-bold disabled:opacity-40">↑</button>
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-paper-border dark:border-night-border text-sm font-bold disabled:opacity-40">↑</button>
                     <button type="button" aria-label={`Move ${category.name} down`} title="Move category down"
                       disabled={isReorderingCategories || categories.findIndex(item => String(item.id) === String(category.id)) >= categories.length - 1}
                       onClick={() => void handleMoveCategory(category, 1)}
-                      className="min-h-[44px] min-w-[44px] rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-sm font-bold disabled:opacity-40">↓</button>
+                      className="min-h-[44px] min-w-[44px] rounded-xl border border-paper-border dark:border-night-border text-sm font-bold disabled:opacity-40">↓</button>
                     <div className="flex flex-wrap items-center gap-1.5">
                     <button type="button"
                       onClick={() => {
@@ -1477,7 +1468,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setEditingCategory(category);
                         setIsCategoryModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] hover:text-[#1C2520] dark:hover:text-[#F5F2EB] bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle hover:text-ink dark:hover:text-cream bg-paper-subtle dark:bg-night-subtle sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       title="Rename category"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
@@ -1489,7 +1480,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setDeletingCategory(category);
                         setIsDeleteCategoryModalOpen(true);
                       }}
-                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 bg-[#F3EFEA] dark:bg-[#242D26] sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-ink-muted dark:text-cream-muted hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 bg-paper-subtle dark:bg-night-subtle sm:bg-transparent rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                       title="Delete category"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1504,8 +1495,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                   open={openPlacementCategory === String(category.id)} links={placements.links} retry={placements.reload} applyChange={placements.applyChange}
                   searchFilter={dishSearchQuery.trim().toLowerCase()} statusFilter={dishStatusFilter} />}
                 {items.length === 0 && !hasPlacedDishes ? (
-                  <div className="py-4 text-center bg-[#FAF8F5] dark:bg-[#131714] rounded-2xl border border-dashed border-[#E6E2D8] dark:border-[#2F3B32] p-4">
-                    <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mb-2">
+                  <div className="py-4 text-center bg-paper-base dark:bg-night-base rounded-2xl border border-dashed border-paper-border dark:border-night-border p-4">
+                    <p className="text-xs text-ink-muted dark:text-cream-muted mb-2">
                       No dishes in &ldquo;{category.name}&rdquo; yet.
                     </p>
                     <button
@@ -1514,14 +1505,14 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                         setDefaultDishCategoryId(category.id);
                         setIsModalOpen(true);
                       }}
-                      className="min-h-[44px] px-4 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                      className="min-h-[44px] px-4 bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border hover:bg-paper-subtle dark:hover:bg-night-subtle text-ink dark:text-cream rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#C5A059]" />
+                      <Plus className="w-3.5 h-3.5 text-brass" />
                       <span>Create dish in {category.name}</span>
                     </button>
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+                  <div className="divide-y divide-paper-border dark:divide-night-border">
                     {items.map((item) => {
                       const formattedPrice = formatPrice(Number(item.price));
                       const isToggling = togglingId === item.id;
@@ -1540,7 +1531,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 setDefaultDishCategoryId(item.category_id);
                                 setIsModalOpen(true);
                               }}
-                              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0 cursor-pointer group hover:border-[#C5A059] transition-colors shadow-xs"
+                              className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border shrink-0 cursor-pointer group hover:border-brass transition-colors shadow-xs"
                               title={item.poster_path ? `Edit ${item.name} (Photo attached)` : `Click to add photo for ${item.name}`}
                             >
                               {item.poster_path && !brokenPosterIds.has(item.id) ? (
@@ -1554,17 +1545,17 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                                 />
                               ) : (
-                                <div className="w-full h-full flex flex-col items-center justify-center text-[#636D64] dark:text-[#9BA69C] p-1 text-center bg-[#F3EFEA] dark:bg-[#242D26]">
-                                  <Camera className="w-5 h-5 text-[#636D64]/60 dark:text-[#9BA69C]/60 group-hover:text-[#C5A059] transition-colors" />
-                                  <span className="text-[9px] text-[#636D64] dark:text-[#9BA69C] mt-0.5 font-medium leading-none">
+                                <div className="w-full h-full flex flex-col items-center justify-center text-ink-muted dark:text-cream-muted p-1 text-center bg-paper-subtle dark:bg-night-subtle">
+                                  <Camera className="w-5 h-5 text-ink-muted/60 dark:text-cream-muted/60 group-hover:text-brass transition-colors" />
+                                  <span className="text-[9px] text-ink-muted dark:text-cream-muted mt-0.5 font-medium leading-none">
                                     {item.poster_path ? 'Photo' : '+ Photo'}
                                   </span>
                                 </div>
                               )}
 
                               {item.active_model_id && (
-                                <div className="absolute bottom-1 right-1 bg-[#182019]/85 text-[#EADCB9] border border-[#C5A059]/40 p-0.5 rounded backdrop-blur-xs">
-                                  <Box className="w-2.5 h-2.5 text-[#C5A059]" />
+                                <div className="absolute bottom-1 right-1 bg-[#182019]/85 text-brass-light border border-brass/40 p-0.5 rounded backdrop-blur-xs">
+                                  <Box className="w-2.5 h-2.5 text-brass" />
                                 </div>
                               )}
                             </div>
@@ -1575,10 +1566,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 <h4
                                   className={`text-sm font-bold font-heading truncate ${
                                     item.is_archived
-                                      ? 'text-[#636D64] dark:text-[#9BA69C] opacity-75'
+                                      ? 'text-ink-muted dark:text-cream-muted opacity-75'
                                       : item.is_available
-                                      ? 'text-[#1C2520] dark:text-[#F5F2EB]'
-                                      : 'text-[#636D64] dark:text-[#9BA69C] line-through'
+                                      ? 'text-ink dark:text-cream'
+                                      : 'text-ink-muted dark:text-cream-muted line-through'
                                   }`}
                                 >
                                   {item.name}
@@ -1600,12 +1591,12 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
 
                                 {/* 3D Model Status Badge - simply 3D */}
                                 {item.active_model_id ? (
-                                  <span className="inline-flex items-center gap-1 bg-[#283618] dark:bg-[#242D26] text-[#FAF8F5] dark:text-[#EADCB9] border border-[#C5A059]/40 text-[10px] font-bold px-1.5 py-0.5 rounded">
-                                    <Box className="w-2.5 h-2.5 text-[#C5A059]" />
+                                  <span className="inline-flex items-center gap-1 bg-olive-deep dark:bg-night-subtle text-paper-base dark:text-brass-light border border-brass/40 text-[10px] font-bold px-1.5 py-0.5 rounded">
+                                    <Box className="w-2.5 h-2.5 text-brass" />
                                     3D
                                   </span>
                                 ) : item.model_status ? (
-                                  <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] text-[10px] font-medium px-1.5 py-0.5 rounded">
+                                  <span className="inline-flex items-center gap-1 bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink-muted dark:text-cream-muted text-[10px] font-medium px-1.5 py-0.5 rounded">
                                     <Clock className="w-2.5 h-2.5" />
                                     {item.model_status}
                                   </span>
@@ -1613,28 +1604,28 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                               </div>
 
                               {item.description ? (
-                                <p className="text-xs text-[#636D64] dark:text-[#9BA69C] line-clamp-2 sm:line-clamp-1 mb-1.5">
+                                <p className="text-xs text-ink-muted dark:text-cream-muted line-clamp-2 sm:line-clamp-1 mb-1.5">
                                   {item.description}
                                 </p>
                               ) : null}
 
                               {/* Schema-backed Dish Details Preview: portion size, prep time, ingredients */}
                               {(item.portion_size || item.preparation_time_minutes || (item.ingredients && (Array.isArray(item.ingredients) ? item.ingredients.length > 0 : item.ingredients.trim() !== ''))) && (
-                                <div className="flex items-center gap-2 mb-1.5 flex-wrap text-[11px] text-[#636D64] dark:text-[#9BA69C]">
+                                <div className="flex items-center gap-2 mb-1.5 flex-wrap text-[11px] text-ink-muted dark:text-cream-muted">
                                   {item.portion_size && (
-                                    <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded border border-[#E6E2D8] dark:border-[#2F3B32] font-medium text-[10px]">
-                                      <Utensils className="w-2.5 h-2.5 text-[#C5A059]" />
+                                    <span className="inline-flex items-center gap-1 bg-paper-subtle dark:bg-night-subtle px-2 py-0.5 rounded border border-paper-border dark:border-night-border font-medium text-[10px]">
+                                      <Utensils className="w-2.5 h-2.5 text-brass" />
                                       {item.portion_size}
                                     </span>
                                   )}
                                   {item.preparation_time_minutes && (
-                                    <span className="inline-flex items-center gap-1 bg-[#F3EFEA] dark:bg-[#242D26] px-2 py-0.5 rounded border border-[#E6E2D8] dark:border-[#2F3B32] font-medium text-[10px]">
-                                      <Clock className="w-2.5 h-2.5 text-[#C5A059]" />
+                                    <span className="inline-flex items-center gap-1 bg-paper-subtle dark:bg-night-subtle px-2 py-0.5 rounded border border-paper-border dark:border-night-border font-medium text-[10px]">
+                                      <Clock className="w-2.5 h-2.5 text-brass" />
                                       {item.preparation_time_minutes} min
                                     </span>
                                   )}
                                   {item.ingredients && (
-                                    <span className="truncate max-w-[200px] sm:max-w-xs text-[10px] text-[#636D64]/85 dark:text-[#9BA69C]/85">
+                                    <span className="truncate max-w-[200px] sm:max-w-xs text-[10px] text-ink-muted/85 dark:text-cream-muted/85">
                                       {Array.isArray(item.ingredients) ? item.ingredients.join(', ') : item.ingredients}
                                     </span>
                                   )}
@@ -1642,7 +1633,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                               )}
 
                               <div className="flex items-center gap-3">
-                                <span className="text-xs font-extrabold text-[#9E7B35] dark:text-[#C5A059] font-heading">
+                                <span className="text-xs font-extrabold text-brass-deep dark:text-brass font-heading">
                                   {formattedPrice}
                                 </span>
 
@@ -1652,7 +1643,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                       ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-200 border border-amber-300 dark:border-amber-700/60'
                                       : item.is_available
                                       ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60'
-                                      : 'bg-[#636D64]/10 text-[#636D64] dark:text-[#9BA69C]'
+                                      : 'bg-ink-muted/10 text-ink-muted dark:text-cream-muted'
                                   }`}
                                 >
                                   {item.is_archived ? 'Archived' : item.is_available ? 'Available' : 'Hidden'}
@@ -1670,8 +1661,8 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 disabled={isToggling}
                                 className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer flex-1 sm:flex-initial ${
                                   item.is_available
-                                    ? 'bg-[#FAF8F5] dark:bg-[#242D26] border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] hover:border-[#C5A059]'
-                                    : 'bg-[#283618] dark:bg-[#C5A059] border-[#283618] dark:border-[#C5A059] text-[#FAF8F5] dark:text-[#131714] hover:bg-[#354720]'
+                                    ? 'bg-paper-base dark:bg-night-subtle border-paper-border dark:border-night-border text-ink dark:text-cream hover:border-brass'
+                                    : 'bg-olive-deep dark:bg-brass border-olive-deep dark:border-brass text-paper-base dark:text-night-base hover:bg-olive-rich'
                                 } disabled:opacity-50`}
                                 title={item.is_available ? 'Hide dish from menu' : 'Make dish visible'}
                               >
@@ -1679,7 +1670,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                   <div className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                                 ) : item.is_available ? (
                                   <>
-                                    <EyeOff className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
+                                    <EyeOff className="w-3.5 h-3.5 text-ink-muted dark:text-cream-muted" />
                                     <span>Hide</span>
                                   </>
                                 ) : (
@@ -1698,7 +1689,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                               className={`min-h-[44px] px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 border transition-colors cursor-pointer flex-1 sm:flex-initial ${
                                 item.is_archived
                                   ? 'bg-amber-100/60 dark:bg-amber-950/40 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 hover:bg-amber-200/60'
-                                  : 'bg-[#FAF8F5] dark:bg-[#242D26] border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB]'
+                                  : 'bg-paper-base dark:bg-night-subtle border-paper-border dark:border-night-border text-ink-muted dark:text-cream-muted hover:text-ink dark:hover:text-cream'
                               } disabled:opacity-50`}
                               title={item.is_archived ? 'Restore dish to active menu' : 'Archive dish from menu'}
                             >
@@ -1724,10 +1715,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({ onLogout }) => {
                                 setDefaultDishCategoryId(item.category_id);
                                 setIsModalOpen(true);
                               }}
-                              className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] hover:border-[#C5A059] text-[#1C2520] dark:text-[#F5F2EB] flex items-center justify-center gap-1.5 transition-colors cursor-pointer flex-1 sm:flex-initial"
+                              className="min-h-[44px] px-3.5 rounded-xl text-xs font-semibold bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border hover:border-brass text-ink dark:text-cream flex items-center justify-center gap-1.5 transition-colors cursor-pointer flex-1 sm:flex-initial"
                               title="Edit price and details"
                             >
-                              <Edit2 className="w-3.5 h-3.5 text-[#636D64] dark:text-[#9BA69C]" />
+                              <Edit2 className="w-3.5 h-3.5 text-ink-muted dark:text-cream-muted" />
                               <span>Edit</span>
                             </button>
                           </div>

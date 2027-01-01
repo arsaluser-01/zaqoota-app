@@ -33,7 +33,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions, 
       aria-label={tr("Restaurant announcements")}
       className="pt-1 md:pt-3"
     >
-      <div className="fl-announcement relative overflow-hidden rounded-xl border border-[#DBE2D4] bg-[#EEF3E9] p-2.5 pr-12 text-[#283618] dark:border-[#384838] dark:bg-[#202C21] dark:text-[#F5F2EB] sm:rounded-2xl sm:p-3.5 sm:pr-14">
+      <div className="fl-announcement relative overflow-hidden rounded-xl border border-[#DBE2D4] bg-olive-tint p-2.5 pr-12 text-olive-deep dark:border-[#384838] dark:bg-[#202C21] dark:text-cream sm:rounded-2xl sm:p-3.5 sm:pr-14">
         {/* Close / Dismiss */}
         <button
           type="button"
@@ -50,7 +50,7 @@ export const PromotionsBanner: React.FC<PromotionsBannerProps> = ({ promotions, 
             return (
               <div key={promo.id} data-promotion-id={String(promo.id)} className="flex items-center gap-3">
                 {imgUrl && (
-                  <div className="size-12 sm:size-14 rounded-lg overflow-hidden shrink-0 border border-[#C5A059]/40 bg-[#182019]">
+                  <div className="size-12 sm:size-14 rounded-lg overflow-hidden shrink-0 border border-brass/40 bg-[#182019]">
                     <img
                       src={imgUrl}
                       alt=""

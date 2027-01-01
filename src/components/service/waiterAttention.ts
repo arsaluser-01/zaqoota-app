@@ -7,28 +7,12 @@ export const attentionStyles = {
   quiet: { surface:'border-[#C9D2CB] bg-[#F0F4F1] text-[#3D5346] dark:border-[#546458] dark:bg-[#2A342E] dark:text-[#D6E3D8]', badge:'bg-[#3D5346] text-white dark:bg-[#D6E3D8] dark:text-[#2A342E]' },
 } as const;
 export type AttentionTone=keyof typeof attentionStyles;
-export const orderLanes = [
-  { id:'issue',tone:'help',title:'Needs manager review',description:'A bill was flagged. Don’t confirm payment here until a manager reviews it.' },
-  { id:'confirm',tone:'new',title:'New orders to confirm',description:'Start here when new orders arrive.' },
-  { id:'bills',tone:'active',title:'Bills and checkout',description:'A bill was requested or shown. Payment is separate.' },
-  { id:'wait',tone:'waiting',title:'Confirmed, not served',description:'These orders are acknowledged. Food readiness is not tracked here.' },
-  { id:'served',tone:'quiet',title:'Served and other open tables',description:'Keep these in view without treating them as new work.' },
-] as const;
 export const requestLanes = [
   {id:'help',tone:'help',title:'Needs attention',description:'Escalated, overdue, or critical requests stay visible.'},
   {id:'new',tone:'new',title:'New requests',description:'Waiting for someone to accept.'},
   {id:'active',tone:'active',title:'In progress',description:'Accepted but not yet completed.'},
 ] as const;
-export type OrderLane=typeof orderLanes[number]['id'];
 export type RequestLane=typeof requestLanes[number]['id'];
-type Batch={status:string;created_at:string};
-export function laneForOrder<T extends {session:{bill_state?:string|null};orders:ReadonlyArray<Batch>}>(entry:T):OrderLane{
- if(entry.session.bill_state==='needs_review')return 'issue';
- if(entry.orders.some(order=>order.status==='submitted'))return 'confirm';
- if(entry.session.bill_state==='requested'||entry.session.bill_state==='issued')return 'bills';
- if(entry.orders.some(order=>order.status==='confirmed'))return 'wait';
- return 'served';
-}
 export function laneForRequest(row:ServiceRequest, now=Date.now()):RequestLane|null{
  if(!isOpenServiceRequest(row))return null;
  const urgency=serviceRequestUrgency(row,now);

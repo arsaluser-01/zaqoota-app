@@ -367,49 +367,6 @@ export async function logEvent(
 export async function logEngagement(code:string,event:EngagementEvent,subject:string|number):Promise<void>{
   return recordEngagementEvent(supabase,code,event,subject);
 }
-/**
- * Fetches gallery photos from 'item_photos' table for a given dish.
- */
-export async function fetchDishPublicPhotos(
-  itemId: string | number
-): Promise<MenuItemPhoto[]> {
-  if (!supabase || itemId === 'demo' || String(itemId).startsWith('dish-')) {
-    return [];
-  }
-  try {
-    const { data, error } = await supabase
-      .from('item_photos')
-      .select('id, storage_path, sort_order')
-      .eq('item_id', itemId)
-      .order('sort_order', { ascending: true });
-
-    if (error || !data) return [];
-
-    // Check if current user has an active session (e.g. restaurant owner or admin)
-    // If so, attempt to generate signed URLs so private items load reliably
-    const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-    const hasSession = Boolean(sessionData?.session);
-
-    const photos: MenuItemPhoto[] = await Promise.all(
-      data.map(async (p: any) => {
-        let photoUrl: string | null = null;
-        if (hasSession) {
-          photoUrl = await createItemPhotoSignedUrl(p.storage_path).catch(() => null);
-        }
-        return {
-          id: p.id,
-          storage_path: p.storage_path,
-          sort_order: p.sort_order,
-          url: photoUrl || undefined,
-        };
-      })
-    );
-
-    return photos;
-  } catch {
-    return [];
-  }
-}
 
 /**
  * Fetches authorized temporary signed URLs for additional gallery photos

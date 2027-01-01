@@ -580,8 +580,7 @@ export async function createOwnerPromotion(
   title: string,
   subtitle: string | null = null,
   imagePath: string | null = null,
-  sortOrder: number = 0,
-  options: Partial<Pick<OwnerPromotion, 'is_active' | 'menu_item_id'>> = {}
+  sortOrder: number = 0
 ): Promise<{ data: OwnerPromotion | null; error: string | null }> {
   if (!supabase) return { data: null, error: 'Supabase client not configured.' };
 
@@ -593,9 +592,8 @@ export async function createOwnerPromotion(
         title: title.trim(),
         subtitle: subtitle?.trim() || null,
         image_path: imagePath || null,
-        is_active: options.is_active ?? true,
+        is_active: true,
         sort_order: sortOrder,
-        ...(options.menu_item_id !== undefined ? { menu_item_id: options.menu_item_id } : {}),
       })
       .select()
       .single();
@@ -604,35 +602,6 @@ export async function createOwnerPromotion(
     return { data: data as OwnerPromotion, error: null };
   } catch (err: any) {
     return { data: null, error: errorMessage(err, 'Failed to create promotion.') };
-  }
-}
-
-/**
- * Updates an existing promotion in 'promotions' table.
- */
-export async function updateOwnerPromotion(
-  promotionId: string,
-  restaurantId: string,
-  updates: Partial<Pick<OwnerPromotion, 'title' | 'subtitle' | 'image_path' | 'is_active' | 'sort_order'>>
-): Promise<{ data: OwnerPromotion | null; error: string | null }> {
-  if (!supabase) return { data: null, error: 'Supabase client not configured.' };
-
-  try {
-    const { data, error } = await supabase
-      .from('promotions')
-      .update({
-        ...updates,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', promotionId)
-      .eq('restaurant_id', restaurantId)
-      .select()
-      .single();
-
-    if (error) return { data: null, error: error.message };
-    return { data: data as OwnerPromotion, error: null };
-  } catch (err: any) {
-    return { data: null, error: errorMessage(err, 'Failed to update promotion.') };
   }
 }
 
@@ -683,80 +652,6 @@ export async function deleteOwnerPromotion(
     return { error: null };
   } catch (err: any) {
     return { error: errorMessage(err, 'Failed to delete promotion.') };
-  }
-}
-
-/** Compatibility aliases for OwnerBranding and OwnerPromotions */
-export async function uploadBrandingCover(
-  restaurantId: string,
-  file: File
-): Promise<{ coverPath?: string; error?: string }> {
-  const { storagePath, error } = await uploadBrandingImage(restaurantId, file, 'cover');
-  return { coverPath: storagePath || undefined, error: error || undefined };
-}
-
-export async function uploadPromotionImage(
-  restaurantId: string,
-  file: File
-): Promise<{ imagePath?: string; error?: string }> {
-  const { storagePath, error } = await uploadBrandingImage(restaurantId, file, 'promo');
-  return { imagePath: storagePath || undefined, error: error || undefined };
-}
-
-export async function createPromotion(
-  restaurantId: string,
-  promoData: {
-    title: string;
-    subtitle?: string | null;
-    menu_item_id?: string | number | null;
-    is_active?: boolean;
-    image_path?: string | null;
-  },
-  nextSortOrder: number = 0
-): Promise<{ data: OwnerPromotion | null; error: string | null }> {
-  return createOwnerPromotion(
-    restaurantId,
-    promoData.title,
-    promoData.subtitle || null,
-    promoData.image_path || null,
-    nextSortOrder,
-    { is_active: promoData.is_active, menu_item_id: promoData.menu_item_id }
-  );
-}
-
-export async function updatePromotion(
-  promotionId: string | number,
-  restaurantId: string,
-  updates: Partial<OwnerPromotion>
-): Promise<{ data: OwnerPromotion | null; error: string | null }> {
-  return updateOwnerPromotion(String(promotionId), restaurantId, updates);
-}
-
-export async function deletePromotion(
-  promotionId: string | number,
-  restaurantId: string
-): Promise<{ error: string | null }> {
-  return deleteOwnerPromotion(String(promotionId), restaurantId);
-}
-
-export async function updatePromotionsOrder(
-  restaurantId: string,
-  payload: { id: string | number; sort_order: number }[]
-): Promise<{ error: string | null }> {
-  if (!supabase) return { error: 'Supabase client not configured.' };
-  try {
-    for (const item of payload) {
-      const { error } = await supabase
-        .from('promotions')
-        .update({ sort_order: item.sort_order })
-        .eq('id', item.id)
-        .eq('restaurant_id', restaurantId);
-
-      if (error) return { error: error.message };
-    }
-    return { error: null };
-  } catch (err: any) {
-    return { error: errorMessage(err, 'Failed to update order.') };
   }
 }
 
@@ -1348,8 +1243,7 @@ export async function fetchDishGalleryPhotos(
  */
 export async function deleteDishGalleryPhoto(
   photoId: string,
-  restaurantId: string,
-  storagePath?: string
+  restaurantId: string
 ): Promise<{ error: string | null }> {
   if (!supabase) return { error: 'Supabase client is not configured.' };
 
@@ -1536,7 +1430,6 @@ export async function uploadDishModelFile(
   diagnostic?: ModelUploadDiagnostic;
 }> {
   const stepNumber = extension === 'glb' ? 1 : 2;
-  const opName = `Operation ${stepNumber}: Uploading ${extension.toUpperCase()} to models Storage bucket`;
 
   return reuseSuccessfulUpload(file, `models/${restaurantId}/${itemId}/${extension}`, () => uploadDishModelFileOnce(restaurantId, itemId, file, extension));
 }
@@ -1590,7 +1483,7 @@ async function uploadDishModelFileOnce(
   logOwnerUpload('started', { step: stepNumber, bucket: 'models' });
 
   try {
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
       .from(STORAGE_BUCKETS.models)
       .upload(storagePath, file, {
         cacheControl: '3600',

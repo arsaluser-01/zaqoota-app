@@ -1,4 +1,3 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { MenuItemCard } from './MenuItemCard';
@@ -11,7 +10,7 @@ vi.mock('./MenuOffers', () => ({ DisplayOfferPrice: () => <span>100</span>, Offe
 const name = 'مسالے دار مزیدار چکن تکہ ایک خاص اور طویل نام';
 const item: MenuItem = { id: 'sample', category_id: 'mains', name, name_ur:name, description:'', price:100,
   poster_path:null, glb_path:'test.glb', usdz_path:null };
-const shared = { item, currency: 'PKR', onClick: vi.fn(), onToggleFavorite: vi.fn(), isFavorite: true };
+const shared = { item, onClick: vi.fn(), onToggleFavorite: vi.fn(), isFavorite: true };
 
 describe('dish title and favorite layout', () => {
   it('keeps the list favorite in its own action row instead of overlaying RTL text', () => {

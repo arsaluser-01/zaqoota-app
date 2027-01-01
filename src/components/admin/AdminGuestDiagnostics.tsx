@@ -1,12 +1,13 @@
-import React, { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ChevronDown, Gift, MessageSquare, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 import { readOperatorGuestDiagnostics, type OperatorGuestDiagnostics } from '../../lib/operator';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 type Result = { kind: 'unchecked' | 'checking' | 'unavailable' }
   | { kind: 'ready'; data: OperatorGuestDiagnostics };
 const statusClass = 'rounded-full bg-[#EEF1E9] px-2.5 py-1 text-xs font-semibold text-[#385044] dark:bg-[#2C3E33] dark:text-[#D5E5D7]';
-const panel = 'min-w-0 self-start rounded-2xl border border-[#D7DCCF] bg-white dark:border-[#44564A] dark:bg-[#1A201B]';
+const panel = 'min-w-0 self-start rounded-2xl border border-[#D7DCCF] bg-white dark:border-[#44564A] dark:bg-night-panel';
 const summary = 'flex min-h-14 cursor-pointer list-none items-center gap-2 rounded-2xl px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8A6B36] dark:focus-visible:outline-[#E8C079] [&::-webkit-details-marker]:hidden';
 const quiet = 'text-sm leading-relaxed text-[#4D5C50] dark:text-[#BECCC0]';
 
@@ -93,7 +94,7 @@ function GuestExperience({ restaurant, onAccessLost }: {
     </div>
     <div aria-live="polite" className={quiet}>
       {!supabase ? 'Guest feature checks are unavailable in this environment.' : report.kind === 'checking' ? 'Checking the latest setup…' : data
-        ? <>Checked <time dateTime={data.checked_at}>{new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })}</time> PKT. Settings do not prove the diner flow works.</> : null}
+        ? <>Checked <time dateTime={data.checked_at}>{pakistanDateTime(data.checked_at)}</time> PKT. Settings do not prove the diner flow works.</> : null}
     </div>
     {report.kind === 'unavailable' && <p role="alert" className={quiet}>Couldn’t check setup. Status is unavailable, not off. Try again.</p>}
     <div className="grid gap-2 lg:grid-cols-2">

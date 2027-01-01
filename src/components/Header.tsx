@@ -119,7 +119,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
         </div>
       </div>
 
-      <div data-has-cover={coverUrl ? 'true' : undefined} className="fl-hero relative isolate rounded-2xl bg-[#283618] px-3.5 pb-4 pt-3 text-[#FAF8F5] sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
+      <div data-has-cover={coverUrl ? 'true' : undefined} className="fl-hero relative isolate rounded-2xl bg-olive-deep px-3.5 pb-4 pt-3 text-paper-base sm:rounded-3xl sm:px-6 sm:pb-6 sm:pt-4 lg:min-h-52 lg:px-8">
         {coverUrl && <div className="fl-hero-image pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]">
           <div className="fl-hero-venue-cover absolute inset-y-0 end-0 w-2/3 bg-cover bg-center opacity-35" style={{ backgroundImage: `url("${coverUrl}")` }} aria-hidden="true" />
         </div>}
@@ -146,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({ restaurant, tableId, hasUrdu = f
       {shareResult && (
         <div
           role="status"
-          className="absolute top-14 sm:top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-[#283618] dark:bg-[#242D26] dark:text-[#F5F2EB] text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
+          className="absolute top-14 sm:top-20 left-1/2 -translate-x-1/2 z-30 max-w-[calc(100%-2rem)] bg-white text-olive-deep dark:bg-night-subtle dark:text-cream text-xs font-semibold px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
         >
           {shareResult.copied ? <>
             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />

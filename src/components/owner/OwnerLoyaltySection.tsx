@@ -207,7 +207,7 @@ export function OwnerLoyaltySection({ restaurant }: { restaurant: OwnerRestauran
           <div><dt>Rewards redeemed</dt><dd className="font-bold">{report.totals.redeemed}</dd></div>
         </dl>
         {report.entries.length === 0 && <p className="text-sm">No entries yet.</p>}
-        {report.entries.slice(0, 20).map(entry => <article key={entry.id} className="space-y-1 border-t border-[#E6E2D8] pt-2 text-sm [overflow-wrap:anywhere] dark:border-[#2F3B32]">
+        {report.entries.slice(0, 20).map(entry => <article key={entry.id} className="space-y-1 border-t border-paper-border pt-2 text-sm [overflow-wrap:anywhere] dark:border-night-border">
           {members ? <>
             <p>Card <code>{entry.id}</code></p>
             <p>{entry.balance} stamps · Joined {new Date(entry.joined_at ?? '').toLocaleDateString()}</p>

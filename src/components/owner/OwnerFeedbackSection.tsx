@@ -6,10 +6,10 @@ import {
   saveFeedbackSettings, updateFeedback, type FeedbackAction, type FeedbackCategory, type FeedbackReport, type FeedbackRow,
 } from '../../lib/feedback';
 
-const card = 'min-w-0 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]';
-const field = 'min-h-11 w-full min-w-0 rounded-xl border border-[#E6E2D8] bg-transparent px-3 text-sm dark:border-[#2F3B32]';
-const button = 'min-h-11 rounded-xl border border-[#E6E2D8] px-3 text-sm font-semibold disabled:opacity-50 dark:border-[#2F3B32]';
-const muted = 'text-sm text-[#636D64] dark:text-[#9BA69C]';
+const card = 'min-w-0 rounded-2xl border border-paper-border bg-white p-4 dark:border-night-border dark:bg-night-panel';
+const field = 'min-h-11 w-full min-w-0 rounded-xl border border-paper-border bg-transparent px-3 text-sm dark:border-night-border';
+const button = 'min-h-11 rounded-xl border border-paper-border px-3 text-sm font-semibold disabled:opacity-50 dark:border-night-border';
+const muted = 'text-sm text-ink-muted dark:text-cream-muted';
 const categories = Object.keys(feedbackCategories) as FeedbackCategory[];
 
 function SettingsCard({ restaurantId }: { restaurantId: string }) {
@@ -111,8 +111,8 @@ export function FeedbackReportCards({ report, rating, onRating }: {
           key={value} aria-pressed={rating === value} aria-label={`Filter ${value}-star feedback: ${count} submissions`}
           onClick={() => onRating(rating === value ? null : value)}>
           <span>{value} ★</span>
-          <span aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-[#E6E2D8] dark:bg-[#384438]">
-            <span className="grow-x block h-full bg-[#88621E] dark:bg-[#C5A059]" style={{ width: `${Math.min(100, (count / Math.max(report.total, 1)) * 100)}%` }} />
+          <span aria-hidden="true" className="h-2 w-full overflow-hidden rounded-full bg-paper-border dark:bg-[#384438]">
+            <span className="grow-x block h-full bg-[#88621E] dark:bg-brass" style={{ width: `${Math.min(100, (count / Math.max(report.total, 1)) * 100)}%` }} />
           </span>
           <span>{count.toLocaleString()}</span>
         </button>;
@@ -229,7 +229,7 @@ export function OwnerFeedbackSection({ restaurantId }: { restaurantId: string })
       <section className={card + ' space-y-3'}>
         <h3 className="font-bold">Recent feedback and comments</h3>
         {report.rows.length === 0 && <p className={muted}>No feedback matches these filters.</p>}
-        {report.rows.map(row => <article key={row.id} className="min-w-0 space-y-2 border-t border-[#E6E2D8] pt-3 dark:border-[#2F3B32]">
+        {report.rows.map(row => <article key={row.id} className="min-w-0 space-y-2 border-t border-paper-border pt-3 dark:border-night-border">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <strong>{row.overall} / 5</strong>
             <time dateTime={row.created_at}>{new Date(row.created_at).toLocaleDateString()}</time>

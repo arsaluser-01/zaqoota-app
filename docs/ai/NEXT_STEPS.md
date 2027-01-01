@@ -1,3 +1,7 @@
+## 1 January 2027 · Code cleanup, steps 1 and 2
+
+Next action: founder reviews and merges the `feature/code-cleanup` pull request; then decides on pausing staging, and continues the [launch plan](LAUNCH_PLAN.md) at gate 3. Cleanup steps 3 and 4 wait until after launch.
+
 ## 1 January 2027 · Dry test and three fixes
 
 Next action: merge `feature/prelaunch-dry-test`, then, with founder approval, pause staging and continue the [launch plan](LAUNCH_PLAN.md) at gate 3.

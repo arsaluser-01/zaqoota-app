@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { readOperatorMenuDiagnostics, type OperatorMenuDiagnostics } from '../../lib/operator';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 export default function AdminMenuDiagnostics({ restaurant, onAccessLost }: {
   restaurant: string;
@@ -33,7 +34,7 @@ export default function AdminMenuDiagnostics({ restaurant, onAccessLost }: {
   }
 
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-menu-diagnostics">
+    <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="admin-menu-diagnostics">
       <h3 id="admin-menu-diagnostics" className="font-bold">Menu, QR and import diagnostics</h3>
       <p className="mt-2 text-sm">Check this restaurant’s setup without changing its menu or table service.</p>
       <button type="button" className="min-h-11 underline" onClick={check} disabled={status === 'loading'}>
@@ -56,7 +57,7 @@ export default function AdminMenuDiagnostics({ restaurant, onAccessLost }: {
               <div key={label}><dt className="opacity-70">{label}</dt><dd className="font-semibold">{value}</dd></div>
             ))}
           </dl>
-          <p className="mt-3 text-xs">Checked {new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} PKT. Counts reflect stored setup, not QR scans or device delivery. Saved imports do not measure extraction success. Photo checks look for a stored poster or gallery reference, not whether a file loads. Urdu fallback is allowed and is not a translation quality check.</p>
+          <p className="mt-3 text-xs">Checked {pakistanDateTime(data.checked_at)} PKT. Counts reflect stored setup, not QR scans or device delivery. Saved imports do not measure extraction success. Photo checks look for a stored poster or gallery reference, not whether a file loads. Urdu fallback is allowed and is not a translation quality check.</p>
         </>
       )}
     </section>

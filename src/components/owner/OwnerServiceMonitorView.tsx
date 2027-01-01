@@ -64,7 +64,7 @@ function RecentServiceActivity({ activity }: { activity: ReturnType<typeof summa
       </div>
       {tables.length > 0 && <label className="text-sm font-semibold">
         <span className="sr-only">Filter recent activity by table</span>
-        <select className="min-h-11 rounded-xl border border-current/25 bg-white px-3 text-sm dark:bg-[#1A201B]"
+        <select className="min-h-11 rounded-xl border border-current/25 bg-white px-3 text-sm dark:bg-night-panel"
           value={table} onChange={event => setTableFilter(event.target.value)}>
           <option value="">All tables</option>
           {tables.map(key => <option key={key} value={key}>Table {key}</option>)}

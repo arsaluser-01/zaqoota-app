@@ -27,4 +27,11 @@ describe('owner promotion keyboard and accessible-name wiring', () => {
     const form = source.slice(source.indexOf('<dialog'), source.indexOf('</dialog>'));
     expect(form).toContain('{errorMsg && <p role="alert"');
   });
+
+  it('requires a banner image, because the database refuses a promotion without one', () => {
+    expect(source).toContain('Banner Image *');
+    expect(source).toContain('!newTitle.trim() || !newImagePath}');
+    expect(source.indexOf('if (!newImagePath) {')).toBeLessThan(source.indexOf('await createOwnerPromotion('));
+    expect(source).toContain('if (!newImagePath) {');
+  });
 });

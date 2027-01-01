@@ -103,13 +103,6 @@ export interface PublicMenuResponse {
 
 export type LogEventType = 'menu_open' | 'item_view' | 'ar_start' | 'ar_failed';
 
-export interface LogEventParams {
-  p_code: string;
-  p_event: LogEventType;
-  p_table: string | null;
-  p_item: string | number | null;
-}
-
 export type MenuErrorType =
   | 'not_found'
   | 'missing_config'

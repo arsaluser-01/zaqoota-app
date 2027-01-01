@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { findLoyaltyRestaurant, loyaltyButton, loyaltyPanel } from '../lib/loyalty';
 
 export function LoyaltyOperator({ onOpenOrders }: {
@@ -32,7 +32,7 @@ function LoyaltyStaffAccess({ code }: { code: string }) {
     return () => { current = false; };
   }, [code, attempt]);
 
-  return <main className="mx-auto max-w-lg space-y-4 p-4 text-[#1C2520] dark:text-[#F5F2EB]">
+  return <main className="mx-auto max-w-lg space-y-4 p-4 text-ink dark:text-cream">
     <h1 className="text-xl font-bold">Loyalty staff tools</h1>
     {result?.status === 'allowed' ? <LoyaltyOperator key={code} restaurant={result.restaurant} /> :
       result?.status === 'error' ? <>

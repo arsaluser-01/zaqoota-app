@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AdminListingHold from './AdminListingHold';
 import { listingReportCategories, readListingReportPage, type ListingReportPage, type ReportClient } from '../../lib/listingReports';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 export default function AdminListingReports({restaurant,client,onAccessLost}: {restaurant:string;client:ReportClient|null;onAccessLost:()=>void}) {
   const [notice,setNotice]=useState('');
@@ -36,7 +37,7 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
     ? (state.page.total?`Showing ${offset+1}–${offset+state.page.rows.length} of ${state.page.total} reports.`:
       'No listing reports for this restaurant.')
     : state.kind==='loading'?'Loading listing reports…':'Couldn’t load listing reports.';
-  return <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="listing-report-inbox">
+  return <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="listing-report-inbox">
     <h3 id="listing-report-inbox" className="font-bold">Listing report inbox</h3>
     <p className="mt-1 text-sm">Private reports from signed-in customers. A report is not a finding and never hides a listing.</p>
     <button type="button" ref={disclosure} className="min-h-11 underline" aria-expanded={open} onClick={()=>{setRetrying(false);setState({kind:'loading'});setOpen(!open);}}>{open?'Close listing reports':'Open listing reports'}</button>
@@ -46,11 +47,11 @@ export default function AdminListingReports({restaurant,client,onAccessLost}: {r
       className="min-h-11 underline aria-disabled:opacity-50" aria-disabled={state.kind!=='error'}
       onClick={()=>{if(state.kind==='error'){setRetrying(true);load(offset);}}}>Retry listing reports</button>}
     {open && state.kind==='ready' && (
-      <ul className="divide-y divide-[#C5A059]/20">
+      <ul className="divide-y divide-brass/20">
         {state.page.rows.map(report=><li key={report.id} className="py-3 break-words text-sm">
           <p className="font-semibold">{report.item_name || 'Unnamed listing'} · {listingReportCategories[report.category]}</p>
           {report.item_description&&<p>{report.item_description}</p>}
-          <p className="opacity-80">{new Date(report.created_at).toLocaleString('en-PK',{timeZone:'Asia/Karachi'})} PKT · Report {report.id.slice(0,8)}</p>
+          <p className="opacity-80">{pakistanDateTime(report.created_at)} PKT · Report {report.id.slice(0,8)}</p>
           <AdminListingHold restaurant={restaurant} report={report} client={client}
             onAccessLost={onAccessLost} onRefresh={message=>{setNotice(message);load(offset);}}/>
         </li>)}

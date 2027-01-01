@@ -6,14 +6,12 @@ import { ShoppingBag, ArrowRight } from 'lucide-react';
 interface CartFloatingBarProps {
   totalCount: number;
   totalAmount: number;
-  currency: string;
   onOpenCart: () => void;
 }
 
 export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
   totalCount,
   totalAmount,
-  currency,
   onOpenCart,
 }) => {
   const tr = useMenuCopy();
@@ -27,7 +25,7 @@ export const CartFloatingBar: React.FC<CartFloatingBarProps> = ({
       <button
         type="button"
         onClick={onOpenCart}
-        className="fl-primary w-full min-h-[52px] bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] border border-[#C5A059]/40 dark:border-[#C5A059] rounded-2xl px-4 py-2.5 shadow-xl flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all hover:bg-[#354720] dark:hover:bg-[#B88A3B]"
+        className="fl-primary w-full min-h-[52px] bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base border border-brass/40 dark:border-brass rounded-2xl px-4 py-2.5 shadow-xl flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition-all hover:bg-olive-rich dark:hover:bg-[#B88A3B]"
       >
         <div className="flex items-center gap-3">
           <div className="relative w-8 h-8 rounded-xl bg-current/15 flex items-center justify-center">

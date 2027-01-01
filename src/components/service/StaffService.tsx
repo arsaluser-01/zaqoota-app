@@ -76,16 +76,16 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
   }
 
   return (
-    <main className="min-h-screen bg-[#FAF8F5] px-3 py-4 text-[#1C2520] dark:bg-[#131714] dark:text-[#F5F2EB] sm:px-6 sm:py-7">
+    <main className="min-h-screen bg-paper-base px-3 py-4 text-ink dark:bg-night-base dark:text-cream sm:px-6 sm:py-7">
       <div className={`mx-auto w-full ${restaurant ? 'max-w-[100rem] space-y-2 sm:space-y-5' : 'max-w-5xl space-y-5'}`}>
       {!restaurant && <div className="flex flex-wrap items-center justify-between gap-2"><h1 className="font-heading text-xl font-extrabold">Staff workspace</h1><button className={button} onClick={onLogout}>Sign out</button></div>}
       {restaurant && <header className="rounded-2xl border border-current/15 px-4 py-3">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-widest text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'owner' ? 'Owner operations' : restaurant.role === 'manager' ? 'Manager operations' : 'Waiter shift'}</p>
+          <div><p className="text-xs font-bold uppercase tracking-widest text-ink-muted dark:text-cream-muted">{restaurant.role === 'owner' ? 'Owner operations' : restaurant.role === 'manager' ? 'Manager operations' : 'Waiter shift'}</p>
             <h1 className="font-heading text-xl font-extrabold">{restaurant.name}</h1>
           </div>
-          {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]"><span>Restaurant</span>
-            <select className="min-h-[44px] w-full rounded-xl border border-[#E6E2D8] bg-white px-3 text-sm text-[#1C2520] dark:border-white/25 dark:bg-[#1B211C] dark:text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
+          {restaurants && restaurants.length > 1 && <label className="min-w-[180px] space-y-1 text-xs font-semibold text-ink-muted dark:text-cream-muted"><span>Restaurant</span>
+            <select className="min-h-[44px] w-full rounded-xl border border-paper-border bg-white px-3 text-sm text-ink dark:border-white/25 dark:bg-night-card dark:text-white" value={restaurant.id} onChange={event => setSelection(event.target.value)}>
               {restaurants.map(row => <option key={row.id} value={row.id}>{row.name}</option>)}
             </select>
           </label>}
@@ -103,7 +103,7 @@ export default function StaffService({ userId, onLogout }: { userId: string; onL
           {loadingRestaurants ? 'Checking restaurants…' : 'Try again'}
         </button>
       </div>}
-      {!restaurant && !notice && !restaurantLoadFailed && <div role="status" className="rounded-3xl border border-[#E6E2D8] bg-white p-6 text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
+      {!restaurant && !notice && !restaurantLoadFailed && <div role="status" className="rounded-3xl border border-paper-border bg-white p-6 text-sm dark:border-night-border dark:bg-night-panel">{restaurants ? 'Ask your restaurant owner for a staff invitation.' : 'Loading your service workspace…'}</div>}
       {restaurant && (
         <>
           <Queue key={JSON.stringify([userId, staffWorkspaceKey(restaurant)])} restaurant={restaurant} userId={userId} onCoverageChanged={loadRestaurants} onLogout={onLogout} />
@@ -139,7 +139,7 @@ function StaffIdentity({ restaurant, onSaved }: { restaurant: ServiceRestaurant;
       setMessage('Could not confirm your staff name. Your edit was kept.');
     } finally { setBusy(false); }
   }
-  return <section className="rounded-2xl border border-[#E6E2D8] bg-white px-4 py-3 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+  return <section className="rounded-2xl border border-paper-border bg-white px-4 py-3 dark:border-night-border dark:bg-night-panel">
     {editing ? <form className="flex flex-wrap items-end gap-2" onSubmit={save}>
       <label className="min-w-[180px] flex-1 space-y-1"><span className="text-xs font-semibold">Your name shown to the team</span>
         <input className={input} value={name} onChange={event => setName(event.target.value)} maxLength={60} required placeholder="e.g. Ahmed" /></label>
@@ -412,14 +412,14 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
       </button>}
     </div>;
   const renderRequest = (row: ServiceRequest) => (
-            <article id={'request-' + row.id} key={row.id} data-waiter-card={row.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32] lg:flex lg:items-center lg:justify-between lg:gap-4">
-              <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#636D64] dark:text-[#9BA69C]">Table {row.table_key} · {staffRequestStatus[row.status]}{isOpenServiceRequest(row) && serviceRequestUrgency(row) !== 'normal' && <span className={`rounded-full px-2 py-1 ${serviceRequestUrgency(row) === 'reminder' ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100' : 'bg-rose-100 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100'}`}>{serviceRequestUrgency(row) === 'critical' ? 'Critical' : serviceRequestUrgency(row) === 'overdue' ? 'Overdue' : 'Reminder'}</span>}</p>
+            <article id={'request-' + row.id} key={row.id} data-waiter-card={row.id} tabIndex={-1} className="space-y-3 rounded-2xl border border-paper-border p-4 dark:border-night-border lg:flex lg:items-center lg:justify-between lg:gap-4">
+              <div className="min-w-0"><p className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-wide text-ink-muted dark:text-cream-muted">Table {row.table_key} · {staffRequestStatus[row.status]}{isOpenServiceRequest(row) && serviceRequestUrgency(row) !== 'normal' && <span className={`rounded-full px-2 py-1 ${serviceRequestUrgency(row) === 'reminder' ? 'bg-amber-100 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100' : 'bg-rose-100 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100'}`}>{serviceRequestUrgency(row) === 'critical' ? 'Critical' : serviceRequestUrgency(row) === 'overdue' ? 'Overdue' : 'Reminder'}</span>}</p>
                 <h3 className="mt-1 break-words font-heading text-lg font-extrabold">{actions[row.kind]}</h3>
-                <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">{row.status === 'pending' && `Waiting ${requestAgeMinutes(row.created_at)} min · `}Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.accepted_by && <> by {row.accepted_by === userId ? 'you' : 'team member'}</>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}{row.completed_by && <> by {row.completed_by === userId ? 'you' : 'team member'}</>}</p>
+                <p className="mt-1 text-sm text-ink-muted dark:text-cream-muted">{row.status === 'pending' && `Waiting ${requestAgeMinutes(row.created_at)} min · `}Requested <Timestamp value={row.created_at} />{row.accepted_at && <> · Accepted <Timestamp value={row.accepted_at} /></>}{row.accepted_by && <> by {row.accepted_by === userId ? 'you' : 'team member'}</>}{row.completed_at && <> · Completed <Timestamp value={row.completed_at} /></>}{row.completed_by && <> by {row.completed_by === userId ? 'you' : 'team member'}</>}</p>
                 {row.escalated_at && <p className="mt-1 text-sm font-semibold text-amber-700 dark:text-amber-300">{isWaiter ? 'Escalated to manager' : 'Needs your attention'}</p>}
                 {row.assigned_to && <p className="mt-1 text-sm">Assigned to {row.assigned_to === userId ? 'you' : 'a team member'}</p>}</div>
               {(restaurant.role === 'waiter' ? acceptsWaiterAction(row,userId) : isOpenServiceRequest(row)) && (
-                <button className={`${button} min-w-[124px] bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]`} disabled={busyIds.has(row.id)} onClick={() => void update(row)}>
+                <button className={`${button} min-w-[124px] bg-olive-deep text-white dark:bg-brass dark:text-night-base`} disabled={busyIds.has(row.id)} onClick={() => void update(row)}>
                   {busyIds.has(row.id) ? 'Saving…' : row.status === 'pending' ? 'Accept request' : 'Mark completed'}
                 </button>
               )}
@@ -430,28 +430,28 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           <summary className="cursor-pointer px-1 py-1 text-sm font-semibold">Alert settings</summary>
           <div className="mt-2 space-y-2">
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={`${button} ${sound ? 'border-[#C5A059] bg-[#EEF3E9] dark:bg-[#242D26]' : ''}`} aria-pressed={sound} onClick={sound ? muteSound : () => void enableOrTestSound()}>
+            <button type="button" className={`${button} ${sound ? 'border-brass bg-olive-tint dark:bg-night-subtle' : ''}`} aria-pressed={sound} onClick={sound ? muteSound : () => void enableOrTestSound()}>
               {sound ? 'Mute sound' : 'Enable sound'}
             </button>
             {sound && <button type="button" className={button} disabled={soundHealth === 'starting'} onClick={() => void enableOrTestSound()}>Test sound</button>}
             {notificationPermission === 'default' && <button className={button} onClick={() => void enableBrowserAlerts()}>Enable browser alerts</button>}
             {notificationPermission === 'granted' && <button type="button" className={button} onClick={testBrowserAlert}>Test browser alert</button>}
-            {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
+            {notificationPermission === 'granted' && <span role="status" className="self-center text-xs font-semibold text-ink-muted dark:text-cream-muted">
               {browserAlertResult === 'failed' ? 'Browser could not open an alert' : 'Browser alerts allowed'}
             </span>}
-            {notificationPermission === 'denied' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">Browser alerts blocked</span>}
-            {notificationPermission === 'unsupported' && <span className="self-center text-xs text-[#636D64] dark:text-[#9BA69C]">In-app alerts only</span>}
+            {notificationPermission === 'denied' && <span className="self-center text-xs text-ink-muted dark:text-cream-muted">Browser alerts blocked</span>}
+            {notificationPermission === 'unsupported' && <span className="self-center text-xs text-ink-muted dark:text-cream-muted">In-app alerts only</span>}
           </div>
-          {sound && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
+          {sound && <p role="status" className="w-full text-xs text-ink-muted dark:text-cream-muted">
             {soundHealth === 'starting' ? 'Testing foreground sound…' : soundHealth === 'ready' ? 'Foreground sound ready.' :
               soundHealth === 'paused' ? 'Sound paused or blocked by the browser. Tap Test sound to retry.' :
               soundHealth === 'resumed' ? 'Audio resumed. Tap Test sound to verify.' :
               soundHealth === 'failed' ? 'Could not verify sound. Check the queue and test again.' : ''}
           </p>}
-          {soundTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{soundTest}</p>}
-          <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">Keep this workspace open for sound. Background or locked-screen delivery is not guaranteed.</p>
-          {browserAlertTest && <p role="status" className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">{browserAlertTest}</p>}
-          {notificationPermission === 'granted' && <p className="w-full text-xs text-[#636D64] dark:text-[#9BA69C]">
+          {soundTest && <p role="status" className="w-full text-xs text-ink-muted dark:text-cream-muted">{soundTest}</p>}
+          <p className="w-full text-xs text-ink-muted dark:text-cream-muted">Keep this workspace open for sound. Background or locked-screen delivery is not guaranteed.</p>
+          {browserAlertTest && <p role="status" className="w-full text-xs text-ink-muted dark:text-cream-muted">{browserAlertTest}</p>}
+          {notificationPermission === 'granted' && <p className="w-full text-xs text-ink-muted dark:text-cream-muted">
             {browserAlertResult === 'failed' ? 'Keep the request list open; this browser could not create the last alert. ' :
               browserAlertResult === 'requested' ? 'The browser accepted the last alert request, but delivery is not confirmed. ' :
               'Permission is granted; no live alert has been attempted on this page. '}
@@ -471,10 +471,10 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
         </div>}
       <div className="grid gap-3 lg:grid-cols-[11rem_minmax(0,1fr)]">
         <WorkspaceNavigation role={restaurant.role} view={view} pendingCount={attentionCount + newOrderCount + visibleBillTables.length} newOrderCount={newOrderCount} onChange={navigateWorkspace} />
-      <div className="min-w-0 overflow-hidden rounded-3xl border border-[#E6E2D8] bg-white shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
-        <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E2D8] px-4 dark:border-[#2F3B32] sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
+      <div className="min-w-0 overflow-hidden rounded-3xl border border-paper-border bg-white shadow-sm dark:border-night-border dark:bg-night-panel">
+        <div className={`flex flex-wrap items-center justify-between gap-3 border-b border-paper-border px-4 dark:border-night-border sm:px-6 sm:py-4 ${restaurant.role === 'waiter' ? 'py-2' : 'py-4'}`}>
           <div className={restaurant.role === 'waiter' ? 'min-w-0 flex-1 sm:flex-none' : undefined}><h2 id="service-queue" className="font-heading text-lg font-extrabold">{staffWorkspaceTitle(view)}</h2>
-            <p role="status" className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Service requests live</span><span className="hidden sm:inline">Service requests: {connection}</span></> : `Service requests: ${connection}`}</p>
+            <p role="status" className="mt-1 text-xs text-ink-muted dark:text-cream-muted">{restaurant.role === 'waiter' && connection.startsWith('Realtime subscribed') ? <><span className="sm:hidden">Service requests live</span><span className="hidden sm:inline">Service requests: {connection}</span></> : `Service requests: ${connection}`}</p>
             {queueConnection.health === 'retrying' && <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-amber-800 dark:text-amber-200">
               <span>{requests ? 'Showing the last confirmed requests. New requests may not be visible yet.' : 'Waiting for the first confirmed list.'}</span>
               <button type="button" className={button} onClick={() => refresh.current()}>Retry requests</button>
@@ -515,7 +515,7 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
           </section>}
           <h2 data-work-focus-anchor tabIndex={-1} className="font-heading text-lg font-extrabold">{selectedTable ? `Table ${selectedTable} service requests` : 'All service requests'}</h2>
           {requests === null && queueConnection.health === 'loading' && <p role="status" className="text-sm">Loading requests…</p>}
-          {requests && queueConnection.health === 'ready' && openRequests.length === 0 && <div className="rounded-2xl bg-[#F3EFEA] p-5 dark:bg-[#242D26]"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">New requests from the table QR will appear here.</p></div>}
+          {requests && queueConnection.health === 'ready' && openRequests.length === 0 && <div className="rounded-2xl bg-paper-subtle p-5 dark:bg-night-subtle"><p className="font-bold">{selectedTable ? 'No open requests for this table.' : 'No open service requests.'}</p><p className="mt-1 text-sm text-ink-muted dark:text-cream-muted">New requests from the table QR will appear here.</p></div>}
           {openRequests.length > 0 && <section aria-label="Open service requests" className="space-y-3">
             {requestLanes.map(lane=>{
               const entries=openRequests.filter(row=>laneForRequest(row)===lane.id);
@@ -562,8 +562,8 @@ function Queue({ restaurant, userId, onCoverageChanged, onLogout }: { restaurant
 }
 
 function SummaryCard({ icon, label, value, tone }: { icon: ReactNode; label: string; value: number; tone: 'amber' | 'olive' | 'green' }) {
-  const tones = { amber: 'bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200', olive: 'bg-[#EEF3E9] text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]', green: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' };
-  return <div className="flex items-center gap-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span><div><p className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">{label}</p><p className="text-2xl font-extrabold">{value}</p></div></div>;
+  const tones = { amber: 'bg-amber-50 text-amber-800 dark:bg-amber-950/30 dark:text-amber-200', olive: 'bg-olive-tint text-olive-deep dark:bg-night-subtle dark:text-brass-light', green: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' };
+  return <div className="flex items-center gap-3 rounded-2xl border border-paper-border bg-white p-4 dark:border-night-border dark:bg-night-panel"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tone]}`}>{icon}</span><div><p className="text-xs font-semibold text-ink-muted dark:text-cream-muted">{label}</p><p className="text-2xl font-extrabold">{value}</p></div></div>;
 }
 
 function Timestamp({ value }: { value: string }) {
@@ -599,15 +599,15 @@ export function WorkspaceNavigation({ role, view, pendingCount, newOrderCount = 
 
   const navLabel = role === 'waiter' ? 'Waiter workspace' : 'Staff workspace';
   return <>
-    <nav aria-label={navLabel} className="hidden h-fit flex-col gap-2 rounded-2xl border border-[#E6E2D8] p-2 dark:border-[#2F3B32] lg:flex">{tabs(false)}</nav>
-    <nav aria-label={navLabel} className={`fixed inset-x-0 bottom-0 z-30 grid ${items.length > 5 ? 'grid-cols-6' : 'grid-cols-5'} gap-1 border-t border-[#E6E2D8] bg-white/95 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-[#2F3B32] dark:bg-[#1A201B]/95 lg:hidden`}>{tabs(true)}</nav>
+    <nav aria-label={navLabel} className="hidden h-fit flex-col gap-2 rounded-2xl border border-paper-border p-2 dark:border-night-border lg:flex">{tabs(false)}</nav>
+    <nav aria-label={navLabel} className={`fixed inset-x-0 bottom-0 z-30 grid ${items.length > 5 ? 'grid-cols-6' : 'grid-cols-5'} gap-1 border-t border-paper-border bg-white/95 px-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-8px_24px_rgba(0,0,0,.12)] backdrop-blur dark:border-night-border dark:bg-night-panel/95 lg:hidden`}>{tabs(true)}</nav>
   </>;
 }
 
 function WorkspaceTab({ active, onClick, icon, label, badge, orderBadge, compact = false }: { active: boolean; onClick: () => void; icon: ReactNode; label: string; badge?: number; orderBadge?: boolean; compact?: boolean }) {
   const shape = compact ? 'flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1 text-[11px] leading-tight' : `${button} inline-flex shrink-0 items-center gap-2`;
   const orderCountBadge = orderBadge && !!badge && <span aria-hidden="true" className={`inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-rose-700 px-1 text-[10px] font-extrabold leading-none tabular-nums text-white dark:bg-rose-300 dark:text-rose-950 ${compact ? 'absolute -right-3.5 -top-1' : ''}`}>{badge > 99 ? '99+' : badge}</span>;
-  return <button type="button" className={`${shape} ${active ? 'border-[#283618] bg-[#283618] text-white dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]' : 'border-transparent hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'}`} aria-label={orderBadge && badge ? `${label}, ${badge} new ${badge === 1 ? 'order' : 'orders'} to confirm` : undefined} aria-pressed={active} onClick={onClick}>
+  return <button type="button" className={`${shape} ${active ? 'border-olive-deep bg-olive-deep text-white dark:border-brass dark:bg-brass dark:text-night-base' : 'border-transparent hover:bg-paper-subtle dark:hover:bg-night-subtle'}`} aria-label={orderBadge && badge ? `${label}, ${badge} new ${badge === 1 ? 'order' : 'orders'} to confirm` : undefined} aria-pressed={active} onClick={onClick}>
     {orderBadge ? <span aria-hidden="true" className="relative">{icon}{compact && orderCountBadge}</span> : icon}<span>{label}</span>
     {orderBadge ? !compact && orderCountBadge : badge !== undefined && badge > 0 && <span className={`rounded-full px-2 py-0.5 text-xs font-extrabold ${active ? 'bg-white/20' : 'bg-amber-100 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100'}`}>{badge}</span>}
   </button>;
@@ -641,13 +641,13 @@ function ShiftSummary({ requests, userId, restaurant, onCoverageChanged }: { req
   return <section className="space-y-5" aria-labelledby="shift-summary-title">
     <div><p className="text-xs font-extrabold uppercase tracking-[.16em] text-[#8B6B2D] dark:text-[#D6B96D]">Your work at a glance</p><h2 id="shift-summary-title" className="mt-1 font-heading text-2xl font-extrabold">My shift</h2></div>
 
-    <div className="rounded-3xl border border-[#E2E4DC] bg-white p-4 dark:border-[#354037] dark:bg-[#1A201B] sm:p-5"><h3 className="font-heading font-extrabold">Availability</h3><p className="mt-1 text-sm text-[#687368] dark:text-[#AAB4AA]">Managers use this when assigning or transferring a table. Off-shift staff stay visible in the roster for handover.</p>
-      <div className="mt-3 flex flex-wrap gap-2">{(['available', 'break', 'off_shift'] as const).map(value => <button key={value} type="button" disabled={busy} aria-pressed={availability === value} onClick={() => void setState(value)} className={`${button} capitalize ${availability === value ? 'bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]' : ''}`}>{value.replace('_', ' ')}</button>)}</div>
+    <div className="rounded-3xl border border-[#E2E4DC] bg-white p-4 dark:border-[#354037] dark:bg-night-panel sm:p-5"><h3 className="font-heading font-extrabold">Availability</h3><p className="mt-1 text-sm text-[#687368] dark:text-[#AAB4AA]">Managers use this when assigning or transferring a table. Off-shift staff stay visible in the roster for handover.</p>
+      <div className="mt-3 flex flex-wrap gap-2">{(['available', 'break', 'off_shift'] as const).map(value => <button key={value} type="button" disabled={busy} aria-pressed={availability === value} onClick={() => void setState(value)} className={`${button} capitalize ${availability === value ? 'bg-olive-deep text-white dark:bg-brass dark:text-night-base' : ''}`}>{value.replace('_', ' ')}</button>)}</div>
       {availability === 'off_shift' && restaurant.tables.length > 0 && <p className="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-950 dark:bg-amber-950/25 dark:text-amber-100">You still have {restaurant.tables.length} assigned table{restaurant.tables.length === 1 ? '' : 's'}. Ask a manager to transfer them before you leave.</p>}
       {message && <p role="status" className="mt-3 text-sm">{message}</p>}
     </div>
     <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4"><SummaryCard icon={<LayoutGrid size={18} />} label="Assigned tables" value={restaurant.tables.length} tone="olive" /><SummaryCard icon={<ListTodo size={18} />} label="Open tasks" value={active.length} tone={active.length ? 'amber' : 'green'} /><SummaryCard icon={<Clock3 size={18} />} label="Overdue tasks" value={overdue} tone={overdue ? 'amber' : 'green'} /><SummaryCard icon={<CheckCheck size={18} />} label="Completed this hour" value={completedRecently} tone="green" /></div>
-    {active.length > 0 && <div className="space-y-2"><h3 className="font-heading font-extrabold">Tasks requiring your attention</h3>{active.map(row => <article key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2E4DC] bg-white p-3 dark:border-[#354037] dark:bg-[#1A201B]"><span><strong>Table {row.table_key} · {actions[row.kind]}</strong><span className="block text-sm text-[#687368] dark:text-[#AAB4AA]">{staffRequestStatus[row.status]}{row.status === 'pending' && ` · waiting ${requestAgeMinutes(row.created_at)} min`}</span></span><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">{serviceRequestUrgency(row)}</span></article>)}</div>}
+    {active.length > 0 && <div className="space-y-2"><h3 className="font-heading font-extrabold">Tasks requiring your attention</h3>{active.map(row => <article key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#E2E4DC] bg-white p-3 dark:border-[#354037] dark:bg-night-panel"><span><strong>Table {row.table_key} · {actions[row.kind]}</strong><span className="block text-sm text-[#687368] dark:text-[#AAB4AA]">{staffRequestStatus[row.status]}{row.status === 'pending' && ` · waiting ${requestAgeMinutes(row.created_at)} min`}</span></span><span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-bold text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">{serviceRequestUrgency(row)}</span></article>)}</div>}
   </section>;
 }
 
@@ -685,7 +685,7 @@ function AlertTiming({ restaurantId }: { restaurantId: string }) {
   }
 
   const times = [['reminder', 'Reminder', 1, 60], ['manager', 'Overdue', 2, 120], ['critical', 'Critical', 3, 240]] as const;
-  return <section className="space-y-3 rounded-2xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="alert-timing">
+  return <section className="space-y-3 rounded-2xl border border-paper-border bg-white p-4 dark:border-night-border dark:bg-night-panel" aria-labelledby="alert-timing">
     <div><h3 id="alert-timing" className="font-heading text-lg font-extrabold">Guest request alert times</h3>
       <p className="mt-1 text-sm text-[#687368] dark:text-[#AAB4AA]">How many minutes a guest request can wait before it is marked.</p></div>
     {rules && <form className="space-y-3" onSubmit={save}>
@@ -742,8 +742,8 @@ function Settings({ restaurantId }: { restaurantId: string }) {
   }
 
   return (
-    <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 shadow-sm dark:border-[#2F3B32] dark:bg-[#1A201B] sm:p-6" aria-labelledby="service-settings">
-      <div><p className="text-xs font-bold uppercase tracking-widest text-[#9E7B35] dark:text-[#C5A059]">Owner controls</p><h2 id="service-settings" className="mt-1 font-heading text-xl font-extrabold">Table service setup</h2><p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">Manage active QR tables and invite your managers.</p></div>
+    <section className="space-y-4 rounded-3xl border border-paper-border bg-white p-4 shadow-sm dark:border-night-border dark:bg-night-panel sm:p-6" aria-labelledby="service-settings">
+      <div><p className="text-xs font-bold uppercase tracking-widest text-brass-deep dark:text-brass">Owner controls</p><h2 id="service-settings" className="mt-1 font-heading text-xl font-extrabold">Table service setup</h2><p className="mt-1 text-sm text-ink-muted dark:text-cream-muted">Manage active QR tables and invite your managers.</p></div>
       {message && <p role="alert">{message}</p>}
       {settings && (
         <>
@@ -785,7 +785,7 @@ function Settings({ restaurantId }: { restaurantId: string }) {
             ))}
             {settings.staff.map(member => (
               <li className="flex flex-wrap items-center justify-between gap-2" key={member.id}>
-                <span className="min-w-0 break-all">{member.display_name || member.email} <span className="ml-1 rounded-full bg-[#EEF3E9] px-2 py-1 text-xs font-bold capitalize text-[#283618] dark:bg-[#242D26] dark:text-[#EADCB9]">{member.role}</span><span className="ml-2 text-xs text-[#636D64] dark:text-[#9BA69C]">{member.email}</span></span>
+                <span className="min-w-0 break-all">{member.display_name || member.email} <span className="ml-1 rounded-full bg-olive-tint px-2 py-1 text-xs font-bold capitalize text-olive-deep dark:bg-night-subtle dark:text-brass-light">{member.role}</span><span className="ml-2 text-xs text-ink-muted dark:text-cream-muted">{member.email}</span></span>
                 <button className={button} disabled={busy} aria-label={'Remove ' + member.email}
                   onClick={() => void change('service_remove_staff', { p_user: member.id })}>Remove</button>
               </li>
