@@ -2,7 +2,7 @@ import { reuseSuccessfulUpload } from './owner/uploadRecovery';
 import { logOwnerUpload } from './owner/uploadLogging';
 import { errorMessage, ownerMessage, isMissingRpc, isDuplicateSlug } from './owner/errors';
 import { STORAGE_BUCKETS, createAssetPath, normalizeStoragePath } from './owner/storagePaths';
-import { validatePhotoFile, validateModelFile } from './owner/uploadValidation';
+import { unsupportedTextureError, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
 import { shrinkPhoto } from './owner/shrinkPhoto';
 export { MAX_PHOTO_SIZE_BYTES, MAX_MODEL_SIZE_BYTES, validatePhotoFile, validateModelFile } from './owner/uploadValidation';
 export type { PhotoValidationResult } from './owner/uploadValidation';
@@ -1463,7 +1463,7 @@ async function uploadDishModelFileOnce(
     return { path: null, error: diagnostic.errorMessage, diagnostic };
   }
 
-  const validationError = validateModelFile(file, extension);
+  const validationError = validateModelFile(file, extension) ?? (extension === 'glb' ? await unsupportedTextureError(file) : null);
   if (validationError) return { path: null, error: validationError };
 
   // 1. Verify active authenticated session and restaurant membership role (without exposing tokens)
