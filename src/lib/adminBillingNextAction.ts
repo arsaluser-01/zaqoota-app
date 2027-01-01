@@ -1,3 +1,4 @@
+import { PAKISTAN_TIME_ZONE } from './pakistanTime';
 type BillingSnapshot = {
   subscription?: { paid_until?: string | null } | null;
   effective?: { status?: string; menu?: boolean } | null;
@@ -6,7 +7,7 @@ type BillingSnapshot = {
 };
 
 type BillingAction = { title: string; detail: string; tab?: 0 | 1 | 2; label?: string };
-const pkDate = new Intl.DateTimeFormat('en-CA', {timeZone: 'Asia/Karachi', year: 'numeric', month: 'numeric', day: 'numeric'});
+const pkDate = new Intl.DateTimeFormat('en-CA', {timeZone: PAKISTAN_TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric'});
 const calendarDay = (when: number) => {
   const parts = Object.fromEntries(pkDate.formatToParts(when).map(p => [p.type, Number(p.value)]));
   return Date.UTC(parts.year, parts.month - 1, parts.day) / 86400000;

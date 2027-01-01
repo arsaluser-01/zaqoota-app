@@ -1,4 +1,3 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -8,7 +7,7 @@ import { MenuLanguageProvider } from '../lib/menuCopy';
 import { LoyaltyActivity, LoyaltyCardView, LoyaltyEntrySummary } from './MenuLoyalty';
 import { VisitStampAwarded } from './service/CustomerVisitBill';
 import { LoyaltyOperator } from './LoyaltyOperator';
-import { isLoyaltyCredential, readCard, readCustomerLoyaltyHistory, operate, toMinorUnits } from '../lib/loyalty';
+import { isLoyaltyCredential, readCard, readCustomerLoyaltyHistory } from '../lib/loyalty';
 
 describe('loyalty card and operator', () => {
   it('renders responsive progress, restaurant branding and earned rewards', () => {
@@ -28,12 +27,9 @@ describe('loyalty card and operator', () => {
     expect(html).not.toContain('Check code');
     expect(html).not.toContain('Confirm redemption');
   });
-  it('validates v4 credentials and parses purchases without rounding', () => {
+  it('validates v4 credentials', () => {
     expect(isLoyaltyCredential('31814ee4-5358-4e77-b50b-66f515372eef')).toBe(true);
     expect(isLoyaltyCredential('00000000-0000-0000-0000-000000000000')).toBe(false);
-    expect(toMinorUnits('20.15')).toBe(2015);
-    expect(toMinorUnits('20.159')).toBeNull();
-    expect(toMinorUnits('-1')).toBeNull();
   });
   it('renders customer activity without private staff or receipt metadata', () => {
     const html = renderToStaticMarkup(<LoyaltyActivity entries={[{
@@ -44,14 +40,10 @@ describe('loyalty card and operator', () => {
     expect(html).not.toContain('actor_id');
     expect(html).not.toContain('purchase_reference');
   });
-  it('sends no enrollment balance or receipt amount in the staff code check', async () => {
+  it('sends only the code and credential for a card, and the page for its history', async () => {
     rpc.mockResolvedValue({ data: null, error: null });
     await readCard('kitchen', 'credential', true);
     expect(rpc).toHaveBeenLastCalledWith('loyalty_card', { p_code: 'kitchen', p_credential: 'credential', p_join: true });
-    await operate('restaurant', 'one-time-key', 'check');
-    expect(rpc).toHaveBeenLastCalledWith('loyalty_operate', {
-      p_restaurant: 'restaurant', p_code: 'one-time-key', p_action: 'check', p_purchase_reference: null, p_purchase_minor: null,
-    });
     rpc.mockResolvedValue({ data: { entries: [], has_more: false }, error: null });
     await readCustomerLoyaltyHistory('kitchen', 'credential', 2);
     expect(rpc).toHaveBeenLastCalledWith('loyalty_customer_history', { p_code: 'kitchen', p_credential: 'credential', p_page: 2 });

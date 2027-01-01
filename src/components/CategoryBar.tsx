@@ -24,8 +24,8 @@ interface CategoryBarProps {
 }
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]';
-const inactiveControl = 'border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:border-[#C5A059]/50 hover:bg-[#EAE5DC] dark:border-[#2F3B32] dark:bg-[#1B211C] dark:text-[#EADCB9] dark:hover:border-[#C5A059]/50';
-const selectedControl = 'border-[#C5A059]/50 bg-[#283618] text-[#FAF8F5] dark:border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]';
+const inactiveControl = 'border-paper-border bg-paper-subtle text-olive-deep hover:border-brass/50 hover:bg-[#EAE5DC] dark:border-night-border dark:bg-night-card dark:text-brass-light dark:hover:border-brass/50';
+const selectedControl = 'border-brass/50 bg-olive-deep text-paper-base dark:border-brass dark:bg-brass dark:text-night-base';
 
 export const CategoryBar: React.FC<CategoryBarProps> = ({
   categories, activeCategoryId, onSelectAll, onSelectCategory, searchQuery = '', onSearchChange,
@@ -114,18 +114,18 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
   const allSelected = showActive && activeCategoryId === '';
   const readingOffers = showActive && activeCategoryId === menuOffersReadingId;
 
-  return <div id="menu-navigation" className="contents sm:sticky sm:top-0 sm:z-20 sm:block sm:bg-[#FAF8F5] dark:sm:bg-[#131714]">
+  return <div id="menu-navigation" className="contents sm:sticky sm:top-0 sm:z-20 sm:block sm:bg-paper-base dark:sm:bg-night-base">
     {(onSearchChange || layoutControls || tableActionsRef) &&
       <div className="menu-container grid grid-cols-[minmax(0,1fr)_auto] gap-2 pb-1 pt-3 sm:items-center sm:gap-3 sm:pb-2 sm:pt-2">
         {onSearchChange && <div className="relative min-w-0 md:max-w-lg">
-          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-[#283618]/60 dark:text-[#C5A059]/70" aria-hidden="true" />
+          <Search className="pointer-events-none absolute start-3.5 top-1/2 size-4 -translate-y-1/2 text-olive-deep/60 dark:text-brass/70" aria-hidden="true" />
           <input ref={searchRef} type="search" value={searchQuery} dir="auto" aria-label={tr("Search dishes")}
             onChange={event => onSearchChange(event.target.value)}
             placeholder={tr("Search dishes")}
-            className={`fl-search min-h-11 w-full rounded-xl border border-[#E6E2D8] bg-white ps-10 ${searchQuery ? 'pe-12' : 'pe-2'} text-base text-[#1C2520] placeholder:text-[#636D64] outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB] dark:placeholder:text-[#9BA69C] sm:text-sm [&::-webkit-search-cancel-button]:appearance-none`} />
+            className={`fl-search min-h-11 w-full rounded-xl border border-paper-border bg-white ps-10 ${searchQuery ? 'pe-12' : 'pe-2'} text-base text-ink placeholder:text-ink-muted outline-none focus:border-[#9C793B] focus:ring-1 focus:ring-[#9C793B] dark:border-night-border dark:bg-night-panel dark:text-cream dark:placeholder:text-cream-muted sm:text-sm [&::-webkit-search-cancel-button]:appearance-none`} />
           {searchQuery && <button type="button" aria-label={tr("Clear search")}
             onClick={() => { onSearchChange(''); searchRef.current?.focus({ preventScroll: true }); }}
-            className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
+            className={`absolute inset-y-0 end-0 flex min-w-11 items-center justify-center rounded-xl text-ink-muted hover:text-ink dark:text-cream-muted dark:hover:text-cream ${focusRing}`}><X className="size-4" aria-hidden="true" /></button>}
         </div>}
         {(tableActionsRef || layoutControls) && <div className="ms-auto flex min-w-0 items-center gap-1.5">
           {tableActionsRef && <div ref={tableActionsRef} className="fl-search-table-actions empty:hidden" />}
@@ -133,7 +133,7 @@ export const CategoryBar: React.FC<CategoryBarProps> = ({
         </div>}
       </div>}
     {(onSelectAll || onSelectFavorites || (hasOffers && onSelectOffers) || categories.length > 0) && <nav id="menu-category-nav" aria-label={tr("Menu categories")}
-      className="sticky top-0 z-20 border-b border-[#E6E2D8] bg-[#FAF8F5] dark:border-[#2F3B32] dark:bg-[#131714] sm:static">
+      className="sticky top-0 z-20 border-b border-paper-border bg-paper-base dark:border-night-border dark:bg-night-base sm:static">
       <div className="menu-container py-1 sm:pb-2">
         <div dir="ltr" className="flex min-w-0 items-center gap-1" ref={railRef}>
           {arrow(-1)}

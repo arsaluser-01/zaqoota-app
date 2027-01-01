@@ -66,7 +66,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8 transition-colors relative">
+    <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream flex flex-col justify-center px-4 py-12 sm:px-6 lg:px-8 transition-colors relative">
       <div className="absolute top-4 right-4 z-10">
         <ThemeToggle />
       </div>
@@ -74,15 +74,15 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="text-center">
           <div className="mb-5 flex justify-center"><DaavaroLogo className="h-11" /></div>
-          <h1 className="text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading tracking-tight">
+          <h1 className="text-2xl font-extrabold text-ink dark:text-cream font-heading tracking-tight">
             {staff ? 'Restaurant Staff' : 'Restaurant Owner Portal'}
           </h1>
-          <p className="mt-1 text-sm text-[#636D64] dark:text-[#9BA69C]">
+          <p className="mt-1 text-sm text-ink-muted dark:text-cream-muted">
             {staff ? 'Sign in to view table service requests' : 'Sign in to manage dishes, pricing, and availability'}
           </p>
         </div>
 
-        <div className="animate-rise mt-8 bg-[#FFFFFF] dark:bg-[#1A201B] py-8 px-6 shadow-xs border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl sm:px-10 transition-colors">
+        <div className="animate-rise mt-8 bg-paper-card dark:bg-night-panel py-8 px-6 shadow-xs border border-paper-border dark:border-night-border rounded-3xl sm:px-10 transition-colors">
           <form className="space-y-4" onSubmit={handleLogin}>
             {errorMsg && (
               <div className="bg-rose-500/10 border border-rose-500/30 rounded-2xl p-3.5 flex items-start gap-2.5 text-xs text-rose-700 dark:text-rose-400">
@@ -94,12 +94,12 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
             <div>
               <label
                 htmlFor="owner-email"
-                className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-ink dark:text-cream mb-1"
               >
                 Email Address
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#636D64] dark:text-[#9BA69C]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-muted dark:text-cream-muted">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -110,7 +110,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
                   placeholder="owner@restaurant.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-sm text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass"
                 />
               </div>
             </div>
@@ -119,20 +119,20 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
               <div className="flex items-center justify-between mb-1">
                 <label
                   htmlFor="owner-password"
-                  className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB]"
+                  className="block text-xs font-semibold text-ink dark:text-cream"
                 >
                   Password
                 </label>
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(true)}
-                  className="text-[11px] font-semibold text-[#9E7B35] dark:text-[#C5A059] hover:underline cursor-pointer"
+                  className="text-[11px] font-semibold text-brass-deep dark:text-brass hover:underline cursor-pointer"
                 >
                   Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#636D64] dark:text-[#9BA69C]">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-muted dark:text-cream-muted">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -143,7 +143,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-sm text-[#1C2520] dark:text-[#F5F2EB] placeholder:text-[#636D64] dark:placeholder:text-[#9BA69C]/60 focus:outline-none focus:border-[#C5A059]"
+                  className="w-full min-h-[44px] pl-10 pr-3.5 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-sm text-ink dark:text-cream placeholder:text-ink-muted dark:placeholder:text-cream-muted/60 focus:outline-none focus:border-brass"
                 />
               </div>
             </div>
@@ -152,14 +152,14 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[48px] bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] active:scale-[0.99] text-[#FAF8F5] dark:text-[#131714] font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
+                className="w-full min-h-[48px] bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] active:scale-[0.99] text-paper-base dark:text-night-base font-bold text-sm rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-xs"
               >
                 {loading ? (
                   <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                 ) : (
                   <>
                     <span>{staff ? 'Sign In to Table Service' : 'Sign In to Dashboard'}</span>
-                    <ArrowRight className="w-4 h-4 text-[#C5A059] dark:text-[#131714]" />
+                    <ArrowRight className="w-4 h-4 text-brass dark:text-night-base" />
                   </>
                 )}
               </button>
@@ -167,12 +167,12 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
           </form>
 
           {/* Sign Up Link */}
-          <div className="mt-6 pt-4 border-t border-[#E6E2D8] dark:border-[#2F3B32] text-center space-y-3">
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+          <div className="mt-6 pt-4 border-t border-paper-border dark:border-night-border text-center space-y-3">
+            <p className="text-xs text-ink-muted dark:text-cream-muted">
               {staff ? 'New to Daavaro?' : 'New restaurant owner?'}{' '}
               <button
                 onClick={onNavigateSignup}
-                className="font-bold text-[#283618] dark:text-[#C5A059] hover:underline cursor-pointer"
+                className="font-bold text-olive-deep dark:text-brass hover:underline cursor-pointer"
               >
                 Create an account
               </button>
@@ -182,7 +182,7 @@ export const OwnerLogin: React.FC<OwnerLoginProps> = ({
               {!staff && <a href="/staff" className="mr-4 text-xs font-semibold underline">Staff sign in</a>}
               <button
                 onClick={onNavigateHome}
-                className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C] hover:text-[#1C2520] dark:hover:text-[#F5F2EB] cursor-pointer"
+                className="text-xs font-semibold text-ink-muted dark:text-cream-muted hover:text-ink dark:hover:text-cream cursor-pointer"
               >
                 ← Back to customer menu
               </button>

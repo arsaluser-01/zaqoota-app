@@ -12,8 +12,6 @@ import {
   Printer,
   ExternalLink,
   AlertTriangle,
-  Layers,
-  Utensils,
 } from 'lucide-react';
 
 interface OwnerQrSectionProps {
@@ -96,7 +94,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
         type="button"
         aria-expanded={showPrintDesigns}
         aria-controls="owner-qr-print-designs"
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-current/25 px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059]"
+        className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-current/25 px-4 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass"
         onClick={() => setShowPrintDesigns(visible => !visible)}
       >
         <Printer className="size-4" aria-hidden="true" />
@@ -104,16 +102,16 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
       </button>
       {showPrintDesigns && <OwnerQrPrintDesigns restaurant={restaurant} initialTable={tableInput} />}
       {/* Header */}
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs transition-colors">
+      <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-5 sm:p-6 rounded-3xl shadow-xs transition-colors">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base flex items-center justify-center">
             <QrCode className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-ink dark:text-cream font-heading">
               QR Code Generator
             </h2>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+            <p className="text-xs text-ink-muted dark:text-cream-muted">
               Truly scannable QR codes for diners to open your digital menu on their phones
             </p>
           </div>
@@ -137,11 +135,11 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
       {/* Main QR Display & Configuration */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
         {/* Left: Scannable Code Display */}
-        <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-6 rounded-3xl shadow-xs text-center flex flex-col items-center justify-center">
-          <div className="p-4 bg-[#FAF8F5] border border-[#E6E2D8] rounded-2xl shadow-inner mb-4 w-full max-w-72">
+        <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-6 rounded-3xl shadow-xs text-center flex flex-col items-center justify-center">
+          <div className="p-4 bg-paper-base border border-paper-border rounded-2xl shadow-inner mb-4 w-full max-w-72">
             {isGenerating ? (
-              <div className="w-full aspect-square flex flex-col items-center justify-center text-xs text-[#636D64] gap-2">
-                <div className="w-8 h-8 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin" />
+              <div className="w-full aspect-square flex flex-col items-center justify-center text-xs text-ink-muted gap-2">
+                <div className="w-8 h-8 border-3 border-brass border-t-transparent rounded-full animate-spin" />
                 <span role="status">Generating code...</span>
               </div>
             ) : qrDataUrl ? (
@@ -159,10 +157,10 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
             )}
           </div>
 
-          <p className="text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+          <p className="text-xs font-bold text-ink dark:text-cream font-heading">
             {restaurant.name}
           </p>
-          <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] mt-0.5">
+          <p className="text-[11px] text-ink-muted dark:text-cream-muted mt-0.5">
             {tableInput.trim() ? `Table ${tableInput.trim()} Specific Code` : 'General Restaurant Menu'}
           </p>
 
@@ -172,7 +170,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
               type="button"
               onClick={handleDownload}
               disabled={!qrDataUrl}
-              className="flex-1 min-h-11 px-3 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex-1 min-h-11 px-3 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Download className="w-4 h-4" />
               <span>Download PNG</span>
@@ -181,7 +179,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
               type="button"
               onClick={handlePrint}
               disabled={!qrDataUrl}
-              className="min-h-11 px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="min-h-11 px-3.5 bg-paper-base hover:bg-paper-subtle dark:bg-night-subtle dark:hover:bg-night-border text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border font-semibold text-xs rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               title="Print QR code card"
             >
               <Printer className="w-4 h-4" />
@@ -191,19 +189,19 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
         </div>
 
         {/* Right: URL & Table Context Configuration */}
-        <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs space-y-5">
+        <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-5 sm:p-6 rounded-3xl shadow-xs space-y-5">
           <div>
-            <h3 className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+            <h3 className="text-base font-bold text-ink dark:text-cream font-heading">
               Configure Target Destination
             </h3>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1">
+            <p className="text-xs text-ink-muted dark:text-cream-muted mt-1">
               Customize the URL destination encoded inside this QR code.
             </p>
           </div>
 
           {/* Table Context (Uses existing query parameter ?t= without modifying tables DB) */}
           <div className="space-y-2">
-            <label htmlFor="table-input" className="block text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB]">
+            <label htmlFor="table-input" className="block text-xs font-bold text-ink dark:text-cream">
               Table Context (Optional)
             </label>
             <div className="flex gap-2">
@@ -213,25 +211,25 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
                 value={tableInput}
                 onChange={(e) => setTableInput(e.target.value)}
                 placeholder="e.g. 1, 4, Patio 2, Bar"
-                className="flex-1 min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus:outline-none focus:border-[#C5A059]"
+                className="flex-1 min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink dark:text-cream focus:outline-none focus:border-brass"
               />
               {tableInput && (
                 <button
                   type="button"
                   onClick={() => setTableInput('')}
-                  className="px-3 min-h-[42px] bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-semibold rounded-xl text-[#636D64] dark:text-[#9BA69C] cursor-pointer hover:text-[#1C2520] dark:hover:text-[#F5F2EB]"
+                  className="px-3 min-h-[42px] bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border text-xs font-semibold rounded-xl text-ink-muted dark:text-cream-muted cursor-pointer hover:text-ink dark:hover:text-cream"
                 >
                   Clear Table
                 </button>
               )}
             </div>
-            <p className="text-[11px] text-[#636D64] dark:text-[#9BA69C] leading-snug">
+            <p className="text-[11px] text-ink-muted dark:text-cream-muted leading-snug">
               When set, customers scanning this code arrive with this table badge automatically preselected.
             </p>
 
             {/* Quick table buttons */}
             <div className="flex items-center gap-1.5 flex-wrap pt-1">
-              <span className="text-[10px] text-[#636D64] dark:text-[#9BA69C]">Quick presets:</span>
+              <span className="text-[10px] text-ink-muted dark:text-cream-muted">Quick presets:</span>
               {['1', '2', '3', '4', '5'].map((tbl) => (
                 <button
                   key={tbl}
@@ -239,8 +237,8 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
                   onClick={() => setTableInput(tbl)}
                   className={`text-[10px] font-bold px-2 py-0.5 rounded-lg border transition-colors cursor-pointer ${
                     tableInput === tbl
-                      ? 'bg-[#283618] text-[#FAF8F5] border-[#C5A059] dark:bg-[#C5A059] dark:text-[#131714]'
-                      : 'bg-[#FAF8F5] dark:bg-[#242D26] text-[#636D64] dark:text-[#9BA69C] border-[#E6E2D8] dark:border-[#2F3B32]'
+                      ? 'bg-olive-deep text-paper-base border-brass dark:bg-brass dark:text-night-base'
+                      : 'bg-paper-base dark:bg-night-subtle text-ink-muted dark:text-cream-muted border-paper-border dark:border-night-border'
                   }`}
                 >
                   Table {tbl}
@@ -251,7 +249,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
 
           {/* Full Scannable URL with copy button */}
           <div className="space-y-2">
-            <label className="block text-xs font-bold text-[#1C2520] dark:text-[#F5F2EB]">
+            <label className="block text-xs font-bold text-ink dark:text-cream">
               Encoded Destination URL
             </label>
             <div className="flex items-center gap-2">
@@ -261,12 +259,12 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
                 ref={shareLinkInput}
                 aria-label="QR menu address"
                 value={fullPublicUrl}
-                className="flex-1 min-h-[42px] px-3.5 text-xs font-mono rounded-xl bg-[#FAF8F5] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#283618] dark:text-[#EADCB9] select-all"
+                className="flex-1 min-h-[42px] px-3.5 text-xs font-mono rounded-xl bg-paper-base dark:bg-night-subtle border border-paper-border dark:border-night-border text-olive-deep dark:text-brass-light select-all"
               />
               <button
                 type="button"
                 onClick={handleCopy}
-                className="min-h-[42px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-semibold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                className="min-h-[42px] px-3.5 bg-paper-base hover:bg-paper-subtle dark:bg-night-subtle dark:hover:bg-night-border text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border font-semibold text-xs rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -281,7 +279,7 @@ const RestaurantQrSection: React.FC<OwnerQrSectionProps> = ({ restaurant }) => {
               href={fullPublicUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#283618] dark:text-[#C5A059] hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-olive-deep dark:text-brass hover:underline"
             >
               <span>Test destination in new tab</span>
               <ExternalLink className="w-3.5 h-3.5" />

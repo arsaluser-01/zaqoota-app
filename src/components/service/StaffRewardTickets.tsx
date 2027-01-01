@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { withTableConnectionDeadline } from '../../lib/tableConnectionDeadline';
 import { button } from './service';

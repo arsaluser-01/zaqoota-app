@@ -71,8 +71,6 @@ export interface OwnerMenuItem {
   order_options?: DishOptionGroup[];
 }
 
-export type OwnerBrandingMode = 'restaurant_first' | 'zaqoota_first' | 'promotion_first' | 'combined' | string;
-
 export interface OwnerPromotion {
   id: string;
   restaurant_id: string;
@@ -84,16 +82,6 @@ export interface OwnerPromotion {
   menu_item_id?: string | number | null;
   created_at?: string;
   updated_at?: string;
-}
-
-export interface PromotionFormData {
-  title: string;
-  subtitle?: string | null;
-  image_path?: string | null;
-  is_active?: boolean;
-  sort_order?: number;
-  menu_item_id?: string | number | null;
-  imageFile?: File | null;
 }
 
 export interface DishFormData {
@@ -111,5 +99,3 @@ export interface DishFormData {
   photoFile?: File | null;
   removePhoto?: boolean;
 }
-
-export type OwnerDishFormData = DishFormData;

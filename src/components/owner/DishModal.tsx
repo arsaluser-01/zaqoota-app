@@ -23,7 +23,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Star,
-  FileCheck,
   Info,
   ExternalLink,
 } from 'lucide-react';
@@ -1022,7 +1021,7 @@ export const DishModal: React.FC<DishModalProps> = ({
       if (removedGalleryPhotos.length > 0) {
         setSavingStep('Cleaning up removed gallery photos...');
         for (const rem of removedGalleryPhotos) {
-          const { error: delErr } = await deleteDishGalleryPhoto(rem.id, restaurantId, rem.storage_path);
+          const { error: delErr } = await deleteDishGalleryPhoto(rem.id, restaurantId);
           if (delErr) {
             preciseErrors.push(`Failed to delete removed photo: ${delErr}`);
           }
@@ -1355,15 +1354,15 @@ export const DishModal: React.FC<DishModalProps> = ({
   const failedUploadCount = photos.filter((p) => p.uploadStatus === 'failed').length;
 
   return (
-    <div className="dish-editor fixed inset-0 z-50 bg-[#131714]/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
-      <div className="animate-scale-up bg-[#FFFFFF] dark:bg-[#1A201B] dark:bg-[#1A201B] text-[#1C2520] dark:text-[#F5F2EB] w-full max-w-2xl rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col transition-colors">
+    <div className="dish-editor fixed inset-0 z-50 bg-night-base/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-fade-in">
+      <div className="animate-scale-up bg-paper-card dark:bg-night-panel dark:bg-night-panel text-ink dark:text-cream w-full max-w-2xl rounded-3xl border border-paper-border dark:border-night-border shadow-2xl overflow-hidden my-4 sm:my-8 max-h-[92vh] flex flex-col transition-colors">
         {/* Modal Header */}
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-between shrink-0">
+        <div className="px-5 sm:px-6 py-4 border-b border-paper-border dark:border-night-border flex items-center justify-between shrink-0">
           <div>
-            <h2 className="text-lg font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+            <h2 className="text-lg font-bold text-ink dark:text-cream font-heading">
               {initialItem ? 'Edit Dish & Media' : 'Add New Dish'}
             </h2>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+            <p className="text-xs text-ink-muted dark:text-cream-muted">
               {initialItem
                 ? 'Manage dish details, photography gallery, and 3D specifications'
                 : 'Configure dish details, multiple food photos, and 3D preview'}
@@ -1373,7 +1372,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#636D64] hover:bg-[#F3EFEA] dark:text-[#9BA69C] dark:hover:bg-[#242D26] cursor-pointer disabled:opacity-40"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-ink-muted hover:bg-paper-subtle dark:text-cream-muted dark:hover:bg-night-subtle cursor-pointer disabled:opacity-40"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -1420,7 +1419,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             <div>
               <label
                 htmlFor="dish-name"
-                className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
               >
                 Dish Name *
               </label>
@@ -1432,7 +1431,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 placeholder="e.g. Truffle Angus Burger"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] disabled:opacity-60"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass disabled:opacity-60"
               />
             </div>
 
@@ -1440,7 +1439,7 @@ export const DishModal: React.FC<DishModalProps> = ({
               <div>
                 <label
                   htmlFor="dish-category"
-                  className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                  className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
                 >
                   Category *
                 </label>
@@ -1449,7 +1448,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   disabled={isSaving}
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] cursor-pointer disabled:opacity-60"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream focus:outline-none focus:border-[#1C2526] dark:focus:border-brass cursor-pointer disabled:opacity-60"
                 >
                   {categories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
@@ -1462,7 +1461,7 @@ export const DishModal: React.FC<DishModalProps> = ({
               <div>
                 <label
                   htmlFor="dish-price"
-                  className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                  className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
                 >
                   Price ({currency}) *
                 </label>
@@ -1476,7 +1475,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   placeholder="18.50"
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] disabled:opacity-60"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass disabled:opacity-60"
                 />
               </div>
             </div>
@@ -1484,7 +1483,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             <div>
               <label
                 htmlFor="dish-description"
-                className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
               >
                 Description
               </label>
@@ -1495,7 +1494,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 placeholder="Fresh ingredients, dietary information, preparation notes..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full p-3 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] resize-none disabled:opacity-60"
+                className="w-full p-3 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass resize-none disabled:opacity-60"
               />
             </div>
 
@@ -1509,7 +1508,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 disabled={isSaving}
                 value={nameUr}
                 onChange={(event) => setNameUr(event.target.value)}
-                className="block w-full min-h-[44px] rounded-xl border border-[#E6E2D8] bg-transparent px-3 py-2 text-sm dark:border-[#2F3B32]"
+                className="block w-full min-h-[44px] rounded-xl border border-paper-border bg-transparent px-3 py-2 text-sm dark:border-night-border"
               />
             </label>
 
@@ -1523,7 +1522,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 disabled={isSaving}
                 value={descriptionUr}
                 onChange={(event) => setDescriptionUr(event.target.value)}
-                className="block w-full min-h-[44px] rounded-xl border border-[#E6E2D8] bg-transparent px-3 py-2 text-sm dark:border-[#2F3B32]"
+                className="block w-full min-h-[44px] rounded-xl border border-paper-border bg-transparent px-3 py-2 text-sm dark:border-night-border"
               />
             </label>
 
@@ -1532,7 +1531,7 @@ export const DishModal: React.FC<DishModalProps> = ({
               <div>
                 <label
                   htmlFor="dish-portion-size"
-                  className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                  className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
                 >
                   Portion Size (optional)
                 </label>
@@ -1543,14 +1542,14 @@ export const DishModal: React.FC<DishModalProps> = ({
                   placeholder="e.g. Single 220g, Serves 2, 12 oz"
                   value={portionSize}
                   onChange={(e) => setPortionSize(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] disabled:opacity-60"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass disabled:opacity-60"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="dish-prep-time"
-                  className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                  className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
                 >
                   Estimated Prep Time (mins, optional)
                 </label>
@@ -1563,7 +1562,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   placeholder="e.g. 15"
                   value={prepTime}
                   onChange={(e) => setPrepTime(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] disabled:opacity-60"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass disabled:opacity-60"
                 />
               </div>
             </div>
@@ -1579,7 +1578,7 @@ export const DishModal: React.FC<DishModalProps> = ({
             <div>
               <label
                 htmlFor="dish-ingredients"
-                className="block text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] mb-1"
+                className="block text-xs font-semibold text-[#1C2526] dark:text-cream mb-1"
               >
                 Key Ingredients (optional)
               </label>
@@ -1590,25 +1589,25 @@ export const DishModal: React.FC<DishModalProps> = ({
                 placeholder="e.g. Prime Angus beef, aged gruyère, black truffle aioli, baby arugula"
                 value={ingredients}
                 onChange={(e) => setIngredients(e.target.value)}
-                className="w-full p-3 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] text-sm text-[#1C2526] dark:text-[#F5F2EB] placeholder-[#6B7678] dark:placeholder-[#9BA69C] focus:outline-none focus:border-[#1C2526] dark:focus:border-[#C5A059] resize-none disabled:opacity-60"
+                className="w-full p-3 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle text-sm text-[#1C2526] dark:text-cream placeholder-[#6B7678] dark:placeholder-cream-muted focus:outline-none focus:border-[#1C2526] dark:focus:border-brass resize-none disabled:opacity-60"
               />
             </div>
 
             {/* Archive / Restore Switch */}
             <div className="pt-1">
-              <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[#E3E6E3] dark:border-[#2F3B32] bg-[#F6F7F5] dark:bg-[#242D26] cursor-pointer hover:bg-[#EFF1EE] dark:hover:bg-[#2F3B32] transition-colors">
+              <label className="flex items-start gap-2.5 p-3 rounded-xl border border-[#E3E6E3] dark:border-night-border bg-[#F6F7F5] dark:bg-night-subtle cursor-pointer hover:bg-[#EFF1EE] dark:hover:bg-night-border transition-colors">
                 <input
                   type="checkbox"
                   checked={isArchived}
                   onChange={(e) => setIsArchived(e.target.checked)}
                   disabled={isSaving}
-                  className="mt-0.5 rounded text-[#283618] focus:ring-[#C5A059]"
+                  className="mt-0.5 rounded text-olive-deep focus:ring-brass"
                 />
                 <div>
-                  <span className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB] block">
+                  <span className="text-xs font-bold text-[#1C2526] dark:text-cream block">
                     Archive this dish
                   </span>
-                  <span className="text-[11px] text-[#6B7678] dark:text-[#9BA69C] leading-tight block mt-0.5">
+                  <span className="text-[11px] text-[#6B7678] dark:text-cream-muted leading-tight block mt-0.5">
                     Hides this dish from customer menus while preserving all photos, 3D models, and historical data.
                   </span>
                 </div>
@@ -1617,18 +1616,18 @@ export const DishModal: React.FC<DishModalProps> = ({
           </div>
 
           {/* SECTION 2: FOOD PHOTOGRAPHY & MULTI-IMAGE GALLERY (Phase 2B) */}
-          <div className="pt-3 border-t border-[#E3E6E3] dark:border-[#2F3B32] space-y-3">
+          <div className="pt-3 border-t border-[#E3E6E3] dark:border-night-border space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB] font-heading">
+                  <h3 className="text-xs font-bold text-[#1C2526] dark:text-cream font-heading">
                     Food Photography & Gallery
                   </h3>
                   <span className="text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 px-2 py-0.5 rounded-full">
                     Cover & Gallery
                   </span>
                 </div>
-                <p className="text-[11px] text-[#6B7678] dark:text-[#9BA69C] mt-0.5">
+                <p className="text-[11px] text-[#6B7678] dark:text-cream-muted mt-0.5">
                   Select multiple photos (JPG, PNG, WebP up to 5 MB each). Choose your cover photo, reorder, or remove before saving.
                 </p>
               </div>
@@ -1637,7 +1636,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={() => fileInputRef.current?.click()}
-                className="min-h-[38px] px-3.5 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] hover:border-[#1C2526] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] text-[#1C2526] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                className="min-h-[38px] px-3.5 bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border hover:border-[#1C2526] hover:bg-[#F6F7F5] dark:hover:bg-night-border text-[#1C2526] dark:text-cream text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
               >
                 <Camera className="w-3.5 h-3.5 text-[#C8372D] dark:text-rose-300" />
                 <span>+ Add Photos</span>
@@ -1665,21 +1664,21 @@ export const DishModal: React.FC<DishModalProps> = ({
                       key={item.id}
                       className={`relative rounded-2xl border p-2.5 bg-[#F6F7F5] flex flex-col gap-2 transition-all ${
                         item.isCover
-                          ? 'border-[#C8372D] ring-2 ring-[#C8372D]/15 bg-[#FFFFFF]'
+                          ? 'border-[#C8372D] ring-2 ring-[#C8372D]/15 bg-paper-card'
                           : 'border-[#E3E6E3]'
                       }`}
                     >
                       {/* Photo Thumbnail */}
-                      <div className="relative aspect-video rounded-xl overflow-hidden bg-[#1C2526]/5 border border-[#E3E6E3] dark:border-[#2F3B32] flex items-center justify-center">
+                      <div className="relative aspect-video rounded-xl overflow-hidden bg-[#1C2526]/5 border border-[#E3E6E3] dark:border-night-border flex items-center justify-center">
                         {item.isDisplayBroken || item.displayError || !item.previewUrl ? (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-[#F6F7F5] dark:bg-[#242D26] text-[#6B7678] dark:text-[#9BA69C] p-3 text-center">
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-[#F6F7F5] dark:bg-night-subtle text-[#6B7678] dark:text-cream-muted p-3 text-center">
                             <ImageIcon className="w-6 h-6 text-[#6B7678]/50 mb-1" />
-                            <span className="text-[11px] font-semibold text-[#1C2526] dark:text-[#F5F2EB]">
+                            <span className="text-[11px] font-semibold text-[#1C2526] dark:text-cream">
                               {item.uploadStatus === 'success' || item.isExisting
                                 ? 'Image Stored in Bucket'
                                 : 'Preview Unavailable'}
                             </span>
-                            <span className="text-[9px] text-[#6B7678] dark:text-[#9BA69C] line-clamp-2 px-1">
+                            <span className="text-[9px] text-[#6B7678] dark:text-cream-muted line-clamp-2 px-1">
                               {item.displayError ||
                                 (item.isExisting
                                   ? 'Storage object recorded (private read pending)'
@@ -1762,7 +1761,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                             type="button"
                             disabled={isSaving}
                             onClick={() => handleSetCoverPhoto(item.id)}
-                            className="text-[11px] font-semibold text-[#6B7678] dark:text-[#9BA69C] hover:text-[#1C2526] hover:underline cursor-pointer"
+                            className="text-[11px] font-semibold text-[#6B7678] dark:text-cream-muted hover:text-[#1C2526] hover:underline cursor-pointer"
                           >
                             Set as Cover
                           </button>
@@ -1773,7 +1772,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                             type="button"
                             disabled={isSaving || index === 0}
                             onClick={() => handleMovePhoto(index, -1)}
-                            className="w-7 h-7 rounded-lg bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] text-[#1C2526] dark:text-[#F5F2EB] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] disabled:opacity-30 flex items-center justify-center cursor-pointer transition-colors"
+                            className="w-7 h-7 rounded-lg bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border text-[#1C2526] dark:text-cream hover:bg-[#F6F7F5] dark:hover:bg-night-border disabled:opacity-30 flex items-center justify-center cursor-pointer transition-colors"
                             title="Move left/up"
                           >
                             <ArrowLeft className="w-3.5 h-3.5" />
@@ -1783,7 +1782,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                             type="button"
                             disabled={isSaving || index === photos.length - 1}
                             onClick={() => handleMovePhoto(index, 1)}
-                            className="w-7 h-7 rounded-lg bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] text-[#1C2526] dark:text-[#F5F2EB] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] disabled:opacity-30 flex items-center justify-center cursor-pointer transition-colors"
+                            className="w-7 h-7 rounded-lg bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border text-[#1C2526] dark:text-cream hover:bg-[#F6F7F5] dark:hover:bg-night-border disabled:opacity-30 flex items-center justify-center cursor-pointer transition-colors"
                             title="Move right/down"
                           >
                             <ArrowRight className="w-3.5 h-3.5" />
@@ -1793,7 +1792,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                             type="button"
                             disabled={isSaving}
                             onClick={() => handleRemovePhoto(item.id)}
-                            className="w-7 h-7 rounded-lg bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] text-[#6B7678] dark:text-[#9BA69C] hover:text-[#C8372D] hover:bg-[#C8372D]/10 flex items-center justify-center cursor-pointer transition-colors"
+                            className="w-7 h-7 rounded-lg bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border text-[#6B7678] dark:text-cream-muted hover:text-[#C8372D] hover:bg-[#C8372D]/10 flex items-center justify-center cursor-pointer transition-colors"
                             title="Remove photo"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -1811,7 +1810,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   ))}
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-[#6B7678] dark:text-[#9BA69C] px-1">
+                <div className="flex items-center justify-between text-[11px] text-[#6B7678] dark:text-cream-muted px-1">
                   <span>
                     {photos.length} photo(s) selected • 1 cover photo, {Math.max(0, photos.length - 1)} gallery
                   </span>
@@ -1824,19 +1823,19 @@ export const DishModal: React.FC<DishModalProps> = ({
                 onClick={() => {
                   if (!isSaving) fileInputRef.current?.click();
                 }}
-                className="border-2 border-dashed border-[#E3E6E3] dark:border-[#2F3B32] hover:border-[#1C2526] hover:bg-[#F6F7F5]/80 bg-[#F6F7F5] dark:bg-[#242D26] rounded-2xl p-6 text-center cursor-pointer transition-all group"
+                className="border-2 border-dashed border-[#E3E6E3] dark:border-night-border hover:border-[#1C2526] hover:bg-[#F6F7F5]/80 bg-[#F6F7F5] dark:bg-night-subtle rounded-2xl p-6 text-center cursor-pointer transition-all group"
               >
-                <div className="w-12 h-12 rounded-2xl bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] text-[#C8372D] dark:text-rose-300 flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform shadow-xs">
+                <div className="w-12 h-12 rounded-2xl bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border text-[#C8372D] dark:text-rose-300 flex items-center justify-center mx-auto mb-2.5 group-hover:scale-105 transition-transform shadow-xs">
                   <Camera className="w-6 h-6" />
                 </div>
-                <p className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB]">
+                <p className="text-xs font-bold text-[#1C2526] dark:text-cream">
                   Click to select food photography
                 </p>
-                <p className="text-[11px] text-[#6B7678] dark:text-[#9BA69C] mt-0.5">
+                <p className="text-[11px] text-[#6B7678] dark:text-cream-muted mt-0.5">
                   Choose multiple JPG, PNG, or WebP images (up to 5 MB each)
                 </p>
                 <div className="mt-2.5">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] text-[#1C2526] dark:text-[#F5F2EB] text-xs font-semibold rounded-lg group-hover:bg-[#1C2526] group-hover:text-white transition-colors">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border text-[#1C2526] dark:text-cream text-xs font-semibold rounded-lg group-hover:bg-[#1C2526] group-hover:text-white transition-colors">
                     <Upload className="w-3 h-3 text-[#C8372D] dark:text-rose-300 group-hover:text-white" />
                     <span>Select Images</span>
                   </span>
@@ -1846,12 +1845,12 @@ export const DishModal: React.FC<DishModalProps> = ({
           </div>
 
           {/* SECTION 3: 3D & AR SECTION (Stage 3A: Manual 3D Model Uploads) */}
-          <div className="pt-3 border-t border-[#E3E6E3] dark:border-[#2F3B32] space-y-3">
+          <div className="pt-3 border-t border-[#E3E6E3] dark:border-night-border space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <div className="flex items-center gap-2">
                   <Box className="w-4 h-4 text-[#C8372D] dark:text-rose-300" />
-                  <h3 className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB] font-heading">
+                  <h3 className="text-xs font-bold text-[#1C2526] dark:text-cream font-heading">
                     3D & Augmented Reality Models
                   </h3>
                   {activeModel?.glb_path ? (
@@ -1860,12 +1859,12 @@ export const DishModal: React.FC<DishModalProps> = ({
                       Active 3D Model
                     </span>
                   ) : (
-                    <span className="text-[10px] font-semibold bg-[#F6F7F5] dark:bg-[#242D26] text-[#6B7678] dark:text-[#9BA69C] border border-[#E3E6E3] dark:border-[#2F3B32] px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-semibold bg-[#F6F7F5] dark:bg-night-subtle text-[#6B7678] dark:text-cream-muted border border-[#E3E6E3] dark:border-night-border px-2 py-0.5 rounded-full">
                       No 3D Model
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#6B7678] dark:text-[#9BA69C] mt-0.5">
+                <p className="text-[11px] text-[#6B7678] dark:text-cream-muted mt-0.5">
                   Upload 3D assets (.glb required, .usdz optional, up to 50 MB) for desktop 3D view and smartphone AR.
                 </p>
               </div>
@@ -1890,17 +1889,17 @@ export const DishModal: React.FC<DishModalProps> = ({
 
             {/* Currently Active Model Display Card (Requirement 10) */}
             {activeModel?.glb_path && (
-              <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
+              <div className="bg-paper-card dark:bg-night-panel border border-emerald-200 dark:border-emerald-800 rounded-2xl p-3.5 space-y-2.5 shadow-2xs">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2.5">
                     <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/40 flex items-center justify-center text-emerald-800 dark:text-emerald-200">
                       <Box className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
                     </div>
                     <div>
-                      <span className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB] block">
+                      <span className="text-xs font-bold text-[#1C2526] dark:text-cream block">
                         Published 3D Asset
                       </span>
-                      <span className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">
+                      <span className="text-[10px] text-[#6B7678] dark:text-cream-muted">
                         {activeModel.version ? `Version ${activeModel.version} • ` : ''}
                         Status: {activeModel.review_status || 'published'}
                       </span>
@@ -1912,12 +1911,12 @@ export const DishModal: React.FC<DishModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="bg-[#F6F7F5] dark:bg-[#242D26] rounded-xl p-2.5 border border-[#E3E6E3] dark:border-[#2F3B32]">
-                    <span className="text-[10px] text-[#6B7678] dark:text-[#9BA69C] block font-semibold mb-0.5">
+                  <div className="bg-[#F6F7F5] dark:bg-night-subtle rounded-xl p-2.5 border border-[#E3E6E3] dark:border-night-border">
+                    <span className="text-[10px] text-[#6B7678] dark:text-cream-muted block font-semibold mb-0.5">
                       GLB File (Android & Web):
                     </span>
                     <span
-                      className="text-[11px] font-mono text-[#1C2526] dark:text-[#F5F2EB] truncate block"
+                      className="text-[11px] font-mono text-[#1C2526] dark:text-cream truncate block"
                       title={activeModel.glb_path}
                     >
                       {activeModel.glb_path.split('/').pop()}
@@ -1934,12 +1933,12 @@ export const DishModal: React.FC<DishModalProps> = ({
                     )}
                   </div>
 
-                  <div className="bg-[#F6F7F5] dark:bg-[#242D26] rounded-xl p-2.5 border border-[#E3E6E3] dark:border-[#2F3B32]">
-                    <span className="text-[10px] text-[#6B7678] dark:text-[#9BA69C] block font-semibold mb-0.5">
+                  <div className="bg-[#F6F7F5] dark:bg-night-subtle rounded-xl p-2.5 border border-[#E3E6E3] dark:border-night-border">
+                    <span className="text-[10px] text-[#6B7678] dark:text-cream-muted block font-semibold mb-0.5">
                       USDZ File (iOS Quick Look):
                     </span>
                     <span
-                      className="text-[11px] font-mono text-[#1C2526] dark:text-[#F5F2EB] truncate block"
+                      className="text-[11px] font-mono text-[#1C2526] dark:text-cream truncate block"
                       title={activeModel.usdz_path || 'None'}
                     >
                       {activeModel.usdz_path
@@ -1987,36 +1986,36 @@ export const DishModal: React.FC<DishModalProps> = ({
                 {modelDiagnostic && (
                   <details>
                     <summary className="cursor-pointer font-semibold">Model support details</summary>
-                  <div className="mt-2 ml-5 p-2.5 bg-white/70 dark:bg-[#1A201B] border border-red-200 dark:border-rose-800 rounded-lg text-[11px] space-y-1 font-mono text-neutral-800 dark:text-[#F5F2EB]">
+                  <div className="mt-2 ml-5 p-2.5 bg-white/70 dark:bg-night-panel border border-red-200 dark:border-rose-800 rounded-lg text-[11px] space-y-1 font-mono text-neutral-800 dark:text-cream">
                     <div className="font-semibold text-red-700 dark:text-rose-300">Diagnostic Breakdown:</div>
                     <div>
-                      <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Failing Operation: </span>
+                      <span className="font-bold text-neutral-700 dark:text-cream-muted">Failing Operation: </span>
                       {modelDiagnostic.operationName}
                     </div>
                     {modelDiagnostic.bucket && (
                       <div>
-                        <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Storage Bucket: </span>
+                        <span className="font-bold text-neutral-700 dark:text-cream-muted">Storage Bucket: </span>
                         {modelDiagnostic.bucket}
                       </div>
                     )}
                     {modelDiagnostic.storagePath && (
                       <div className="break-all">
-                        <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Storage Path: </span>
+                        <span className="font-bold text-neutral-700 dark:text-cream-muted">Storage Path: </span>
                         {modelDiagnostic.storagePath}
                       </div>
                     )}
                     <div>
-                      <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Supabase Error Code: </span>
+                      <span className="font-bold text-neutral-700 dark:text-cream-muted">Supabase Error Code: </span>
                       {modelDiagnostic.errorCode}
                     </div>
                     <div>
-                      <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Active Session: </span>
+                      <span className="font-bold text-neutral-700 dark:text-cream-muted">Active Session: </span>
                       {modelDiagnostic.isAuthenticated
                         ? `Authenticated (User: ${modelDiagnostic.authenticatedUserId || 'unknown'})`
                         : 'No active authenticated session'}
                     </div>
                     <div>
-                      <span className="font-bold text-neutral-700 dark:text-[#9BA69C]">Restaurant Membership Role: </span>
+                      <span className="font-bold text-neutral-700 dark:text-cream-muted">Restaurant Membership Role: </span>
                       {modelDiagnostic.membershipRole
                         ? `"${modelDiagnostic.membershipRole}"`
                         : 'None / Role not found'}
@@ -2064,20 +2063,20 @@ export const DishModal: React.FC<DishModalProps> = ({
             {/* Working file selectors for GLB and USDZ (Requirement 2, 4) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* GLB Selector */}
-              <div className="bg-[#F6F7F5] dark:bg-[#242D26] border border-[#E3E6E3] dark:border-[#2F3B32] rounded-2xl p-3 space-y-2">
+              <div className="bg-[#F6F7F5] dark:bg-night-subtle border border-[#E3E6E3] dark:border-night-border rounded-2xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB]">
+                  <span className="text-xs font-bold text-[#1C2526] dark:text-cream">
                     GLB File (.glb) <span className="text-[#C8372D] dark:text-rose-300">*Required</span>
                   </span>
-                  <span className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">Android & Web</span>
+                  <span className="text-[10px] text-[#6B7678] dark:text-cream-muted">Android & Web</span>
                 </div>
                 {selectedGlb ? (
-                  <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div className="bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] truncate">
+                      <p className="text-xs font-semibold text-[#1C2526] dark:text-cream truncate">
                         {selectedGlb.name}
                       </p>
-                      <p className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">
+                      <p className="text-[10px] text-[#6B7678] dark:text-cream-muted">
                         {(selectedGlb.size / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -2085,7 +2084,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                       type="button"
                       disabled={isUploadingModel || isSaving}
                       onClick={() => handleGlbSelect(null)}
-                      className="text-[#6B7678] dark:text-[#9BA69C] hover:text-[#C8372D] p-1 cursor-pointer disabled:opacity-40"
+                      className="text-[#6B7678] dark:text-cream-muted hover:text-[#C8372D] p-1 cursor-pointer disabled:opacity-40"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -2095,30 +2094,30 @@ export const DishModal: React.FC<DishModalProps> = ({
                     type="button"
                     disabled={(!savedItemId && !initialItem?.id) || isUploadingModel || isSaving}
                     onClick={() => glbInputRef.current?.click()}
-                    className="w-full min-h-[40px] px-3 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] disabled:opacity-40 text-[#1C2526] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full min-h-[40px] px-3 bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border hover:bg-[#F6F7F5] dark:hover:bg-night-border disabled:opacity-40 text-[#1C2526] dark:text-cream text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Box className="w-3.5 h-3.5 text-[#C8372D] dark:text-rose-300" />
                     <span>{activeModel?.glb_path ? 'Select New GLB Model' : 'Select GLB Model (Required)'}</span>
                   </button>
                 )}
-                <p className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">
+                <p className="text-[10px] text-[#6B7678] dark:text-cream-muted">
                   Standard binary glTF format with embedded textures (max 50 MB).
                 </p>
               </div>
 
               {/* USDZ Selector */}
-              <div className="bg-[#F6F7F5] dark:bg-[#242D26] border border-[#E3E6E3] dark:border-[#2F3B32] rounded-2xl p-3 space-y-2">
+              <div className="bg-[#F6F7F5] dark:bg-night-subtle border border-[#E3E6E3] dark:border-night-border rounded-2xl p-3 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#1C2526] dark:text-[#F5F2EB]">USDZ File (.usdz)</span>
-                  <span className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">iOS Quick Look</span>
+                  <span className="text-xs font-bold text-[#1C2526] dark:text-cream">USDZ File (.usdz)</span>
+                  <span className="text-[10px] text-[#6B7678] dark:text-cream-muted">iOS Quick Look</span>
                 </div>
                 {selectedUsdz ? (
-                  <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div className="bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border rounded-xl p-2.5 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#1C2526] dark:text-[#F5F2EB] truncate">
+                      <p className="text-xs font-semibold text-[#1C2526] dark:text-cream truncate">
                         {selectedUsdz.name}
                       </p>
-                      <p className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">
+                      <p className="text-[10px] text-[#6B7678] dark:text-cream-muted">
                         {(selectedUsdz.size / (1024 * 1024)).toFixed(2)} MB
                       </p>
                     </div>
@@ -2126,7 +2125,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                       type="button"
                       disabled={isUploadingModel || isSaving}
                       onClick={() => handleUsdzSelect(null)}
-                      className="text-[#6B7678] dark:text-[#9BA69C] hover:text-[#C8372D] p-1 cursor-pointer disabled:opacity-40"
+                      className="text-[#6B7678] dark:text-cream-muted hover:text-[#C8372D] p-1 cursor-pointer disabled:opacity-40"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -2136,13 +2135,13 @@ export const DishModal: React.FC<DishModalProps> = ({
                     type="button"
                     disabled={(!savedItemId && !initialItem?.id) || isUploadingModel || isSaving}
                     onClick={() => usdzInputRef.current?.click()}
-                    className="w-full min-h-[40px] px-3 bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E3E6E3] dark:border-[#2F3B32] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] disabled:opacity-40 text-[#1C2526] dark:text-[#F5F2EB] text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                    className="w-full min-h-[40px] px-3 bg-paper-card dark:bg-night-panel border border-[#E3E6E3] dark:border-night-border hover:bg-[#F6F7F5] dark:hover:bg-night-border disabled:opacity-40 text-[#1C2526] dark:text-cream text-xs font-semibold rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     <Box className="w-3.5 h-3.5 text-[#C8372D] dark:text-rose-300" />
                     <span>Select USDZ (Optional)</span>
                   </button>
                 )}
-                <p className="text-[10px] text-[#6B7678] dark:text-[#9BA69C]">
+                <p className="text-[10px] text-[#6B7678] dark:text-cream-muted">
                   Enables native iOS Quick Look AR projection for iPhone / iPad (max 50 MB).
                 </p>
               </div>
@@ -2173,7 +2172,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                     </>
                   )}
                 </button>
-                <p className="text-[10px] text-center text-[#6B7678] dark:text-[#9BA69C]">
+                <p className="text-[10px] text-center text-[#6B7678] dark:text-cream-muted">
                   Publishes a new private model copy for this dish. Previous files remain stored.
                 </p>
               </div>
@@ -2181,10 +2180,10 @@ export const DishModal: React.FC<DishModalProps> = ({
           </div>
 
           {/* Modal Actions (Requirement 10: Single Save Click) */}
-          <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#E3E6E3] dark:border-[#2F3B32] shrink-0">
-            <div className="text-xs text-[#6B7678] dark:text-[#9BA69C]">
+          <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-t border-[#E3E6E3] dark:border-night-border shrink-0">
+            <div className="text-xs text-[#6B7678] dark:text-cream-muted">
               {isSaving ? (
-                <span className="flex items-center gap-2 font-medium text-[#1C2526] dark:text-[#F5F2EB]">
+                <span className="flex items-center gap-2 font-medium text-[#1C2526] dark:text-cream">
                   <div className="w-3.5 h-3.5 border-2 border-[#C8372D] border-t-transparent rounded-full animate-spin" />
                   <span>{ownerProgress(savingStep)}</span>
                 </span>
@@ -2202,7 +2201,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                 type="button"
                 onClick={onClose}
                 disabled={isSaving}
-                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#6B7678] dark:text-[#9BA69C] hover:bg-[#F6F7F5] dark:hover:bg-[#2F3B32] cursor-pointer disabled:opacity-40"
+                className="min-h-[44px] px-4 rounded-xl text-xs font-semibold text-[#6B7678] dark:text-cream-muted hover:bg-[#F6F7F5] dark:hover:bg-night-border cursor-pointer disabled:opacity-40"
               >
                 Cancel
               </button>
@@ -2222,7 +2221,7 @@ export const DishModal: React.FC<DishModalProps> = ({
               <button
                 type="submit"
                 disabled={isSaving}
-                className="min-h-[44px] px-6 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
+                className="min-h-[44px] px-6 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
               >
                 {isSaving ? (
                   <>
@@ -2231,7 +2230,7 @@ export const DishModal: React.FC<DishModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-3.5 h-3.5 text-[#C5A059] dark:text-[#131714]" />
+                    <Sparkles className="w-3.5 h-3.5 text-brass dark:text-night-base" />
                     <span>{initialItem ? 'Save Changes' : 'Create Dish'}</span>
                   </>
                 )}

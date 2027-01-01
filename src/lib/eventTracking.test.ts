@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { recordMenuEvent } from './eventTracking';
 import { getTrafficSession } from './trafficSession';
 const session='10000000-0000-4000-8000-000000000001';

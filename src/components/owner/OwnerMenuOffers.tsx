@@ -6,14 +6,15 @@ import { bundleComponentName, bundleSizeChoices, estimateOfferPrice, offerSaving
 import { readPublicOffers } from '../../lib/offersApi';
 import type { OwnerMenuItem } from '../../types/owner';
 import { BundleContents, DisplayOfferPrice } from '../MenuOffers';
+import { PAKISTAN_TIME_ZONE } from '../../lib/pakistanTime';
 
 const initial: OfferForm = {
-  title: '', badge: '', kind: 'percent', amount: '', timezone: 'Asia/Karachi', start_local: '', end_local: '',
+  title: '', badge: '', kind: 'percent', amount: '', timezone: PAKISTAN_TIME_ZONE, start_local: '', end_local: '',
   daily_from: '', daily_until: '', enabled: false, components: [{ id: '', quantity: 1 }],
 };
 const control = 'min-h-11 w-full min-w-0 rounded-xl border border-current/25 bg-transparent px-3 py-2 text-sm';
 const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold disabled:opacity-50';
-const action = button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]';
+const action = button + ' bg-olive-deep text-white dark:bg-brass dark:text-night-base';
 
 function editable(offer: OwnerOffer): OfferForm {
   return {
@@ -190,7 +191,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
     if (draft) update('components', draft.components.map((value, i) => index === i ? part : value));
   }
 
-  return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+  return <section className="min-w-0 space-y-4 rounded-3xl border border-paper-border bg-white p-4 dark:border-night-border dark:bg-night-panel">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="text-xl font-bold">Deals and meal bundles</h2>
       {!draft && <button ref={createRef} type="button" className={action} disabled={busy || loading} onClick={() => open()}>Create offer</button>}
@@ -202,9 +203,9 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
     {loading && <p role="status">Loading offers…</p>}
     {draft && <dialog ref={editorDialog} aria-labelledby={editorTitle} data-owner-offer-dialog=""
       onCancel={event => { event.preventDefault(); cancel(); }}
-      className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain scroll-pt-24 scroll-pb-28 rounded-2xl border border-[#D9D6C9] bg-white p-0 text-[#1C2520] shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-[#465446] dark:bg-[#1A201B] dark:text-[#F5F2EB]">
+      className="fixed inset-0 m-auto max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-2xl overflow-y-auto overscroll-contain scroll-pt-24 scroll-pb-28 rounded-2xl border border-[#D9D6C9] bg-white p-0 text-ink shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm dark:border-[#465446] dark:bg-night-panel dark:text-cream">
       <form onSubmit={event => void save(event)} onInvalidCapture={() => setFormIssue("Check the highlighted fields before saving.")}>
-      <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-current/15 bg-white px-4 py-3 dark:bg-[#1A201B]">
+      <header className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-current/15 bg-white px-4 py-3 dark:bg-night-panel">
         <div>
           <p className="text-xs font-semibold">{editing ? 'Editing an existing offer' : 'Creating a new offer'}</p>
           <h3 id={editorTitle} tabIndex={-1} ref={formHeading} className="break-words text-lg font-bold">
@@ -229,7 +230,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           <label className="text-sm">{draft.kind === 'percent' ? 'Discount (%)' : draft.kind === 'fixed' ? 'Discount (Rs)' : 'Bundle price (Rs)'}
             <input className={control} required type="number" min="0.01" step="0.01" max={draft.kind === 'percent' ? 100 : 10000000}
               value={draft.amount} onChange={e => update('amount', e.target.value)} /></label>
-          <label className="text-sm">Restaurant timezone<input className={control} required placeholder="Asia/Karachi"
+          <label className="text-sm">Restaurant timezone<input className={control} required placeholder={PAKISTAN_TIME_ZONE}
             value={draft.timezone} onChange={e => update('timezone', e.target.value.trim())} /></label>
         </div>
         {draft.components.map((part, index) => {
@@ -288,7 +289,7 @@ export function OwnerMenuOffers({ restaurantId, publicCode, dishes }: { restaura
           {blocker && <p className="text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]">{blocker}</p>}
         </div>
       </fieldset>
-      <footer className="sticky bottom-0 z-10 space-y-2 border-t border-current/15 bg-white px-4 py-3 dark:bg-[#1A201B]">
+      <footer className="sticky bottom-0 z-10 space-y-2 border-t border-current/15 bg-white px-4 py-3 dark:bg-night-panel">
         <p role="alert" aria-atomic="true" className={formIssue ? "text-sm font-semibold text-[#923E18] dark:text-[#F6BA86]" : "sr-only"}>{formIssue}</p>
         <p role="status" aria-atomic="true" className={busy ? "text-sm font-semibold" : "sr-only"}>
           {busy ? 'Saving. Keep this page open until you see confirmation.' : ''}

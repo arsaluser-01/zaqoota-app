@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PublicMenuResponse } from '../types/menu';
-import { hasUrduMenuText, localizeMenu, menuTextAttributes } from './menuLanguage';
+import { localizeMenu, menuTextAttributes } from './menuLanguage';
 
 const menu: PublicMenuResponse = {
   restaurant: { name: 'Test Kitchen', logo_path: null, currency: 'PKR' },
@@ -36,13 +36,5 @@ describe('public menu language', () => {
     expect(menuTextAttributes(menu.items[0].name, name_ur)).toEqual({ dir: 'auto' });
     expect(menuTextAttributes('Lassi', 'Lassi')).toEqual({ dir: 'auto' });
     expect(menuTextAttributes(undefined, undefined)).toEqual({ dir: 'auto' });
-  });
-
-  it('hides the language selector for missing or blank translations', () => {
-    expect(hasUrduMenuText(menu)).toBe(true);
-    expect(hasUrduMenuText({
-      ...menu, categories: [{ id: 'cat', name: 'Mains' }],
-      items: [{ ...menu.items[0], name_ur: null, description_ur: ' ', order_options: [] }],
-    })).toBe(false);
   });
 });

@@ -40,7 +40,7 @@ export function CheckoutMethodPicker({ modes, mode, table, disabled, onChange }:
       ) : <>
         <label htmlFor={id} className="block font-semibold">{tr("Order type")}</label>
         <select id={id} value={mode ?? ''} disabled={disabled} aria-describedby={description ? id + '-hint' : undefined}
-          className={control + ' cursor-pointer bg-[#FAF8F5] font-semibold dark:bg-[#1A201B] disabled:cursor-not-allowed disabled:opacity-60'}
+          className={control + ' cursor-pointer bg-paper-base font-semibold dark:bg-night-panel disabled:cursor-not-allowed disabled:opacity-60'}
           onChange={event => {
             const selected = modes.find(option => option === event.currentTarget.value);
             if (selected) onChange(selected);
@@ -49,7 +49,7 @@ export function CheckoutMethodPicker({ modes, mode, table, disabled, onChange }:
           {modes.map(option => <option key={option} value={option}>{tr(orderingModes[option])}</option>)}
         </select>
       </>}
-      {description && <p id={id + '-hint'} className="text-xs text-[#636D64] dark:text-[#9BA69C]">{description}</p>}
+      {description && <p id={id + '-hint'} className="text-xs text-ink-muted dark:text-cream-muted">{description}</p>}
     </div>
   );
 }
@@ -135,10 +135,10 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
   }
 
   return (
-    <form noValidate onSubmit={event => void review(event)} aria-label={tr("{mode} via WhatsApp", { mode: tr(orderingModes[mode]) })} className="space-y-3 rounded-xl border border-[#C5A059]/45 p-3">
+    <form noValidate onSubmit={event => void review(event)} aria-label={tr("{mode} via WhatsApp", { mode: tr(orderingModes[mode]) })} className="space-y-3 rounded-xl border border-brass/45 p-3">
       <div className="space-y-1">
         <h3 className="font-bold">{tr("{mode} via WhatsApp", { mode: tr(orderingModes[mode]) })}</h3>
-        <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{mode === 'dine_in' ? tr("This is a chat request, not a table submission. Ask the restaurant to confirm seating details.") : tr("These details are only included in the WhatsApp draft. Daavaro does not save them with your cart.")}</p>
+        <p className="text-xs text-ink-muted dark:text-cream-muted">{mode === 'dine_in' ? tr("This is a chat request, not a table submission. Ask the restaurant to confirm seating details.") : tr("These details are only included in the WhatsApp draft. Daavaro does not save them with your cart.")}</p>
       </div>
       {(takeaway || delivery) && <>
         <div className="space-y-1">
@@ -174,7 +174,7 @@ export function WhatsAppCheckout({ ordering, restaurant, items, mode, onReview, 
           <h4 ref={previewHeading} tabIndex={-1} className="text-sm font-semibold">{tr("Review your WhatsApp message")}</h4>
           <p className="whitespace-pre-wrap break-words text-sm">{message}</p>
           <a href={href} target="_blank" rel="noopener noreferrer"
-            className="flex min-h-11 items-center justify-center rounded-xl bg-[#283618] px-3 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">
+            className="flex min-h-11 items-center justify-center rounded-xl bg-olive-deep px-3 text-sm font-bold text-white dark:bg-brass dark:text-night-base">
             {tr('Open WhatsApp')}
           </a>
         </>

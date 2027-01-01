@@ -49,7 +49,7 @@ export default function StaffTableOverview({ restaurant, requests, data, connect
       </div>
       <h3 id={detailId} ref={panelHeading} tabIndex={-1} data-work-focus-anchor
         className="font-heading text-2xl font-extrabold [overflow-wrap:anywhere]">Table {activeTable}</h3>
-      <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{connectionLabel}</p>
+      <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">{connectionLabel}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className={button} onClick={() => onOrders(activeTable)}>Build order</button>
         <button type="button" className={button} onClick={() => onAlerts(activeTable)}>Service requests</button>
@@ -60,7 +60,7 @@ export default function StaffTableOverview({ restaurant, requests, data, connect
 
   return <section aria-label="Table-wise live tickets" className="space-y-3">
     <h3 ref={tableHeading} tabIndex={-1} className="sr-only">Tables</h3>
-    <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{connectionLabel}</p>
+    <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">{connectionLabel}</p>
     {tables.length === 0 && <p className="text-sm">No tables are available in this workspace.</p>}
     <div className="grid items-stretch gap-3 [grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr))]">
     {tables.map(table => {
@@ -70,7 +70,7 @@ export default function StaffTableOverview({ restaurant, requests, data, connect
       const toConfirm = activeOrders.filter(order => order.status === 'submitted').length;
       const toServe = activeOrders.filter(order => order.status === 'confirmed').length;
       const waiting = requests.filter(request => request.table_key === table && isOpenServiceRequest(request)).length;
-      return <section key={table} aria-label={`Table ${table}`} className={`flex min-w-0 flex-col gap-2 rounded-2xl border bg-[#FFFCF6] p-3 dark:bg-[#1A201B] border-[#E6E2D8] dark:border-[#354037]`}>
+      return <section key={table} aria-label={`Table ${table}`} className={`flex min-w-0 flex-col gap-2 rounded-2xl border bg-[#FFFCF6] p-3 dark:bg-night-panel border-paper-border dark:border-[#354037]`}>
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0">
             <h4 className="break-words font-heading font-extrabold [overflow-wrap:anywhere]">Table {table}</h4>
@@ -84,7 +84,7 @@ export default function StaffTableOverview({ restaurant, requests, data, connect
           {toServe > 0 && <span className="text-sky-900 dark:text-sky-200">{toServe} to serve</span>}
         </p>}
         <div className="mt-auto flex flex-wrap gap-2">
-          {tableVisits.length > 0 && <button type="button" className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
+          {tableVisits.length > 0 && <button type="button" className={button + ' bg-olive-deep text-white dark:bg-brass dark:text-night-base'}
             ref={node => { if (node) cardButtons.current.set(table, node); else cardButtons.current.delete(table); }}
             aria-label={`View Table ${table} details`} onClick={() => onSelect?.(table)}>View table</button>}
           <button type="button" className={button} onClick={() => onOrders(table)}>

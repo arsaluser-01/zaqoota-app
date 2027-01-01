@@ -49,7 +49,7 @@ export function matchesOwnerDishSearch(dish: Pick<OwnerMenuItem, 'name' | 'name_
     .some(value => typeof value === 'string' && value.toLowerCase().includes(needle));
 }
 
-const control = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/25 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
+const control = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-current/25 px-2.5 py-1.5 text-xs font-bold hover:bg-current/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-50';
 
 export function OwnerCategoryPlacements({ restaurantId, category, menu, links, retry, applyChange, searchFilter, statusFilter = 'all', open }: {
   restaurantId: string; category: { id: string | number; name: string }; menu: OwnerMenuItem[];

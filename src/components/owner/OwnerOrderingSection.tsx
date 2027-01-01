@@ -62,7 +62,7 @@ export function OwnerOrderingSection({ restaurant }: { restaurant: OwnerRestaura
   }
 
   return (
-    <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+    <section className="space-y-4 rounded-3xl border border-paper-border bg-white p-4 sm:p-6 dark:border-night-border dark:bg-night-panel">
       <h2 className="text-xl font-bold">WhatsApp ordering</h2>
       <p className="text-sm">Customers review their cart and send the message from WhatsApp. Your restaurant confirms orders in the chat.</p>
       {message && <p role="status" className="text-sm">{message}</p>}
@@ -95,7 +95,7 @@ export function OwnerOrderingSection({ restaurant }: { restaurant: OwnerRestaura
               </div>
             </fieldset>
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className="min-h-11 rounded-xl bg-[#283618] px-4 text-sm font-bold text-white dark:bg-[#C5A059] dark:text-[#131714]">
+              <button type="submit" className="min-h-11 rounded-xl bg-olive-deep px-4 text-sm font-bold text-white dark:bg-brass dark:text-night-base">
                 {saving ? 'Saving…' : 'Save ordering settings'}
               </button>
               {ordering && <button type="button" aria-expanded={preview} className="min-h-11 rounded-xl border border-current/25 px-4 text-sm font-semibold"

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { formatPrice } from '../../lib/currency';
 import { parseStructuredImportReceipt, structuredImportAttempt, structuredImportRejection, type StructuredImportAttempt } from '../../lib/structuredImportCommit';
@@ -112,7 +112,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+  return <section className="space-y-4 rounded-3xl border border-paper-border bg-white p-4 sm:p-6 dark:border-night-border dark:bg-night-panel">
     <div><h2 className="text-xl font-bold">Structured menu import</h2><p className="mt-1 text-sm">Import version 1 JSON with bilingual names and descriptions, PKR prices, sizes and add-ons. This workflow does not call an AI service. Saved dishes remain unavailable until enabled.</p></div>
     <div className="flex flex-wrap gap-2">
       <button type="button" className={button} onClick={downloadTemplate}>Download official JSON template</button>
@@ -162,7 +162,7 @@ export function StructuredMenuImport({ restaurantId, existing, onImported }: {
             }} />
             <span className="min-w-0 flex-1"><strong className="block">{index + 1}. {row.name}</strong>
               {row.name_ur && <bdi lang="ur" dir="rtl" className="block">{row.name_ur}</bdi>}
-              <span className="block text-xs text-[#636D64] dark:text-[#9BA69C]">{row.category}{row.category_ur && <> · <bdi lang="ur" dir="rtl">{row.category_ur}</bdi></>} · Base price {formatPrice(row.price)}</span>
+              <span className="block text-xs text-ink-muted dark:text-cream-muted">{row.category}{row.category_ur && <> · <bdi lang="ur" dir="rtl">{row.category_ur}</bdi></>} · Base price {formatPrice(row.price)}</span>
               {duplicates.has(normalized(row.name)) && <span className="block text-xs text-amber-700 dark:text-amber-300">Possible existing duplicate. Existing dishes are preserved.</span>}
             </span>
           </label>

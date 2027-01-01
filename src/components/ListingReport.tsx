@@ -1,4 +1,4 @@
-import React, { Component, lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useEffect, useId, useState, type ReactNode } from 'react';
 import type { ReportClient } from '../lib/listingReports';
 
 const ReportForm = lazy(() => import('./ListingReportForm').then(module => ({ default: module.ListingReportForm })));

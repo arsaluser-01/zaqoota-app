@@ -17,11 +17,9 @@ import {
   AlertCircle,
   Upload,
   RefreshCw,
-  Sparkles,
   Eye,
   EyeOff,
   X,
-  Image,
 } from 'lucide-react';
 
 interface OwnerPromotionsSectionProps {
@@ -107,6 +105,11 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
       setErrorMsg('Promotion title is required.');
       return;
     }
+    // The database refuses a promotion with neither an image nor a linked dish.
+    if (!newImagePath) {
+      setErrorMsg('Choose a banner image for this promotion.');
+      return;
+    }
 
     setIsSubmitting(true);
     setErrorMsg(null);
@@ -173,17 +176,17 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
   return (
     <div className="space-y-6 animate-fade-in">
       {/* Header Card */}
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] p-5 sm:p-6 rounded-3xl shadow-xs transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border p-5 sm:p-6 rounded-3xl shadow-xs transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base flex items-center justify-center">
             <Tag className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1C2520] dark:text-[#F5F2EB] font-heading">
+            <h2 className="text-xl sm:text-2xl font-extrabold text-ink dark:text-cream font-heading">
               Menu banner promotions
             </h2>
             <p className="mt-1 text-xs">Publish or pause messages on the guest menu. Use Offers to configure deals, bundles and prices.</p>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+            <p className="text-xs text-ink-muted dark:text-cream-muted">
               Broadcast seasonal specials, tasting menus, and discounts directly to diners on their phones.
             </p>
           </div>
@@ -194,7 +197,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
             type="button"
             onClick={loadPromotions}
             disabled={loading}
-            className="min-h-[42px] px-3.5 bg-[#FAF8F5] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="min-h-[42px] px-3.5 bg-paper-base hover:bg-paper-subtle dark:bg-night-subtle dark:hover:bg-night-border text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border font-semibold text-xs rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
             title="Refresh promotions"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -204,7 +207,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
             type="button"
             onClick={openCreate}
             data-add-promotion
-            className="min-h-[42px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
+            className="min-h-[42px] px-4 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>Add Promotion</span>
@@ -234,34 +237,34 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
       )}
 
       {/* Promotions List */}
-      <div className="bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-5 sm:p-6 shadow-xs">
+      <div className="bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-5 sm:p-6 shadow-xs">
         {loading ? (
-          <div className="text-center py-12 text-xs text-[#636D64] dark:text-[#9BA69C] space-y-2">
-            <div className="w-7 h-7 border-2 border-[#C5A059] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="text-center py-12 text-xs text-ink-muted dark:text-cream-muted space-y-2">
+            <div className="w-7 h-7 border-2 border-brass border-t-transparent rounded-full animate-spin mx-auto" />
             <p>Loading promotions...</p>
           </div>
         ) : promotions.length === 0 ? (
           <div className="text-center py-12 px-4 space-y-3">
-            <div className="w-12 h-12 rounded-full bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] flex items-center justify-center mx-auto text-[#636D64] dark:text-[#9BA69C]">
-              <Tag className="w-6 h-6 text-[#C5A059]" />
+            <div className="w-12 h-12 rounded-full bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border flex items-center justify-center mx-auto text-ink-muted dark:text-cream-muted">
+              <Tag className="w-6 h-6 text-brass" />
             </div>
-            <p className="text-sm font-bold font-heading text-[#1C2520] dark:text-[#F5F2EB]">
+            <p className="text-sm font-bold font-heading text-ink dark:text-cream">
               No menu banner promotions yet
             </p>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] max-w-sm mx-auto">
+            <p className="text-xs text-ink-muted dark:text-cream-muted max-w-sm mx-auto">
               Create a special offer, weekend combo, or seasonal highlight to feature at the top of your digital menu.
             </p>
             <button
               type="button"
               onClick={openCreate}
-              className="mt-2 min-h-[40px] px-4 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
+              className="mt-2 min-h-[40px] px-4 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
             >
               <Plus className="w-4 h-4" />
               <span>Create Your First Promotion</span>
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">
+          <div className="divide-y divide-paper-border dark:divide-night-border">
             {promotions.map((promo) => {
               const imgUrl = getPromotionImageUrl(promo.image_path);
               return (
@@ -272,17 +275,17 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                   }`}
                 >
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#F3EFEA] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] shrink-0 flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden bg-paper-subtle dark:bg-night-subtle border border-paper-border dark:border-night-border shrink-0 flex items-center justify-center">
                       {imgUrl ? (
                         <img src={imgUrl} alt={promo.title} className="w-full h-full object-cover" />
                       ) : (
-                        <Tag className="w-6 h-6 text-[#C5A059]" />
+                        <Tag className="w-6 h-6 text-brass" />
                       )}
                     </div>
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <h4 className="text-sm font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading truncate">
+                        <h4 className="text-sm font-bold text-ink dark:text-cream font-heading truncate">
                           {promo.title}
                         </h4>
                         <span
@@ -296,7 +299,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                         </span>
                       </div>
                       {promo.subtitle && (
-                        <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-0.5 line-clamp-1">
+                        <p className="text-xs text-ink-muted dark:text-cream-muted mt-0.5 line-clamp-1">
                           {promo.subtitle}
                         </p>
                       )}
@@ -311,8 +314,8 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                       aria-label={(promo.is_active ? 'Pause promotion: ' : 'Activate promotion: ') + promo.title}
                       className={`min-h-[38px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors ${
                         promo.is_active
-                          ? 'border-[#E6E2D8] dark:border-[#2F3B32] text-[#636D64] dark:text-[#9BA69C] hover:bg-[#F3EFEA] dark:hover:bg-[#242D26]'
-                          : 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]'
+                          ? 'border-paper-border dark:border-night-border text-ink-muted dark:text-cream-muted hover:bg-paper-subtle dark:hover:bg-night-subtle'
+                          : 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base'
                       }`}
                     >
                       {promo.is_active ? (
@@ -358,17 +361,17 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
               setIsModalOpen(false);
             }
           }}
-          className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-3xl border border-[#E6E2D8] bg-[#FAF8F5] p-5 text-[#1C2520] shadow-2xl backdrop:bg-[#131714]/60 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B] dark:text-[#F5F2EB]"
+          className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%_-_2rem)] max-w-md overflow-y-auto rounded-3xl border border-paper-border bg-paper-base p-5 text-ink shadow-2xl backdrop:bg-night-base/60 sm:p-6 dark:border-night-border dark:bg-night-panel dark:text-cream"
         >
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E6E2D8] dark:border-[#2F3B32]">
+            <div className="flex items-center justify-between pb-2 border-b border-paper-border dark:border-night-border">
               <h3 id={createId + '-heading'} className="text-base font-bold font-heading">Add menu banner promotion</h3>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 aria-label="Close promotion form"
                 disabled={isSubmitting}
-                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB] cursor-pointer"
+                className="flex min-h-11 min-w-11 items-center justify-center rounded-lg text-ink-muted hover:text-ink dark:text-cream-muted dark:hover:text-cream cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -387,7 +390,7 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                   onChange={(e) => setNewTitle(e.target.value)}
                   placeholder="e.g. Chef's Weekend Tasting Menu"
                   disabled={isSubmitting}
-                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
+                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-paper-card dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink dark:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
                 />
               </div>
 
@@ -400,16 +403,16 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                   onChange={(e) => setNewSubtitle(e.target.value)}
                   placeholder="e.g. Complimentary beverage pairing with every Signature entrée"
                   disabled={isSubmitting}
-                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-[#FFFFFF] dark:bg-[#242D26] border border-[#E6E2D8] dark:border-[#2F3B32] text-[#1C2520] dark:text-[#F5F2EB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
+                  className="w-full min-h-[42px] px-3.5 text-xs sm:text-sm rounded-xl bg-paper-card dark:bg-night-subtle border border-paper-border dark:border-night-border text-ink dark:text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#286855] dark:focus-visible:outline-[#F6C66A]"
                 />
               </div>
 
               {/* Promo Image */}
               <div>
-                <p id={createId + '-image-label'} className="block text-xs font-bold mb-1">Banner Image (optional)</p>
+                <p id={createId + '-image-label'} className="block text-xs font-bold mb-1">Banner Image *</p>
                 <div className="flex items-center gap-3">
                   {newImagePath ? (
-                    <div className="w-14 h-14 rounded-xl overflow-hidden bg-[#242D26] border border-[#C5A059]/40 shrink-0">
+                    <div className="w-14 h-14 rounded-xl overflow-hidden bg-night-subtle border border-brass/40 shrink-0">
                       <img
                         src={getPromotionImageUrl(newImagePath) || ''}
                         alt="Promo preview"
@@ -418,8 +421,8 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                     </div>
                   ) : null}
 
-                  <label className="min-h-11 px-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 bg-[#FFFFFF] hover:bg-[#F3EFEA] dark:bg-[#242D26] dark:hover:bg-[#2F3B32] text-[#283618] dark:text-[#EADCB9] border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
-                    <Upload className="w-3.5 h-3.5 text-[#C5A059]" />
+                  <label className="min-h-11 px-3.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 bg-paper-card hover:bg-paper-subtle dark:bg-night-subtle dark:hover:bg-night-border text-olive-deep dark:text-brass-light border border-paper-border dark:border-night-border text-xs font-bold rounded-xl flex items-center gap-1.5 cursor-pointer transition-colors shadow-2xs">
+                    <Upload className="w-3.5 h-3.5 text-brass" />
                     <span>{isUploadingImage ? 'Uploading...' : 'Choose Image'}</span>
                     <input
                       type="file"
@@ -447,14 +450,14 @@ export const OwnerPromotionsSection: React.FC<OwnerPromotionsSectionProps> = ({ 
                   type="button"
                   onClick={() => setIsModalOpen(false)}
                   disabled={isSubmitting}
-                  className="min-h-[42px] px-4 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] text-xs font-semibold cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-xl border border-paper-border dark:border-night-border text-xs font-semibold cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={isSubmitting || isUploadingImage || !newTitle.trim()}
-                  className="min-h-[42px] px-5 bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-xs disabled:opacity-50"
+                  disabled={isSubmitting || isUploadingImage || !newTitle.trim() || !newImagePath}
+                  className="min-h-[42px] px-5 bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs rounded-xl flex items-center gap-2 cursor-pointer transition-all shadow-xs disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" />
                   <span>{isSubmitting ? 'Creating...' : 'Create Offer'}</span>

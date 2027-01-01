@@ -18,7 +18,7 @@ export function DishDetailsModal({ children, onClose }: DishDetailsModalProps) {
     <dialog
       ref={dialogRef}
       aria-labelledby="dish-details-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-4xl max-h-[calc(100dvh-2rem)] overflow-hidden rounded-3xl border border-[#E6E2D8] bg-[#FAF8F5] p-0 text-[#1C2520] shadow-2xl backdrop:bg-[#131714]/60 backdrop:backdrop-blur-md dark:border-[#2F3B32] dark:bg-[#131714] dark:text-[#F5F2EB]"
+      className="m-auto w-[calc(100%-2rem)] max-w-4xl max-h-[calc(100dvh-2rem)] overflow-hidden rounded-3xl border border-paper-border bg-paper-base p-0 text-ink shadow-2xl backdrop:bg-night-base/60 backdrop:backdrop-blur-md dark:border-night-border dark:bg-night-base dark:text-cream"
       onCancel={(event) => {
         event.preventDefault();
         onClose();

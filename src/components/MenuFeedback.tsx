@@ -26,8 +26,8 @@ function StarRating({ label, value, required, onChange }: {
         className="grid min-h-11 min-w-11 flex-1 place-content-center rounded-xl hover:bg-[#F5F2E9] focus-visible:outline-2 focus-visible:outline-[#735524] dark:hover:bg-[#26342A] dark:focus-visible:outline-[#F6C66A]"
       >
         <Star aria-hidden="true" className={'h-6 w-6 ' + (value && rating <= value
-          ? 'animate-pop fill-[#C5A059] text-[#88621E] dark:text-[#EADCB9]'
-          : 'text-[#636D64] dark:text-[#9BA69C]')} />
+          ? 'animate-pop fill-brass text-[#88621E] dark:text-brass-light'
+          : 'text-ink-muted dark:text-cream-muted')} />
       </button>)}
     </div>
   </fieldset>;
@@ -88,7 +88,7 @@ export function MenuFeedbackForm({ onSubmit, preview = false, checking = false }
   }
 
   if (result?.status === 'submitted' || result?.status === 'already_sent') return <div ref={confirmation} tabIndex={-1} role="status">
-    <Star aria-hidden="true" className="animate-pop mb-2 size-9 fill-[#C5A059] text-[#C5A059]" />
+    <Star aria-hidden="true" className="animate-pop mb-2 size-9 fill-brass text-brass" />
     <p className="font-semibold">{preview ? tr("Preview complete. No feedback was saved.") : result.status==='already_sent' ? tr("Feedback for this visit was already sent.") : tr("Thanks for sharing your feedback.")}</p>
     <GoogleReviewInvitation url={result.google_review_url} />
   </div>;
@@ -108,7 +108,7 @@ export function MenuFeedbackForm({ onSubmit, preview = false, checking = false }
       <label className="block space-y-1 text-sm font-semibold">
         <span>{tr("Comment (optional)")}</span>
         <textarea rows={2} maxLength={1000} value={comment} onChange={event => setComment(event.target.value)}
-          className="block w-full rounded-xl border border-[#D9D6C9] bg-[#FAF8F5] p-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#586A5B] dark:bg-[#141A16] dark:focus-visible:outline-[#F6C66A]" />
+          className="block w-full rounded-xl border border-[#D9D6C9] bg-paper-base p-2.5 text-base font-normal focus-visible:outline-2 focus-visible:outline-[#735524] dark:border-[#586A5B] dark:bg-[#141A16] dark:focus-visible:outline-[#F6C66A]" />
       </label>
     </fieldset>
     {error && <p role="alert" className="text-sm text-rose-700 dark:text-rose-300">{tr(error)}</p>}

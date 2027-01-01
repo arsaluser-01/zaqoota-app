@@ -13,7 +13,7 @@ const makeId = () => globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yx
   const random = Math.random() * 16 | 0;
   return (token === 'x' ? random : (random & 0x3 | 0x8)).toString(16);
 });
-const fieldClass = 'w-full min-h-10 rounded-xl border border-[#E6E2D8] bg-[#FAF8F5] px-3 py-2 text-sm dark:border-[#2F3B32] dark:bg-[#242D26]';
+const fieldClass = 'w-full min-h-10 rounded-xl border border-paper-border bg-paper-base px-3 py-2 text-sm dark:border-night-border dark:bg-night-subtle';
 
 // An empty field is an unfinished price, not a deliberate free option.
 export function parseOptionPriceInput(value: string): number | undefined {
@@ -42,18 +42,18 @@ export const DishOptionsEditor: React.FC<DishOptionsEditorProps> = ({ groups, ba
   };
 
   return (
-    <section aria-labelledby="dish-order-options-title" className="space-y-3 rounded-2xl border border-[#E6E2D8] p-4 dark:border-[#2F3B32]">
+    <section aria-labelledby="dish-order-options-title" className="space-y-3 rounded-2xl border border-paper-border p-4 dark:border-night-border">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 id="dish-order-options-title" className="text-sm font-bold">Sizes and extras</h3>
-          <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Optional choices for the same dish. Prices are checked again when a table order is sent.</p>
+          <p className="mt-1 text-xs text-ink-muted dark:text-cream-muted">Optional choices for the same dish. Prices are checked again when a table order is sent.</p>
         </div>
         <div className="flex gap-2">
           <button type="button" disabled={disabled || groups.length >= 12} onClick={() => addGroup('size')} className="min-h-10 rounded-xl border px-3 text-xs font-semibold disabled:opacity-50">Add size</button>
           <button type="button" disabled={disabled || groups.length >= 12} onClick={() => addGroup('modifier')} className="min-h-10 rounded-xl border px-3 text-xs font-semibold disabled:opacity-50">Add extras</button>
         </div>
       </div>
-      {!groups.length && <p className="rounded-xl bg-[#F6F7F5] p-3 text-xs text-[#636D64] dark:bg-[#242D26] dark:text-[#9BA69C]">No size or extra choices. The dish keeps its current base price.</p>}
+      {!groups.length && <p className="rounded-xl bg-[#F6F7F5] p-3 text-xs text-ink-muted dark:bg-night-subtle dark:text-cream-muted">No size or extra choices. The dish keeps its current base price.</p>}
       {groups.map(group => (
         <fieldset key={group.id} className="space-y-3 rounded-xl bg-[#F6F7F5] p-3 dark:bg-[#202720]">
           <legend className="sr-only">{group.kind === 'size' ? 'Size group' : 'Modifier group'}</legend>
@@ -71,14 +71,14 @@ export const DishOptionsEditor: React.FC<DishOptionsEditorProps> = ({ groups, ba
             {group.kind === 'modifier' && <>
               <label className="inline-flex min-h-10 items-center gap-2"><input type="checkbox" checked={group.required} disabled={disabled} onChange={e => replaceGroup(group.id, { required: e.target.checked, min_select: e.target.checked ? 1 : 0 })} /> Required</label>
               <label className="inline-flex items-center gap-2">Max choices
-                <input aria-label={`Maximum choices for ${group.name}`} className="w-16 rounded-lg border bg-white px-2 py-2 dark:bg-[#242D26]" type="number" min={1} max={group.choices.length} value={group.max_select} disabled={disabled} onChange={e => replaceGroup(group.id, { max_select: Math.max(1, Math.min(group.choices.length, Number(e.target.value) || 1)) })} />
+                <input aria-label={`Maximum choices for ${group.name}`} className="w-16 rounded-lg border bg-white px-2 py-2 dark:bg-night-subtle" type="number" min={1} max={group.choices.length} value={group.max_select} disabled={disabled} onChange={e => replaceGroup(group.id, { max_select: Math.max(1, Math.min(group.choices.length, Number(e.target.value) || 1)) })} />
               </label>
             </>}
             <label className="inline-flex min-h-10 items-center gap-2"><input type="checkbox" checked={group.is_available} disabled={disabled} onChange={e => replaceGroup(group.id, { is_available: e.target.checked })} /> Available to customers</label>
           </div>
           <div className="space-y-2">
             {group.choices.map((choice, index) => (
-              <div key={choice.id} className="grid grid-cols-1 items-end gap-2 rounded-xl border border-[#E6E2D8] bg-white p-2 dark:border-[#2F3B32] dark:bg-[#1A201B] sm:grid-cols-[1fr_1fr_9rem_auto]">
+              <div key={choice.id} className="grid grid-cols-1 items-end gap-2 rounded-xl border border-paper-border bg-white p-2 dark:border-night-border dark:bg-night-panel sm:grid-cols-[1fr_1fr_9rem_auto]">
                 <label className="space-y-1 text-[11px] font-semibold">Choice {index + 1}
                   <input className={fieldClass} maxLength={80} value={choice.name} disabled={disabled} onChange={e => replaceChoice(group, choice.id, { name: e.target.value })} />
                 </label>

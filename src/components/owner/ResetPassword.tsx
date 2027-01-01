@@ -67,14 +67,14 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
 
   const invalid = !checking && (callbackError || !hasSession);
   return (
-    <main className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex items-center justify-center p-4 transition-colors relative">
+    <main className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream flex items-center justify-center p-4 transition-colors relative">
       <div className="absolute top-4 right-4 z-10">
         <ThemeToggle />
       </div>
-      <section aria-labelledby="reset-title" className="w-full max-w-md bg-[#FFFFFF] dark:bg-[#1A201B] border border-[#E6E2D8] dark:border-[#2F3B32] rounded-3xl p-6 space-y-4 shadow-xs transition-colors">
-        <h1 id="reset-title" className="text-2xl font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">Set a new password</h1>
+      <section aria-labelledby="reset-title" className="w-full max-w-md bg-paper-card dark:bg-night-panel border border-paper-border dark:border-night-border rounded-3xl p-6 space-y-4 shadow-xs transition-colors">
+        <h1 id="reset-title" className="text-2xl font-bold text-ink dark:text-cream font-heading">Set a new password</h1>
         {checking ? (
-          <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">Checking your reset link…</p>
+          <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">Checking your reset link…</p>
         ) : saved ? (
           <>
             <p role="status" className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold">Your password has been updated.</p>
@@ -83,7 +83,7 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
               type="button"
               disabled={busy}
               onClick={finish}
-              className="min-h-[48px] px-5 rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer disabled:opacity-50 transition-colors"
+              className="min-h-[48px] px-5 rounded-xl bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs cursor-pointer disabled:opacity-50 transition-colors"
             >
               {busy ? 'Signing out…' : signOutFailed ? 'Retry sign out' : 'Return to login'}
             </button>
@@ -94,24 +94,24 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
             <button
               type="button"
               onClick={onFinish}
-              className="min-h-[48px] px-5 rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer transition-colors"
+              className="min-h-[48px] px-5 rounded-xl bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs cursor-pointer transition-colors"
             >
               Return to login
             </button>
           </>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">Choose a password with at least 8 characters.</p>
+            <p className="text-xs text-ink-muted dark:text-cream-muted">Choose a password with at least 8 characters.</p>
             {error && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">{error}</p>}
             {mfa==='checking'&&<p role="status" className="text-sm">Checking authenticator requirements…</p>}
             {mfa==='error'&&<button type="button" className="min-h-11 underline" onClick={()=>setMfaRetry(x=>x+1)}>Retry authenticator check</button>}
-            {mfa==='required'&&<div className="space-y-2 rounded-xl border border-[#C5A059]/50 p-3">
+            {mfa==='required'&&<div className="space-y-2 rounded-xl border border-brass/50 p-3">
               <label htmlFor="recovery-authenticator" className="block text-sm font-semibold">Authenticator code</label>
               <p className="text-xs">Use the existing code for this account in your authenticator app. It may still be listed as Zaqoota. Verification is required before changing this account’s password.</p>
-              <input id="recovery-authenticator" className="w-full min-h-12 rounded-xl border border-[#C5A059]/50 bg-transparent px-3" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required disabled={busy}/>
+              <input id="recovery-authenticator" className="w-full min-h-12 rounded-xl border border-brass/50 bg-transparent px-3" value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required disabled={busy}/>
             </div>}
             <div>
-              <label className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1" htmlFor="new-password">New password</label>
+              <label className="block text-xs font-semibold text-ink dark:text-cream mb-1" htmlFor="new-password">New password</label>
               <input
                 id="new-password"
                 type="password"
@@ -121,11 +121,11 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
                 disabled={busy}
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full min-h-[48px] px-3.5 border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-sm focus:outline-none focus:border-[#C5A059]"
+                className="w-full min-h-[48px] px-3.5 border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-ink dark:text-cream rounded-xl text-sm focus:outline-none focus:border-brass"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#1C2520] dark:text-[#F5F2EB] mb-1" htmlFor="confirm-password">Confirm new password</label>
+              <label className="block text-xs font-semibold text-ink dark:text-cream mb-1" htmlFor="confirm-password">Confirm new password</label>
               <input
                 id="confirm-password"
                 type="password"
@@ -134,13 +134,13 @@ export function ResetPassword({ checking, hasSession, callbackError, onFinish }:
                 disabled={busy}
                 value={confirmation}
                 onChange={e => setConfirmation(e.target.value)}
-                className="w-full min-h-[48px] px-3.5 border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] text-[#1C2520] dark:text-[#F5F2EB] rounded-xl text-sm focus:outline-none focus:border-[#C5A059]"
+                className="w-full min-h-[48px] px-3.5 border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle text-ink dark:text-cream rounded-xl text-sm focus:outline-none focus:border-brass"
               />
             </div>
             <button
               type="submit"
               disabled={busy||mfa==='checking'||mfa==='error'}
-              className="w-full min-h-[48px] rounded-xl bg-[#283618] hover:bg-[#354720] dark:bg-[#C5A059] dark:hover:bg-[#B88A3B] text-[#FAF8F5] dark:text-[#131714] font-bold text-xs cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
+              className="w-full min-h-[48px] rounded-xl bg-olive-deep hover:bg-olive-rich dark:bg-brass dark:hover:bg-[#B88A3B] text-paper-base dark:text-night-base font-bold text-xs cursor-pointer transition-colors disabled:opacity-50 shadow-xs"
             >
               {busy ? 'Saving…' : 'Save new password'}
             </button>

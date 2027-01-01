@@ -137,7 +137,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories, onCreateD
     </>;
   };
 
-  return <section className="min-w-0 space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+  return <section className="min-w-0 space-y-4 rounded-3xl border border-paper-border bg-white p-4 dark:border-night-border dark:bg-night-panel">
     <h2 className="text-xl font-bold">Smart recommendations</h2>
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {roleRead === 'loading' && <p role="status">Loading recommendations…</p>}
@@ -210,7 +210,7 @@ export function OwnerRecommendations({ restaurantId, menu, categories, onCreateD
               onClick={() => setSettings(previous => ({ ...previous, rules: [
                 ...previous.rules, { from: null, to: { kind: 'category', id: '' }, priority: 10 },
               ] }))}>Add recommendation rule</button>
-            <button className={button + ' bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'} type="submit">Save recommendations</button>
+            <button className={button + ' bg-olive-deep text-white dark:bg-brass dark:text-night-base'} type="submit">Save recommendations</button>
           </div>
         </fieldset>
       </form>

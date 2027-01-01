@@ -4,8 +4,8 @@ export type DishGalleryStatus = 'loading' | 'ready' | 'error';
 
 export function DishGalleryEmpty({ status, onRetry }: { status: DishGalleryStatus; onRetry: () => void }) {
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-[#F3EFEA] p-6 text-center text-[#636D64] dark:bg-[#242D26] dark:text-[#9BA69C]">
-      <ImageOff aria-hidden="true" className="mb-2 h-12 w-12 stroke-[1.5] text-[#636D64]/60 dark:text-[#9BA69C]/60" />
+    <div className="flex h-full w-full flex-col items-center justify-center bg-paper-subtle p-6 text-center text-ink-muted dark:bg-night-subtle dark:text-cream-muted">
+      <ImageOff aria-hidden="true" className="mb-2 h-12 w-12 stroke-[1.5] text-ink-muted/60 dark:text-cream-muted/60" />
       {status === 'loading' ? <p role="status" className="text-sm font-medium">Loading photos…</p>
         : status === 'error' ? <>
             <p role="status" className="text-sm font-medium">Could not load photos.</p>

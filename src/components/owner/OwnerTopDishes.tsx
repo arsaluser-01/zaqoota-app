@@ -1,8 +1,8 @@
-import React, { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ruleLimit, type RecommendationRule } from '../../lib/recommendations';
 import { orderedTopDishRules, topDishSearch, type TopDishCandidate } from '../../lib/ownerTopDishes';
 
-const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
+const button = 'min-h-11 rounded-xl border border-current/25 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-50';
 const pageSize = 20;
 
 export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, onRemove, onMove, onCreateDish, recentDishId, initiallyOpen = false }: {
@@ -126,7 +126,7 @@ export function OwnerTopDishes({ restaurantId, dishes, rules, enabled, onAdd, on
       <p role="status" className="text-xs">{matches.length ? matches.length + ' available matching dishes' : 'No available matching dishes left to add.'}</p>
       <ul ref={matchesList} className="max-h-64 divide-y divide-current/15 overflow-auto">
         {matches.slice(0, limit).map(dish => <li key={dish.id} tabIndex={-1}
-          className="flex flex-wrap items-center justify-between gap-2 py-2 focus:outline-2 focus:outline-inset focus:outline-[#C5A059]">
+          className="flex flex-wrap items-center justify-between gap-2 py-2 focus:outline-2 focus:outline-inset focus:outline-brass">
           <span className="min-w-0 break-words text-sm">{dish.name}
             {dish.name_ur && <> · <bdi lang="ur" dir="rtl">{dish.name_ur}</bdi></>}
           </span>

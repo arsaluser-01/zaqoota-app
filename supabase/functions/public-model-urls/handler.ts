@@ -1,5 +1,5 @@
 import { admitMedia } from '../_shared/mediaAdmission.ts';
-import { TrafficConfig, readTrafficBody, TrafficBodyError } from '../_shared/traffic.ts';
+import { TrafficConfig, readTrafficBody } from '../_shared/traffic.ts';
 type Database = { from: (table: string) => any; rpc: (name: string, args: any) => any; storage: any };
 const headers = { 'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization,apikey,content-type,x-client-info',

@@ -8,8 +8,8 @@ import { parseRoute, type RouteInfo } from './lib/routes';
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
-import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type SelectedDishOption, type MenuItem } from './types/menu';
+import { lazy, Suspense, useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef } from 'react';
+import { PublicMenuResponse, MenuErrorType, type DishOptionSelections, type MenuItem } from './types/menu';
 import { customerSupabase, logEvent, supabase, initialRecoveryRedirect } from './lib/supabase';
 import { fetchPricedMenu } from './lib/offersApi';
 import { bundleCartItem, snapshotDelay, type OfferSnapshot } from './lib/offers';
@@ -671,8 +671,8 @@ function Application() {
   if (route.type === 'owner') {
     if (authChecking) {
       return (
-        <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] flex flex-col items-center justify-center p-4 transition-colors">
-          <div className="w-10 h-10 border-3 border-[#C5A059] border-t-transparent rounded-full animate-spin mb-3" />
+        <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream flex flex-col items-center justify-center p-4 transition-colors">
+          <div className="w-10 h-10 border-3 border-brass border-t-transparent rounded-full animate-spin mb-3" />
           <p className="text-sm font-semibold tracking-wide">Checking session...</p>
         </div>
       );
@@ -709,12 +709,12 @@ function Application() {
   // 4. Loading state for customer menu
   if (loading || menuResultScope !== cartScope || (menuData && menuDataCode !== route.code)) {
     return (
-      <div className="min-h-screen bg-[#FAF8F5] dark:bg-[#131714] text-[#1C2520] dark:text-[#F5F2EB] p-4 transition-colors">
+      <div className="min-h-screen bg-paper-base dark:bg-night-base text-ink dark:text-cream p-4 transition-colors">
         <p role="status" className="py-3 text-center text-sm font-semibold tracking-wide">{tr("Loading menu...")}</p>
         <div aria-hidden="true" className="menu-container animate-pulse space-y-4">
-          <div className="h-40 rounded-3xl bg-[#283618]/85 dark:bg-[#242D26]" />
+          <div className="h-40 rounded-3xl bg-olive-deep/85 dark:bg-night-subtle" />
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-48 rounded-2xl bg-[#E6E2D8] dark:bg-[#1B211C]" />)}
+            {Array.from({ length: 8 }, (_, index) => <div key={index} className="h-48 rounded-2xl bg-paper-border dark:bg-night-card" />)}
           </div>
         </div>
       </div>
@@ -773,14 +773,14 @@ function Application() {
   }
 
   const layoutControls = (
-    <div role="group" aria-label={tr("Menu layout switch")} className="fl-layout-group flex items-center rounded-xl bg-[#F3EFEA] dark:bg-[#242D26]">
+    <div role="group" aria-label={tr("Menu layout switch")} className="fl-layout-group flex items-center rounded-xl bg-paper-subtle dark:bg-night-subtle">
       {(['list', 'grid'] as const).map(mode => {
         const Icon = mode === 'list' ? List : LayoutGrid;
         return <button key={mode} type="button" onClick={() => setLayoutMode(mode)}
           aria-label={tr(mode === 'grid' ? 'Switch to grid view' : 'Switch to list view')} aria-pressed={layoutMode === mode}
           className={`flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81] ${layoutMode === mode
-            ? 'bg-[#283618] text-[#FAF8F5] dark:bg-[#C5A059] dark:text-[#131714]'
-            : 'text-[#636D64] hover:text-[#1C2520] dark:text-[#9BA69C] dark:hover:text-[#F5F2EB]'}`}>
+            ? 'bg-olive-deep text-paper-base dark:bg-brass dark:text-night-base'
+            : 'text-ink-muted hover:text-ink dark:text-cream-muted dark:hover:text-cream'}`}>
           <Icon className="size-3.5" aria-hidden="true" />
         </button>;
       })}
@@ -791,13 +791,13 @@ function Application() {
   const mobileLayoutControl = !offersSelected && <button type="button"
     aria-label={tr(nextLayout === 'grid' ? 'Switch to grid view' : 'Switch to list view')}
     onClick={() => setLayoutMode(nextLayout)}
-    className="fl-chip grid size-11 place-items-center rounded-xl border border-[#E6E2D8] bg-[#F3EFEA] text-[#283618] hover:bg-[#EAE5DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#2F3B32] dark:bg-[#242D26] dark:text-[#EADCB9] dark:hover:bg-[#2F3B32] dark:focus-visible:outline-[#EBCB81]">
+    className="fl-chip grid size-11 place-items-center rounded-xl border border-paper-border bg-paper-subtle text-olive-deep hover:bg-[#EAE5DC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-night-border dark:bg-night-subtle dark:text-brass-light dark:hover:bg-night-border dark:focus-visible:outline-[#EBCB81]">
     {nextLayout === 'grid' ? <LayoutGrid className="size-4" aria-hidden="true" /> : <List className="size-4" aria-hidden="true" />}
   </button>;
 
   function renderMenuDish(item: MenuItem) {
     const Card = layoutMode === 'list' ? MenuItemCard : MenuItemGridCard;
-    return <Card key={item.id} item={item} currency={CURRENCY_CODE}
+    return <Card key={item.id} item={item}
       quantity={item.order_options?.some(group => group.is_available) ? 0 : cartQuantities[String(item.id)] || 0}
       onAddToCart={handleAddToCart} onUpdateQuantity={handleUpdateCartQuantity}
       onClick={() => openDish(item.id)}
@@ -846,7 +846,7 @@ function Application() {
         favoritesSelected={favoritesSelected}
         onSelectFavorites={() => selectMenuView('favorites')}
       />
-      {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-[#C5A059]/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-[#242D26] dark:text-[#EADCB9]">{favoriteSyncError}</p>}
+      {favoriteSyncError && <p role="status" className="menu-container mt-2 rounded-xl border border-brass/40 bg-[#FCF7E8] px-3 py-2 text-xs text-[#6C5424] dark:bg-night-subtle dark:text-brass-light">{favoriteSyncError}</p>}
 
       {/* Menu Categories and Dishes */}
       <main id="menu-main" className="menu-container pt-3 md:pt-4">
@@ -883,8 +883,8 @@ function Application() {
           <PromotionsBanner key={route.code} code={route.code} promotions={menuData.promotions} />
         }
         {/* Responsive Customer Grid / List Switch (Requirement 2) */}
-        <div className="hidden items-center justify-between border-b border-[#E6E2D8]/70 pb-1 text-xs dark:border-[#2F3B32]/70 sm:flex">
-          <span className="text-xs font-semibold text-[#636D64] dark:text-[#9BA69C]">
+        <div className="hidden items-center justify-between border-b border-paper-border/70 pb-1 text-xs dark:border-night-border/70 sm:flex">
+          <span className="text-xs font-semibold text-ink-muted dark:text-cream-muted">
             {customerSearchQuery ? tr("Search results") : favoritesSelected ? tr("Saved dishes") : tr("Menu selection")}
           </span>
 
@@ -898,22 +898,22 @@ function Application() {
         }
 
         {favoritesSelected && categorizedItems.length === 0 ? (
-          <div className="rounded-2xl border border-[#E6E2D8] bg-white p-5 text-center text-sm dark:border-[#2F3B32] dark:bg-[#1A201B]">
-            <Heart aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-[#C5A059]" />
+          <div className="rounded-2xl border border-paper-border bg-white p-5 text-center text-sm dark:border-night-border dark:bg-night-panel">
+            <Heart aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-brass" />
             <p className="font-bold">{tr("No saved dishes yet")}</p>
-            <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Tap the heart on a dish to save it on this device.")}</p>
+            <p className="mt-1 text-xs text-ink-muted dark:text-cream-muted">{tr("Tap the heart on a dish to save it on this device.")}</p>
           </div>
         ) : customerSearchQuery && categorizedItems.length === 0 ? (
-          <div className="text-center py-12 px-4 bg-[#FFFFFF] dark:bg-[#1A201B] rounded-3xl border border-[#E6E2D8] dark:border-[#2F3B32] shadow-xs">
-            <Utensils aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-[#C5A059]" />
-            <p className="text-base font-bold text-[#1C2520] dark:text-[#F5F2EB] font-heading">{tr("No dishes found")}</p>
-            <p className="text-xs text-[#636D64] dark:text-[#9BA69C] mt-1.5 max-w-xs mx-auto leading-relaxed">
+          <div className="text-center py-12 px-4 bg-paper-card dark:bg-night-panel rounded-3xl border border-paper-border dark:border-night-border shadow-xs">
+            <Utensils aria-hidden="true" className="animate-pop mx-auto mb-2 size-8 text-brass" />
+            <p className="text-base font-bold text-ink dark:text-cream font-heading">{tr("No dishes found")}</p>
+            <p className="text-xs text-ink-muted dark:text-cream-muted mt-1.5 max-w-xs mx-auto leading-relaxed">
               {tr('No menu items match “{query}”. Try another term or clear your search.', { query: "\u2068"+customerSearchQuery+"\u2069" })}
             </p>
             <button
               type="button"
               onClick={() => setCustomerSearchQuery('')}
-              className="mt-4 px-4 py-2 bg-[#283618] dark:bg-[#C5A059] text-[#FAF8F5] dark:text-[#131714] text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all shadow-xs"
+              className="mt-4 px-4 py-2 bg-olive-deep dark:bg-brass text-paper-base dark:text-night-base text-xs font-bold rounded-xl cursor-pointer active:scale-95 transition-all shadow-xs"
             >
               {tr("Clear Search")}
             </button>
@@ -935,9 +935,9 @@ function Application() {
         </div>
 
         {/* Quiet heritage footer */}
-        <footer className="pt-8 text-center text-xs text-[#636D64] dark:text-[#9BA69C] space-y-1">
+        <footer className="pt-8 text-center text-xs text-ink-muted dark:text-cream-muted space-y-1">
           <div className="flex items-center justify-center gap-1.5 font-medium">
-            <Utensils className="w-3.5 h-3.5 text-[#C5A059]" />
+            <Utensils className="w-3.5 h-3.5 text-brass" />
             <span className="capitalize">{menuData.restaurant.name}</span>
           </div>
           <p>{tr("Tap any dish to preview in 3D and Augmented Reality")}</p>
@@ -968,7 +968,6 @@ function Application() {
       <CartFloatingBar
         totalCount={cartTotals.totalCount}
         totalAmount={cartTotals.totalAmount}
-        currency={CURRENCY_CODE}
         onOpenCart={() => { setIsCartOpen(true); void refreshPricing(); }}
       />
 
@@ -985,7 +984,6 @@ function Application() {
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
         items={cartItems}
-        currency={CURRENCY_CODE}
         tableId={route.tableId}
         onUpdateQuantity={handleUpdateCartQuantity}
         onClearCart={handleClearCart}

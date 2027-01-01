@@ -1,4 +1,3 @@
-import React from 'react';
 
 const states = {
   active: ['Active', 'The paid agreement is active.'],

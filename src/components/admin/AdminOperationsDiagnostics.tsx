@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { readOperatorOperationsDiagnostics, type OperatorOperationsDiagnostics } from '../../lib/operator';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }: {
   restaurant: string;
@@ -40,7 +41,7 @@ export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }:
   }
 
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-operations-diagnostics">
+    <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="admin-operations-diagnostics">
       <h3 id="admin-operations-diagnostics" className="font-bold">Order, service and staffing diagnostics</h3>
       <p className="mt-2 text-sm">Check an aggregate snapshot without changing orders, service requests or staff shifts.</p>
       <button type="button" className="min-h-11 underline aria-disabled:opacity-50" onClick={check} aria-disabled={status === 'loading'}>
@@ -77,7 +78,7 @@ export default function AdminOperationsDiagnostics({ restaurant, onAccessLost }:
             ))}
           </div>
           <p className="mt-3 text-xs">
-            Checked {new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} PKT.
+            Checked {pakistanDateTime(data.checked_at)} PKT.
             This is not the live staff queue. Availability is configured, not a presence check.
           </p>
         </>

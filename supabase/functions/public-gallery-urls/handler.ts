@@ -9,8 +9,6 @@ const cors = {
   'Cache-Control': 'no-store',
 };
 const response = (status: number, value: unknown) => new Response(JSON.stringify(value), { status, headers: cors });
-const digest = async (value: string) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))))
-  .map(byte => byte.toString(16).padStart(2, '0')).join('');
 
 // The privileged client stays server-side. Publication and dish visibility must
 // be checked here because the service client bypasses table RLS.

@@ -1,7 +1,6 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { BundleContents, DisplayOfferPrice, bundleArtwork, MenuOffers } from './MenuOffers';
+import { BundleContents, DisplayOfferPrice, linkedBundleArtwork, MenuOffers } from './MenuOffers';
 import type { OfferSnapshot } from '../lib/offers';
 import type { MenuItem } from '../types/menu';
 
@@ -60,8 +59,7 @@ describe('linked offer imagery', () => {
     const item = {...current.bundles[0],contents:ids.map(id=>({id,name:id,quantity:1}))};
     const names = ['one','archive','two','one','three','four'];
     const by = new Map(ids.slice(0,-1).map((id,i)=>[id,{...dish,id,is_archived:id==='archived',poster_path:names[i]}]));
-    expect(bundleArtwork(item,by)).toEqual(['one','two','three']);
-    expect(bundleArtwork({...item,poster_path:'authored.webp'},new Map())).toEqual(['authored.webp']);
+    expect(linkedBundleArtwork(item,by)).toEqual(['one','two','three']);
   });
 });
 

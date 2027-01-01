@@ -1,4 +1,3 @@
-import React from 'react';
 
 function availableDishes(dishes: unknown) {
   if (!Array.isArray(dishes) || !dishes.every((dish) =>
@@ -34,7 +33,7 @@ export default function AdminRestaurantReadiness({
     ['Restaurant memberships', memberCount],
   ];
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="restaurant-readiness">
+    <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="restaurant-readiness">
       <h3 className="font-bold" id="restaurant-readiness">Restaurant support snapshot</h3>
       <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {items.map(([label, value]) => (

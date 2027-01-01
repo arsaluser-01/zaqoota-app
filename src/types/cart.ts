@@ -14,9 +14,3 @@ export interface CartItem {
   selectedOptions?: SelectedDishOption[];
   preparationNote?: string;
 }
-
-export interface CartState {
-  items: CartItem[];
-  totalCount: number;
-  totalAmount: number;
-}

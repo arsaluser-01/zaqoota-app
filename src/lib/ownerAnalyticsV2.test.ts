@@ -1,5 +1,5 @@
 import {describe,expect,it} from 'vitest';
-import {analyticsCsv,breakdownKeys,csvField,localToday,metricKeys,parseAnalyticsV2,reportGroups,reportView,parseOrderHistory,orderHistoryCsv} from './ownerAnalyticsV2';
+import {analyticsCsv,breakdownKeys,csvField,metricKeys,parseAnalyticsV2,reportGroups,reportView,parseOrderHistory,orderHistoryCsv} from './ownerAnalyticsV2';
 
 function sample(){
  const zero=Object.fromEntries(metricKeys.map(k=>[k,0]));
@@ -8,7 +8,6 @@ function sample(){
  return {restaurant_id:'tenant-1',days:7,start_date:'2026-12-16',end_date:'2026-12-22',previous_start:'2026-12-09',time_zone:'Asia/Karachi',generated_at:'2026-12-22T07:00:00Z',today_included:true,daily,breakdowns:Object.fromEntries(breakdownKeys.map(k=>[k,[]])),team:{confirmers:1,servers:1,responders:0},promotions:{active:1,total:1},timing:{median_confirm:2,median_serve:10,p90_serve:10},prior_timing:{median_confirm:null,median_serve:null,p90_serve:null},visit_explorer:[],recent_activity:[],rating_dimensions:[]};
 }
 describe('owner analytics v2',()=>{
- it('uses Karachi midnight rather than UTC',()=>expect(localToday(new Date('2026-12-21T19:00:00Z'))).toBe('2026-12-22'));
  it('validates the exact tenant and period',()=>{const x=sample();expect(parseAnalyticsV2(x,'tenant-1',7,'2026-12-22').daily).toHaveLength(14);expect(()=>parseAnalyticsV2(x,'other',7,'2026-12-22')).toThrow();expect(()=>parseAnalyticsV2(x,'tenant-1',7,'2026-12-21')).toThrow();});
  it('rejects missing and inconsistent records',()=>{const x=sample();expect(()=>parseAnalyticsV2({...x,daily:x.daily.slice(1)},'tenant-1',7,'2026-12-22')).toThrow();Object.assign(x.daily[0],{served:1});expect(()=>parseAnalyticsV2(x,'tenant-1',7,'2026-12-22')).toThrow();});
  it('maps all 17 reports with distinct ids and scoped export',()=>{const r=parseAnalyticsV2(sample(),'tenant-1',7,'2026-12-22');const ids=reportGroups.flatMap(g=>g.reports.map(v=>v.id));expect(new Set(ids).size).toBe(17);for(const id of ids){expect(reportView(r,id).metrics.length).toBeGreaterThan(1);expect(analyticsCsv(r,id)).toContain('Asia/Karachi');}});

@@ -289,7 +289,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
 
   function renderOrderItems(order: TableOrderBatch) {
     return <ul className="space-y-1 text-sm">{order.lines.map(line => <li key={line.id}>
-        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">{line.quantity}×</span><span className="min-w-0 break-words font-bold [overflow-wrap:anywhere]">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
+        <div className="flex items-baseline justify-between gap-2"><span className="flex min-w-0 items-baseline gap-2"><span className="shrink-0 rounded-md bg-[#E6EDDF] px-2 py-0.5 font-bold tabular-nums text-olive-deep dark:bg-[#303B2B] dark:text-brass-light">{line.quantity}×</span><span className="min-w-0 break-words font-bold [overflow-wrap:anywhere]">{line.name}</span></span>{(order.lines.length > 1 || line.line_total !== order.estimated_total) && <span className="shrink-0 text-xs tabular-nums">{formatPrice(line.line_total)}</span>}</div>
         <div className="text-[#496275] dark:text-[#B0D9F3]"><FixedBundleOrderDetails line={line} /></div>
         {line.preparation_note && <span className="mt-0.5 block break-words rounded-md bg-amber-50 px-2 py-1 text-xs text-amber-950 dark:bg-amber-950/35 dark:text-amber-100">Prep: {line.preparation_note}</span>}
       </li>)}</ul>;
@@ -309,7 +309,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
           </span>
         </summary>
         <div className="min-w-0 space-y-2 px-2 pb-3">
-          <p className="text-xs text-[#636D64] dark:text-[#AAB4AA]">
+          <p className="text-xs text-ink-muted dark:text-[#AAB4AA]">
             {showTable ? `Table ${order.table_key} · ` : ''}{placedAt ? <>Placed <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></> : 'Placed time unavailable'}
             {elapsed ? ` · ${elapsed.text} ${elapsed.label.toLowerCase()}` : ''}
             {order.submitted_by && ' · Entered by staff'}
@@ -338,19 +338,19 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         </span>}
       </div>
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-        {ticket && <><span className="rounded-md bg-[#E6EDDF] px-1.5 py-0.5 font-bold text-[#283618] dark:bg-[#303B2B] dark:text-[#EADCB9]">Dine-in</span><span>Table {order.table_key}</span></>}
+        {ticket && <><span className="rounded-md bg-[#E6EDDF] px-1.5 py-0.5 font-bold text-olive-deep dark:bg-[#303B2B] dark:text-brass-light">Dine-in</span><span>Table {order.table_key}</span></>}
         <span className={`rounded-full px-2 py-0.5 font-bold ${tone}`}>{label}</span>
         <span className="ml-auto whitespace-nowrap font-bold tabular-nums">{formatPrice(order.estimated_total)}</span>
       </div>
-      {ticket && <p className="text-xs text-[#636D64] dark:text-[#AAB4AA]">
+      {ticket && <p className="text-xs text-ink-muted dark:text-[#AAB4AA]">
         {placedAt ? <>Placed <time dateTime={order.created_at}>{new Date(order.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time></> : 'Placed time unavailable'}
         {order.submitted_by && ' · Entered by staff'}
       </p>}
       {ticket && <p className="text-xs font-semibold">{order.lines.length} {order.lines.length === 1 ? 'dish line' : 'dish lines'} · {countTicketItems(order.lines)} items</p>}
-      {!ticket && order.submitted_by && <p className="break-words text-xs text-[#636D64] dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
+      {!ticket && order.submitted_by && <p className="break-words text-xs text-ink-muted dark:text-[#AAB4AA]">Entered by {order.submitted_by_name || 'restaurant staff'}</p>}
       {renderOrderItems(order)}
       {actionable && <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <button type="button" className={button + ' shrink-0 bg-[#283618] text-white dark:bg-[#C5A059] dark:text-[#131714]'}
+        <button type="button" className={button + ' shrink-0 bg-olive-deep text-white dark:bg-brass dark:text-night-base'}
           aria-label={`${primary}, order ${order.batch_no}, table ${order.table_key}`}
           disabled={busy !== null} onClick={() => void transition(order, pending ? 'accept' : 'serve')}>
           {busy === order.id && !verifying ? 'Saving…' : primary}
@@ -384,7 +384,7 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
     return <article key={session.id} data-waiter-card={session.id} tabIndex={-1} className="min-w-0 space-y-3">
       <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-current/15 pb-2">
         <h4 className="font-heading font-extrabold">{visitOpen ? 'Current visit' : 'Closed visit'}</h4>
-        <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+        <p className="text-xs text-ink-muted dark:text-cream-muted">
           Opened <time dateTime={session.opened_at}>{new Date(session.opened_at).toLocaleString()}</time>
         </p>
       </header>
@@ -509,9 +509,9 @@ function ScopedStaffOrderQueue({ restaurant, role, tableScope = '', coverageRevi
         heading?.focus({ preventScroll: true });
         heading?.scrollIntoView({ block: 'start' });
       }}>Build order</button></div>
-      <p role="status" ref={refreshStatus} tabIndex={-1} className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">{connection} · Updates check every 15 seconds</p>
+      <p role="status" ref={refreshStatus} tabIndex={-1} className="mt-1 text-xs text-ink-muted dark:text-cream-muted">{connection} · Updates check every 15 seconds</p>
       {canRetry && <button type="button" ref={retryButton} aria-disabled={retrying} className={button} onClick={() => void retryRefresh()}>Retry order refresh</button>}
-      <p className="mt-1 text-xs text-[#636D64] dark:text-[#9BA69C]">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
+      <p className="mt-1 text-xs text-ink-muted dark:text-cream-muted">Running totals are estimates; the restaurant POS remains the final bill.</p></div>
     {notice && <p role="alert" className="rounded-xl bg-rose-500/10 p-3 text-sm">{notice}</p>}
     <StaffAssistedOrder key={JSON.stringify([restaurant, tableScope])} restaurant={restaurant} tableScope={tableScope} onSubmitted={() => void refresh()} />
   </section>;

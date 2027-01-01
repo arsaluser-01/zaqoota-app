@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { readOperatorGuestActivity, type OperatorGuestActivity } from '../../lib/operator';
+import { pakistanDateTime } from '../../lib/pakistanTime';
 
 export default function AdminGuestActivity({ restaurant, onAccessLost }: {
   restaurant: string;
@@ -35,7 +36,7 @@ export default function AdminGuestActivity({ restaurant, onAccessLost }: {
   }
 
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-guest-activity">
+    <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="admin-guest-activity">
       <h3 id="admin-guest-activity" className="font-bold">Recorded guest activity</h3>
       <p className="mt-2 text-sm">Check menu and AR activity recorded for this restaurant over the last seven days.</p>
       <button type="button" className="min-h-11 underline aria-disabled:cursor-wait aria-disabled:opacity-60" onClick={check} aria-disabled={status === 'loading'}>
@@ -57,7 +58,7 @@ export default function AdminGuestActivity({ restaurant, onAccessLost }: {
               <div key={label}><dt className="opacity-70">{label}</dt><dd className="font-semibold">{value}</dd></div>
             ))}
           </dl>
-          <p className="mt-3 text-xs">Checked {new Date(data.checked_at).toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })} PKT. Repeated events count. Zero means no events were recorded for that measure, not necessarily no activity. These counts do not measure unique guests, orders, or AR success rates.</p>
+          <p className="mt-3 text-xs">Checked {pakistanDateTime(data.checked_at)} PKT. Repeated events count. Zero means no events were recorded for that measure, not necessarily no activity. These counts do not measure unique guests, orders, or AR success rates.</p>
         </>
       )}
     </section>

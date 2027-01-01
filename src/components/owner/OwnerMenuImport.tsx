@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { supabase } from '../../lib/supabase';
 import { prepareMenuFiles, validateMenuFiles } from '../../lib/menuImportFiles';
 import { matchingDishNames, menuImportLimits, normalizedDishName, type ExtractedDish } from '../../../supabase/functions/_shared/menuImport';
@@ -212,7 +212,7 @@ export function OwnerMenuImport({ restaurantId, existing, categories, onImported
   const includedCount = rows?.filter(row => row.selected).length ?? 0;
   const flaggedCount = rows?.filter(row => extractionReviewFlags(row, matching.has(normalizedDishName(row.name))).length).length ?? 0;
 
-  return <section className="space-y-4 rounded-3xl border border-[#E6E2D8] bg-white p-4 sm:p-6 dark:border-[#2F3B32] dark:bg-[#1A201B]">
+  return <section className="space-y-4 rounded-3xl border border-paper-border bg-white p-4 sm:p-6 dark:border-night-border dark:bg-night-panel">
     <h2 className="text-xl font-bold">PDF and photo menu import</h2>
     {mocked && <p className="rounded-xl border border-amber-500/50 p-3 text-sm font-semibold">Demo mode: file extraction is not active here. Try an unsavable sample to see the review workflow. To import a real menu without AI, use Structured menu import.</p>}
     <p ref={availabilityStatus} tabIndex={-1} role="status" className="text-sm">{availabilityCopy[availability]}</p>

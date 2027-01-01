@@ -1,4 +1,3 @@
-import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {expect,test,vi} from 'vitest';
 import AdminGuestDiagnostics, {guestSetupLabel} from './AdminGuestDiagnostics';

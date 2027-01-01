@@ -1,3 +1,4 @@
+import { PAKISTAN_TIME_ZONE, pakistanDay } from './pakistanTime';
 export const metricKeys = [
   'menu_opens','dish_views','ar_starts','ar_failures','batches','served','cancelled','submitted','confirmed','confirm_samples','confirm_minutes','serve_samples','serve_minutes','units','offer_units','offer_savings_pkr','offer_savings_samples','visits','closed_visits','visit_samples','visit_minutes','bills','bill_minor','discount_minor','tax_minor','payments','attested_minor','bill_requests','unresolved_mismatches','requests','completed_requests','pending_requests','escalated_requests','request_samples','request_minutes','feedback','low_ratings','rating_sum','reviewed','awards','redemptions','points_awarded','points_redeemed','reward_tickets','completed_rewards','activity_count','order_value_pkr','cancelled_value_pkr','offer_value_pkr','offer_orders','daily_median_confirm','daily_median_serve',
 ] as const;
@@ -10,7 +11,7 @@ export type BreakdownKey=typeof breakdownKeys[number];
 export type Visit={visit_id:string;table_key:string;status:'open'|'closed';opened_at:string;closed_at:string|null;batches:number;bill_minor:number|null};
 export type ActivityEvent={action:string;created_at:string};
 type Timing={median_confirm:number|null;median_serve:number|null;p90_serve:number|null};
-export type Report={timing:Timing;prior_timing:Timing;restaurant_id:string;days:Days;start_date:string;end_date:string;previous_start:string;time_zone:'Asia/Karachi';generated_at:string;today_included:boolean;daily:Daily[];breakdowns:Record<BreakdownKey,Point[]>;team:{confirmers:number;servers:number;responders:number};promotions:{active:number;total:number};visit_explorer:Visit[];recent_activity:ActivityEvent[];rating_dimensions:{label:string;samples:number;value:number|null}[]};
+export type Report={timing:Timing;prior_timing:Timing;restaurant_id:string;days:Days;start_date:string;end_date:string;previous_start:string;time_zone:typeof PAKISTAN_TIME_ZONE;generated_at:string;today_included:boolean;daily:Daily[];breakdowns:Record<BreakdownKey,Point[]>;team:{confirmers:number;servers:number;responders:number};promotions:{active:number;total:number};visit_explorer:Visit[];recent_activity:ActivityEvent[];rating_dimensions:{label:string;samples:number;value:number|null}[]};
 
 function object(x:unknown):Record<string,unknown>{if(!x||typeof x!=='object'||Array.isArray(x))throw Error('Invalid analytics report');return x as Record<string,unknown>}
 function str(x:unknown,max=240):string{if(typeof x!=='string'||!x.trim()||x.length>max)throw Error('Invalid report label');return x}
@@ -22,7 +23,7 @@ function rows(x:unknown,max:number):unknown[]{if(!Array.isArray(x)||x.length>max
 const fractionalKeys=new Set<MetricKey>(['confirm_minutes','serve_minutes','visit_minutes','request_minutes','offer_savings_pkr','order_value_pkr','cancelled_value_pkr','offer_value_pkr','daily_median_confirm','daily_median_serve']);
 export function parseAnalyticsV2(raw:unknown,restaurantId:string,days:Days,end:string):Report{
   const x=object(raw);
-  if(x.restaurant_id!==restaurantId||x.days!==days||x.time_zone!=='Asia/Karachi'||typeof x.today_included!=='boolean')throw Error('Mismatched report');
+  if(x.restaurant_id!==restaurantId||x.days!==days||x.time_zone!==PAKISTAN_TIME_ZONE||typeof x.today_included!=='boolean')throw Error('Mismatched report');
   const start=date(x.start_date),last=date(x.end_date),previous=date(x.previous_start);
   if(last!==end||start!==plusDays(last,1-days)||previous!==plusDays(start,-days))throw Error('Mismatched dates');
   const daily=rows(x.daily,2*days).map((entry,i)=>{
@@ -40,7 +41,7 @@ export function parseAnalyticsV2(raw:unknown,restaurantId:string,days:Days,end:s
   const recent=rows(x.recent_activity,100).map(r=>{const e=object(r);return {action:str(e.action),created_at:timestamp(e.created_at)}});
   const dimensions=rows(x.rating_dimensions,5).map(r=>{const v=object(r),samples=number(v.samples,true),value=v.value===null?null:number(v.value);if((samples===0)!==(value===null)||(value!==null&&(value<1||value>5)))throw Error('Invalid rating dimension');return {label:str(v.label),samples,value}});
   const timing=(v:unknown):Timing=>{const z=object(v);const nullable=(n:unknown)=>n===null?null:number(n);return {median_confirm:nullable(z.median_confirm),median_serve:nullable(z.median_serve),p90_serve:nullable(z.p90_serve)}};
-  return {timing:timing(x.timing),prior_timing:timing(x.prior_timing),restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:'Asia/Karachi',generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns,team:{confirmers:number(t.confirmers,true),servers:number(t.servers,true),responders:number(t.responders,true)},promotions,visit_explorer:visits,recent_activity:recent,rating_dimensions:dimensions};
+  return {timing:timing(x.timing),prior_timing:timing(x.prior_timing),restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:PAKISTAN_TIME_ZONE,generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns,team:{confirmers:number(t.confirmers,true),servers:number(t.servers,true),responders:number(t.responders,true)},promotions,visit_explorer:visits,recent_activity:recent,rating_dimensions:dimensions};
 }
 
 export const overviewMetricKeys=['batches','served','cancelled','submitted','confirmed','order_value_pkr','attested_minor'] as const;
@@ -50,7 +51,7 @@ export type OverviewReport=Pick<Report,'restaurant_id'|'days'|'start_date'|'end_
 const exactKeys=(x:Record<string,unknown>,keys:readonly string[])=>Object.keys(x).length===keys.length&&keys.every(k=>Object.hasOwn(x,k));
 export function parseAnalyticsOverview(raw:unknown,restaurantId:string,days:Days,end:string):OverviewReport{
  const x=object(raw);
- if(!exactKeys(x,['restaurant_id','days','start_date','end_date','previous_start','time_zone','generated_at','today_included','daily','breakdowns'])||x.restaurant_id!==restaurantId||x.days!==days||x.time_zone!=='Asia/Karachi'||typeof x.today_included!=='boolean')throw Error('Mismatched Overview report');
+ if(!exactKeys(x,['restaurant_id','days','start_date','end_date','previous_start','time_zone','generated_at','today_included','daily','breakdowns'])||x.restaurant_id!==restaurantId||x.days!==days||x.time_zone!==PAKISTAN_TIME_ZONE||typeof x.today_included!=='boolean')throw Error('Mismatched Overview report');
  const start=date(x.start_date),last=date(x.end_date),previous=date(x.previous_start);
  if(last!==end||start!==plusDays(last,1-days)||previous!==plusDays(start,-days))throw Error('Mismatched dates');
  const daily=rows(x.daily,2*days).map((raw,i)=>{
@@ -62,7 +63,7 @@ export function parseAnalyticsOverview(raw:unknown,restaurantId:string,days:Days
  if(daily.length!==2*days)throw Error('Incomplete Overview dates');
  const rawBreakdowns=object(x.breakdowns);if(!exactKeys(rawBreakdowns,['hours','items','tables']))throw Error('Invalid Overview breakdown');
  const breakdowns=Object.fromEntries(['hours','items','tables'].map(k=>[k,rows(rawBreakdowns[k],30).map(p=>{const value=object(p);if(!exactKeys(value,['label','value']))throw Error('Invalid Overview group');return {label:str(value.label,400),value:number(value.value,true)}})])) as OverviewReport['breakdowns'];
- return {restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:'Asia/Karachi',generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns};
+ return {restaurant_id:restaurantId,days,start_date:start,end_date:last,previous_start:previous,time_zone:PAKISTAN_TIME_ZONE,generated_at:timestamp(x.generated_at),today_included:x.today_included,daily,breakdowns};
 }
 export async function fetchAnalyticsOverview(restaurantId:string,days:Days,end:string,signal:AbortSignal){
  const {supabase}=await import('./supabase');if(!supabase)throw Error('Analytics unavailable');
@@ -83,13 +84,12 @@ export function overviewReportView(report:OverviewReport):View{
  note:'Counts refer to records in Daavaro, not cash in the POS. Bill values are recorded amounts; order statuses show the current state of batches created in the selected period.'};
 }
 export function analyticsOverviewCsv(report:OverviewReport){
- const view=overviewReportView(report),all:unknown[][]=[['Report','overview'],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,'Asia/Karachi'],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
+ const view=overviewReportView(report),all:unknown[][]=[['Report','overview'],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,PAKISTAN_TIME_ZONE],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
  for(const chart of view.charts)all.push([],['Chart',chart.title],['Label','Value','Unit'],...chart.points.map(p=>[p.label,p.value,chart.unit]));
  all.push([],['Table','Visits opened'],...report.breakdowns.tables.slice(0,5).map(x=>[x.label,x.value]));
  return all.map(row=>row.map(csvField).join(',')).join('\r\n');
 }
 
-export function localToday(now=new Date()){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Karachi',year:'numeric',month:'2-digit',day:'2-digit'}).format(now)}
 export function currentRows(report:Report){return report.daily.slice(report.days)}
 export function previousRows(report:Report){return report.daily.slice(0,report.days)}
 export function total(rows:Daily[],key:MetricKey){return rows.reduce((a,b)=>a+b[key],0)}
@@ -120,9 +120,7 @@ export function reportView(report:Report,id:ReportId):View{
   const val=(label:string,value:number):Measure=>({label,value,previous:null,unit:'count'});
   const trend=(title:string,k:MetricKey,unit:Measure['unit']='count',scale=1):Chart=>({title,unit,style:'line',points:now.map(r=>({label:r.day,value:r[k]/scale})),prior:before.map(r=>({label:r.day,value:r[k]/scale}))});
   const rank=(title:string,key:BreakdownKey,unit:Measure['unit']='count',style?:Chart['style']):Chart=>({title,unit,style,points:report.breakdowns[key]});
-  const heat:Chart={title:'Demand by hour',unit:'count',style:'heat',points:Array.from({length:24},(_,i)=>{const label=String(i).padStart(2,'0')+':00';return {label,value:report.breakdowns.hours.find(p=>p.label===label)?.value??0}})};
   const mix=(title:string,keys:{label:string;key:MetricKey}[]):Chart=>({title,unit:'count',style:'donut',points:keys.map(k=>({label:k.label,value:total(now,k.key)}))});
-  const common='Counts refer to records in Daavaro, not cash in the POS. ';
   const statuses=mix('Current batch status',[{label:'Awaiting confirmation',key:'submitted'},{label:'Confirmed',key:'confirmed'},{label:'Served',key:'served'},{label:'Cancelled',key:'cancelled'}]);
   switch(id){
     case 'overview':return overviewReportView(report);
@@ -148,7 +146,7 @@ export function reportView(report:Report,id:ReportId):View{
 export function csvField(value:unknown):string{let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s)||/^[\t\r\n]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"'}
 export function analyticsCsv(report:Report,id:ReportId){
   if(id==='overview')return analyticsOverviewCsv(report);
-  const view=reportView(report,id);const rows:unknown[][]=[['Report',id],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,'Asia/Karachi'],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
+  const view=reportView(report,id);const rows:unknown[][]=[['Report',id],['Restaurant',report.restaurant_id],['Period',report.start_date,report.end_date,PAKISTAN_TIME_ZONE],['Coverage',view.note],['Metric','Current','Previous','Unit'],...view.metrics.map(m=>[m.label,m.value,m.previous,m.unit])];
   for(const chart of view.charts){rows.push([],['Chart',chart.title],['Label','Value','Unit'],...chart.points.map(p=>[p.label,p.value,chart.unit]))}
   if(id==='tables')rows.push([],['Table','Visits opened'],...report.breakdowns.tables.map(v=>[v.label,v.value]));
   if(view.detail==='orders')rows.push([],['Order history','Export the visible filtered order page separately from the history panel.']);
@@ -181,8 +179,8 @@ export function orderHistoryCsv(history:OrderHistory){return [['Order number','T
 export type EngagementAnalytics={restaurant_id:string;days:Days;end_date:string;coverage_start:string;daily:{day:string;promotions:number|null;models:number|null}[];promotions:Point[];models:Point[]};
 export function parseEngagementAnalytics(raw:unknown,restaurantId:string,days:Days,end:string):EngagementAnalytics {
  const x=object(raw);
- if(x.restaurant_id!==restaurantId||x.days!==days||x.end_date!==end||x.time_zone!=='Asia/Karachi')throw Error('Mismatched engagement report');
- const coverage=timestamp(x.coverage_start), coverageDay=localToday(new Date(coverage));
+ if(x.restaurant_id!==restaurantId||x.days!==days||x.end_date!==end||x.time_zone!==PAKISTAN_TIME_ZONE)throw Error('Mismatched engagement report');
+ const coverage=timestamp(x.coverage_start), coverageDay=pakistanDay(coverage);
  const daily=rows(x.daily,days*2).map((v,i)=>{
   const r=object(v),day=date(r.day);
   if(day!==plusDays(end,1-days*2+i))throw Error('Mismatched engagement date');

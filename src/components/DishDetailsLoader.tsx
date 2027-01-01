@@ -1,4 +1,4 @@
-import React, { Component, lazy, Suspense, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react';
 import type { DishDetails } from './DishDetails';
 
 const LazyDishDetails = lazy(() => import('./DishDetails').then(module => ({ default: module.DishDetails })));

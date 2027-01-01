@@ -33,12 +33,13 @@ import {
   readAdminLocation,
   restaurantIdValid,
 } from '../../lib/adminNavigation';
+import { pakistanDate } from '../../lib/pakistanTime';
 const input =
-  'w-full min-h-11 rounded-xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-[#FAF8F5] dark:bg-[#242D26] px-3 py-2';
+  'w-full min-h-11 rounded-xl border border-paper-border dark:border-night-border bg-paper-base dark:bg-night-subtle px-3 py-2';
 const button =
-  'min-h-11 rounded-xl bg-[#283618] px-4 py-2 font-semibold text-white disabled:opacity-50 dark:bg-[#C5A059] dark:text-[#131714]';
+  'min-h-11 rounded-xl bg-olive-deep px-4 py-2 font-semibold text-white disabled:opacity-50 dark:bg-brass dark:text-night-base';
 const panel =
-  'rounded-2xl border border-[#E6E2D8] dark:border-[#2F3B32] bg-white dark:bg-[#1A201B] p-5';
+  'rounded-2xl border border-paper-border dark:border-night-border bg-white dark:bg-night-panel p-5';
 export default function AdminPortal() {
   const [phase, setPhase] = useState<
     'checking' | 'login' | 'denied' | 'mfa' | 'allowed' | 'error'
@@ -621,11 +622,7 @@ export default function AdminPortal() {
                       <dt>Renewal</dt>
                       <dd>
                         {detail.subscription?.paid_until
-                          ? new Date(
-                              detail.subscription.paid_until,
-                            ).toLocaleDateString('en-PK', {
-                              timeZone: 'Asia/Karachi',
-                            })
+                          ? pakistanDate(detail.subscription.paid_until)
                           : 'Not recorded'}
                       </dd>
                     </div>
@@ -751,10 +748,7 @@ export default function AdminPortal() {
                         <p className="admin-row-sub">
                           {r.paid_until
                             ? 'Until ' +
-                              new Date(r.paid_until).toLocaleDateString(
-                                'en-PK',
-                                { timeZone: 'Asia/Karachi' },
-                              )
+                              pakistanDate(r.paid_until)
                             : 'No renewal recorded'}
                         </p>
                       </div>

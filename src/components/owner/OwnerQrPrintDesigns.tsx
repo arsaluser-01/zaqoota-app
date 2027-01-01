@@ -6,7 +6,7 @@ import type { OwnerRestaurant } from '../../types/owner';
 import { buildPublicMenuUrl } from '../../lib/publicMenuUrl';
 import { qrPrintFilename, qrPrintLayout, qrPrintPdf, renderQrPrint, type QrPrintFormat, type QrPrintLanguage } from '../../lib/qrPrintDesign';
 
-const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-current/25 px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A059] disabled:opacity-50';
+const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-current/25 px-3 py-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brass disabled:opacity-50';
 const formats: { id: QrPrintFormat; name: string; note: string }[] = [
   { id:'card',name:'Table card',note:'One face for a table card holder.' },
   { id:'stand',name:'Foldable stand',note:'Two scannable faces. Fold and tape the tab to the base.' },

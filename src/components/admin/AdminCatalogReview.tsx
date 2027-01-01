@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { catalogPageSize, readCatalogReview, type CatalogReport } from '../../lib/adminCatalogReview';
 
 type Props = { restaurant: string; client: Parameters<typeof readCatalogReview>[0] | null; onAccessLost: () => void };
@@ -44,7 +44,7 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
     setRequest(value => value + 1);
   };
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]" aria-labelledby="admin-catalog-review">
+    <section className="rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel" aria-labelledby="admin-catalog-review">
       <h3 id="admin-catalog-review" className="font-bold">Catalog Review</h3>
       <p className="mt-1 text-sm opacity-80">Review listings set to available on the published menu. This view does not change dishes or access.</p>
       <button type="button" className="min-h-11 underline" aria-expanded={open} aria-controls="catalog-review-results" onClick={() => {
@@ -59,7 +59,7 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
         }}>
           <label className="text-sm">
             Search dish name or description
-            <input ref={searchField} value={draft} maxLength={100} aria-describedby={`${searchContextId}-applied${unapplied ? ` ${searchContextId}-draft` : ''}`} onChange={e => setDraft(e.target.value)} className="mt-1 block min-h-11 w-full rounded border border-[#C5A059] bg-transparent px-2" />
+            <input ref={searchField} value={draft} maxLength={100} aria-describedby={`${searchContextId}-applied${unapplied ? ` ${searchContextId}-draft` : ''}`} onChange={e => setDraft(e.target.value)} className="mt-1 block min-h-11 w-full rounded border border-brass bg-transparent px-2" />
           </label>
           <button type="submit" className="min-h-11 px-2 underline">Search catalog</button>
           {search && <button type="button" className="min-h-11 px-2 underline" onClick={() => {
@@ -70,7 +70,7 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
         <p id={`${searchContextId}-applied`} className="mt-2 text-sm">Applied search: {search ? <bdi>{search}</bdi> : 'none'}</p>
         {unapplied && <p id={`${searchContextId}-draft`} className="text-sm">Your edit is not applied. Choose Search catalog to update the results.</p>}
         <div ref={resultsRegion} role="region" aria-label="Catalog results" tabIndex={-1}
-          className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#9E7B35]">
+          className="rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brass-deep">
           {view.kind === 'loading' && <p className="mt-3 text-sm" role="status">Loading published catalog…</p>}
           {view.kind === 'error' && <>
             <p role="status" className="mt-3 text-sm">Couldn’t load Catalog Review. Other restaurant details are still available.</p>
@@ -82,7 +82,7 @@ export default function AdminCatalogReview({restaurant, client, onAccessLost}: P
                 {view.report.total ? `Showing ${offset + 1}–${offset + view.report.rows.length} of ${view.report.total} listings.` :
                   search ? 'No published listings match that search.' : 'No available dishes on this published menu.'}
               </p>
-              <ul className="mt-2 divide-y divide-[#C5A059]/20">
+              <ul className="mt-2 divide-y divide-brass/20">
                 {view.report.rows.map(item => (
                   <li key={item.id} className="break-words py-3 text-sm">
                     <h4 className="font-bold">{item.name}</h4>

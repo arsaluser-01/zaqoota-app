@@ -8,8 +8,9 @@ import {
 import AdminAttentionQueue from './AdminAttentionQueue';
 import type { readAdminAttention } from '../../lib/adminAttention';
 import { operatorMoney } from '../../lib/operator';
+import { pakistanDate, pakistanDateTime } from '../../lib/pakistanTime';
 const panel =
-  'rounded-2xl border border-[#E6E2D8] bg-white p-5 dark:border-[#2F3B32] dark:bg-[#1A201B]';
+  'rounded-2xl border border-paper-border bg-white p-5 dark:border-night-border dark:bg-night-panel';
 export default function AdminOverview({
   data,
   onOpen,
@@ -74,7 +75,7 @@ export default function AdminOverview({
               No active agreements expire in this window.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-[#C5A059]/20">
+            <ul className="mt-3 divide-y divide-brass/20">
               {data.renewals.map((r: any) => (
                 <li key={r.id}>
                   <button
@@ -83,9 +84,7 @@ export default function AdminOverview({
                   >
                     <span className="font-semibold">{r.name}</span>
                     <span className="text-sm">
-                      {new Date(r.paid_until).toLocaleDateString('en-PK', {
-                        timeZone: 'Asia/Karachi',
-                      })}{' '}
+                      {pakistanDate(r.paid_until)}{' '}
                       <span aria-hidden="true">→</span>
                     </span>
                   </button>
@@ -172,7 +171,7 @@ export default function AdminOverview({
         {!data.recent_actions.length ? (
           <p className="mt-4 text-sm">No operator activity recorded.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-[#C5A059]/20">
+          <ul className="mt-3 divide-y divide-brass/20">
             {data.recent_actions.map((a: any) => (
               <li key={a.id} className="py-3 text-sm">
                 <p className="font-semibold">
@@ -180,9 +179,7 @@ export default function AdminOverview({
                 </p>
                 <p className="mt-1 break-words opacity-75">
                   {a.reason || 'System / migration'} ·{' '}
-                  {new Date(a.created_at).toLocaleString('en-PK', {
-                    timeZone: 'Asia/Karachi',
-                  })}
+                  {pakistanDateTime(a.created_at)}
                 </p>
               </li>
             ))}

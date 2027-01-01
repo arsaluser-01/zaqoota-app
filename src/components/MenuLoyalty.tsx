@@ -70,13 +70,13 @@ export function LoyaltyActivity({ entries }: { entries: CustomerLoyaltyEntry[] }
   const tr = useMenuCopy();
   if (!entries.length) return <p className="text-sm">{tr("No stamp or reward activity yet.")}</p>;
   return <ol className="space-y-2">
-    {entries.map(entry => <li key={entry.id} className="rounded-xl border border-[#E6E2D8] p-3 text-sm dark:border-[#2F3B32]">
+    {entries.map(entry => <li key={entry.id} className="rounded-xl border border-paper-border p-3 text-sm dark:border-night-border">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <strong>{entry.kind === 'award' ? tr("Stamp earned") : entry.kind === 'redeem' ? tr("Reward redeemed") : tr("Balance adjustment")}</strong>
         <span>{entry.delta > 0 ? '+' : ''}{entry.delta} · {tr('Balance {balance}', {balance: entry.balance_after})}</span>
       </div>
       {entry.reward && <p>{entry.reward}</p>}
-      <time className="text-xs text-[#636D64] dark:text-[#9BA69C]" dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
+      <time className="text-xs text-ink-muted dark:text-cream-muted" dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString()}</time>
     </li>)}
   </ol>;
 }

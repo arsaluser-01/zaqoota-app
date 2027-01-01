@@ -304,7 +304,7 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
     if (!orderButton && !available) return null;
     const toolbar = <div className="fl-table-actions grid max-w-lg grid-cols-2 gap-2">
     {orderButton}
-    {available && <button type="button" className={tableShortcut + ' fl-primary border-transparent bg-[#283618] text-white hover:bg-[#354724] dark:bg-[#C5A059] dark:text-[#131714] dark:hover:bg-[#E2BC73]'}
+    {available && <button type="button" className={tableShortcut + ' fl-primary border-transparent bg-olive-deep text-white hover:bg-[#354724] dark:bg-brass dark:text-night-base dark:hover:bg-[#E2BC73]'}
       aria-label={tr(open ? "Hide requests" : "Request service")} aria-expanded={open} aria-controls={requestsId}
       title={tr("Request service")}
       onClick={event => {
@@ -331,21 +331,21 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
   };
 
   return (
-    <section aria-label={tr("Table tools")} className={`fl-table-tools ${docked ? 'fl-table-tools--docked' : ''} space-y-3 rounded-2xl border border-[#C5A059]/45 bg-white p-3 shadow-2xs dark:bg-[#1A201B]`}>
+    <section aria-label={tr("Table tools")} className={`fl-table-tools ${docked ? 'fl-table-tools--docked' : ''} space-y-3 rounded-2xl border border-brass/45 bg-white p-3 shadow-2xs dark:bg-night-panel`}>
       <div className="fl-table-tools-meta flex flex-wrap items-center gap-x-3 gap-y-1">
-        <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-[#C5A059]">{tr('Table {table}', {table})}</p>
-        {openRequests.length > 0 && <p className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(openRequests.length === 1 ? '{count} request in progress' : '{count} requests in progress', {count: openRequests.length})}</p>}
+        <p className="text-xs font-extrabold uppercase tracking-widest text-[#735524] dark:text-brass">{tr('Table {table}', {table})}</p>
+        {openRequests.length > 0 && <p className="text-xs text-ink-muted dark:text-cream-muted">{tr(openRequests.length === 1 ? '{count} request in progress' : '{count} requests in progress', {count: openRequests.length})}</p>}
       </div>
       {typeof orderStatus === 'function' ? orderStatus(renderToolbar) : renderToolbar(orderStatus)}
       {openRequests.length > 0 && <ul aria-label={tr("Active service requests")} className="flex flex-wrap gap-2">
-        {openRequests.map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-lg border border-current/15 bg-[#FAF8F3] px-2.5 py-1.5 text-xs dark:bg-[#242D26]">
-          <span className="font-semibold">{tr(requestName(receipt.kind))}</span><span className="text-[#636D64] dark:text-[#EBCB81]">{tr(statuses[receipt.status])}</span>
+        {openRequests.map(({ token, receipt }) => <li key={token} className="inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-lg border border-current/15 bg-[#FAF8F3] px-2.5 py-1.5 text-xs dark:bg-night-subtle">
+          <span className="font-semibold">{tr(requestName(receipt.kind))}</span><span className="text-ink-muted dark:text-[#EBCB81]">{tr(statuses[receipt.status])}</span>
         </li>)}
       </ul>}
       {(finished.length > 0 || expired > 0) && <details className="border-t border-current/10 pt-1 text-xs">
         <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[#735524] dark:focus-visible:outline-[#EBCB81]">
           {finished.length ? tr('Completed requests ({count})', {count: finished.reduce((sum, [, count]) => sum + count, 0)}) : tr("Request history")}
-          {expired > 0 && <span className="ml-2 font-normal text-[#636D64] dark:text-[#9BA69C]">{tr('{count} expired', {count: expired})}</span>}
+          {expired > 0 && <span className="ml-2 font-normal text-ink-muted dark:text-cream-muted">{tr('{count} expired', {count: expired})}</span>}
         </summary>
         <ul className="space-y-1 pb-2">
           {finished.map(([kind, count]) => <li key={kind}>{tr(requestName(kind))} <span className="font-semibold">× {count}</span></li>)}
@@ -372,14 +372,14 @@ export default function CustomerService({ code, table, orderStatus, menuItems = 
       {waterIssue && <p role="status" className="text-xs">{tr("Water options could not refresh. Other table tools still work.")}{' '}
         <button type="button" className={button} onClick={() => setWaterAttempt(attempt => attempt + 1)}>{tr("Retry water options")}</button></p>}
       {availabilityIssue && <div data-table-tool-detail className="flex flex-wrap items-center gap-2">
-        <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr("Table service could not refresh.")}</p>
+        <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">{tr("Table service could not refresh.")}</p>
         <button type="button" className={button} aria-disabled={checkingAvailability}
           onClick={() => void retryAvailability.current?.()}>{checkingAvailability ? tr("Checking table service…") : tr("Retry table service")}</button>
       </div>}
-      {statusIssue && !availabilityIssue && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">
+      {statusIssue && !availabilityIssue && <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">
         {tr("{tr('Some service statuses could not refresh. The last known statuses are shown.')}")}
       </p>}
-      {message && (message !== requestSent || openRequests.length > 0) && <p role="status" className="text-xs text-[#636D64] dark:text-[#9BA69C]">{tr(message)}</p>}
+      {message && (message !== requestSent || openRequests.length > 0) && <p role="status" className="text-xs text-ink-muted dark:text-cream-muted">{tr(message)}</p>}
     </section>
   );
 }

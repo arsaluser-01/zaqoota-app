@@ -134,7 +134,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
     };
   }, [expanded, code, table, acknowledgedVisit]);
   const orderPanel = useRef<HTMLDivElement>(null);
-  const orderButton = <button type="button" ref={disclosure} className="fl-action-swatch inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-[#242D26] dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
+  const orderButton = <button type="button" ref={disclosure} className="fl-action-swatch inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-1.5 sm:gap-2 rounded-xl border border-[#D9C99F] bg-[#FAF6E9] px-3 text-sm font-semibold text-[#253B31] hover:bg-[#F6E8C3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#735524] dark:border-[#59634B] dark:bg-night-subtle dark:text-[#F5E5B9] dark:hover:bg-[#323E33] dark:focus-visible:outline-[#EBCB81]"
       aria-label={expanded ? tr("Hide table order status") : tr("View table order status")} aria-expanded={expanded} aria-controls={contentId}
       title={tr("Table order")}
       onClick={event => {
@@ -156,7 +156,7 @@ function ScopedCustomerOrderStatus({ code, table, feedbackAvailable, loyaltyAvai
   return <section aria-labelledby={headingId} className="min-w-0">
     <h2 id={headingId} className="sr-only">{tr('Table {table} order status', {table})}</h2>
     {renderToolbar ? renderToolbar(orderButton) : orderButton}
-    <div id={contentId} ref={orderPanel} tabIndex={-1} hidden={!expanded} className="fl-order-panel fl-card mt-2 space-y-2 rounded-xl border border-[#E6E2D8] bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-[#1A201B]">
+    <div id={contentId} ref={orderPanel} tabIndex={-1} hidden={!expanded} className="fl-order-panel fl-card mt-2 space-y-2 rounded-xl border border-paper-border bg-[#FAF8F3] p-3 text-sm dark:border-[#455145] dark:bg-night-panel">
       {expanded && <CustomerOrderStatusContent status={status} refreshing={refreshing} refreshFailed={readError}
         feedbackAvailable={!renderToolbar && feedbackAvailable} loyaltyAvailable={!renderToolbar && loyaltyAvailable} />}
       {expanded && (status.kind === 'ready' || status.kind === 'closed-visit') &&

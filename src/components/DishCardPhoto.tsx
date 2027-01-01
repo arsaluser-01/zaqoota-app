@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Utensils } from 'lucide-react';
 import { getPosterUrl } from '../lib/supabase';
 import { createDishPosterFailures } from '../lib/dishPosterFailures';

@@ -52,7 +52,7 @@ export function AdminAttentionPanel({ state, children, compact = false, onOpen, 
   );
 
   return (
-    <section className="rounded-2xl border border-[#E6E2D8] bg-white p-3 dark:border-[#2F3B32] dark:bg-[#1A201B] sm:p-4" aria-labelledby={heading}>
+    <section className="rounded-2xl border border-paper-border bg-white p-3 dark:border-night-border dark:bg-night-panel sm:p-4" aria-labelledby={heading}>
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-0">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-[#EEF2EB] text-[#334B3B] dark:bg-[#29392E] dark:text-[#D2E1D3]">
@@ -78,10 +78,10 @@ export function AdminAttentionPanel({ state, children, compact = false, onOpen, 
           <p className="flex items-center gap-2 rounded-lg bg-[#F2F5EF] px-3 py-3 text-sm text-[#334B3B] dark:bg-[#25332B] dark:text-[#D2E1D3]"><Check size={17} aria-hidden="true" /> No issues flagged.</p>
         ) : (
           <>
-            <ul className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">{preview.map(entry)}</ul>
-            {more.length > 0 && <details className="border-t border-[#E6E2D8] dark:border-[#2F3B32]">
+            <ul className="divide-y divide-paper-border dark:divide-night-border">{preview.map(entry)}</ul>
+            {more.length > 0 && <details className="border-t border-paper-border dark:border-night-border">
               <summary className="min-h-11 cursor-pointer px-2 py-3 text-sm font-semibold">Show {more.length} more</summary>
-              <ul className="divide-y divide-[#E6E2D8] dark:divide-[#2F3B32]">{more.map(entry)}</ul>
+              <ul className="divide-y divide-paper-border dark:divide-night-border">{more.map(entry)}</ul>
             </details>}
             {report.total > rows.length && <p className="px-2 pt-2 text-xs opacity-75">Queue limited to {rows.length} restaurants. Open the directory for the full list.</p>}
           </>

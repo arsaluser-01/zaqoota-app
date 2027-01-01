@@ -1,9 +1,10 @@
+import { PAKISTAN_TIME_ZONE } from './pakistanTime';
 type Agreement = { starts_at?: unknown; paid_until?: unknown; plan_version_id?: unknown };
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 const timestamp = (value: unknown): number | null =>
   typeof value === 'string' && Number.isFinite(Date.parse(value)) ? Date.parse(value) : null;
-const pakistanTime = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Karachi', dateStyle:'medium', timeStyle:'short' });
+const pakistanTime = new Intl.DateTimeFormat('en-GB', { timeZone:PAKISTAN_TIME_ZONE, dateStyle:'medium', timeStyle:'short' });
 const problemDate = (value: number) => pakistanTime.format(new Date(value)) + ' Pakistan time';
 
 export function agreementActionLabel(agreement: unknown) {
